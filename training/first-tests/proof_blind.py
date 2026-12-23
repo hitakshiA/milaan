@@ -1,0 +1,78 @@
+"""Rows that prove themselves: number x length x breadth x depth must equal the quantity written beside it."""
+import re, difflib, collections
+from mbrows import clean, table_rows
+N = r'\d+(?:\.\d+)?'
+def lines_of(t):
+    t = re.sub(r'<del>.*?</del>', ' ', t, flags=re.S); o = []
+    for part in re.split(r'(<table.*?(?:</table>|$))', t, flags=re.S):
+        o += [' | '.join(c) for c in table_rows(part)] if part.startswith('<table') else [clean(l) for l in re.sub(r'<br/?>', '\n', part).splitlines() if l.strip()]
+    return o
+def numbers(s):
+    s = re.sub(r'(\d),(?=\d{2,3}(?!\d))', r'\1', s); s = re.sub(r'(?<=\d)\s*[xX×*]\s*(?=[\d.])', ' x ', s); s = re.sub(r'(?<![\d])\.(?=\d)', '0.', re.sub(r'(\d)\s*[·]\s*(\d)', r'\1.\2', s))
+    return re.findall(N, s)
+def dec(x): return len(x.split('.')[1]) if '.' in x else 0
+def closes(f, q):
+    p = 1.
+    for x in f: p *= float(x)
+    u = 10 ** -dec(q); return abs(p - float(q)) <= .55 * u + 1e-9 or (0 <= p - float(q) < u - 1e-9 and dec(q) > 0)      # rounded, or cut off
+def products(s):
+    """Every [factors..., quantity] run of numbers in a line that closes; needs two real factors so 1 x 5 = 5 proves nothing."""
+    n = numbers(s); out = []; i = used = 0
+    while i < len(n):
+        for k in (6, 5, 4, 3, 2):
+            f = n[i:i + k]
+            if len(f) == k and i + k < len(n):
+                q = n[i + k]; real = [x for x in f if float(x) not in (0., 1.)]
+                if float(q) > 0 and len(real) == len([x for x in f if float(x) != 1.]) and len(real) >= 2 and sum(dec(x) > 0 for x in f + [q]) >= 2 and closes(f, q) and not (i and '.' in n[i - 1] and i > used): out.append((tuple(f), q)); i += k; used = i + 1; break
+        i += 1
+    return out
+def rowish(s):
+    n = numbers(s); return len(n) >= 3 and sum('.' in x for x in n) >= 2
+def rows(t):
+    """One read-out -> ordered rows: proved ones as (factors, quantity), the rest as raw numbers."""
+    o = []
+    for l in lines_of(t):
+        p = products(l)
+        if p: o += [{'ok': True, 'f': f, 'q': q, 'line': l} for f, q in p]
+        elif rowish(l): o.append({'ok': False, 'n': numbers(l), 'line': l})
+    return o
+def key(r): return tuple(round(float(x), 4) for x in (r['f'] if r['ok'] else r['n'][:-1])) + (round(float(r['q'] if r['ok'] else r['n'][-1]), 4),)
+def like(x, y):
+    a, b = (collections.Counter(v for v in key(r) if v != 1) for r in (x, y)); return sum((a & b).values()) / max(sum(a.values()), sum(b.values()), 1)
+def prod(k):
+    p = 1.
+    for x in k[:-1]: p *= x
+    return p
+def page_rows(reads):
+    """All readings of a page -> one list of rows, whatever order or page side they were read in.
+    A row is counted as often as one single reading shows it. Two look-alike rows that never appear together in any reading are one row read two ways."""
+    R = []
+    for r in reads:
+        if r['kind'] == 'turn' and not r.get('chosen'): continue
+        rs = rows(r['text']); y0, y1 = (r['box'][1], r['box'][3]) if 'box' in r else (0, None)
+        for i, x in enumerate(rs): x['y'] = y0 + (i + .5) / len(rs) * (y1 - y0) if y1 else None
+        R.append(rs)
+    cnt, seen, ex, ys = collections.Counter(), collections.Counter(), {}, collections.defaultdict(list); inside = [collections.Counter(key(x) for x in rs if x['ok']) for rs in R]
+    for c, rs in zip(inside, R):
+        for k, n in c.items(): cnt[k] = max(cnt[k], n); seen[k] += 1
+        for x in rs:
+            if x['ok']: ex.setdefault(key(x), x); ys[key(x)] += [x['y']] if x['y'] else []
+    same = lambda a, b: like(ex[a], ex[b]) >= .6 or (a[-1] == b[-1] and abs(prod(a) - prod(b)) < 1e-6)
+    good = []
+    for k, _ in sorted(seen.items(), key=lambda t: (-t[1], -len(t[0]))):
+        if not any(same(k, g) and not any(c[k] and c[g] for c in inside) for g in good): good.append(k)
+    out = [{**ex[k], 'seen': seen[k], 'y': sum(ys[k]) / len(ys[k]) if ys[k] else 0} for k in good for _ in range(cnt[k])]
+    doubt = []
+    for c, rs in zip(inside, R):
+        for x in rs:
+            if x['ok'] or any(like(x, ex[g]) >= .5 and not c[g] for g in good): continue
+            d = next((d for d in doubt if like(d[0], x) >= .5), None)
+            if d: d.append(x)
+            else: doubt.append([x])
+    for d in doubt:
+        c = collections.Counter(tuple(x['n']) for x in d); n, m = c.most_common(1)[0]; x = next(x for x in d if tuple(x['n']) == n); out.append({**x, 'seen': m, 'of': len(d), 'y': x['y'] or 0})
+    return sorted(out, key=lambda x: x['y']), R
+def big_numbers(reads): 
+    c = collections.Counter()
+    for r in reads: c.update({x for l in lines_of(r['text']) for x in numbers(l)})
+    return c
