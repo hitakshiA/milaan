@@ -1,0 +1,209 @@
+{
+ "note": "Invented papers. The handwritten ones are drawn, not photographed.",
+ "pages": [
+  {
+   "page_id": "agreement-1",
+   "paper_id": "agreement",
+   "file": "construction/agreement.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "agreement-2",
+   "paper_id": "agreement",
+   "file": "construction/agreement.pdf",
+   "pdf_page": 2
+  },
+  {
+   "page_id": "mb-41",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p41.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-42",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p42.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-43",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p43.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-44",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p44.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-45",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p45.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-46",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p46.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-47",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p47.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-48",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p48.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-49",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p49.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-50",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p50.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-51",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p51.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "mb-52",
+   "paper_id": "mb",
+   "file": "measurement_book/mb_p52.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "inv-pipe-1-1",
+   "paper_id": "inv-pipe-1",
+   "file": "construction/pipe_invoice_0417.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "inv-pipe-1-2",
+   "paper_id": "inv-pipe-1",
+   "file": "construction/pipe_invoice_0417.pdf",
+   "pdf_page": 2
+  },
+  {
+   "page_id": "inv-pipe-2-1",
+   "paper_id": "inv-pipe-2",
+   "file": "construction/pipe_invoice_0452.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "inv-cement-1",
+   "paper_id": "inv-cement",
+   "file": "construction/cement_invoice.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "inv-steel-1",
+   "paper_id": "inv-steel",
+   "file": "construction/steel_invoice.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "test-cube-1",
+   "paper_id": "test-cube",
+   "file": "construction/cube_test_report.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "test-pipe-1",
+   "paper_id": "test-pipe",
+   "file": "construction/pipe_test_certificate.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "test-steel-1",
+   "paper_id": "test-steel",
+   "file": "construction/steel_test_report.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "ra-2-1",
+   "paper_id": "ra-2",
+   "file": "construction/ra_bill_2.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "ra-2-2",
+   "paper_id": "ra-2",
+   "file": "construction/ra_bill_2.pdf",
+   "pdf_page": 2
+  },
+  {
+   "page_id": "ra-3-1",
+   "paper_id": "ra-3",
+   "file": "construction/ra_bill_3.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "ra-3-2",
+   "paper_id": "ra-3",
+   "file": "construction/ra_bill_3.pdf",
+   "pdf_page": 2
+  },
+  {
+   "page_id": "rate-contract-1",
+   "paper_id": "rate-contract",
+   "file": "freight/rate_contract.pdf",
+   "pdf_page": 1
+  },
+  {
+   "page_id": "lr-3081-1",
+   "paper_id": "lr-3081",
+   "file": "freight/lr_3081.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "lr-3084-1",
+   "paper_id": "lr-3084",
+   "file": "freight/lr_3084.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "lr-3087-1",
+   "paper_id": "lr-3087",
+   "file": "freight/lr_3087.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "lr-3092-1",
+   "paper_id": "lr-3092",
+   "file": "freight/lr_3092.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "lr-3096-1",
+   "paper_id": "lr-3096",
+   "file": "freight/lr_3096.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "lr-3101-1",
+   "paper_id": "lr-3101",
+   "file": "freight/lr_3101.jpg",
+   "pdf_page": null
+  },
+  {
+   "page_id": "freight-bill-1",
+   "paper_id": "freight-bill",
+   "file": "freight/transporter_bill.jpg",
+   "pdf_page": null
+  }
+ ]
+}
