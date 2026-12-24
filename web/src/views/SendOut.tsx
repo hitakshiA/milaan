@@ -1,0 +1,58 @@
+import { useState } from "react";
+import type { BillLine, Project } from "../types";
+import { cn } from "../kit/cn";
+import { StatefulButton } from "../kit/aceternity/stateful-button";
+import { DirectionAwareTabs } from "../kit/cult-ui/direction-aware-tabs";
+import { api } from "../lib/api";
+import { amount, count, qty, rs } from "../lib/format";
+import { href } from "../lib/router";
+import { refresh, useLoad } from "../lib/store";
+import { RESULT } from "../lib/words";
+import { Button, Empty, Failed, Loading, Problem, say } from "../ui/bits";
+import { itemWord } from "../ui/file";
+import { ArrowRight, Copy, Printer } from "../ui/icons";
+import { Head } from "../ui/Shell";
+import { difference } from "./BillView";
+
+export function SendOut({ project }: { project: Project }) {
+  const note = useLoad(`note:${project.id}`, () => api.note(project.id)), bill = useLoad(`bill:${project.id}`, () => api.bill(project.id)), [error, setError] = useState("");
+  const lines = bill.data?.lines ?? [], open = lines.filter((l) => l.result === "ask" || l.result === "cannot_check"), undecided = lines.filter((l) => !l.decision).length;
+  const excel = async () => {
+    setError("");
+    try { const url = URL.createObjectURL(await api.excel(project.id)), a = Object.assign(document.createElement("a"), { href: url, download: `${project.name.replace(/[^\w ]+/g, "").trim()}.xlsx` }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); refresh(`record:${project.id}`); return true; } catch (e) { setError((e as Error).message); return false; }
+  };
+  /** Looking at the note is not sending it. The record hears of it when it is copied or printed. */
+  const sent = () => void api.noteSent(project.id).then(() => refresh(`record:${project.id}`)).catch((e: Error) => setError(e.message));
+  const copy = async () => { try { await navigator.clipboard.writeText(note.data!.text); say("Note copied"); sent(); } catch { setError("The browser did not allow copying. Use Print, or select the text."); } };
+  const print = () => { (document.getElementById("note") as HTMLIFrameElement | null)?.contentWindow?.print(); sent(); };
+  if (note.error?.code === "paper_missing") return <Empty missing title="Nothing to send yet"><p>{note.error.message}</p><Button variant="primary" href={href("p", project.id, "file")}>Add papers</Button></Empty>;
+  if (note.error && !note.data) return <Failed load={note} what="The note" />;
+  const letter = (
+    <div className="rounded-[16px] bg-desk p-6"><div className="mx-auto max-w-[760px]">
+      <div className="mb-4 flex justify-end gap-2.5"><Button disabled={!note.data} onClick={print}><Printer size={16} />Print</Button><Button variant="primary" disabled={!note.data} onClick={() => void copy()}><Copy size={16} />Copy the text</Button></div>
+      {!note.data ? <Loading what="note" /> : /* The note may hold words read from a page, so no script can run in it. */ <iframe id="note" title="Preview of the note to the contractor" sandbox="allow-same-origin allow-modals" srcDoc={note.data.html} className="h-[640px] w-full rounded-[4px] bg-white shadow-paper" />}</div></div>
+  );
+  const sheet = (
+    <div className="rounded-[16px] bg-desk p-6"><div className="mb-4 flex items-center justify-between gap-4"><p className="text-[14px] text-ink-2">Live formulas, and a link from each line to its page.</p><StatefulButton run={excel} disabled={!lines.length} done="Saved to your downloads">Save the Excel file</StatefulButton></div><Sheet lines={lines} word={itemWord(project)} /></div>
+  );
+  return (
+    <>
+      <Head title="Send out" />
+      <div className="px-7 pb-10">
+        {!!lines.length && undecided > 0 && <p className="mb-5 flex items-center gap-4 rounded-[14px] bg-wait-soft px-4 py-3 text-[14.5px]"><span><b className="font-semibold">{count(undecided, "line")} {undecided === 1 ? "has" : "have"} no decision by an engineer yet.</b>{open.length > 0 && ` ${itemWord(project)}${open.length > 1 ? "s" : ""} ${open.map((l) => l.item_no).join(", ")} ${open.length > 1 ? "are" : "is"} still open.`}</span><a className="ml-auto flex shrink-0 items-center gap-1.5 font-medium hover:underline" href={href("p", project.id, "bill")}>Go to the bill<ArrowRight size={15} /></a></p>}
+        {error && <Problem>{error}</Problem>}
+        <DirectionAwareTabs tabs={[{ id: 0, label: "Note to the contractor", content: letter }, { id: 1, label: "Excel workbook", content: sheet }]} end={<p className="text-[14px] text-ink-2">{rs(project.held)} is held now</p>} />
+      </div>
+    </>
+  );
+}
+
+/** The first lines of the workbook, as they will look in Excel. */
+function Sheet({ lines, word }: { lines: BillLine[]; word: string }) {
+  const heads = [word, "Work", "Unit", "Claimed quantity", "Measured quantity", "Claimed Rs", "Difference Rs", "Result"], td = "border-r border-b border-black/10 px-2.5 py-1.5";
+  return (
+    <div className="overflow-hidden rounded-[6px] bg-white text-[13px] text-[#1c1c1c] shadow-paper"><table className="w-full border-separate border-spacing-0"><thead><tr className="bg-[#f1f1f1] text-[#666]"><th className={cn(td, "w-9")} />{heads.map((h, i) => <th key={h} className={cn(td, "font-normal")} aria-label={h}>{String.fromCharCode(65 + i)}</th>)}</tr>
+      <tr className="font-semibold"><td className={cn(td, "bg-[#f1f1f1] text-center font-normal text-[#666]")}>1</td>{heads.map((h, i) => <td key={h} className={cn(td, i > 2 && i < 7 && "text-right")}>{h}</td>)}</tr></thead>
+      <tbody>{lines.slice(0, 14).map((l, i) => <tr key={l.id}><td className={cn(td, "bg-[#f1f1f1] text-center text-[#666]")}>{i + 2}</td><td className={cn(td, "num")}>{l.item_no}</td><td className={cn(td, "max-w-[320px] truncate")}>{l.description}</td><td className={td}>{l.unit}</td><td className={cn(td, "num text-right")}>{qty(l.claimed_qty)}</td><td className={cn(td, "num text-right")}>{l.result === "ask" ? "" : qty(l.measured_qty)}</td><td className={cn(td, "num text-right")}>{amount(l.claimed_amount)}</td><td className={cn(td, "num text-right")}>{difference(l) === null ? "" : amount(difference(l))}</td><td className={td}>{RESULT[l.result]}</td></tr>)}</tbody></table></div>
+  );
+}
