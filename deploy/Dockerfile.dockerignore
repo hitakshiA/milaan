@@ -1,0 +1,14 @@
+**
+!pyproject.toml
+!uv.lock
+!milaan
+!deploy/Caddyfile
+!deploy/releases
+!web
+!samples
+!results/quality.json
+!demo/papers
+web/node_modules
+web/dist*
+web/shots
+**/__pycache__

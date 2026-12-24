@@ -1,0 +1,19 @@
+# secrets and what this machine makes
+.env
+.venv/
+weights/
+data/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.DS_Store
+
+# real papers belong to the city that published them: samples/fetch.py gets them, we never hand them out
+samples/papers/
+
+# screens
+web/node_modules/
+web/dist*/
+web/shots/
+web/test-results/
+web/playwright-report/
