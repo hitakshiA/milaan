@@ -1,0 +1,1468 @@
+[
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the agreed rate for shuttering?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "412.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Rate per cum for excavation in soil?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "285.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What do we pay per metre for laying and jointing pipe under the agreement?",
+"page": [
+"agreement"
+],
+"say": "168.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How much cover slab is allowed in the rate list?",
+"page": [
+"agreement"
+],
+"say": "250.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What was the rate for laying pipe in RA Bill 3?",
+"page": [
+"ra-3"
+],
+"say": "186.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Price of one sluice valve in the contract?",
+"page": [
+"agreement"
+],
+"say": "14,850.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What percentage is kept as security deposit?",
+"page": [
+"agreement"
+],
+"say": "5%",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How much income tax is cut from RA Bill 3?",
+"page": [
+"ra-3"
+],
+"say": "37,057.73",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the net payable of the third running bill?",
+"page": [
+"ra-3"
+],
+"say": "17,04,655.68",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the total of RA Bill 2?",
+"page": [
+"ra-2"
+],
+"say": "6,52,355.15",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Who is the contractor?",
+"page": [
+"agreement",
+"ra-",
+"test-"
+],
+"say": "Shreeji",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How long does the contractor have to finish the work?",
+"page": [
+"agreement"
+],
+"say": "9 months",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the agreement number?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "014",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the date of the agreement?",
+"page": [
+"agreement"
+],
+"say": "03-08-2026",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How many cement bags were bought?",
+"page": [
+"inv-cement",
+"ra-3"
+],
+"say": "440",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Which lorry brought the cement?",
+"page": [
+"inv-cement"
+],
+"say": "7715",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What does one bag of cement cost?",
+"page": [
+"inv-cement"
+],
+"say": "332.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the grand total of the cement invoice?",
+"page": [
+"inv-cement"
+],
+"say": "1,72,374.40",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Invoice HCD/2207: what is the CGST?",
+"page": [
+"inv-cement"
+],
+"say": "13,147.20",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Who supplied the steel?",
+"page": [
+"inv-steel",
+"ra-",
+"test-steel"
+],
+"say": "Loharika",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the rate of 10 mm steel bars?",
+"page": [
+"inv-steel"
+],
+"say": "57.60",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How much 8 mm steel did we buy?",
+"page": [
+"inv-steel"
+],
+"say": "1720.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the date of invoice LST/1186?",
+"page": [
+"inv-steel",
+"ra-"
+],
+"say": "09-10-2026",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Yield strength of the 12 mm bars?",
+"page": [
+"test-steel"
+],
+"say": "548",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What elongation did the 10 mm bars show?",
+"page": [
+"test-steel"
+],
+"say": "19.2",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How strong were the cubes from the Market Lane walls?",
+"page": [
+"test-cube"
+],
+"say": "24.80|26.31|27.64",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "When were the cubes cast on 02-11-2026 tested?",
+"page": [
+"test-cube"
+],
+"say": "30-11-2026",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What cube strength is needed for M20?",
+"page": [
+"test-cube"
+],
+"say": "20.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Which pipe numbers does the works certificate cover?",
+"page": [
+"test-pipe"
+],
+"say": "6801",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What pressure were the pipes tested at?",
+"page": [
+"test-pipe"
+],
+"say": "5.0 MPa",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How thick is the cement lining in the pipes?",
+"page": [
+"test-pipe"
+],
+"say": "3.4 mm",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Where is pipe 6893 on an invoice?",
+"page": [
+"inv-pipe-2"
+],
+"say": "6893",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "On which pages does pipe 6897 appear?",
+"page": [
+"mb",
+"inv-pipe"
+],
+"say": "6897",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Is pipe 6975 on the packing list?",
+"page": [
+"inv-pipe-1"
+],
+"say": "6975",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the length of the pipe trench on Station Road from Ch 60 to 120?",
+"page": [
+"mb"
+],
+"say": "60.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How many bed cross bars of 10 mm were counted?",
+"page": [
+"mb"
+],
+"say": "1050",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the total quantity of item 3 in the measurement book?",
+"page": [
+"mb"
+],
+"say": "48.07",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Total for item 10 refilling in the book?",
+"page": [
+"mb"
+],
+"say": "186.63",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How many valves were fixed?",
+"page": [
+"mb",
+"ra-3"
+],
+"say": "2",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Depth of the silt chambers in the excavation?",
+"page": [
+"mb"
+],
+"say": "1.05",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How many metres of DI pipe are claimed in this bill?",
+"page": [
+"ra-3"
+],
+"say": "368.50",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What was the quantity of excavation up to the last bill?",
+"page": [
+"ra-3",
+"ra-2"
+],
+"say": "236.40",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Can the contractor be paid for more than the quantity in the rate list?",
+"page": [
+"agreement"
+],
+"say": "variation order",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What papers are needed before pipes can be paid?",
+"page": [
+"agreement"
+],
+"say": "works test certificate",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Who must remove faulty work and at whose cost?",
+"page": [
+"agreement"
+],
+"say": "own cost",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What was the taxable value of pipe invoice VDP/26-27/0452?",
+"page": [
+"inv-pipe-2"
+],
+"say": "1,83,284.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How many days do we have to pay the cement dealer?",
+"page": [
+"inv-cement"
+],
+"say": "30 days",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Which laboratory tested the steel bars?",
+"page": [
+"test-steel"
+],
+"say": "Parikshan",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "सीमेंट का भाव क्या है?",
+"page": [
+"inv-cement"
+],
+"say": "332.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "शटरिंग का रेट कितना है?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "412.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "खुदाई की दर क्या है?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "285.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "ठेकेदार कौन है?",
+"page": [
+"agreement",
+"ra-",
+"test-"
+],
+"say": "Shreeji",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "कितने बोरी सीमेंट खरीदा गया?",
+"page": [
+"inv-cement",
+"ra-3"
+],
+"say": "440",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "काम पूरा करने के लिए कितना समय दिया गया है?",
+"page": [
+"agreement"
+],
+"say": "9 months",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "पाइप 6893 किस इनवॉइस में है?",
+"page": [
+"inv-pipe-2"
+],
+"say": "6893",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "सुरक्षा जमा कितने प्रतिशत काटी जाती है?",
+"page": [
+"agreement"
+],
+"say": "5%",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "12 mm सरिया की यील्ड स्ट्रेंथ कितनी है?",
+"page": [
+"test-steel"
+],
+"say": "548",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "RA बिल 3 का कुल योग कितना है?",
+"page": [
+"ra-3"
+],
+"say": "18,52,886.61",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "स्टील किसने सप्लाई किया?",
+"page": [
+"inv-steel",
+"ra-",
+"test-steel"
+],
+"say": "Loharika",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "एक वाल्व की कीमत क्या है?",
+"page": [
+"agreement",
+"ra-",
+"inv-pipe-2"
+],
+"say": "14,850.00|11,650.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "काँक्रीट M20 चा दर काय आहे?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "7,860.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "पाईप 6897 कुठे आहे?",
+"page": [
+"mb",
+"inv-pipe"
+],
+"say": "6897",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "कंत्राटदार कोण आहे?",
+"page": [
+"agreement",
+"ra-",
+"test-"
+],
+"say": "Shreeji",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "सिमेंटच्या किती गोण्या घेतल्या?",
+"page": [
+"inv-cement",
+"ra-3"
+],
+"say": "440",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "झाकण स्लॅबचा दर किती आहे?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "1,145.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "खोदाईचे एकूण परिमाण किती?",
+"page": [
+"mb",
+"ra-3"
+],
+"say": "388.88|625.28",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "करारनाम्याची तारीख काय आहे?",
+"page": [
+"agreement"
+],
+"say": "03-08-2026",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "सुरक्षा ठेव किती टक्के कापली जाते?",
+"page": [
+"agreement"
+],
+"say": "5%",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "पाईपची चाचणी किती दाबाने केली?",
+"page": [
+"test-pipe"
+],
+"say": "5.0 MPa",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "भरणीचा दर काय आहे?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "128.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "सळईचा पुरवठादार कोण?",
+"page": [
+"inv-steel",
+"ra-",
+"test-steel"
+],
+"say": "Loharika",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "काम किती महिन्यांत पूर्ण करायचे आहे?",
+"page": [
+"agreement"
+],
+"say": "9 months",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "cement ka bhav kya hai?",
+"page": [
+"inv-cement"
+],
+"say": "332.00",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "thekedar kaun hai?",
+"page": [
+"agreement",
+"ra-",
+"test-"
+],
+"say": "Shreeji",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "pipe 6923 kis invoice me hai?",
+"page": [
+"inv-pipe-1"
+],
+"say": "6923",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "khudai ka rate kitna hai?",
+"page": [
+"agreement",
+"ra-"
+],
+"say": "285.00",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "security deposit kitna percent katega?",
+"page": [
+"agreement"
+],
+"say": "5%",
+"none": false,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "RA bill 3 me income tax kitna kata?",
+"page": [
+"ra-3"
+],
+"say": "37,057.73",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What was the weight on receipt 3084?",
+"page": [
+"lr-3084",
+"freight-bill"
+],
+"say": "12.600",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "Which lorry carried LR 3096?",
+"page": [
+"lr-3096",
+"freight-bill"
+],
+"say": "1593",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "Rate per tonne to Navgaon Phata?",
+"page": [
+"rate-contract"
+],
+"say": "475.00",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What is the total of the transporter's bill?",
+"page": [
+"freight-bill"
+],
+"say": "81,823.10",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What weight does the receipt 3081 itself show?",
+"page": [
+"lr-3081"
+],
+"say": "14.250",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "How many paver blocks were sent to Belkhed?",
+"page": [
+"lr-3096"
+],
+"say": "2980",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "Until when is the rate contract valid?",
+"page": [
+"rate-contract"
+],
+"say": "31-03-2027",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "Are tolls included in the freight rate?",
+"page": [
+"rate-contract"
+],
+"say": "tolls",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "Which receipts were for DG 00 K 4062?",
+"page": [
+"lr-3092",
+"lr-3101",
+"freight-bill"
+],
+"say": "4062",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What was billed for LR 3087?",
+"page": [
+"freight-bill"
+],
+"say": "13,431.20",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What is the contract number with Chalantika Roadlines?",
+"page": [
+"rate-contract"
+],
+"say": "ZPW/TR/2026/07",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "On what date did receipt 3101 leave?",
+"page": [
+"lr-3101",
+"freight-bill"
+],
+"say": "12-12-26",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "hi",
+"q": "बेलखेड का भाड़ा दर क्या है?",
+"page": [
+"rate-contract",
+"freight-bill"
+],
+"say": "1,120.00",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "hi",
+"q": "रसीद 3092 पर वजन कितना है?",
+"page": [
+"lr-3092",
+"freight-bill"
+],
+"say": "15.350",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "hi",
+"q": "ट्रांसपोर्टर के बिल की कुल राशि कितनी है?",
+"page": [
+"freight-bill"
+],
+"say": "81,823.10",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "mr",
+"q": "पावती 3084 वर वजन किती आहे?",
+"page": [
+"lr-3084",
+"freight-bill"
+],
+"say": "12.600",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "mr",
+"q": "कमलपेठचा भाडे दर किती आहे?",
+"page": [
+"rate-contract",
+"freight-bill"
+],
+"say": "640.00",
+"none": false,
+"held": true
+},
+{
+"project": "freight",
+"lang": "mr",
+"q": "3096 पावतीची गाडी कोणती?",
+"page": [
+"lr-3096",
+"freight-bill"
+],
+"say": "1593",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "hi-latin",
+"q": "Sundarwadi ka bhada kitna hai?",
+"page": [
+"rate-contract",
+"freight-bill"
+],
+"say": "815.00",
+"none": false,
+"held": false
+},
+{
+"project": "freight",
+"lang": "hi-latin",
+"q": "3087 ki rasid ka vajan kitna hai?",
+"page": [
+"lr-3087",
+"freight-bill"
+],
+"say": "16.480",
+"none": false,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Which invoice has pipe 6999?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the insurance policy number?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the penalty for late completion?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Is there a quote for solar panels?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the slump of the concrete?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the rate for M30 concrete?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "When was the cube cast on 14-11-26 tested?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the mobile number of the engineer?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What was the total of RA Bill 5?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What is the rate for brick masonry?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "Who is the architect of the project?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What was bought on invoice HCD/2208?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "How much bitumen was used?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "en",
+"q": "What does the soil test report say?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "पाइप 7012 किस इनवॉइस में है?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "देरी का जुर्माना कितना है?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "ईंट का भाव क्या है?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "मिट्टी की जांच रिपोर्ट कहाँ है?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "बीमा कंपनी कौन सी है?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi",
+"q": "पेंट का रेट क्या है?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "विटांचा दर काय आहे?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "पाईप 7105 कुठे आहे?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "उशीर झाल्यास दंड किती?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "विमा कोणाचा आहे?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "रंगकामाचा दर काय?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "mr",
+"q": "आर्किटेक्ट कोण आहे?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "bima company kaunsi hai?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "late hone par penalty kitni hai?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "tiles ka rate kya hai?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "ward12",
+"lang": "hi-latin",
+"q": "invoice HCD/2310 me kya hai?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "Who insured the goods?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What was the weight on receipt 3099?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What is the rate to Pune?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "What was the diesel price?",
+"page": null,
+"say": null,
+"none": true,
+"held": true
+},
+{
+"project": "freight",
+"lang": "hi",
+"q": "रसीद 3110 पर वजन कितना है?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "freight",
+"lang": "mr",
+"q": "चालकाचे नाव काय आहे?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "freight",
+"lang": "hi-latin",
+"q": "driver ka phone number kya hai?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+},
+{
+"project": "freight",
+"lang": "en",
+"q": "How much GST is on the transporter's bill?",
+"page": null,
+"say": null,
+"none": true,
+"held": false
+}
+]
