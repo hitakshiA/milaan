@@ -1,0 +1,92 @@
+# Everything on one machine. Run in milaan/:
+#   export POSTGRES_PASSWORD=... APP_PASSWORD=... MILAAN_ENGINE=fake     (letters and digits only, they go into an address)
+#   docker compose -f deploy/compose.yaml up --build -d
+# With a GPU and the real engine: add  --profile gpu  and set  WEIGHTS=/folder  MILAAN_ENGINE=milaan.patram_engine:PatramEngine
+name: milaan
+x-milaan: &milaan
+  image: milaan-api
+  build: { context: .., dockerfile: deploy/Dockerfile, target: api }
+  environment: &env
+    MILAAN_DB_URL: postgresql://milaan_app:${APP_PASSWORD:?choose a password for the app}@postgres:5432/milaan
+    MILAAN_ENGINE: ${MILAAN_ENGINE:?fake, or package.module:Class}
+    MILAAN_AUTH: token
+    MILAAN_PUBLIC_URL: ${MILAAN_PUBLIC_URL:-http://localhost:8080}
+    MILAAN_REQUIRE_RELEASE: ${MILAAN_REQUIRE_RELEASE:-false}
+    MILAAN_MODEL_FLAGS: ${MILAAN_MODEL_FLAGS:-}
+    MILAAN_PATRAM: ${MILAAN_PATRAM:-http://patram:8000}
+    MILAAN_HELPERS: ${MILAAN_HELPERS:-http://helpers:8100}
+    MILAAN_WEIGHTS: ${MILAAN_WEIGHTS:-/weights/weights.json}
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  volumes: ["data:/data", "${WEIGHTS:-./releases}:/weights:ro"]      # pictures are shared by api and worker; of /weights they only read weights.json
+  networks: [inside]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 20s
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?choose a password for the database owner}", POSTGRES_DB: milaan }
+    command: [postgres, -c, max_connections=200]
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [inside]
+    healthcheck: { test: [CMD, pg_isready, -U, postgres, -d, milaan], interval: 3s, retries: 20 }
+    restart: unless-stopped
+
+  migrate:                        # makes roles and tables, then ends. The only part that knows the owner's password
+    <<: *milaan
+    command: [migrate]
+    environment: { MILAAN_ADMIN_URL: "postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/milaan", MILAAN_APP_PASSWORD: "${APP_PASSWORD}" }
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck: { disable: true }
+    restart: "no"
+
+  api:
+    <<: *milaan
+    environment: { <<: *env, MILAAN_ROLE: api, MILAAN_EXECUTOR_ID: api-1, MILAAN_SEAL_FILE: /data/seals-api.jsonl }
+    networks: [inside, models]    # searching the file uses the helpers
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  worker:                         # reads pages; on AWS this one lives on the GPU machine
+    <<: *milaan
+    environment: { <<: *env, MILAAN_ROLE: worker, MILAAN_SEAL_FILE: /data/seals-worker.jsonl, OPENBLAS_NUM_THREADS: 1, OMP_NUM_THREADS: 1 }
+    deploy: { replicas: "${WORKERS:-4}" }      # cutting the boxes out of a page is processor work: one process alone would leave the graphics card waiting
+    networks: [inside, models]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  web:
+    image: milaan-web
+    build: { context: .., dockerfile: deploy/Dockerfile, target: web }
+    environment: { MILAAN_SITE: ":8080", MILAAN_API: "api:8000" }
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    networks: [inside, door]
+    depends_on: { api: { condition: service_healthy } }
+    restart: unless-stopped
+
+  # The GPU part: --profile gpu. No port leaves the network "models", because the key of a vLLM server does not guard all of its addresses.
+  # WEIGHTS is a folder with: patram/ (the reader, tuned or plain, with BharatGen's vllm_patch), finder.pth, search/ (the two search models), weights.json (their names and hashes)
+  patram: &gpu
+    profiles: [gpu]
+    image: milaan-patram
+    build: { context: ., dockerfile: Dockerfile.patram, additional_contexts: { patram: "${WEIGHTS:-./releases}/patram" } }
+    volumes: ["${WEIGHTS:-./releases}/patram:/model:ro"]
+    networks: [models]
+    ipc: host
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }] } } }
+    healthcheck: { test: [CMD, curl, -sf, "http://127.0.0.1:8000/health"], interval: 10s, start_period: 300s, retries: 6 }
+    restart: unless-stopped
+  helpers:
+    <<: *gpu
+    image: milaan-helpers
+    build: { context: ../helpers }
+    volumes: ["${WEIGHTS:-./releases}:/weights:ro"]
+    healthcheck: { test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health', timeout=3)"], interval: 15s, start_period: 180s, retries: 6 }
+
+networks:
+  inside: { internal: true }      # no way out to the internet
+  models: { internal: true }
+  door: {}
+volumes: { db: {}, data: {} }

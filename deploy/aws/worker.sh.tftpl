@@ -1,0 +1,63 @@
+#!/bin/bash
+# GPU machine. Runs once at the first start; the service it installs runs at every start.
+set -euo pipefail
+install -d /opt/milaan /var/lib/milaan/data /var/lib/milaan/weights && chown 10001 /var/lib/milaan/data
+cat > /opt/milaan/start.sh <<'S'
+#!/bin/bash
+set -euo pipefail
+export AWS_DEFAULT_REGION=${region}
+aws ecr get-login-password | docker login -u AWS --password-stdin ${split("/", images.api)[0]}
+aws s3 sync --only-show-errors s3://${weights}/ /var/lib/milaan/weights/
+docker network inspect models >/dev/null 2>&1 || docker network create models
+docker rm -f model-tuned model-plain worker-{1..4} 2>/dev/null || true
+logs=(--log-driver awslogs --log-opt awslogs-region=${region} --log-opt awslogs-group=/${name}/worker)
+for m in tuned plain; do   # no -p: the model servers can only be reached from the network "models" on this machine
+  docker run -d --name model-$m --network models --gpus all --ipc host --restart on-failure -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 -v /var/lib/milaan/weights:/weights:ro "$${logs[@]}" --log-opt awslogs-stream=model-$m \
+    ${images.model} --model /weights/$m --served-model-name $m --gpu-memory-utilization 0.45 --scheduling-policy priority
+done
+PGPASSWORD=$(aws secretsmanager get-secret-value --secret-id ${secret} --query SecretString --output text); export PGPASSWORD   # only in memory
+for i in 1 2 3 4; do       # cutting the boxes out of a page is processor work: one process alone would leave the graphics card waiting
+  docker run -d --name worker-$i --network models --restart on-failure --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v /var/lib/milaan/data:/data "$${logs[@]}" --log-opt awslogs-stream=worker-$i \
+    -e PGPASSWORD -e AWS_DEFAULT_REGION -e MILAAN_ROLE=worker -e MILAAN_EXECUTOR_ID=gpu-$i -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 -e MILAAN_AUTH=token -e MILAAN_REQUIRE_RELEASE=true -e MILAAN_ENGINE='${engine}' \
+    -e MILAAN_DB_URL='postgresql://milaan_app@${db_host}:5432/milaan?sslmode=require' -e MILAAN_BLOBS=s3://${pages}/files -e MILAAN_KMS_KEY='${kms}' -e MILAAN_MODEL_URLS=http://model-tuned:8000,http://model-plain:8000 ${images.api}
+done
+S
+cat > /opt/milaan/tick.sh <<'S'
+#!/bin/bash
+# Every minute: send the newest seals out; switch the machine off after ${idle} quiet minutes in a row.
+export AWS_DEFAULT_REGION=${region}
+f=/var/lib/milaan/data/seals.jsonl; [ -s $f ] && [ $f -nt /run/milaan-sealed ] && touch /run/milaan-sealed && aws s3 cp --only-show-errors $f s3://${seals}/worker/seals.jsonl
+n=$(docker exec worker-1 python -m milaan.api queue 2>/dev/null || echo unknown)
+[ "$n" = 0 ] && echo x >> /run/milaan-quiet || rm -f /run/milaan-quiet      # "unknown" is not quiet: a broken worker should be seen, not hidden
+[ "$(wc -l < /run/milaan-quiet 2>/dev/null || echo 0)" -ge ${idle} ] && systemctl poweroff
+exit 0
+S
+chmod 755 /opt/milaan/*.sh
+cat > /etc/systemd/system/milaan.service <<'S'
+[Unit]
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/milaan/start.sh
+ExecStop=/usr/bin/docker stop -t 20 worker-1 worker-2 worker-3 worker-4
+Restart=on-failure
+RestartSec=20
+[Install]
+WantedBy=multi-user.target
+S
+cat > /etc/systemd/system/milaan-tick.service <<'S'
+[Service]
+Type=oneshot
+ExecStart=/opt/milaan/tick.sh
+S
+cat > /etc/systemd/system/milaan-tick.timer <<'S'
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1min
+[Install]
+WantedBy=timers.target
+S
+systemctl daemon-reload && systemctl enable --now docker milaan.service milaan-tick.timer
