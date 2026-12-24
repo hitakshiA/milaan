@@ -1,0 +1,87 @@
+# Questions whose answer has to be worked out, and questions that only sound like it. One per line: set | language | plan | question
+# plan: op what on items|- against|- limit|-     "none" = the answer stands on a page, or nowhere: this must go to the ordinary search
+# "practice" was used while the rules were written. "held" was written before the rules were first run and is only counted, never tuned on.
+practice | en | sum amount bill - - - | What is the total amount of all the items in the bill?
+practice | en | sum quantity book 26 - - | How much in all was measured for item 26?
+practice | en | compare quantity bill - measured - | Which items were billed more than the measured quantity?
+practice | en | compare rate bill - agreed - | Is any rate in the bill higher than the agreement?
+practice | en | count items bill - - - | How many items are in the bill?
+practice | en | highest amount bill - - - | Which item cost the most money?
+practice | en | lowest rate agreement - - - | What is the lowest rate in the agreement?
+practice | en | count open - - - - | How many figures are still open?
+practice | en | sum quantity bill - - - | What is the total quantity billed in cum?
+practice | en | count papers invoice - - - | How many invoices are there?
+practice | en | average strength test - - - | What is the average strength of the cubes?
+practice | en | list amount bill - - above 100000 | Which items are above 1,00,000 rupees?
+practice | en | sum amount bill 1,2,3,4,5 - - | What do items 1 to 5 come to in rupees altogether?
+practice | en | none | What is the rate of item 7?
+practice | en | none | Who is the contractor?
+practice | en | none | On which page is item 12 measured?
+practice | en | none | What is the date of the agreement?
+practice | en | none | Which invoice has pipe 4471?
+practice | en | none | How is the concrete to be cured?
+practice | hi | sum amount bill - - - | बिल की कुल राशि कितनी है?
+practice | hi | count items bill - - - | बिल में कितने मद हैं?
+practice | hi | compare quantity bill - measured - | कौन से मद माप से ज्यादा बिल किए गए हैं?
+practice | hi | highest amount bill - - - | सबसे ज्यादा राशि किस मद की है?
+practice | hi | none | मद 7 का भाव क्या है?
+practice | hi | none | ठेकेदार कौन है?
+practice | mr | sum quantity book 26 - - | बाब 26 चे एकूण परिमाण मोजमाप पुस्तकात किती आहे?
+practice | mr | compare rate bill - agreed - | बिलातील कोणता दर करारापेक्षा जास्त आहे?
+practice | mr | count papers invoice - - - | एकूण किती बीजके आहेत?
+practice | mr | none | बाब 3 चा दर किती आहे?
+practice | hing | sum amount bill - - - | bill ka kul amount kitna hai
+practice | hing | compare quantity bill - measured - | kaunse item measurement book se zyada bill hue hain
+practice | hing | none | item 5 ka rate kya hai
+held | en | sum quantity book 8 - - | Add up every quantity recorded in the book against item 8.
+held | en | sum amount bill 2,9 - - | How much money is claimed for items 2 and 9 together?
+held | en | compare quantity bill - agreed - | Which quantities in the bill exceed the tendered quantity?
+held | en | compare amount bill - agreed - | Where is the billed amount above the agreed amount?
+held | en | compare quantity bill - measured - | List all items where the bill and the measurement book do not match.
+held | en | highest rate agreement - - - | What is the most expensive rate we agreed to?
+held | en | lowest amount bill - - - | Which bill item has the smallest amount?
+held | en | highest length book - - - | What is the longest length written in the measurement book?
+held | en | count rows book 26 - - | How many rows were measured for item 26?
+held | en | count pages book - - - | How many pages does the measurement book have?
+held | en | count papers test - - - | How many test reports are in this file?
+held | en | average rate bill - - - | What is the average rate in the bill?
+held | en | list amount bill - - below 5000 | Show me the bill items below Rs 5,000.
+held | en | sum quantity bill - - - | How many square metres were billed in total?
+held | en | count open book - - - | How many rows of the measurement book are not proven yet?
+held | en | lowest strength test - - - | What was the lowest strength among the tests?
+held | en | count items agreement - - - | How many items does the agreement list?
+held | en | sum amount agreement - - - | What does the whole agreement add up to in rupees?
+held | en | compare quantity bill 26 measured - | Is item 26 billed for more than what was measured?
+held | en | highest depth book - - - | What is the maximum depth recorded in the book?
+held | en | none | What is the bill number?
+held | en | none | Which page shows the total of item 8?
+held | en | none | What does the agreement say about penalty?
+held | en | none | When was the last measurement taken?
+held | en | none | What is the unit of item 4?
+held | en | none | What grade of cement was used?
+held | en | none | Who signed the measurement book?
+held | en | none | Give me the description of item 14.
+held | en | none | What is the agreement number?
+held | en | none | How long is the defect liability period?
+held | hi | sum quantity book 8 - - | माप पुस्तिका में मद 8 की कुल मात्रा कितनी है?
+held | hi | count papers test - - - | कुल कितने परीक्षण रिपोर्ट हैं?
+held | hi | compare rate bill - agreed - | क्या बिल में कोई दर अनुबंध से अधिक है?
+held | hi | lowest rate agreement - - - | अनुबंध में सबसे कम दर कौन सी है?
+held | hi | average strength test - - - | क्यूब की औसत मजबूती कितनी है?
+held | hi | sum amount bill 1,2,3 - - | मद 1 से 3 की कुल राशि कितनी है?
+held | hi | none | बिल की तारीख क्या है?
+held | hi | none | मद 12 का विवरण क्या है?
+held | hi | none | सीमेंट किस कंपनी का है?
+held | mr | sum amount bill - - - | देयकाची एकूण रक्कम किती आहे?
+held | mr | highest rate agreement - - - | करारात सर्वात जास्त दर कोणता आहे?
+held | mr | compare quantity bill - measured - | मोजमापापेक्षा जास्त परिमाण कोणत्या बाबींचे बिल केले आहे?
+held | mr | count items bill - - - | बिलात किती बाबी आहेत?
+held | mr | count pages book - - - | मोजमाप पुस्तकात किती पाने आहेत?
+held | mr | none | बाब 9 चा दर किती आहे?
+held | mr | none | कंत्राटदाराचे नाव काय आहे?
+held | hing | sum quantity book 26 - - | item 26 ka kul matra measurement book mein kitna hai
+held | hing | highest amount bill - - - | sabse zyada paisa kis item ka hai
+held | hing | count items bill - - - | bill mein kitne item hain
+held | hing | compare rate bill - agreed - | kya koi rate agreement se zyada hai
+held | hing | none | agreement ki date kya hai
+held | hing | none | thekedar ka naam kya hai

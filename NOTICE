@@ -1,0 +1,27 @@
+Milaan
+Copyright 2026 the Milaan authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE). It contains or uses work of others:
+
+Models (downloaded by deploy/fetch.py, not part of this repository)
+- "Milaan reader r4" is fine-tuned from BharatGen Patram 1.5 7B (bharatgenai/Patram1.5-7B, Apache License 2.0). What was changed: LoRA
+  layers trained on made-up pages were added and merged into the weights. The made-up pages use pen strokes from NIST Special Database 19
+  (public domain), the UCI Pen-Based Recognition of Handwritten Digits data set (CC BY 4.0) and the UCI Devanagari Handwritten Character data
+  set (CC BY 4.0, S. Acharya and P. Gyawali), sentences from Mozilla Common Voice (CC0), and fonts under the SIL Open Font License.
+  BharatGen does not endorse this product.
+- "Milaan finder f1" is fine-tuned from RF-DETR Small by Roboflow (Apache License 2.0). What was changed: trained on made-up pages for
+  16 kinds of marks on a page.
+- Nemotron-3.5-Embed-1B and Nemotron-3.5-Rerank-1B by NVIDIA (OpenMDW License 1.1), unchanged.
+
+Sample papers
+- demo/papers is invented. Its pen strokes come from NIST Special Database 19 (public domain) and the UCI Pen-Based Recognition of
+  Handwritten Digits data set (CC BY 4.0, E. Alpaydin and F. Alimoglu).
+- The papers of the school in Koramangala belong to the Bruhat Bengaluru Mahanagara Palike. They are public on its server and are not part of this
+  repository; samples/fetch.py gets them from there. The readings in samples/readings hold no names of people.
+
+Measured on
+- CORD v2 (CC BY 4.0, Clova AI), OHR-Bench v2 (OpenDataLab), Sarvam Indic OCR Bench (Apache License 2.0) and the Hindi business papers of Hyperbots (CC BY 4.0).
+  None of their pictures is part of this repository.
+
+Interface parts
+- See web/src/kit/NOTICE.md. Two of the libraries there may be used in a product but not sold as components.
