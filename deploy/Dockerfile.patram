@@ -1,0 +1,10 @@
+# Patram 1.5 on vLLM, with BharatGen's own patch. The patch ships with the weights, so the weights folder is given as a second build folder:
+#   docker build -f deploy/Dockerfile.patram --build-context patram=/weights/patram -t milaan-patram deploy
+# No weights are inside the image; mount them at /model.
+FROM vllm/vllm-openai:v0.30.0
+COPY --from=patram vllm_patch /patram_patch
+RUN python3 /patram_patch/register_arch.py && cp /patram_patch/patram15_vllm0.30.0_patched.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/models/patram15.py
+ENV HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 HOME=/tmp HF_HOME=/tmp/hf
+EXPOSE 8000
+ENTRYPOINT ["vllm", "serve", "/model", "--served-model-name", "patram", "--port", "8000", "--dtype", "bfloat16", "--max-model-len", "16384", "--max-num-seqs", "96", "--limit-mm-per-prompt", "{\"image\": 5, \"video\": 0}", "--chat-template", "/patram_patch/chat_template_trained.jinja", "--trust-remote-code"]
+CMD ["--gpu-memory-utilization", "0.80"]

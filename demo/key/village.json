@@ -1,0 +1,4011 @@
+{
+ "project": {
+  "id": "village",
+  "name": "शाळा रस्ता, नवगाव",
+  "pack": "construction",
+  "papers": [
+   {
+    "id": "v-agreement",
+    "project_id": "village",
+    "kind": "agreement",
+    "title": "Agreement with rate list",
+    "number": "NGP/2026-27/09",
+    "date": "१५-१०-२०२६",
+    "party": "तेजोमय बांधकाम",
+    "page_ids": [
+     "v-agreement-1"
+    ],
+    "fields": {
+     "agreement_no": {
+      "id": "v-agreement.agreement_no",
+      "field": "agreement_no",
+      "text": "NGP/2026-27/09",
+      "value": null,
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "total": {
+      "id": "v-agreement.total",
+      "field": "total",
+      "text": "६,३३,६७५.००",
+      "value": "633675.00",
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     }
+    },
+    "rows": [
+     {
+      "id": "v-agreement.item-1",
+      "paper_id": "v-agreement",
+      "page_id": "v-agreement-1",
+      "order": 1,
+      "kind": "rate_line",
+      "item_no": "1",
+      "description": "गटारासाठी खोदकाम, १.० मी खोलीपर्यंत",
+      "figures": {
+       "quantity": {
+        "id": "v-agreement.item-1.quantity",
+        "field": "quantity",
+        "text": "९०.००",
+        "value": "90.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       },
+       "rate": {
+        "id": "v-agreement.item-1.rate",
+        "field": "rate",
+        "text": "२४०.००",
+        "value": "240.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-agreement.item-1.amount",
+        "field": "amount",
+        "text": "२१,६००.००",
+        "value": "21600.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-agreement.item-2",
+      "paper_id": "v-agreement",
+      "page_id": "v-agreement-1",
+      "order": 2,
+      "kind": "rate_line",
+      "item_no": "2",
+      "description": "मुरूम भराव टाकून दाबणे",
+      "figures": {
+       "quantity": {
+        "id": "v-agreement.item-2.quantity",
+        "field": "quantity",
+        "text": "९५.००",
+        "value": "95.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       },
+       "rate": {
+        "id": "v-agreement.item-2.rate",
+        "field": "rate",
+        "text": "४६५.००",
+        "value": "465.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-agreement.item-2.amount",
+        "field": "amount",
+        "text": "४४,१७५.००",
+        "value": "44175.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-agreement.item-3",
+      "paper_id": "v-agreement",
+      "page_id": "v-agreement-1",
+      "order": 3,
+      "kind": "rate_line",
+      "item_no": "3",
+      "description": "सिमेंट काँक्रीट M20, गटार तळ व भिंत",
+      "figures": {
+       "quantity": {
+        "id": "v-agreement.item-3.quantity",
+        "field": "quantity",
+        "text": "४६.००",
+        "value": "46.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       },
+       "rate": {
+        "id": "v-agreement.item-3.rate",
+        "field": "rate",
+        "text": "७,६५०.००",
+        "value": "7650.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-agreement.item-3.amount",
+        "field": "amount",
+        "text": "३,५१,९००.००",
+        "value": "351900.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-agreement.item-4",
+      "paper_id": "v-agreement",
+      "page_id": "v-agreement-1",
+      "order": 4,
+      "kind": "rate_line",
+      "item_no": "4",
+      "description": "शटरिंग बसविणे व काढणे",
+      "figures": {
+       "quantity": {
+        "id": "v-agreement.item-4.quantity",
+        "field": "quantity",
+        "text": "३२०.००",
+        "value": "320.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       },
+       "rate": {
+        "id": "v-agreement.item-4.rate",
+        "field": "rate",
+        "text": "३९५.००",
+        "value": "395.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-agreement.item-4.amount",
+        "field": "amount",
+        "text": "१,२६,४००.००",
+        "value": "126400.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-agreement.item-5",
+      "paper_id": "v-agreement",
+      "page_id": "v-agreement-1",
+      "order": 5,
+      "kind": "rate_line",
+      "item_no": "5",
+      "description": "आर.सी.सी. झाकण स्लॅब पुरविणे व बसविणे",
+      "figures": {
+       "quantity": {
+        "id": "v-agreement.item-5.quantity",
+        "field": "quantity",
+        "text": "८०.००",
+        "value": "80.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       },
+       "rate": {
+        "id": "v-agreement.item-5.rate",
+        "field": "rate",
+        "text": "१,१२०.००",
+        "value": "1120.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-agreement.item-5.amount",
+        "field": "amount",
+        "text": "८९,६००.००",
+        "value": "89600.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "v-mb",
+    "project_id": "village",
+    "kind": "measurement_book",
+    "title": "Measurement book 18, pages 7 to 9",
+    "number": "MB 18",
+    "date": null,
+    "party": "ग्रामपंचायत नवगाव",
+    "page_ids": [
+     "v-mb-7",
+     "v-mb-8",
+     "v-mb-9"
+    ],
+    "fields": {},
+    "rows": [
+     {
+      "id": "v-mb.p7-r01",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 1,
+      "kind": "note",
+      "item_no": "1",
+      "description": "बाब १ : गटारासाठी खोदकाम",
+      "figures": {
+       "date": {
+        "id": "v-mb.p7-r01.date",
+        "field": "date",
+        "text": "०५-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r02",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 2,
+      "kind": "measurement",
+      "item_no": "1",
+      "description": "शाळा रस्ता डावी बाजू ० ते ३०",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r02.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r02.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r02.breadth",
+        "field": "breadth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r02.depth",
+        "field": "depth",
+        "text": "०.८०",
+        "value": "0.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r02.quantity",
+        "field": "quantity",
+        "text": "१४.८०",
+        "value": "14.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r03",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 3,
+      "kind": "measurement",
+      "item_no": "1",
+      "description": "शाळा रस्ता डावी बाजू ३० ते ५५",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r03.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r03.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r03.breadth",
+        "field": "breadth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r03.depth",
+        "field": "depth",
+        "text": "०.८०",
+        "value": "0.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r03.quantity",
+        "field": "quantity",
+        "text": "१२.००",
+        "value": "12.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r04",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 4,
+      "kind": "measurement",
+      "item_no": "1",
+      "description": "शाळा रस्ता उजवी बाजू ० ते ३०",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r04.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r04.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r04.breadth",
+        "field": "breadth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r04.depth",
+        "field": "depth",
+        "text": "०.८५",
+        "value": "0.85",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r04.quantity",
+        "field": "quantity",
+        "text": "१५.३०",
+        "value": "15.30",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r05",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 5,
+      "kind": "measurement",
+      "item_no": "1",
+      "description": "शाळा रस्ता उजवी बाजू ३० ते ५५",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r05.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r05.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r05.breadth",
+        "field": "breadth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r05.depth",
+        "field": "depth",
+        "text": "०.८२",
+        "value": "0.82",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r05.quantity",
+        "field": "quantity",
+        "text": "१२.३०",
+        "value": "12.30",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r06",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 6,
+      "kind": "measurement",
+      "item_no": "1",
+      "description": "मंदिर चौक आडवी गटार",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r06.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r06.length",
+        "field": "length",
+        "text": "८.४०",
+        "value": "8.40",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r06.breadth",
+        "field": "breadth",
+        "text": "०.७०",
+        "value": "0.70",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r06.depth",
+        "field": "depth",
+        "text": "०.९०",
+        "value": "0.90",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r06.quantity",
+        "field": "quantity",
+        "text": "५.२९",
+        "value": "5.29",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r07",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 7,
+      "kind": "measurement",
+      "item_no": "1",
+      "description": "चेंबर खड्डे",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r07.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r07.length",
+        "field": "length",
+        "text": "१.२०",
+        "value": "1.20",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r07.breadth",
+        "field": "breadth",
+        "text": "१.१०",
+        "value": "1.10",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r07.depth",
+        "field": "depth",
+        "text": "१.००",
+        "value": "1.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r07.quantity",
+        "field": "quantity",
+        "text": "५.२८",
+        "value": "5.28",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r08",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 8,
+      "kind": "total",
+      "item_no": "1",
+      "description": "एकूण",
+      "figures": {
+       "total": {
+        "id": "v-mb.p7-r08.total",
+        "field": "total",
+        "text": "६४.९७",
+        "value": "64.97",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r09",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 9,
+      "kind": "note",
+      "item_no": "2",
+      "description": "बाब २ : मुरूम भराव",
+      "figures": {
+       "date": {
+        "id": "v-mb.p7-r09.date",
+        "field": "date",
+        "text": "०७-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r10",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 10,
+      "kind": "measurement",
+      "item_no": "2",
+      "description": "शाळा रस्ता ० ते ३०",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r10.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r10.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r10.breadth",
+        "field": "breadth",
+        "text": "३.००",
+        "value": "3.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r10.depth",
+        "field": "depth",
+        "text": "०.३५",
+        "value": "0.35",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r10.quantity",
+        "field": "quantity",
+        "text": "३१.५०",
+        "value": "31.50",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r11",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 11,
+      "kind": "measurement",
+      "item_no": "2",
+      "description": "शाळा रस्ता ३० ते ५५",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r11.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r11.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r11.breadth",
+        "field": "breadth",
+        "text": "३.००",
+        "value": "3.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r11.depth",
+        "field": "depth",
+        "text": "०.३५",
+        "value": "0.35",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r11.quantity",
+        "field": "quantity",
+        "text": "२६.२५",
+        "value": "26.25",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r12",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 12,
+      "kind": "measurement",
+      "item_no": "2",
+      "description": "मंदिर चौक",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r12.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r12.length",
+        "field": "length",
+        "text": "९.००",
+        "value": "9.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r12.breadth",
+        "field": "breadth",
+        "text": "४.२०",
+        "value": "4.20",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r12.depth",
+        "field": "depth",
+        "text": "०.३०",
+        "value": "0.30",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r12.quantity",
+        "field": "quantity",
+        "text": "११.३४",
+        "value": "11.34",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r13",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 13,
+      "kind": "measurement",
+      "item_no": "2",
+      "description": "चेंबर बाजू",
+      "figures": {
+       "number": {
+        "id": "v-mb.p7-r13.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p7-r13.length",
+        "field": "length",
+        "text": "१.२०",
+        "value": "1.20",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p7-r13.breadth",
+        "field": "breadth",
+        "text": "०.५०",
+        "value": "0.50",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p7-r13.depth",
+        "field": "depth",
+        "text": "०.८५",
+        "value": "0.85",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p7-r13.quantity",
+        "field": "quantity",
+        "text": "२.०४",
+        "value": "2.04",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p7-r14",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-7",
+      "order": 14,
+      "kind": "total",
+      "item_no": "2",
+      "description": "एकूण",
+      "figures": {
+       "total": {
+        "id": "v-mb.p7-r14.total",
+        "field": "total",
+        "text": "७१.१३",
+        "value": "71.13",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r01",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 1,
+      "kind": "note",
+      "item_no": "3",
+      "description": "बाब ३ : सिमेंट काँक्रीट एम २०",
+      "figures": {}
+     },
+     {
+      "id": "v-mb.p8-r02",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 2,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "तळ डावी बाजू ० ते ३०",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r02.date",
+        "field": "date",
+        "text": "१२-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r02.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r02.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r02.breadth",
+        "field": "breadth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r02.depth",
+        "field": "depth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r02.quantity",
+        "field": "quantity",
+        "text": "१.९८",
+        "value": "1.98",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r03",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 3,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "तळ डावी बाजू ३० ते ५५",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r03.date",
+        "field": "date",
+        "text": "१२-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r03.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r03.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r03.breadth",
+        "field": "breadth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r03.depth",
+        "field": "depth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r03.quantity",
+        "field": "quantity",
+        "text": "१.६५",
+        "value": "1.65",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r04",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 4,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "तळ उजवी बाजू ० ते ३०",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r04.date",
+        "field": "date",
+        "text": "१२-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r04.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r04.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r04.breadth",
+        "field": "breadth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r04.depth",
+        "field": "depth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r04.quantity",
+        "field": "quantity",
+        "text": "१.९८",
+        "value": "1.98",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r05",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 5,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "तळ उजवी बाजू ३० ते ५५",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r05.date",
+        "field": "date",
+        "text": "१२-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r05.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r05.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r05.breadth",
+        "field": "breadth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r05.depth",
+        "field": "depth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r05.quantity",
+        "field": "quantity",
+        "text": "१.६५",
+        "value": "1.65",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r06",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 6,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "तळ आडवी गटार",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r06.date",
+        "field": "date",
+        "text": "१२-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r06.number",
+        "field": "number",
+        "text": "१",
+        "value": "1",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r06.length",
+        "field": "length",
+        "text": "८.४०",
+        "value": "8.40",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r06.breadth",
+        "field": "breadth",
+        "text": "०.६५",
+        "value": "0.65",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r06.depth",
+        "field": "depth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r06.quantity",
+        "field": "quantity",
+        "text": "०.६६",
+        "value": "0.66",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r07",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 7,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "तळ चेंबर",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r07.date",
+        "field": "date",
+        "text": "१२-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r07.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r07.length",
+        "field": "length",
+        "text": "१.००",
+        "value": "1.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r07.breadth",
+        "field": "breadth",
+        "text": "०.९०",
+        "value": "0.90",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r07.depth",
+        "field": "depth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r07.quantity",
+        "field": "quantity",
+        "text": "०.४३",
+        "value": "0.43",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r08",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 8,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "भिंत डावी बाजू ० ते ३०",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r08.date",
+        "field": "date",
+        "text": "१९-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r08.number",
+        "field": "number",
+        "text": "२",
+        "value": "2",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r08.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r08.breadth",
+        "field": "breadth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r08.depth",
+        "field": "depth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r08.quantity",
+        "field": "quantity",
+        "text": "३.९६",
+        "value": "3.96",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r09",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 9,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "भिंत डावी बाजू ३० ते ५५",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r09.date",
+        "field": "date",
+        "text": "१९-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r09.number",
+        "field": "number",
+        "text": "२",
+        "value": "2",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r09.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r09.breadth",
+        "field": "breadth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r09.depth",
+        "field": "depth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r09.quantity",
+        "field": "quantity",
+        "text": "३.३०",
+        "value": "3.30",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r10",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 10,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "भिंत उजवी बाजू ० ते ३०",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r10.date",
+        "field": "date",
+        "text": "१९-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r10.number",
+        "field": "number",
+        "text": "२",
+        "value": "2",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r10.length",
+        "field": "length",
+        "text": "३०.००",
+        "value": "30.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r10.breadth",
+        "field": "breadth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r10.depth",
+        "field": "depth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r10.quantity",
+        "field": "quantity",
+        "text": "३.९६",
+        "value": "3.96",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r11",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 11,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "भिंत उजवी बाजू ३० ते ५५",
+      "figures": {
+       "date": {
+        "id": "v-mb.p8-r11.date",
+        "field": "date",
+        "text": "१९-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p8-r11.number",
+        "field": "number",
+        "text": "२",
+        "value": "2",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p8-r11.length",
+        "field": "length",
+        "text": "२५.००",
+        "value": "25.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p8-r11.breadth",
+        "field": "breadth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p8-r11.depth",
+        "field": "depth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p8-r11.quantity",
+        "field": "quantity",
+        "text": "३.३०",
+        "value": "3.30",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p8-r12",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-8",
+      "order": 12,
+      "kind": "carried_forward",
+      "item_no": "3",
+      "description": "पुढील पानावर",
+      "figures": {
+       "carried_forward": {
+        "id": "v-mb.p8-r12.carried_forward",
+        "field": "carried_forward",
+        "text": "२२.८७",
+        "value": "22.87",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r01",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 1,
+      "kind": "brought_forward",
+      "item_no": "3",
+      "description": "मागील पानावरून",
+      "figures": {
+       "brought_forward": {
+        "id": "v-mb.p9-r01.brought_forward",
+        "field": "brought_forward",
+        "text": "२२.८७",
+        "value": "22.87",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r02",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 2,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "भिंत आडवी गटार",
+      "figures": {
+       "date": {
+        "id": "v-mb.p9-r02.date",
+        "field": "date",
+        "text": "१९-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p9-r02.number",
+        "field": "number",
+        "text": "२",
+        "value": "2",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r02.length",
+        "field": "length",
+        "text": "८.४०",
+        "value": "8.40",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p9-r02.breadth",
+        "field": "breadth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r02.depth",
+        "field": "depth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r02.quantity",
+        "field": "quantity",
+        "text": "१.२१",
+        "value": "1.21",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r03",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 3,
+      "kind": "measurement",
+      "item_no": "3",
+      "description": "भिंत चेंबर",
+      "figures": {
+       "date": {
+        "id": "v-mb.p9-r03.date",
+        "field": "date",
+        "text": "१९-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "number": {
+        "id": "v-mb.p9-r03.number",
+        "field": "number",
+        "text": "८",
+        "value": "8",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r03.length",
+        "field": "length",
+        "text": "१.००",
+        "value": "1.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p9-r03.breadth",
+        "field": "breadth",
+        "text": "०.१२",
+        "value": "0.12",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r03.depth",
+        "field": "depth",
+        "text": "०.८०",
+        "value": "0.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r03.quantity",
+        "field": "quantity",
+        "text": "०.७७",
+        "value": "0.77",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r04",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 4,
+      "kind": "total",
+      "item_no": "3",
+      "description": "एकूण",
+      "figures": {
+       "total": {
+        "id": "v-mb.p9-r04.total",
+        "field": "total",
+        "text": "२४.८५",
+        "value": "24.85",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r05",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 5,
+      "kind": "note",
+      "item_no": "4",
+      "description": "बाब ४ : शटरिंग",
+      "figures": {
+       "date": {
+        "id": "v-mb.p9-r05.date",
+        "field": "date",
+        "text": "१८-११-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r06",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 6,
+      "kind": "measurement",
+      "item_no": "4",
+      "description": "भिंतीच्या बाजू डावी बाजू",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r06.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r06.length",
+        "field": "length",
+        "text": "५५.००",
+        "value": "55.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r06.depth",
+        "field": "depth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r06.quantity",
+        "field": "quantity",
+        "text": "१२१.००",
+        "value": "121.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r07",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 7,
+      "kind": "measurement",
+      "item_no": "4",
+      "description": "भिंतीच्या बाजू उजवी बाजू",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r07.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r07.length",
+        "field": "length",
+        "text": "५५.००",
+        "value": "55.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r07.depth",
+        "field": "depth",
+        "text": "०.५५",
+        "value": "0.55",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r07.quantity",
+        "field": "quantity",
+        "text": "१२१.००",
+        "value": "121.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r08",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 8,
+      "kind": "measurement",
+      "item_no": "4",
+      "description": "आडवी गटार",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r08.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r08.length",
+        "field": "length",
+        "text": "८.४०",
+        "value": "8.40",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r08.depth",
+        "field": "depth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r08.quantity",
+        "field": "quantity",
+        "text": "२०.१६",
+        "value": "20.16",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r09",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 9,
+      "kind": "note",
+      "item_no": "4",
+      "description": "Struck out: चेंबर भिंत",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r09.number",
+        "field": "number",
+        "text": "८",
+        "value": "8",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r09.length",
+        "field": "length",
+        "text": "१.००",
+        "value": "1.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r09.depth",
+        "field": "depth",
+        "text": "०.९०",
+        "value": "0.90",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r09.quantity",
+        "field": "quantity",
+        "text": "७.२०",
+        "value": "7.20",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r10",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 10,
+      "kind": "measurement",
+      "item_no": "4",
+      "description": "चेंबर भिंत",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r10.number",
+        "field": "number",
+        "text": "८",
+        "value": "8",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r10.length",
+        "field": "length",
+        "text": "१.००",
+        "value": "1.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "depth": {
+        "id": "v-mb.p9-r10.depth",
+        "field": "depth",
+        "text": "०.८०",
+        "value": "0.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r10.quantity",
+        "field": "quantity",
+        "text": "६.४०",
+        "value": "6.40",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r11",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 11,
+      "kind": "total",
+      "item_no": "4",
+      "description": "एकूण",
+      "figures": {
+       "total": {
+        "id": "v-mb.p9-r11.total",
+        "field": "total",
+        "text": "२६८.५६",
+        "value": "268.56",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r12",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 12,
+      "kind": "note",
+      "item_no": "5",
+      "description": "बाब ५ : झाकण स्लॅब",
+      "figures": {
+       "date": {
+        "id": "v-mb.p9-r12.date",
+        "field": "date",
+        "text": "०२-१२-२६",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r13",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 13,
+      "kind": "measurement",
+      "item_no": "5",
+      "description": "डावी बाजू",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r13.number",
+        "field": "number",
+        "text": "११०",
+        "value": "110",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r13.length",
+        "field": "length",
+        "text": "०.५०",
+        "value": "0.50",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p9-r13.breadth",
+        "field": "breadth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r13.quantity",
+        "field": "quantity",
+        "text": "३३.००",
+        "value": "33.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r14",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 14,
+      "kind": "measurement",
+      "item_no": "5",
+      "description": "उजवी बाजू",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r14.number",
+        "field": "number",
+        "text": "१०४",
+        "value": "104",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r14.length",
+        "field": "length",
+        "text": "०.५०",
+        "value": "0.50",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p9-r14.breadth",
+        "field": "breadth",
+        "text": "०.६०",
+        "value": "0.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r14.quantity",
+        "field": "quantity",
+        "text": "३१.२०",
+        "value": "31.20",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r15",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 15,
+      "kind": "measurement",
+      "item_no": "5",
+      "description": "चेंबर झाकण",
+      "figures": {
+       "number": {
+        "id": "v-mb.p9-r15.number",
+        "field": "number",
+        "text": "४",
+        "value": "4",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "length": {
+        "id": "v-mb.p9-r15.length",
+        "field": "length",
+        "text": "०.९०",
+        "value": "0.90",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "breadth": {
+        "id": "v-mb.p9-r15.breadth",
+        "field": "breadth",
+        "text": "०.९०",
+        "value": "0.90",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "quantity": {
+        "id": "v-mb.p9-r15.quantity",
+        "field": "quantity",
+        "text": "३.२४",
+        "value": "3.24",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     },
+     {
+      "id": "v-mb.p9-r16",
+      "paper_id": "v-mb",
+      "page_id": "v-mb-9",
+      "order": 16,
+      "kind": "total",
+      "item_no": "5",
+      "description": "एकूण",
+      "figures": {
+       "total": {
+        "id": "v-mb.p9-r16.total",
+        "field": "total",
+        "text": "६७.४४",
+        "value": "67.44",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "v-cube",
+    "project_id": "village",
+    "kind": "test_report",
+    "title": "Cube test report",
+    "number": "PTH/C/0958",
+    "date": "12-12-2026",
+    "party": "Parikshan Demo Test House",
+    "page_ids": [
+     "v-cube-1"
+    ],
+    "fields": {
+     "report_no": {
+      "id": "v-cube.report_no",
+      "field": "report_no",
+      "text": "PTH/C/0958",
+      "value": null,
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     }
+    },
+    "rows": [
+     {
+      "id": "v-cube.cube-1",
+      "paper_id": "v-cube",
+      "page_id": "v-cube-1",
+      "order": 1,
+      "kind": "test_line",
+      "item_no": "3",
+      "description": "Drain bed, School Road",
+      "figures": {
+       "load": {
+        "id": "v-cube.cube-1.load",
+        "field": "load",
+        "text": "540",
+        "value": "540",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "strength": {
+        "id": "v-cube.cube-1.strength",
+        "field": "strength",
+        "text": "24.00",
+        "value": "24.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "date": {
+        "id": "v-cube.cube-1.date",
+        "field": "date",
+        "text": "12-11-2026",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "test_date": {
+        "id": "v-cube.cube-1.test_date",
+        "field": "test_date",
+        "text": "10-12-2026",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-cube.cube-2",
+      "paper_id": "v-cube",
+      "page_id": "v-cube-1",
+      "order": 2,
+      "kind": "test_line",
+      "item_no": "3",
+      "description": "Drain bed, School Road",
+      "figures": {
+       "load": {
+        "id": "v-cube.cube-2.load",
+        "field": "load",
+        "text": "558",
+        "value": "558",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "strength": {
+        "id": "v-cube.cube-2.strength",
+        "field": "strength",
+        "text": "24.80",
+        "value": "24.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "date": {
+        "id": "v-cube.cube-2.date",
+        "field": "date",
+        "text": "12-11-2026",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "test_date": {
+        "id": "v-cube.cube-2.test_date",
+        "field": "test_date",
+        "text": "10-12-2026",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-cube.cube-3",
+      "paper_id": "v-cube",
+      "page_id": "v-cube-1",
+      "order": 3,
+      "kind": "test_line",
+      "item_no": "3",
+      "description": "Drain bed, School Road",
+      "figures": {
+       "load": {
+        "id": "v-cube.cube-3.load",
+        "field": "load",
+        "text": "522",
+        "value": "522",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "strength": {
+        "id": "v-cube.cube-3.strength",
+        "field": "strength",
+        "text": "23.20",
+        "value": "23.20",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "date": {
+        "id": "v-cube.cube-3.date",
+        "field": "date",
+        "text": "12-11-2026",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "test_date": {
+        "id": "v-cube.cube-3.test_date",
+        "field": "test_date",
+        "text": "10-12-2026",
+        "value": null,
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "v-bill",
+    "project_id": "village",
+    "kind": "running_bill",
+    "title": "RA Bill 1",
+    "number": "RA Bill 1",
+    "date": "१५-१२-२०२६",
+    "party": "तेजोमय बांधकाम",
+    "page_ids": [
+     "v-bill-1"
+    ],
+    "fields": {
+     "bill_no": {
+      "id": "v-bill.bill_no",
+      "field": "bill_no",
+      "text": "१",
+      "value": null,
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "agreement_no": {
+      "id": "v-bill.agreement_no",
+      "field": "agreement_no",
+      "text": "NGP/2026-27/09",
+      "value": null,
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "date": {
+      "id": "v-bill.date",
+      "field": "date",
+      "text": "१५-१२-२०२६",
+      "value": null,
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "total": {
+      "id": "v-bill.total",
+      "field": "total",
+      "text": "४,३३,९१७.१५",
+      "value": "433917.15",
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "security_deposit": {
+      "id": "v-bill.security_deposit",
+      "field": "security_deposit",
+      "text": "२१,६९५.८६",
+      "value": "21695.86",
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "income_tax": {
+      "id": "v-bill.income_tax",
+      "field": "income_tax",
+      "text": "८,६७८.३४",
+      "value": "8678.34",
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "labour_cess": {
+      "id": "v-bill.labour_cess",
+      "field": "labour_cess",
+      "text": "४,३३९.१७",
+      "value": "4339.17",
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     },
+     "net_payable": {
+      "id": "v-bill.net_payable",
+      "field": "net_payable",
+      "text": "३,९९,२०३.७८",
+      "value": "399203.78",
+      "state": "accept",
+      "read_by": "person",
+      "proofs": [
+       {
+        "kind": "person",
+        "text": "Typed exactly as it stands on the paper",
+        "figures": []
+       }
+      ]
+     }
+    },
+    "rows": [
+     {
+      "id": "v-bill.item-1",
+      "paper_id": "v-bill",
+      "page_id": "v-bill-1",
+      "order": 1,
+      "kind": "bill_line",
+      "item_no": "1",
+      "description": "गटारासाठी खोदकाम, १.० मी खोलीपर्यंत",
+      "figures": {
+       "qty_this_bill": {
+        "id": "v-bill.item-1.qty_this_bill",
+        "field": "qty_this_bill",
+        "text": "६४.९७",
+        "value": "64.97",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       },
+       "rate": {
+        "id": "v-bill.item-1.rate",
+        "field": "rate",
+        "text": "२४०.००",
+        "value": "240.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-bill.item-1.amount",
+        "field": "amount",
+        "text": "१५,५९२.८०",
+        "value": "15592.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-bill.item-2",
+      "paper_id": "v-bill",
+      "page_id": "v-bill-1",
+      "order": 2,
+      "kind": "bill_line",
+      "item_no": "2",
+      "description": "मुरूम भराव टाकून दाबणे",
+      "figures": {
+       "qty_this_bill": {
+        "id": "v-bill.item-2.qty_this_bill",
+        "field": "qty_this_bill",
+        "text": "७७.१३",
+        "value": "77.13",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       },
+       "rate": {
+        "id": "v-bill.item-2.rate",
+        "field": "rate",
+        "text": "४६५.००",
+        "value": "465.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-bill.item-2.amount",
+        "field": "amount",
+        "text": "३५,८६५.४५",
+        "value": "35865.45",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-bill.item-3",
+      "paper_id": "v-bill",
+      "page_id": "v-bill-1",
+      "order": 3,
+      "kind": "bill_line",
+      "item_no": "3",
+      "description": "सिमेंट काँक्रीट M20, गटार तळ व भिंत",
+      "figures": {
+       "qty_this_bill": {
+        "id": "v-bill.item-3.qty_this_bill",
+        "field": "qty_this_bill",
+        "text": "२४.८५",
+        "value": "24.85",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "घ.मी."
+       },
+       "rate": {
+        "id": "v-bill.item-3.rate",
+        "field": "rate",
+        "text": "७,६५०.००",
+        "value": "7650.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-bill.item-3.amount",
+        "field": "amount",
+        "text": "१,९०,१०२.५०",
+        "value": "190102.50",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-bill.item-4",
+      "paper_id": "v-bill",
+      "page_id": "v-bill-1",
+      "order": 4,
+      "kind": "bill_line",
+      "item_no": "4",
+      "description": "शटरिंग बसविणे व काढणे",
+      "figures": {
+       "qty_this_bill": {
+        "id": "v-bill.item-4.qty_this_bill",
+        "field": "qty_this_bill",
+        "text": "२६८.५६",
+        "value": "268.56",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       },
+       "rate": {
+        "id": "v-bill.item-4.rate",
+        "field": "rate",
+        "text": "४३५.००",
+        "value": "435.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-bill.item-4.amount",
+        "field": "amount",
+        "text": "१,१६,८२३.६०",
+        "value": "116823.60",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "v-bill.item-5",
+      "paper_id": "v-bill",
+      "page_id": "v-bill-1",
+      "order": 5,
+      "kind": "bill_line",
+      "item_no": "5",
+      "description": "आर.सी.सी. झाकण स्लॅब पुरविणे व बसविणे",
+      "figures": {
+       "qty_this_bill": {
+        "id": "v-bill.item-5.qty_this_bill",
+        "field": "qty_this_bill",
+        "text": "६७.४४",
+        "value": "67.44",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ],
+        "unit": "चौ.मी."
+       },
+       "rate": {
+        "id": "v-bill.item-5.rate",
+        "field": "rate",
+        "text": "१,१२०.००",
+        "value": "1120.00",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       },
+       "amount": {
+        "id": "v-bill.item-5.amount",
+        "field": "amount",
+        "text": "७५,५३२.८०",
+        "value": "75532.80",
+        "state": "accept",
+        "read_by": "person",
+        "proofs": [
+         {
+          "kind": "person",
+          "text": "Typed exactly as it stands on the paper",
+          "figures": []
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "money": {
+  "claimed": "433917.15",
+  "held": {
+   "1": "96.00",
+   "2": "2790.00",
+   "4": "10742.40"
+  },
+  "waiting": "126225.00",
+  "payable": "294063.75",
+  "planted": [
+   "G1",
+   "G2",
+   "G3",
+   "G4"
+  ]
+ }
+}
