@@ -1,0 +1,49 @@
+ok   clean project: every row, sum, carry, amount, rate, invoice, test and receipt agrees 1544 figures and rows
+ok   two builds give the same file 
+ok   M01 changes only what it should 10 entries
+ok   M01 shows up as exactly ['row_product'] 
+ok   M02 changes only what it should 9 entries
+ok   M02 shows up as exactly ['row_product'] 
+ok   M03 changes only what it should 10 entries
+ok   M03 shows up as exactly ['carry'] 
+ok   M04 changes only what it should 2 entries
+ok   M04 shows up as exactly ['pipe_twice'] 
+ok   M05 changes only what it should 9 entries
+ok   M05 shows up as exactly ['page_sum'] 
+ok   M06 changes only what it should 7 entries
+ok   M06 shows up as exactly ['rate'] 
+ok   M07 changes only what it should 8 entries
+ok   M07 shows up as exactly ['book_vs_bill', 'last_bill'] 
+ok   M08 changes only what it should 13 entries
+ok   M08 shows up as exactly ['invoice_short', 'pipe_not_on_invoice', 'statement'] 
+ok   M09 changes only what it should 3 entries
+ok   M09 shows up as exactly ['invoice_twice'] 
+ok   M10 changes only what it should 15 entries
+ok   M10 shows up as exactly ['cube_missing'] 
+ok   M11 changes only what it should 3 entries
+ok   M11 shows up as exactly ['over_limit'] 
+ok   M12 changes only what it should 6 entries
+ok   M12 shows up as exactly ['amount'] 
+ok   M13a changes only what it should 3 entries
+ok   M13a shows up as exactly ['weight'] 
+ok   M13b changes only what it should 9 entries
+ok   M13b shows up as exactly ['receipt_twice'] 
+ok   M13c changes only what it should 3 entries
+ok   M13c shows up as exactly ['freight_rate'] 
+ok   T1 changes only what it should 11 entries
+ok   T1 shows up as exactly ['page_sum'] 
+ok   all together: the same kinds of difference and no others 27 differences
+ok   M01 raises the clean bill by its rupee effect 570.00
+ok   M03 raises the clean bill by its rupee effect 10260.00
+ok   M05 raises the clean bill by its rupee effect 22625.20
+ok   M06 raises the clean bill by its rupee effect 6633.00
+ok   M07 raises the clean bill by its rupee effect 11520.00
+ok   M13a raises the clean bill by its rupee effect 1280.00
+ok   M13b raises the clean bill by its rupee effect 13350.40
+ok   M13c raises the clean bill by its rupee effect 5603.20
+ok   ward12: claimed = payable + held + waiting = bill total {'claimed': '1852886.61', 'payable': '1411170.98', 'held': '379385.83', 'waiting': '62329.80'}
+ok   freight: claimed = payable + held + waiting = bill total {'claimed': '81823.10', 'payable': '61589.50', 'held': '20233.60', 'waiting': '0.00'}
+ok   sum of rupee effects = held + waiting 
+ok   freight payable = clean bill 
+ok   items where the payable equals the clean bill ['1', '5', '6', '9']; 2, 4, 7, 8, 10 are lower because a paper no longer supports the quantity; 3 carries the 0.01 trap (78.60)
+ok   every paper fits milaan/types.py 19 papers

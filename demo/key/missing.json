@@ -1,0 +1,157 @@
+[
+ {
+  "name": "no-agreement",
+  "remove_papers": [
+   "agreement"
+  ],
+  "must_change": {
+   "ra-3.item-1": "rate and quantity limit cannot be checked",
+   "ra-3.item-2": "rate and quantity limit cannot be checked",
+   "ra-3.item-3": "rate and quantity limit cannot be checked",
+   "ra-3.item-4": "rate and quantity limit cannot be checked",
+   "ra-3.item-5": "rate and quantity limit cannot be checked",
+   "ra-3.item-6": "rate and quantity limit cannot be checked",
+   "ra-3.item-7": "rate and quantity limit cannot be checked",
+   "ra-3.item-8": "rate and quantity limit cannot be checked",
+   "ra-3.item-9": "rate and quantity limit cannot be checked",
+   "ra-3.item-10": "rate and quantity limit cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-last-bill",
+  "remove_papers": [
+   "ra-2"
+  ],
+  "must_change": {
+   "ra-3.item-1": "\"up to last bill\" cannot be checked",
+   "ra-3.item-2": "\"up to last bill\" cannot be checked",
+   "ra-3.item-3": "\"up to last bill\" cannot be checked",
+   "ra-3.item-4": "also: reuse of invoice LST/1186 (M09) can no longer be seen",
+   "ra-3.item-5": "\"up to last bill\" cannot be checked",
+   "ra-3.item-6": "\"up to last bill\" cannot be checked",
+   "ra-3.item-7": "\"up to last bill\" cannot be checked",
+   "ra-3.item-8": "\"up to last bill\" cannot be checked",
+   "ra-3.item-9": "\"up to last bill\" cannot be checked",
+   "ra-3.item-10": "\"up to last bill\" cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-book",
+  "remove_papers": [
+   "mb"
+  ],
+  "must_change": {
+   "ra-3.item-1": "measured quantity cannot be checked",
+   "ra-3.item-2": "measured quantity cannot be checked",
+   "ra-3.item-3": "measured quantity cannot be checked",
+   "ra-3.item-4": "measured quantity cannot be checked",
+   "ra-3.item-5": "measured quantity cannot be checked",
+   "ra-3.item-6": "measured quantity cannot be checked",
+   "ra-3.item-7": "measured quantity cannot be checked",
+   "ra-3.item-8": "measured quantity cannot be checked",
+   "ra-3.item-9": "measured quantity cannot be checked",
+   "ra-3.item-10": "measured quantity cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-pipe-invoice-1",
+  "remove_papers": [
+   "inv-pipe-1"
+  ],
+  "must_change": {
+   "ra-3.item-7": "43 pipes of Station Road have no invoice to compare with: cannot check, instead of 3 short"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-pipe-invoice-2",
+  "remove_papers": [
+   "inv-pipe-2"
+  ],
+  "must_change": {
+   "ra-3.item-7": "24 pipes of Market Lane cannot be checked",
+   "ra-3.item-9": "valves cannot be checked against an invoice: no longer a full pass"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-steel-invoice",
+  "remove_papers": [
+   "inv-steel"
+  ],
+  "must_change": {
+   "ra-3.item-4": "quantity against invoice cannot be checked; the reuse of LST/1186 still shows from the two bill statements"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-cement-invoice",
+  "remove_papers": [
+   "inv-cement"
+  ],
+  "must_change": {
+   "ra-3.item-2": "cement cannot be checked",
+   "ra-3.item-3": "cement cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-cube-report",
+  "remove_papers": [
+   "test-cube"
+  ],
+  "must_change": {
+   "ra-3.item-3": "all four days of concreting wait, not only 14-11-2026"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-pipe-certificate",
+  "remove_papers": [
+   "test-pipe"
+  ],
+  "must_change": {
+   "ra-3.item-7": "works test cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-steel-report",
+  "remove_papers": [
+   "test-steel"
+  ],
+  "must_change": {
+   "ra-3.item-4": "steel test cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-rate-contract",
+  "remove_papers": [
+   "rate-contract"
+  ],
+  "must_change": {
+   "freight-bill.line-1": "rate cannot be checked",
+   "freight-bill.line-2": "rate cannot be checked",
+   "freight-bill.line-3": "rate cannot be checked",
+   "freight-bill.line-4": "rate cannot be checked",
+   "freight-bill.line-5": "rate cannot be checked",
+   "freight-bill.line-6": "rate cannot be checked",
+   "freight-bill.line-7": "rate cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ },
+ {
+  "name": "no-receipt-3101",
+  "remove_papers": [
+   "lr-3101"
+  ],
+  "must_change": {
+   "freight-bill.line-6": "weight and route cannot be checked"
+  },
+  "rule": "each named check becomes cannot_check. No other line may change to hold or pass because of the missing paper"
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "name": "no-agreement",
+  "remove_papers": [
+   "agreement"
+  ],
+  "touches": "every construction line"
+ },
+ {
+  "name": "no-last-bill",
+  "remove_papers": [
+   "ra-2"
+  ],
+  "touches": "every line with work in earlier bills"
+ },
+ {
+  "name": "no-book",
+  "remove_papers": [
+   "mb"
+  ],
+  "touches": "every construction line"
+ },
+ {
+  "name": "no-pipe-invoice-1",
+  "remove_papers": [
+   "inv-pipe-1"
+  ],
+  "touches": "pipe supply"
+ },
+ {
+  "name": "no-pipe-invoice-2",
+  "remove_papers": [
+   "inv-pipe-2"
+  ],
+  "touches": "pipe supply and valves"
+ },
+ {
+  "name": "no-steel-invoice",
+  "remove_papers": [
+   "inv-steel"
+  ],
+  "touches": "steel"
+ },
+ {
+  "name": "no-cement-invoice",
+  "remove_papers": [
+   "inv-cement"
+  ],
+  "touches": "concrete"
+ },
+ {
+  "name": "no-cube-report",
+  "remove_papers": [
+   "test-cube"
+  ],
+  "touches": "reinforced concrete"
+ },
+ {
+  "name": "no-pipe-certificate",
+  "remove_papers": [
+   "test-pipe"
+  ],
+  "touches": "pipe supply"
+ },
+ {
+  "name": "no-steel-report",
+  "remove_papers": [
+   "test-steel"
+  ],
+  "touches": "steel"
+ },
+ {
+  "name": "no-rate-contract",
+  "remove_papers": [
+   "rate-contract"
+  ],
+  "touches": "every freight line"
+ },
+ {
+  "name": "no-receipt-3101",
+  "remove_papers": [
+   "lr-3101"
+  ],
+  "touches": "one freight line"
+ }
+]
