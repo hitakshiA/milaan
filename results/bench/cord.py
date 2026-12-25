@@ -4,17 +4,20 @@ Question: which figures may be used without a person? Compares three rules on th
   agree   three looks at the picture (different size and contrast) give the same figure
   proof   the product's own solver, unchanged: the receipt's sums prove the figure
 A model that reads a whole receipt into a form can work a figure out instead of reading it, and then its sums agree by themselves. So "proof" also asks that the figure stands in a plain reading of the picture (no form asked).
-usage: cord.py read out.jsonl port [n] [threads]      cord.py plain out.jsonl port [threads]      cord.py score out.jsonl [-v] [part]      part: a split of the set, dev = train, held = test and validation"""
+Every value the set's own key gives is counted, also when no reading has it. What is accepted and the key is silent about is counted beside it.
+usage: cord.py read out.jsonl port|host:port|http://... [n] [threads] [part]      cord.py plain out.jsonl port [threads] [part]      part: a split of the set, dev = train, held = test and validation
+       cord.py score out.jsonl part [to=folder] [-v]                  writes figures.<part>.json and score.<part>.json into the folder (default: beside the readings)
+       cord.py tier folder [alpha]                                    the second tier, from the two files figures.dev.json and figures.held.json"""
 import sys, io, json, re, os, math, time, base64, collections, difflib, gzip
 from decimal import Decimal
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+from address import chat as url
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 H = Path(os.environ.get('MILAAN_BENCH') or Path.home() / '.cache/milaan-bench') / 'cord'; KEY = Path(__file__).resolve().parents[1] / 'raw/cord/key.json.gz'; MONEY = ['subtotal', 'discount', 'service', 'tax', 'rounding', 'total', 'cash', 'card', 'change']
 ASK = ('Read this till receipt. Answer only with JSON of this form: {"items": [{"name": "", "count": "", "unit_price": "", "price": ""}], ' + ', '.join(f'"{k}": ""' for k in MONEY) + '}. '
        'Copy every number exactly as it is printed, with its dots and commas. Use "" for what is not printed on the receipt.')
 
-url = lambda port: f"http://{port if ':' in str(port) else '127.0.0.1:' + str(port)}/v1/chat/completions"
 
 def load():
     import pyarrow.parquet as pq
@@ -49,28 +52,31 @@ def ask(im, port):
 
 def read(out, port, n, threads, part=""):
     done = {json.loads(l)['id'] for l in open(out)} if os.path.exists(out) else set(); t0 = time.time(); f = open(out, 'a'); W = [x for x in load() if x[0] not in done and (not part or (x[0][:5] == "train") == (part == "dev"))][:n or None]; print(len(W), 'receipts to read', flush=True)
+    bad = 0
     def one(x):
         try: return dict(id=x[0], looks=[ask(im, port) for im in looks(x[1])])
         except Exception as e: return dict(id=x[0], error=repr(e)[:200])
     with ThreadPoolExecutor(threads) as ex:
         for i, r in enumerate(ex.map(one, W)):
-            if 'error' in r: print(r, flush=True); continue
+            if 'error' in r: bad += 1; print(r, flush=True); continue
             f.write(json.dumps(r, ensure_ascii=False) + '\n'); f.flush()
             if i % 200 == 199: print(i + 1, round(time.time() - t0), 's', flush=True)
     print('read', round(time.time() - t0), 's')
+    if bad: raise SystemExit(f'{bad} receipts could not be read. Start it again: what is done is kept.')
 
 def plain(out, port, threads, part=''):      # the same picture, "extract all text", nothing said about items or totals
     import cv2, httpx
-    out = out.replace('.jsonl', '.plain.jsonl'); done = {json.loads(l)['id'] for l in open(out)} if os.path.exists(out) else set(); f = open(out, 'a'); t0 = time.time()
+    out = out.replace('.jsonl', '.plain.jsonl'); done = {json.loads(l)['id'] for l in open(out)} if os.path.exists(out) else set(); f = open(out, 'a'); t0 = time.time(); bad = 0
     def one(x):
         try:
             b = base64.b64encode(cv2.imencode('.jpg', looks(x[1])[0], [1, 94])[1].tobytes()).decode(); d = httpx.post(url(port), json={"model": "patram", "temperature": 0, "max_tokens": 1800, "messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b}}, {"type": "text", "text": "Extract all text from this page."}]}]}, timeout=600).json(); return dict(id=x[0], text=d['choices'][0]['message']['content'])
         except Exception as e: return dict(id=x[0], error=repr(e)[:200])
     with ThreadPoolExecutor(threads) as ex:
         for r in ex.map(one, [x for x in load() if x[0] not in done and (not part or (x[0][:5] == 'train') == (part == 'dev'))]):
-            if 'error' in r: print(r, flush=True)
+            if 'error' in r: bad += 1; print(r, flush=True)
             else: f.write(json.dumps(r, ensure_ascii=False) + '\n'); f.flush()
     print('plain', round(time.time() - t0), 's')
+    if bad: raise SystemExit(f'{bad} receipts could not be read. Start it again: what is done is kept.')
 
 # ---- scoring
 
@@ -130,10 +136,10 @@ def solve(rows, F):
 def seen(text):      # every figure of a plain reading, also when its thousands are set apart by a blank
     t = re.sub(r'<[^>]*>', ' ', text); return {num(w) for w in re.findall(r'[\d.,]*\d', t)} | {num(re.sub(r'\s', '', w)) for w in re.findall(r'\d{1,3}(?:[.,]? \d{3})+', t)}
 
-def score(path, v, part=''):
+def score(path, v, part='', to=None):
     import numpy as np
     pl = path.replace('.jsonl', '.plain.jsonl'); PL = {(r := json.loads(l))['id']: seen(r['text']) for l in lines(pl)} if os.path.exists(pl) or os.path.exists(pl + '.gz') else None; want = {'dev': ('train',), 'held': ('test', 'valid')}.get(part, (part,))
-    G = {i: truth(g) for i, g in key().items()}; X = []; bad = []; n = 0; miss = collections.Counter()
+    G = {i: truth(g) for i, g in key().items()}; X = []; bad = []; n = 0; silent = collections.Counter(); to = Path(to or Path(path).parent); to.mkdir(parents=True, exist_ok=True)
     for l in lines(path):
         r = json.loads(l)
         if not r['id'].startswith(want) or PL is not None and r['id'] not in PL: continue
@@ -141,14 +147,18 @@ def score(path, v, part=''):
         for i, row in enumerate(rows):      # our item -> the item of the key
             nm = row['name'][0]['t'].lower() if row.get('name') else ''; like = lambda j: difflib.SequenceMatcher(None, nm, items[j]['name'].lower()).ratio() + .5 * (bool(row.get('price')) and num(row['price'][0]['t']) == num(items[j]['price'])) - .05 * abs(i - j); c = max(free, key=like, default=None)
             if c is not None and like(c) > .5: pair[i] = c; free.discard(c)
+        want_ = {('row', j, m) for j, it in enumerate(items) for m in ('count', 'unit_price', 'price') if num(it[m])} | {('money', 0, m) for m, t in tot.items() if m != 'rounding' and num(t)}
         for k, f in fig.items():
             kind, i, name = k; t = tot.get(name) if kind == 'money' else items[pair[i]].get(name) if i in pair else None
             if kind == 'money' and name == 'rounding': continue
             V = (F[name] if kind == 'money' else rows[i][name]); T = num(t) if t is not None else ''; mine = num(f.text)
-            if not T: miss['key says nothing about ' + name] += 1; continue
-            X.append(dict(id=r['id'], kind=kind, row=i, name=name, mine=mine, ok=mine == T, look=num(V[0]['t']) == T, p=V[0]['p'], agree=len(V) == 3 and len({num(x['t']) for x in V}) == 1, proof=f.state == 'accept' and (PL is None or mine in PL[r['id']]), sums=f.state == 'accept', there=mine in words))
+            took = f.state == 'accept' and (PL is None or mine in PL[r['id']])
+            if not T: silent['read'] += 1; silent['proof'] += took; silent['proof, and it stands on the receipt'] += took and mine in words; continue
+            want_.discard((kind, pair[i] if kind == 'row' else 0, name))
+            X.append(dict(id=r['id'], kind=kind, row=i, name=name, mine=mine, ok=mine == T, look=num(V[0]['t']) == T, p=V[0]['p'], agree=len(V) == 3 and len({num(x['t']) for x in V}) == 1, proof=took, sums=f.state == 'accept', there=mine in words))
             if X[-1]['proof'] and mine != T: bad.append((r['id'], name, 'stands on the receipt under another name' if mine in words else 'MISREAD', 'ours', mine, 'key', T, [x['t'] for x in V], [p.text for p in f.proofs][:2]))
-    A = lambda k: np.array([x[k] for x in X]); ok, look, p, ag, pr, there = A('ok'), A('look'), A('p').astype(float), A('agree'), A('proof'), A('there'); N = len(X); print(n, 'receipts', N, 'figures the key knows; read right by one look', f'{look.mean():.1%}', '; key silent on', dict(miss)); out = {}
+        X += [dict(id=r['id'], kind=kind, row=j, name=name, mine='', ok=False, look=False, p=-1., agree=False, proof=False, sums=False, there=False, missed=True) for kind, j, name in sorted(want_)]
+    A = lambda k: np.array([x[k] for x in X]); ok, look, p, ag, pr, there = A('ok'), A('look'), A('p').astype(float), A('agree'), A('proof'), A('there'); N = len(X); print(n, 'receipts', N, 'figures in the key,', sum(x.get('missed', False) for x in X), 'of them in no reading; read right by one look', f'{look.mean():.1%}', '; beside the key:', dict(silent)); out = {}
     def line(name, m, right): w = int((m & ~right).sum()); out[name] = dict(accepted=int(m.sum()), wrong=w, share=float(m.mean()), error=float(w / max(1, m.sum()))); print(f"{name:46s} accepted {m.mean():6.1%} ({m.sum()})  wrong among them {w} = {w / max(1, m.sum()):.2%}")
     if PL is not None: line('the sums say so', A('sums'), ok); line('... counting only figures not on the receipt', A('sums'), ok | there); print('    and the figure stands in a plain reading:')
     line('proof', pr, ok); line('... of proof, counting only figures not on the receipt', pr, ok | there); line('three looks agree', ag, look); line('proof, or nothing', pr & ag, ok); o = np.argsort(-p); cut = p[o][int(pr.sum()) - 1]; line(f'sure: as many as proof accepts (p >= {cut:.4f})', p >= cut, look)
@@ -157,8 +167,8 @@ def score(path, v, part=''):
         m = A('name') == name
         if m.any(): print(f"  {name:11s} {m.sum():5d} figures, right {ok[m].mean():.1%}, proved {pr[m].mean():.1%}, wrong among proved {int((pr & m & ~ok).sum())}")
     R = collections.defaultdict(list); [R[x['id']].append(x) for x in X]; full = [i for i, L in R.items() if all(x['proof'] for x in L)]; print('receipts where every figure is proved', len(full), 'of', len(R), '; with a wrong one', sum(any(not x['ok'] for x in R[i]) for i in full))
-    json.dump([dict(x, p=float(x['p']), ok=bool(x['ok']), look=bool(x['look'])) for x in X], open(path.replace('.jsonl', f'.figures{part and "." + part}.json'), 'w'))
-    curve = [(float(c), float((p >= c).mean()), float((~look[p >= c]).mean())) for c in np.unique(np.quantile(p, np.linspace(0, .98, 60)))]; json.dump(dict(table=out, curve=curve, n=n, figures=N, bad=bad), open(path.replace('.jsonl', f'.score{part and "." + part}.json'), 'w'), ensure_ascii=False)
+    json.dump([dict(x, p=float(x['p']), ok=bool(x['ok']), look=bool(x['look'])) for x in X], open(to / f'figures.{part or "all"}.json', 'w'))
+    curve = [(float(c), float((p >= c).mean()), float((~look[p >= c]).mean())) for c in np.unique(np.quantile(p[p >= 0], np.linspace(0, .98, 60)))]; json.dump(dict(table=out, curve=curve, n=n, figures=N, missed=sum(x.get('missed', False) for x in X), beside_the_key=dict(silent), bad=bad), open(to / f'score.{part or "all"}.json', 'w'), ensure_ascii=False)
     if v: print(len(bad), 'accepted and different from the key:'); [print('  ', b) for b in bad[:60]]
 
 def bound(D, alpha):
@@ -171,10 +181,10 @@ def bound(D, alpha):
     z = w - alpha * a; se = z.std(ddof=1) / len(z) ** .5
     return max(float(stats.binom.cdf(k, n, alpha)), float(stats.t.cdf(z.mean() / se, len(z) - 1)) if se else 1.0)
 
-def tier(path, alpha=.01, delta=.05):
+def tier(folder, alpha=.01, delta=.05):
     """Second tier beside proof: figures no sum proves, taken on the reader's own certainty. The bar is chosen on receipts of the train part only (Learn then Test,
     fixed sequence from strict to loose: go on while the test still says the error is under alpha at 1 - delta), then counted once on the held part."""
-    out = {}; X = {q: json.load(open(path[q].replace('.jsonl', f'.figures.{q}.json'))) for q in ('dev', 'held')}; grid = [1 - 10 ** -e for e in (5, 4.5, 4, 3.5, 3, 2.75, 2.5, 2.25, 2, 1.75, 1.5, 1.25, 1, .75, .5)] + [0]
+    out = {}; X = {q: json.load(open(Path(folder) / f'figures.{q}.json')) for q in ('dev', 'held')}; grid = [1 - 10 ** -e for e in (5, 4.5, 4, 3.5, 3, 2.75, 2.5, 2.25, 2, 1.75, 1.5, 1.25, 1, .75, .5)] + [0]
     rules = {'one look': lambda x, c: x['p'] >= c, 'looks agree': lambda x, c: x['agree'] and x['p'] >= c, 'looks agree, or proof': lambda x, c: x['proof'] or x['agree'] and x['p'] >= c, 'looks agree, and no sum speaks against it': lambda x, c: x['proof'] or x['agree'] and x['p'] >= c and not (x['sums'] and not x['proof'])}
     def take(q, f, c):
         D = {}
@@ -190,14 +200,14 @@ def tier(path, alpha=.01, delta=.05):
         row = dict(bar=best)
         for q in ('dev', 'held'):
             D = take(q, f, best if best is not None else 2); a, w = (sum(v[i] for v in D.values()) for i in (0, 1)); row[q] = dict(accepted=a, share=a / len(X[q]), wrong=w, error=w / max(1, a))
-        N = len(X['held']); cuts = sorted({x['p'] for x in X['held']}, reverse=True); cuts = [2, *cuts[::max(1, len(cuts) // 90)], 0]; C = []      # the whole trade-off on the held part, from strict to loose
+        N = len(X['held']); cuts = sorted({x['p'] for x in X['held'] if x['p'] >= 0}, reverse=True); cuts = [2, *cuts[::max(1, len(cuts) // 90)], 0]; C = []      # the whole trade-off on the held part, from strict to loose
         for c in cuts:
             a, w = (sum(v[i] for v in take('held', f, c).values()) for i in (0, 1))
             if a and (not C or a / N - C[-1][0] > .004): C.append([round(a / N, 4), round(w / a, 5)])
         row['curve'] = C; out[name] = row; print(f"{name:44s} bar {best if best is None else round(best, 6)}  " + '  '.join(f"{q}: {row[q]['share']:.1%} accepted, {row[q]['wrong']} wrong = {row[q]['error']:.2%}" for q in ('dev', 'held')))
-    json.dump(dict(alpha=alpha, delta=delta, receipts=dict(dev=len({x['id'] for x in X['dev']}), held=len({x['id'] for x in X['held']})), figures=dict(dev=len(X['dev']), held=len(X['held'])), rules=out), open(os.path.join(os.path.dirname(path['held']), f'tier.{alpha}.json'), 'w'))
+    json.dump(dict(alpha=alpha, delta=delta, receipts=dict(dev=len({x['id'] for x in X['dev']}), held=len({x['id'] for x in X['held']})), figures=dict(dev=len(X['dev']), held=len(X['held'])), rules=out), open(Path(folder) / f'tier.{alpha}.json', 'w'))
 
 if __name__ == '__main__':
     a = sys.argv
-    if a[1] == 'tier': tier(dict(dev=a[2], held=a[3]), *(float(x) for x in a[4:])); raise SystemExit
-    read(a[2], a[3], int(a[4]) if len(a) > 4 else 0, int(a[5]) if len(a) > 5 else 24, a[6] if len(a) > 6 else '') if a[1] == 'read' else plain(a[2], a[3], int(a[4]) if len(a) > 4 else 24, a[5] if len(a) > 5 else '') if a[1] == 'plain' else score(a[2], '-v' in a, next((x for x in a[3:] if x != '-v'), ''))
+    if a[1] == 'tier': tier(a[2], *(float(x) for x in a[3:])); raise SystemExit
+    read(a[2], a[3], int(a[4]) if len(a) > 4 else 0, int(a[5]) if len(a) > 5 else 24, a[6] if len(a) > 6 else '') if a[1] == 'read' else plain(a[2], a[3], int(a[4]) if len(a) > 4 else 24, a[5] if len(a) > 5 else '') if a[1] == 'plain' else score(a[2], '-v' in a, next((x for x in a[3:] if x != '-v' and not x.startswith('to=')), ''), next((x[3:] for x in a if x.startswith('to=')), None))

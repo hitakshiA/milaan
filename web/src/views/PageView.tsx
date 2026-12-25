@@ -9,7 +9,7 @@ import { go, href } from "../lib/router";
 import { refresh, useLoad, usePicture } from "../lib/store";
 import { fieldName, SLIP } from "../lib/words";
 import { Button, Empty, Failed, IconButton, Loading, say, useKeys } from "../ui/bits";
-import { pageTitle, paperOf, reading, rowBox } from "../ui/file";
+import { itemWord, pageTitle, paperOf, reading, rowBox } from "../ui/file";
 import { ArrowLeft, CaretDown, CaretUp } from "../ui/icons";
 import { Notes } from "../ui/Notes";
 import { PageMenu } from "../ui/PageMenu";
@@ -27,25 +27,49 @@ export function PageView({ project, pageId, how: told_ = false }: { project: Pro
   if (load.error && !load.data) return <Failed load={load} what="This page" />;
   if (!load.data) return <Loading what="page" />;
   const state = live.data?.find((g) => g.id === pageId) ?? { id: pageId, state: "read" as const, said_kind: null };
-  const { page } = load.data, top = (r: Row) => rowBox(r)?.y0 ?? 1, rows = [...load.data.rows].sort((a, b) => Math.abs(top(a) - top(b)) > 0.008 ? top(a) - top(b) : a.order - b.order), seen = new Set<string>();
-  const figures = [...Object.values(paper?.fields ?? {}), ...rows.flatMap((r) => Object.values(r.figures))].filter((f) => f.box?.page_id === pageId && !seen.has(f.id) && !!seen.add(f.id)), aside = page.quality === "private", how = look === "how" && !aside, told = how ? story.data : undefined, picked = figures.find((f) => f.id === on);
-  const details = figures.filter((f) => Object.values(paper?.fields ?? {}).includes(f)).concat(Object.values(paper?.fields ?? {}).filter((f) => !f.box && f.id.startsWith(`${pageId}.d.`)));
+  const { page } = load.data, top = (r: Row) => rowBox(r)?.y0 ?? 1, rows = [...load.data.rows].sort((a, b) => beside(a, b) || (Math.abs(top(a) - top(b)) > 0.008 ? top(a) - top(b) : a.order - b.order)), seen = new Set<string>();
+  const figures = [...Object.values(paper?.fields ?? {}), ...rows.flatMap((r) => Object.values(r.figures))].filter((f) => f.box?.page_id === pageId && !seen.has(f.id) && !!seen.add(f.id)), aside = page.quality === "private", how = look === "how" && !aside, told = how ? story.data : undefined, picked = figures.find((f) => f.id === on), its = !how && on ? rows.find((r) => Object.values(r.figures).some((f) => f.id === on)) : undefined, band = its ? rowBox(its) : null;
+  const details = figures.filter((f) => Object.values(paper?.fields ?? {}).includes(f)).sort((a, b) => a.box!.y0 - b.box!.y0).concat(Object.values(paper?.fields ?? {}).filter((f) => !f.box && f.id.startsWith(`${pageId}.d.`)));
   const marks: Mark[] = how && !["boxes", "strips", "closer", "details", "proof"].includes(step) ? [] : figures.map((f) => ({ id: f.id, box: f.box!, tone: f.state !== "accept" ? "open" : how && step === "proof" ? "good" : "plain", label: `${fieldName(f.field)}: ${reading(f) ?? "not clear yet"}` }));
   return (
     <div className="proof absolute inset-0 border-t border-line"><ResizablePanelGroup className="h-full">
-      <ResizablePanel defaultSize={66} minSize={30}><div className="h-full" data-tour="page">{how && step === "picture" ? <Scan before={page.original_url} after={page.image_url} ratio={page.width / page.height} /> : <Viewer page={page} title={pageTitle(project, page)} marks={marks} active={on} onPick={setOn} start="page" over={told && step !== "proof" ? <Traces story={told} step={step} /> : undefined} />}</div></ResizablePanel>
+      <ResizablePanel defaultSize={66} minSize={30}><div className="h-full" data-tour="page">{how && step === "picture" ? <Scan before={page.original_url} after={page.image_url} ratio={page.width / page.height} /> : <Viewer page={page} title={pageTitle(project, page)} marks={marks} rows={band ? [band] : []} active={on} onPick={setOn} start="page" over={told && step !== "proof" ? <Traces story={told} step={step} /> : undefined} />}</div></ResizablePanel>
       <ResizableHandle aria-label="Width of the figures" />
       <ResizablePanel defaultSize={34} minSize={27}><div className="h-full overflow-auto" data-tour="steps">
         <div className="flex h-11 items-center justify-between pr-2 pl-3"><a href={href("p", project.id, "file")} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink"><ArrowLeft size={16} />Papers</a>
           {paper && paper.page_ids.length > 1 && <span className="flex items-center text-[13.5px] text-ink-3"><span className="num mr-1">{i + 1} of {paper.page_ids.length}</span><IconButton label="Page before" shortcut="[" disabled={i <= 0} onClick={() => turn(-1)}><CaretUp size={16} /></IconButton><IconButton label="Next page" shortcut="]" disabled={i === paper.page_ids.length - 1} onClick={() => turn(1)}><CaretDown size={16} /></IconButton></span>}{!REPLAY && <PageMenu project={project.id} pack={project.pack} page={state} kind={paper?.kind} pages={paper?.page_ids.length} className={cn(!(paper && paper.page_ids.length > 1) && "ml-auto")} />}</div>
         <div className="px-5 pb-4"><h1 className="text-[18px]/[25px] font-semibold tracking-[-0.016em]">{pageTitle(project, page)}</h1>{!aside && <p className="mt-1 text-[14px]/[20px] text-ink-2">{look === "how" ? "Every step from the photo to a proved number. Click one to see it on the page." : "Click a line to see where it stands on the page. Amber is not clear yet."}</p>}{!aside && <SegmentedControl className="mt-4" aria-label="What to look at" value={look} onChange={(v: typeof kept) => { kept = v; setLook(v); }} options={[{ value: "what", label: "What it read" }, { value: "how", label: "How it read it" }]} />}</div>
         {aside ? <Aside project={project} pageId={pageId} /> : how ? story.error && !told ? <Failed load={story} what="How this page was read" /> : !told ? <Loading what="steps" rows={6} /> : <>{picked && <Looks page={page} figure={picked} story={told} onClose={() => setOn(null)} />}<div className={picked ? "pt-4" : undefined}><Steps story={told} step={step} onStep={(s) => { setStep(s); setOn(null); }} /></div></>
-          : rows.length || details.length ? <>{!!details.length && <Details figures={details} on={on} onPick={setOn} />}{!!rows.length && <table className="w-full border-separate border-spacing-0 text-[14px]"><caption className="sr-only">What was read, as written</caption><tbody>{rows.map((r) => { const f = Object.values(r.figures); return (
-          <tr key={r.id} className={cn("relative", f.some((x) => x.id === on) ? "bg-hover" : "hover:bg-hover")}><th scope="row" className="border-t border-line py-2.5 pl-5 text-left align-top font-normal"><button type="button" className="cover text-left" onClick={() => setOn(f.at(-1)?.id ?? null)}>{r.description || r.kind.replace(/_/g, " ")}</button>{r.slip !== "none" && <small className="mt-0.5 block text-[13px] text-hold">{SLIP[r.slip]}. {r.slip_text}</small>}</th><td className="num border-t border-line py-2.5 pr-5 pl-4 text-right align-top">{f.map((x) => <span key={x.id} className={cn("ml-3", x.state !== "accept" && "text-wait")}>{reading(x) ?? "unclear"}</span>)}</td></tr>); })}</tbody></table>}</> : <Empty title="Nothing with a label or a figure was read on this page" />}
+          : rows.length || details.length ? <>{!!details.length && <Details figures={details} on={on} onPick={setOn} />}{!!rows.length && <Rows project={project} rows={rows} above={new Set(details.map((f) => f.id))} on={on} onPick={setOn} />}</> : <Empty title="Nothing with a label or a figure was read on this page" />}
         {!REPLAY && !aside && look !== "how" && rows.length > 0 && <Short project={project.id} page={pageId} missing={!!(state as { rows_missing?: boolean | null }).rows_missing} />}
         {!REPLAY && !aside && <Notes project={project.id} page={pageId} title="Notes on this page" className="border-t border-line px-5 pt-5 pb-8" />}
       </div></ResizablePanel>
     </ResizablePanelGroup></div>
+  );
+}
+
+/** A rate and its amount stand on one line of the book, the rate first, however crooked the page is. */
+const beside = (a: Row, b: Row) => { const p = rowBox(a), q = rowBox(b); return p && q && !LIST.test(a.kind) && !LIST.test(b.kind) && Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0) > 0.5 * Math.min(p.y1 - p.y0, q.y1 - q.y0) ? p.x0 - q.x0 : 0; };
+/** Rows of a table. Any other row is one figure with its own name, such as a total. */
+const LIST = /^measurement$|_line$/;
+
+/** The rows under the names of their columns, in the order in which the columns stand on the paper: where most of their figures are says so. The words run over the whole width, so that a long text and five figures both fit. */
+function Rows({ project, rows, above, on, onPick }: { project: Project; rows: Row[]; above: Set<string>; on: string | null; onPick: (id: string | null) => void }) {
+  // What stands among the details already is not said again. Rows with one figure each make a table only when the figures are of one kind. A note was in no table that Milaan knows, so its figures get no column names.
+  const keys = (r: Row) => Object.keys(r.figures).filter((k) => k !== "item_no" && !above.has(r.figures[k]!.id)), some = rows.filter((r) => r.kind !== "note" && keys(r).length && (LIST.test(r.kind) || keys(r).length > 1)), list = some.some((r) => keys(r).length > 1) || new Set(some.flatMap(keys)).size < some.length ? some : [], inList = (r: Row) => list.includes(r);
+  const at = (k: string) => { const c = list.flatMap((r) => { const b = r.figures[k]?.box; return b ? [b.x0 + b.x1] : []; }).sort((a, b) => a - b); return c[c.length >> 1] ?? 2; };
+  const cols = [...new Set(list.flatMap(keys))].sort((a, b) => at(a) - at(b)), wide = cols.length > 2, n = wide ? cols.length : Math.max(2, cols.length + 1);
+  const cell = "num py-2.5 pl-2 text-right align-top last:pr-5 @max-[370px]:pl-1 @max-[370px]:first:pl-2 @max-[370px]:last:pr-2", value = (f?: Figure) => f && <span className={f.state !== "accept" ? "text-wait" : undefined}>{reading(f) ?? "unclear"}</span>;
+  return (
+    <div className="@container"><table className="w-full border-separate border-spacing-0 text-[14px] @max-[370px]:text-[12.5px]"><caption className="sr-only">What was read, as written</caption>
+      {!!cols.length && <thead className="sticky top-0 z-10 bg-panel text-[13px]/[17px] text-ink-3 @max-[370px]:text-[12px]/[15px]"><tr>{!wide && <td className="border-t border-line" />}{cols.map((k) => <th key={k} scope="col" className="border-t border-line py-2 pl-2 text-right align-bottom font-medium first:pl-5 last:pr-5 @max-[370px]:pl-1 @max-[370px]:first:pl-2 @max-[370px]:last:pr-2">{fieldName(k)}</th>)}</tr></thead>}
+      {rows.map((r) => { const f = Object.values(r.figures), table = inList(r), item = table ? (/^(bill|rate)_line$/.test(r.kind) ? r.item_no : null) : r.figures.item_no && reading(r.figures.item_no), own = table ? [] : keys(r).map((k) => r.figures[k]!), last = (table ? cols.map((k) => r.figures[k]) : f).findLast((x) => x?.box), picked = f.some((x) => x.id === on);
+        const words = <>{item ? <b className="num mr-1.5 font-semibold">{itemWord(project)} {item}</b> : !table && r.figures.item_no && <span className="mr-1.5 text-wait">{itemWord(project)} number unclear</span>}{r.description || (r.kind === "note" ? "No words beside it" : fieldName(r.kind))}{/^book_/.test(r.kind) && ", Rs"}</>;
+        const head = <th id={r.id} scope={table && wide ? "rowgroup" : "row"} colSpan={table ? (wide ? n : 1) : own.length ? n - 1 : n} className={cn("border-t border-line pt-2.5 pl-5 text-left align-top text-[14px] font-normal [overflow-wrap:anywhere] @max-[370px]:pl-3", table && wide ? "pr-5 pb-0" : "pb-2.5", !table && !own.length && "pr-5")}>
+          {last ? <button type="button" className="cover w-full text-left" onClick={() => onPick(last.id)}><span className={cn(!picked && "line-clamp-3")}>{words}</span></button> : words}{r.slip !== "none" && f.every((x) => x.state === "accept") && <small className="mt-0.5 block text-[13px] text-hold">{SLIP[r.slip]}. {r.slip_text}</small>}</th>;
+        const cells = cols.map((k) => <td key={k} className={cn(cell, wide ? "pt-1 first:pl-5 @max-[370px]:first:pl-2" : "border-t border-line")}>{value(r.figures[k])}</td>);
+        return <tbody key={r.id} className={cn("relative", picked ? "bg-hover" : last && "hover:bg-hover")}>{table && wide ? <><tr>{head}</tr><tr>{cells}</tr></> : <tr>{head}{table ? cells : !!own.length && <td headers={r.id} className={cn(cell, "border-t border-line whitespace-normal!")}>{own.map((f, i) => <span key={f.id} className={cn(i > 0 && "ml-3")}>{i > 0 && " "}{value(f)}</span>)}</td>}</tr>}</tbody>; })}
+    </table></div>
   );
 }
 

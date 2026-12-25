@@ -167,18 +167,22 @@ def _same_word(w: str, o: str) -> bool:
     m = SequenceMatcher(None, w, o); return m.quick_ratio() >= .8 and m.ratio() >= .8
 
 
+@lru_cache(400_000)
+def _hit(w: str, other: frozenset[str]) -> bool:
+    """A misread letter in a long word still counts."""
+    return w in other or (len(w) > 4 and w.isalpha() and any(_same_word(w, o) for o in other if len(o) > 4))
+
+
 @lru_cache(65536)
 def alike(a: str, b: str) -> float | None:
     """0 to 1. None when either side has no words: a missing value is never a mismatch."""
     A, B = words(a), words(b)
     if not A or not B:
         return None
-    def hit(w: str, other: frozenset[str]) -> bool:      # a misread letter in a long word still counts
-        return w in other or (len(w) > 4 and w.isalpha() and any(_same_word(w, o) for o in other if len(o) > 4))
-    both = sum(hit(w, B) for w in A) + sum(hit(w, A) for w in B)
+    both = sum(_hit(w, B) for w in A) + sum(_hit(w, A) for w in B)
     share = both / (len(A) + len(B))
     small, big = (A, B) if len(A) <= len(B) else (B, A)  # a short name inside a long contract description
-    inside = sum(hit(w, big) for w in small) / len(small) if len(small) >= 2 else 0
+    inside = sum(_hit(w, big) for w in small) / len(small) if len(small) >= 2 else 0
     return max(share, .9 * inside)
 
 

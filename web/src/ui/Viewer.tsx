@@ -11,7 +11,7 @@ interface View { z: number; x: number; y: number }
 
 const union = (bs: Box[]) => bs.reduce((a, b) => ({ ...a, x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
 
-export function Viewer({ page, title, marks, rows = [], active, onPick, start = "marks", lead = [], over, className }: { className?: string; over?: ReactNode; lead?: string[]; page: Page; title: string; marks: Mark[]; rows?: Box[]; active?: string | null; onPick?: (id: string) => void; start?: "marks" | "page" }) {
+export function Viewer({ page, title, marks, rows = [], active, onPick, start = "marks", lead = [], around = [], over, className }: { className?: string; over?: ReactNode; lead?: string[]; /** What has to be in sight beside the marks. */ around?: Box[]; page: Page; title: string; marks: Mark[]; rows?: Box[]; active?: string | null; onPick?: (id: string) => void; start?: "marks" | "page" }) {
   const pane = useRef<HTMLDivElement>(null), drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View>({ z: 0.4, x: 0, y: 0 }), [glide, setGlide] = useState(false);
   const { src, failed } = usePicture(page.image_url);
@@ -43,7 +43,7 @@ export function Viewer({ page, title, marks, rows = [], active, onPick, start = 
   const target = active ? marks.find((m) => m.id === active) : undefined, ids = main.map((m) => m.id).join();
   useEffect(() => {
     if (target) show(target.box, 1.15);
-    else show(start === "marks" && main.length ? union(main.map((m) => m.box)) : null, 0.74);
+    else show(start === "marks" && main.length ? union([...main.map((m) => m.box), ...around]) : null, 0.74);
     // Only a new page, a new size, new marks or a new pick should move the page, never a re-render.
   }, [page.id, size.w, size.h, ids, target?.id]);
 

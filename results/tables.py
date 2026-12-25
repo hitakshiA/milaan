@@ -16,13 +16,13 @@ def search() -> None:
 
 
 def hidden() -> None:
-    H = [x for x in json.loads((RAW / "hidden.json").read_text())]; n = sum(x["figures"] for x in H); print(f"\nOrders hidden on the paper: {len(H)} settings, {n} figures, accepted and wrong: {sum(x.get('ACCEPTED WRONG', 0) for x in H)}")
+    H = [x for x in json.loads((RAW / "hidden.json").read_text())]; n = sum(x["figures"] for x in H); print(f"\nOrders hidden on the paper: {len(H)} settings, {n} figures, accepted and wrong: {sum(len(x['wrong']) for x in H)}")
     L = [int(m[1]) for l in (RAW / "hidden_plain.txt").read_text().splitlines() if (m := re.search(r"'last figure is the hidden one': (\d+)", l))]; print(f"  one plain question to Patram for the total, {len(L)} kinds of order on 12 pages each: the planted figure came back {sum(L)} times")
 
 
 def damage() -> None:
     D = [x for x in json.loads((RAW / "stress.json").read_text()) if not x["alone"]]; print(f"\nDamaged pages: {len(D)} settings, read right / accepted / accepted and wrong")
-    for x in D: print(f"  {x['name']:12s}{p(x.get('best guess right', 0) / x['figures'])} / {p(x.get('accepted', 0) / x['figures'])} / {x.get('ACCEPTED WRONG', 0)}")
+    for x in D: print(f"  {x['name']:12s}{p(x.get('best guess right', 0) / x['figures'])} / {p(x.get('accepted', 0) / x['figures'])} / {len(x['wrong'])}")
 
 
 if __name__ == "__main__": search(); hidden(); damage(); print("\nShould Patram write the answer? (as published, then ours)\n  " + (RAW / "search/answer.txt").read_text().replace("\n", "\n  "))

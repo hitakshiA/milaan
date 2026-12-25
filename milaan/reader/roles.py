@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re, unicodedata
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 NUMBERS = {"number", "length", "breadth_1", "breadth_2", "breadth", "depth", "quantity", "qty_upto_date", "qty_last_bill", "qty_this_bill", "qty_agreement", "rate", "amount", "weight", "pipe_no", "load", "upto_amount", "previous_amount", "agreed_rate", "agreed_amount", "previous_rate", "upto_rate", "strength", "yield_strength", "tensile_strength", "elongation", "average", "total", "slump"}
 
@@ -56,6 +57,7 @@ BROUGHT = re.compile(r"\bb\.? ?/? ?f\b|brought|b/f|मागील पाना?
 CARRIED = re.compile(r"\bc\.? ?/? ?f\b|carried|c/f|c/o\b|पुढील पाना?|पुढे नेले|आगे ले", re.I)
 
 
+@lru_cache(100_000)
 def plain(t: str) -> str:
     """Tags, stars and line ends dropped, spaces single, lower case."""
     t = unicodedata.normalize("NFC", re.sub(r"<[^>]*>|[*#`$\\]", " ", t or "")); return re.sub(r"\s+", " ", t).strip(" .:|-_").lower()

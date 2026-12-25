@@ -228,6 +228,13 @@ def loose_sheets(out: list[Group], views: list[View]) -> list[Group]:
         h.number = h.number or g.number
 
 
+def _once(f):
+    """Asked for every pair of pages, worked out once for each."""
+    def g(v: View): k = f.__name__; return v.__dict__[k] if k in v.__dict__ else v.__dict__.setdefault(k, f(v))
+    return g
+
+
+@_once
 def _told(v: View) -> tuple[list[str], list[str]]:
     """The longer figures and the words of a page, to see whether two pictures show the same sheet."""
     t = tidy(re.sub(r"<[^>]*>", " ", v.whole)).lower().translate(DEVANAGARI); return [x.replace(",", "") for x in re.findall(r"\d[\d,]*\.\d+|\d[\d,]{3,}", t)], re.findall(r"[^\W\d_]{3,}", t)
@@ -251,6 +258,7 @@ def _may_be(v: View, w: View) -> bool:
     (F, _), (H, _) = _told(v), _told(w); A, B = set(F), set(H); few = min(len(A), len(B)); n, m = _sheet_no(v), _sheet_no(w); return not (n and m and not n & m) and (few < 5 or len(A & B) >= .4 * few)
 
 
+@_once
 def _sheet_no(v: View) -> set[str]:
     return set(re.findall(r"(?<!\d)\d{4,7}(?!\d)", re.sub(r"<[^>]*>", " ", re.split(r"<table", v.whole)[0]))) or {str(n) for n in _page_numbers(v)[:1]}
 

@@ -33,7 +33,7 @@ export function Shell({ route, project, waiting, person, onPerson, theme, flip, 
   const at = route.name === "project" ? (route.page ? "file" : route.tab) : route.name;
   const row = (key: string, to: string, word: string, Icon: Icon, end?: ReactNode) => {
     const on = at === key, link = (
-      <a href={to} aria-current={on ? "page" : undefined} className={cn("flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium transition-colors", on ? "text-ink" : "text-ink-2 hover:bg-hover hover:text-ink")}>
+      <a href={to} aria-current={on ? "page" : undefined} className={cn("relative z-1 flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium transition-colors", on ? "text-ink" : "text-ink-2 hover:bg-hover hover:text-ink")}>
         <Icon size={18} weight={on ? "fill" : "regular"} className={cn("shrink-0", on ? "text-tie" : "text-ink-3")} aria-hidden="true" /><span className={small ? "sr-only" : "truncate"}>{word}</span>{end && <span className={small ? "sr-only" : "ml-auto"}>{end}</span>}
       </a>);
     return <HighlightItem key={key} value={key} className="rounded-lg">{small ? <Tooltip content={word} side="right">{link}</Tooltip> : link}</HighlightItem>;
@@ -42,20 +42,21 @@ export function Shell({ route, project, waiting, person, onPerson, theme, flip, 
     <div className="app fixed inset-0 flex overflow-hidden">
       <a className="fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-ink px-4 py-2 text-panel focus:translate-y-0" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the page</a>
       <aside aria-label="Milaan" className={cn("noprint flex shrink-0 flex-col px-2.5 pt-3 pb-2.5 transition-[width] duration-300 ease-out-soft", small ? "w-[60px]" : "w-[232px]")}>
-        <div className={cn("mb-3 flex h-8 items-center", small ? "justify-center" : "justify-between pl-2.5")}>
+        <div className={cn("mb-3 flex h-8 shrink-0 items-center", small ? "justify-center" : "justify-between pl-2.5")}>
           {!small && <a href={href()} aria-label="Milaan, all bills" className="flex items-center gap-2.5 rounded-md"><Mark /><span className="text-[16px] font-semibold tracking-[-0.02em]">Milaan</span></a>}
           <IconButton label={small ? "Open the side bar" : "Close the side bar"} side="right" onClick={fold}><SidebarSimple size={18} /></IconButton>
         </div>
-        <button type="button" onClick={find} aria-label={small ? "Find anything" : undefined} className={cn("mb-3 flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink", !small && "bg-hover")}><MagnifyingGlass size={17} className="shrink-0" />{!small && <>Find<span className="ml-auto"><Key>{APPLE ? "⌘K" : "Ctrl K"}</Key></span></>}</button>
-        <Highlight controlledItems value={at} click={false} className="inset-0 rounded-lg bg-press" transition={{ type: "spring", stiffness: 420, damping: 38 }}>
+        <button type="button" onClick={find} aria-label={small ? "Find anything" : undefined} className={cn("mb-3 flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink", !small && "bg-hover")}><MagnifyingGlass size={17} className="shrink-0" />{!small && <>Find<span className="ml-auto"><Key>{APPLE ? "⌘K" : "Ctrl K"}</Key></span></>}</button>
+        {/* In a low window only the list scrolls. The tour and the person stay in sight. */}
+        <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5"><Highlight controlledItems value={at} click={false} className="inset-0 rounded-lg bg-press" transition={{ type: "spring", stiffness: 420, damping: 38 }}>
           <nav aria-label="Main" className="flex flex-col gap-0.5">{row("home", href(), "All bills", Files)}</nav>
           {id && <nav aria-label="This bill" className="mt-5 flex flex-col gap-0.5">
-            {!small && <p className="mb-1.5 line-clamp-2 px-2.5 text-[13px]/[18px] text-ink-3">{project?.name}</p>}
+            {!small && <p className="mb-1.5 line-clamp-2 px-2.5 text-[13px]/[18px] text-ink-3 [@media(max-height:760px)]:hidden">{project?.name}</p>}
             {TABS.slice(0, WAY).map(([t, word, Icon]) => row(t, href("p", id, t), word, Icon, t === "questions" && waiting ? <span className="num text-[13px] font-medium text-wait" aria-label={`, ${waiting} waiting`}>{waiting}</span> : undefined))}
             <span className="h-3" />{TABS.slice(WAY).map(([t, word, Icon]) => row(t, href("p", id, t), word, Icon))}</nav>}
           <nav aria-label={SITE ? "About Milaan" : "Your office"} className="mt-5 flex flex-col gap-0.5">{!small && <p className="mb-1.5 px-2.5 text-[13px]/[18px] text-ink-3">{SITE ? "About Milaan" : "Your office"}</p>}{row("quality", href("quality"), "How accurate it is", ChartLineUp)}{row("spot", href("spot"), "Double-check it", Target)}{SITE ? row("research", href("research"), "How we know it works", Flask) : row("settings", href("settings"), "Settings", Gear)}</nav>
-        </Highlight>
-        <div className="mt-auto flex flex-col gap-2">
+        </Highlight></div>
+        <div className="flex shrink-0 flex-col gap-2 pt-2">
           {MOCK && !small && <p className="px-2.5 text-[12.5px] text-ink-3">Sample file, drawn for tests</p>}
           {(SITE || MOCK || !signedIn()) && <button type="button" data-tour="start" onClick={startTour} aria-label={small ? "Take the tour" : undefined} className={cn("flex h-9 items-center gap-2.5 rounded-lg bg-tie-soft px-2.5 text-[13.5px] font-medium text-tie transition-colors hover:bg-tie-2 hover:text-white", small && "justify-center")}><Compass size={18} weight="fill" className="shrink-0" />{!small && "Take the tour"}</button>}
           {REPLAY && !small && <p className="px-2.5 text-[12.5px]/[17px] text-ink-3">This is a recording of a real run. No page is being read now, and what you change stays in this browser.</p>}

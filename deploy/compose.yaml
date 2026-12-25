@@ -92,6 +92,13 @@ services:
     volumes: ["${WEIGHTS:-./releases}:/weights:ro"]
     healthcheck: { test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health', timeout=3)"], interval: 15s, start_period: 180s, retries: 6 }
 
+  measure:                        # runs only while ./milaan.sh measure does: lets the evaluation on this machine ask Patram and the helpers. Nobody else can reach these two ports
+    profiles: [measure]
+    image: milaan-web
+    volumes: ["./measure.Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["127.0.0.1:${MEASURE_PATRAM_PORT:-8000}:8000", "127.0.0.1:${MEASURE_HELPERS_PORT:-8100}:8100"]
+    networks: [models, door]
+
 networks:
   inside: { internal: true }      # no way out to the internet
   models: { internal: true }

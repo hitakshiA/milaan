@@ -30,6 +30,7 @@ NAMED = re.compile(r"(?i)\b(?:sri|shri|smt|mr|mrs|ms|m/s|messrs|dr|er)\b\.?|\b(?
 WHO = {"who", "whom", "whose", "किसने", "कौन", "किसका", "कोण", "कोणी", "कोणाचा", "kisne", "kaun", "kon", "koni"}
 PER = re.compile(r"\bper\s+(?:square|cubic|running)?\s*(?:sq\.?\s?m|cum|cu\.?\s?m|cft|sft|rmt|rm|metre|meter|kg|quintal|tonne|ton|mt|nos?|each|bag|litre|piece|unit|day|trip|km)\b|प्रति\s"); MEASURED = re.compile(r"\bmeasured\b|\bmapa\b|मापा|नापा|मोजल|मोजमाप")
 NEAR = .5                                                     # how much the first step's nearness counts beside the second model's mark: that one knows Marathi and the languages of the south less well
+COST = re.compile(r"\bcosts?\b|\bspen[td]\b|\bmoney\b|लागत|खर्च|कीमत|क़ीमत|किंमत")
 ENOUGH, OTHER, IN_SCOPE, FIRST = 1.55, 1.2, .6, 24           # what the second model must give: a question in English, in another language, about a number that is on the paper. How many pieces each search brings
 FORM = set("number quantity amount total date rate weight length breadth depth paid work site certified signed carried last limit deducted page item book lorry test report contractor supplier".split())   # words that ask, not things
 
@@ -64,6 +65,8 @@ class Asked:
             want = ["limited", "total", "quantity"]; kinds |= {K.MEASUREMENT_BOOK}
         if "amount" in Q and not low & {"quantity", "qty", "मात्रा", "परिमाण"}:      # "कुल रकम कितनी है": how much money, not how many
             want = [n for n in want if n not in VALUES["quantity"] or n in VALUES["amount"]]
+        if COST.search(t) and "rate" not in Q and not {"amount", "quantity"} & set(want[:1]):      # "what does it cost": money, never so many square metres
+            Q["amount"] += 1; want = ["amount", "net_payable", *(n for n in want if n not in ("amount", "net_payable", "quantity", "qty_this_bill", "qty_upto_date"))]
         if "amount" in Q and "total" in want:                 # money, and only then a total that is not a quantity
             want = [n for n in want if n != "total"] + ["total"]
         if low & {"until", "till", "valid", "expire", "expires", "validity"}:
@@ -234,6 +237,10 @@ class Search:
         needed = IN_SCOPE if A.ids or A.bill else OTHER if A.plain or self.meaning is None else ENOUGH
         thing = [w for w in dict.fromkeys(A.rest) if w not in FORM and w not in VALUES]
         if self.meaning and A.want and thing and not A.ids and not A.item and all(w.isascii() for w in thing) and not any(X.knows(w) if len(w) > 5 else w in X.idf for w in thing):      # no paper has the English word for the thing asked about: only a piece that surely means the same will do
+            needed = max(needed, ENOUGH) + .5
+        strange = [w for w in thing if len(w) > 2 and w not in worked.PLAIN and w not in worked.EMPTY and w not in X.idf and not difflib.get_close_matches(w, X.idf, 1, .8)] if A.want and not A.ids and not A.item else []
+        if strange and (self.meaning is None or A.want[0] in ("amount", "total") and len(thing) > 1):      # a figure was asked for a thing the file has no word for. Without the model for meanings, words are all there is to go by; with it, half a match ("machine" of "coffee machine") still needs a piece that surely fits
+            if self.meaning is None: A.steps.append(Step(name="Same words", text=f"No piece of these papers has the word {strange[0]}")); return no(f"No paper in this file speaks of {strange[0]}." + (" The closest pages are shown." if R else ""), self._found(X, R[:3], .3))
             needed = max(needed, ENOUGH) + .5
         needed = round(needed, 2); best = round(max((h.fits for h in R[:5]), default=0.), 2)
         if not R or (best < needed and not (A.ids and not A.rest)):

@@ -27,14 +27,16 @@ export const SLIP: Record<ClerkSlip, string> = {
 export const DECISION: Record<string, string> = { paid: "Approved", held: "Held", accepted_with_reason: "Approved with a reason" };
 export const STAGE: [string, string][] = [["prepare", "Straighten the pages"], ["read", "Read every page with Patram"], ["solve", "Prove the numbers with sums"], ["check", "Compare the papers"], ["done", "Ready"]];
 const FIELD: Record<string, string> = {
-  no: "Number", number: "No.", upto: "Up to date", up_to_date: "Up to date", previous: "Up to last bill", brought_forward: "Brought forward", carried_forward: "Carried forward",
+  no: "Number", number: "Number", upto: "Up to date", up_to_date: "Up to date", previous: "Up to last bill", brought_forward: "Brought forward", carried_forward: "Carried forward",
   invoice_no: "Invoice no.", pipe_no: "Pipe no.", receipt_no: "Receipt no.", agreement_no: "Agreement no.", unit_weight: "Weight per m", cast_on: "Cast on", note: "Text",
   part_total: "Total of the part", book_rate: "Rate in the book", book_amount: "Amount in the book", basis: "Worked out on", welfare_fund: "Welfare fund", deductions_total: "All deductions",
   breadth_1: "Width at one end", breadth_2: "Width at the other end",
   qty_agreement: "Quantity agreed", agreed_rate: "Rate agreed", agreed_amount: "Amount agreed", qty_last_bill: "Quantity up to last bill", previous_rate: "Rate up to last bill", previous_amount: "Amount up to last bill",
   qty_this_bill: "Quantity this bill", qty_upto_date: "Quantity up to date", upto_rate: "Rate up to date", upto_amount: "Amount up to date", grand_total: "Grand total", added: "Added", taken_off: "Taken off", limited: "Limited to",
 };
-export const fieldName = (f: string) => FIELD[f] ?? (f.charAt(0).toUpperCase() + f.slice(1)).replace(/_/g, " ");
+/** The other names come from the printed form itself: "3. Admin Apprl. No." arrives as 3_admin_apprl_no. The count in front goes, and a word cut short is written out. A name of 60 letters was cut by the server, mostly inside a word. */
+const CUT: Record<string, string> = { m_b: "measurement book", no_date: "no. and date", no: "no.", apprl: "approval", admin: "administrative", tech: "technical", sanc: "sanction", tend: "tender", notn: "notification", agree: "agreement", dt: "date", est: "estimated" };
+export const fieldName = (name: string) => { const f = name.replace(/^(?:\d{1,2}|[a-h])_(?=[a-z]{2})/, ""), t = f.replace(/(?<=^|_)(m_b|no_date|[a-z]+)(?=_|$)/g, (w) => CUT[w] ?? w).replace(/_/g, " "); return FIELD[f] ?? t.charAt(0).toUpperCase() + (name.length < 60 ? t : t.replace(/ \S*$/, " …")).slice(1); };
 /** The words that tell one line of a bill from the next: city texts run to half a page, and all begin alike. */
 const DOING = "(?:providing|supplying|constructing|fixing|laying|placing|hand packing|applying|removing|making)", OPEN = new RegExp(`^${DOING}(?:(?:, and|,| and| &) ${DOING})*\\s+`, "i"), IDLE = /^(?:(?:the|in position|to site|on wall surface|special make|size|in cement concrete [\d:]+|[\d.]+ ?kg ?\/ ?sqm)\s+)+/i, STOP = /\s(?:with|in|for|as per|using|including|having|side hung|approved|(?:of )?(?:design |approved )?mix|of approved)\b|[(:;]|(?<=\w)\/|\.\s|,\s/gi;
 export const brief = (s: string) => {

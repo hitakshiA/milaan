@@ -68,7 +68,7 @@ def _near(d: np.ndarray, N: int) -> np.ndarray:
 
 
 class _PageSolver:
-    def __init__(self, page: Page, rate: float):
+    def __init__(self, page: Page, rate: float, memo: dict | None = None):
         self.page = page; self.rate = rate; self.wrong = min(.6, (1 - TOTAL["ok"]) * rate); k = self.wrong / (1 - TOTAL["ok"]); self.pt = {s: (1 - self.wrong if s == "ok" else v * k) for s, v in TOTAL.items()}
         self.b, self.bt, self.pb, self.nb = _vals(page.bf, page.dp); self.t, self.tt, self.pcf, self.nt = _vals(page.total, page.dp)
         self.pcf = np.array([p / density(t) for p, t in zip(self.pcf, self.t)])      # against the plain chance of that figure: a total that fits the rows by luck is rare
@@ -82,7 +82,7 @@ class _PageSolver:
                     col.setdefault(n, set()).add(float(f.best.value))
         self.M: list[tuple[Mode, list[Table], float]] = []
         for m in modes(page.rows, page.dp, page.typed):
-            T = [t for t in (table(r, page.dp, m, col, rate) for r in page.rows) if len(t.q)]; lp = m.lp + sum(t.lz for t in T)
+            T = [t for t in (table(r, page.dp, m, col, rate, memo=memo) for r in page.rows) if len(t.q)]; lp = m.lp + sum(t.lz for t in T)
             if self.M and len(T) == len(self.M[0][1]) and m.habit is None and all(len(a.q) == len(b.q) and (a.q == b.q).all() and np.allclose(a.lw, b.lw) for a, b in zip(T, self.M[0][1])):
                 self.M[0] = (self.M[0][0], self.M[0][1], float(np.logaddexp(self.M[0][2], lp))); continue      # rounding makes no difference on this page
             self.M.append((m, T, lp))
@@ -195,9 +195,9 @@ def _share(a: _PageSolver, b: _PageSolver) -> None:
             b.b.append(v); b.bt.append(x); w = elsewhere(b.page.bf, x, v); b.pbl = np.append(b.pbl, w); b.pb = np.append(b.pb, w * density(v))
 
 
-def solve(pages: list[Page], rate: float = 1.) -> list[PageOut]:
-    """Pages of one item, in order. rate: how common clerk slips are compared with our counts (see accept.py)."""
-    S = [_PageSolver(p, rate) for p in pages]
+def solve(pages: list[Page], rate: float = 1., memo: dict | None = None) -> list[PageOut]:
+    """Pages of one item, in order. rate: how common clerk slips are compared with our counts (see accept.py). memo: the same dict for the same pages with another rate."""
+    S = [_PageSolver(p, rate, memo) for p in pages]
     for k in range(1, len(S)):
         if pages[k].linked:
             _share(S[k - 1], S[k])

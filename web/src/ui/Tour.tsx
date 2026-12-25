@@ -5,7 +5,7 @@ import { cn } from "../kit/cn";
 import { api, REPLAY, type Sample } from "../lib/api";
 import { cmp, isZero, qty } from "../lib/format";
 import { go, parse } from "../lib/router";
-import { refresh } from "../lib/store";
+import { refresh, useLoad } from "../lib/store";
 import { brief, unit, why } from "../lib/words";
 import { Button } from "./bits";
 import { ArrowRight, X } from "./icons";
@@ -14,7 +14,7 @@ import { whole as money } from "./Money";
 
 /** The way through the product for somebody who has never seen it: one real bill, from the pile of papers to the answer. The screens stay live underneath, so everything can be tried on the way. */
 interface Way { p: Project; page: string; hold?: BillLine; pay?: BillLine; asked?: { question: string; lang: string }; sample?: Sample; run?: Run }
-interface Stop { to: (w: Way) => string[]; at: string; title: string; text?: (w: Way) => ReactNode; wide?: { at: number; body: (w: Way) => ReactNode }; skip?: (w: Way) => boolean; tall?: boolean; type?: boolean; card?: "low" | "under" }
+interface Stop { to: (w: Way) => string[]; at: string; title: string; text?: (w: Way) => ReactNode; wide?: { at: number; body: (w: Way) => ReactNode }; skip?: (w: Way) => boolean; tall?: boolean; type?: boolean; card?: "low" }
 
 const STOPS: Stop[] = [
   { to: () => [], at: "", title: "Should this bill be paid?", text: ({ p }) => <>A contractor finished a job and asks for <b>Rs {money(p.claimed)}</b>. The proof is a pile of papers, and much of it is written by hand. Milaan reads the pile, compares it with the bill, and says what the papers prove and what to hold back.</> },
@@ -22,16 +22,24 @@ const STOPS: Stop[] = [
   { to: () => [], at: "", title: "How Milaan worked through them", wide: { at: 1060, body: ({ run }) => <Steps run={run!} saved={REPLAY} /> }, skip: (w) => !w.run },
   { to: ({ p }) => ["p", p.id, "file"], at: "papers", title: "It starts with a pile of papers", text: () => "What the contractor asks for, what the engineer measured, what was agreed, what the laboratory found. The pages came in mixed up. Milaan straightened them and sorted them.", tall: true },
   { to: ({ p, page }) => ["p", p.id, "page", page], at: "page", title: "Patram reads every page", text: () => "Patram 1.5 is BharatGen's open model for documents. We trained it further on handwritten numbers, and it runs on our own machine. Every box is a number it found and read on this page.", tall: true },
-  { to: ({ p, page }) => ["p", p.id, "page", page, "how"], at: "steps", title: "It doesn't trust one look", text: () => "Each number is read several times, alone and in its row. Then the sums decide: length times width has to give the area written beside it. Click a step to see it on the page.", tall: true },
+  { to: ({ p, page }) => ["p", p.id, "page", page, "how"], at: "steps", title: "It doesn't trust one look", text: () => "Each number is read several times, alone and in its row. Then the sums decide: length times width has to give the area written beside it. Click a step to see it on the page.", tall: true, card: "low" },
   { to: ({ p }) => ["p", p.id, "bill"], at: "parts", title: "The result, in four parts", text: () => "For green, the papers agree and an engineer can approve it. Red is on hold because two papers disagree. Amber waits for a person to read some unclear handwriting. Grey needs a page that is missing from the pile." },
-  { to: ({ p, hold }) => ["p", p.id, "bill", hold!.id], at: "verdict", title: "Here the papers disagree", text: ({ hold }) => <><b>{why(hold!.reason).replace(/:.*$/s, "")}.</b> So Milaan holds back exactly this amount. Both pages are open on the left with the place marked.</>, skip: (w) => !w.hold, card: "low" },
-  { to: ({ p, pay }) => ["p", p.id, "bill", pay!.id], at: "verdict", title: "Here they agree", text: ({ pay }) => <>{brief(pay!.description)}. The bill claims {qty(pay!.claimed_qty)} {unit(pay!.unit)}, and the engineer's book comes to the same. The lines run from the numbers on the pages to the comparison on the right.</>, skip: (w) => !w.pay, card: "low" },
-  { to: ({ p }) => ["p", p.id, "questions"], at: "type", title: "When it isn't sure, it asks you", text: () => <>Milaan never guesses. Type the number you see in the ring{REPLAY && <> (it says <b>145.00</b>)</>} and press Save. Watch the amount at the top: one answer can set a whole line free.</>, type: true, card: "under" },
+  { to: ({ p, hold }) => ["p", p.id, "bill", hold!.id], at: "verdict", title: "Here the papers disagree", text: ({ hold }) => <><b>{why(hold!.reason).replace(/:.*$/s, "")}.</b> So Milaan holds back exactly this amount. Both pages are open on the left with the place marked. On the right, an engineer decides about the money.</>, skip: (w) => !w.hold, card: "low" },
+  { to: ({ p, pay }) => ["p", p.id, "bill", pay!.id], at: "verdict", title: "Here they agree", text: ({ pay }) => <>{brief(pay!.description)}. The bill claims <span className="whitespace-nowrap">{qty(pay!.claimed_qty)} {unit(pay!.unit)}</span>, and the engineer's book comes to the same. The lines run from the numbers on the pages to the comparison on the right.</>, skip: (w) => !w.pay, card: "low" },
+  { to: ({ p }) => ["p", p.id, "questions"], at: "type", title: "When it isn't sure, it asks you", text: () => <>Milaan never guesses. Type the number you see in the ring{REPLAY && <Hint />} and press Save. Watch the amount at the top: one answer can set a whole line free.</>, type: true, card: "low" },
   { to: ({ p, asked }) => ["p", p.id, "ask", ...(asked ? [asked.question] : [])], at: "answer", title: "Ask the papers in your language", text: ({ asked }) => <>{asked ? `This question is in ${asked.lang}. ` : ""}Milaan takes questions in 14 languages. The answer always comes with the page it stands on. If the papers don't say it, Milaan tells you so.</>, tall: true },
   { to: ({ p }) => ["p", p.id, "send"], at: "send", title: "Send the answer", text: () => "The contractor gets a letter that explains every amount on hold. The office gets an Excel file with working formulas. Who did what, and when, is kept in the history." },
   { to: () => ["quality"], at: "trade", title: "How do we know it is right?", text: () => "We tested it on 52 more city bills, on pages we damaged on purpose, on hidden instructions inside papers, and in 14 languages. Every result is here, the weak ones too." },
   { to: () => ["research"], at: "", title: "What it took to build this", text: () => "Here is how we know it works: every test, what Patram taught us, what we threw away and what still fails. Scroll on, or go back and try the bill yourself.", skip: () => !REPLAY },
 ];
+
+/** What the first ring holds, as long as it is the one on the screen. Only the recording knows. */
+function Hint() {
+  const [figure, setFigure] = useState("");
+  useEffect(() => { const t = setInterval(() => setFigure(document.querySelector<HTMLElement>("[data-tour=ring] [data-fig]")?.dataset.fig ?? ""), 200); return () => clearInterval(t); }, []);
+  const text = useLoad(figure ? `typed:${figure}` : null, () => api.typed(figure)).data?.text;
+  return text ? <> (it says <b>{text}</b>)</> : null;
+}
 
 let on: number | null = null;
 const ears = new Set<() => void>(), KEY = "milaan.toured", tell = () => ears.forEach((f) => f());
@@ -72,7 +80,7 @@ export function Tour() {
   useEffect(() => {
     if (!stop) return;
     if (!stop.type) next.current?.querySelector<HTMLElement>("button:last-of-type")?.focus({ preventScroll: true });
-    const press = (e: KeyboardEvent) => { const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName); if (e.key === "Escape") { e.stopPropagation(); set(null); } else if (!typing && e.key === "ArrowRight") move(1); else if (!typing && e.key === "ArrowLeft") move(-1); };
+    const press = (e: KeyboardEvent) => { const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) && !!(e.target as HTMLInputElement).value; if (e.key === "Escape") { e.stopPropagation(); set(null); } else if (!typing && e.key === "ArrowRight") move(1); else if (!typing && e.key === "ArrowLeft") move(-1); };
     addEventListener("keydown", press, true); return () => removeEventListener("keydown", press, true);
   });
   // The card is placed by its real height, which changes with every stop.
@@ -80,16 +88,15 @@ export function Tour() {
   useEffect(() => { const el = card.current; if (!el) return; const o = new ResizeObserver(() => setH(el.getBoundingClientRect().height)); o.observe(el); return () => o.disconnect(); }, [stop]);
   const [, resized] = useState(0); useEffect(() => { const f = () => resized((k) => k + 1); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
   const first = i === 0, last = i === stops.length - 1, wide = stop?.wide, mid = first || !!wide, vw = innerWidth, vh = innerHeight,
-    small = screen.width < 700, z = small && vw > screen.width * 1.3 ? (vw / screen.width) * 0.94 : 1,      // a phone shows the app as a small desk; the card stays as large as text on a phone
+    small = Math.min(screen.width, vw) < 700, z = small && vw > screen.width * 1.3 ? (vw / screen.width) * 0.94 : 1,      // a phone shows the app as a small desk; the card stays as large as text on a phone
     W = small && z > 1 ? screen.width / 0.94 - 24 : Math.min(vw - 32, wide ? wide.at : first ? 520 : 380), pad = 8, gap = 22;
-  const ring = box && { x: Math.max(4, box.x - pad), y: Math.max(4, box.y - pad), width: Math.min(vw - 8, box.width + 2 * pad), height: Math.min(vh - 8 - Math.max(0, box.y - pad), box.height + 2 * pad) };
+  const ring = box && { x: Math.max(4, box.x - pad), y: Math.max(4, box.y - pad), width: Math.min(vw - 4 - Math.max(4, box.x - pad), box.width + 2 * pad), height: Math.min(vh - 8 - Math.max(0, box.y - pad), box.height + 2 * pad) };
   const fit = (v: number, room: number, len: number) => Math.max(16, Math.min(room - len - 16, v));
   const spot = () => {
-    if (z > 1) return { x: (vw / z - W) / 2, y: (mid ? Math.max(16, (vh - H) / 2) : vh - H - 24) / z };
+    if (small) return { x: (vw / z - W) / 2, y: (mid ? Math.max(16, (vh - H) / 2) : vh - H - 24) / z };
     if (mid) return { x: (vw - W) / 2, y: Math.max(16, (vh - H) / 2 - (first ? 20 : 0)) };
     if (!ring || (stop?.tall && ring.width > vw * 0.6)) return { x: vw - W - 24, y: vh - H - 24 };
     const right = vw - ring.x - ring.width, left = ring.x, below = vh - ring.y - ring.height, above = ring.y;
-    if (stop?.card === "under" && below > H + gap) return { x: fit(ring.x + (ring.width - W) / 2, vw, W), y: ring.y + ring.height + gap };
     if (left > W + gap + 16 && right < W + gap + 16) return { x: ring.x - W - gap, y: stop?.card === "low" ? vh - H - 24 : fit(ring.y, vh, H) };
     if (right > W + gap + 16) return { x: ring.x + ring.width + gap, y: fit(ring.y, vh, H) };
     if (below > H + gap + 16) return { x: fit(ring.x + 16, vw, W), y: ring.y + ring.height + gap };
@@ -111,7 +118,7 @@ export function Tour() {
           </motion.div></AnimatePresence>
           <div className="mt-5 flex items-center justify-between gap-4">
             {small && !first && <span className="num shrink-0 text-[13.5px] text-ink-3">{i + 1} of {stops.length}</span>}<span className={cn("flex shrink-0 gap-1", (first || small) && "hidden")} role="img" aria-label={`Step ${i + 1} of ${stops.length}`}>{stops.map((_, k) => <i key={k} className={cn("h-1.5 rounded-full transition-all duration-300", k === i ? "w-5 bg-tie-line" : k < i ? "w-1.5 bg-tie-line" : "w-1.5 bg-press")} />)}</span>
-            <div ref={next} className="flex gap-2">{first ? <Button variant="quiet" size={small ? "md" : "lg"} onClick={() => set(null)}>Look around by myself</Button> : <Button size={mid ? "lg" : "md"} onClick={() => move(-1)}>Back</Button>}
+            <div ref={next} className={cn("flex gap-2", first && small && "-ml-3 flex-wrap-reverse justify-end")}>{first ? <Button variant="quiet" size={small ? "md" : "lg"} onClick={() => set(null)}>Look around by myself</Button> : <Button size={mid ? "lg" : "md"} onClick={() => move(-1)}>Back</Button>}
               {last ? <Button variant="primary" onClick={() => { set(null); if (way) go("p", way.p.id, "bill"); }}>Try the bill</Button> : <Button variant="primary" size={mid && !(first && small) ? "lg" : "md"} disabled={!way} onClick={() => move(1)}>{first ? "Start the tour" : "Next"}<ArrowRight size={15} weight="bold" /></Button>}</div>
           </div>
         </motion.section>

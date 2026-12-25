@@ -6,6 +6,7 @@ backups/
 .restore.*
 inbox/
 data/
+results/out/
 __pycache__/
 .pytest_cache/
 .hypothesis/

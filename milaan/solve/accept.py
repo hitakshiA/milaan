@@ -95,7 +95,7 @@ def _exact(P: Page, O: PageOut, total: str) -> bool:
 
 
 def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
-    runs = [solve(pages, r) for r in RATES]; out = []
+    memo: dict = {}; runs = [solve(pages, r, memo) for r in RATES]; out = []
     for k, P in enumerate(pages):
         O = runs[0][k]; low = lambda get: min(get(r[k]) for r in runs); D: dict[tuple[str, str], Decision] = {}; find: list[Finding] = []; m, pm = O.mode; tstate = low(lambda o: o.total_state.get("ok", 0.)); tt = max(O.total, key=O.total.get) if O.total else None; pt = low(lambda o: o.total.get(tt, 0.)) if tt else 0.
         adds = bool(tt and tt != "?" and tstate >= cut and pt >= cut) and _exact(P, O, tt); fr = {r.id: r for r in P.rows}; best: dict[str, dict[str, str]] = {}

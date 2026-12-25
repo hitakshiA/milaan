@@ -384,10 +384,11 @@ class Unseen(BaseModel):
     name: str
     bills: int
     pages: int                       # pages typed by eye
-    figures: int
+    figures: int                     # figures of these pages in the key
     right: int
-    accepted: int
-    wrong: int
+    accepted: int                    # of the figures in the key
+    all_accepted: int                # with the accepted ones that are not in the key. Those were looked up on the page
+    wrong: int                       # among all accepted
     unseen: int
 
 

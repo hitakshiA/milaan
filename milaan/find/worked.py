@@ -10,6 +10,7 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
+from difflib import get_close_matches
 from ..links import norm_item, norm_unit
 from ..types import Answer, Figure, Found, Paper, PaperKind as K, Row, State, Step, Worked, WorkedRow
 from . import words as W
@@ -108,21 +109,33 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
     if op is None:
         return None
     rest = re.sub("|".join(f"(?:{p})" for p in (_ALL, _MANY, _HIGH, _LOW, _MEAN, _OVER, _UNDER, _DIFF, _WHICH, _MEASURED, _AGREED, _BILLED, *COUNTED.values(), *UNIT.values(), *SIZE.values())), " ", q.translate(W.DIGITS).lower())
-    left = [w for w in dict.fromkeys(W.content(rest)) if w not in EMPTY and len(w) > 2 and not re.search(r"\d", w) and w not in W.SAME.get("total", "").split()]
+    left = [w for w in dict.fromkeys(W.content(rest)) if w not in EMPTY and len(w) > 2 and not re.search(r"\d", w) and w not in W.SAME.get("total", "").split()]; ab = _about(left, papers)
+    if not many and unheard(left, papers):                    # "the coffee machine" where the file knows machines but no coffee: a sum over the machines would be proven, and the wrong answer
+        return None
     if op == "count":
         if thing == "papers":
             on = next((k for k in ("invoice", "test", "receipt", "book", "bill", "agreement") if k in named), None)
-        return Plan("count", thing, on or ("bill" if thing == "items" and "bill" in have else None), many, _about(left, papers), unit, limit=limit)
+        return Plan("count", thing, on or ("bill" if thing == "items" and "bill" in have else None), many, ab, unit, limit=limit)
     if on is None:
         on = {"strength": "test", "rate": "agreement" if "agreement" in have else "bill", "amount": "bill"}.get(what) or ("book" if what in SIZE or "book" in have and qty and not has(_BILLED) else "bill" if "bill" in have else next(iter(sorted(have)), None))
     if on not in have:
         on = next((k for k in ("bill", "invoice", "book", "agreement", "receipt") if k in have), None)
     if on is None:
         return None
-    ab = _about(left, papers)
     if left and not ab and not many:                          # it speaks of something no item of this file speaks of: the search must say so, not a sum over everything
         return None
     return Plan(op, what, on, many, ab, unit, limit=limit, firm=has(_ALL))
+
+
+PLAIN = set("pay payable payment due need needed required want know calculate compute complete completed finish finished till until now far today actual actually exact exactly approximately roughly around currently current thing things something amounting come came total totals full fully together share part".split())      # words that carry no thing
+
+
+def unheard(left: list[str], papers: list[Paper]) -> list[str]:
+    """Words of the question that stand nowhere in the file, not even spelled a little differently."""
+    left = [w for w in left if w not in PLAIN and not w.startswith("पुस्तक")]
+    if not left: return []
+    known = {w for p in papers for t in (p.title, p.party, p.number, *(f.text for f in p.fields.values()), *(x for r in p.rows for x in (r.description, *(f.text for f in r.figures.values())))) if t for w in W.tokens(t)}
+    return [w for w in left if w not in known and not get_close_matches(w, known, 1, .8)]
 
 
 def _about(left: list[str], papers: list[Paper]) -> list[str]:

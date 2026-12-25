@@ -6,14 +6,14 @@ import { picture, type At, type Cut, type Page } from "./story";
 
 export const EXPO = [0.16, 1, 0.3, 1] as const, IN_OUT = [0.76, 0, 0.24, 1] as const;
 
-/** One line of a heading comes up from behind its base line. */
+/** One line of a heading settles into its place, whole all the way. */
 function Line({ go, i, n, children }: { go: MotionValue<number>; i: number; n: number; children: string }) {
-  const a = n > 1 ? (i / n) * 0.5 : 0, y = useTransform(go, (v) => `${((1 - out(held((v - a) / (1 - (n > 1 ? 0.5 * (1 - 1 / n) : 0))))) * 112).toFixed(2)}%`);
-  return <span className="line"><motion.span style={{ y }}>{children}</motion.span></span>;
+  const a = n > 1 ? (i / n) * 0.5 : 0, y = useTransform(go, (v) => `${((1 - out(held((v - a) / (1 - (n > 1 ? 0.5 * (1 - 1 / n) : 0))))) * 0.14).toFixed(4)}em`);
+  return <motion.span className="line" style={{ y }}><span>{children}</span></motion.span>;
 }
-/** A heading whose lines come up from behind their base line, after Motion Prompt #005. With `now` it runs once when the page opens, otherwise with the scroll. */
-export function Head({ id, lines, className, now, when, as: As = "h2" }: { id?: string; lines: string[]; className?: string; now?: boolean; when?: Stretch; as?: "h1" | "h2" | "h3" | "p" }) {
-  const at = useRef<HTMLHeadingElement>(null), go = useGo(at, { when, on: now || undefined, seconds: 1 });
+/** A heading whose lines come up one after the other with the scroll. */
+export function Head({ id, lines, className, when, as: As = "h2" }: { id?: string; lines: string[]; className?: string; when?: Stretch; as?: "h1" | "h2" | "h3" | "p" }) {
+  const at = useRef<HTMLHeadingElement>(null), go = useGo(at, { when });
   return <As id={id} ref={at} className={cn("big", className)}>{lines.map((l, i) => <Fragment key={l}><Line go={go} i={i} n={lines.length}>{l}</Line>{i < lines.length - 1 && " "}</Fragment>)}</As>;
 }
 
@@ -29,6 +29,9 @@ export function Cross({ on, delay, when, size = 40, className }: { on?: boolean;
   const at = useRef<SVGSVGElement>(null), go = useGo(at, { on, delay, when, seconds: 0.44 }), a = useTransform(go, (v) => held(v / 0.55)), b = useTransform(go, (v) => held((v - 0.45) / 0.55)), oa = useTransform(a, (v) => (v > 0.01 ? 1 : 0)), ob = useTransform(b, (v) => (v > 0.01 ? 1 : 0));
   return <svg ref={at} viewBox="0 0 40 40" width={size} height={size} className={cn("tick shrink-0", className)} aria-hidden="true"><motion.path d="M7 6c8 8 17 18 26 28" style={{ pathLength: a, opacity: oa }} /><motion.path d="M34 5C24 14 14 24 6 35" style={{ pathLength: b, opacity: ob }} /></svg>;
 }
+
+/** Goes to a part of the page, and the keyboard goes along. What lies in between can grow while it passes, so the place is taken once more at the end, unless somebody has moved on meanwhile. */
+export function jump(id: string) { const e = document.getElementById(id); if (!e) return; e.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); const c = new AbortController(), o = { once: true, signal: c.signal }; addEventListener("scrollend", () => { c.abort(); if (Math.abs(e.getBoundingClientRect().top) < innerHeight / 2) e.scrollIntoView(); }, o); for (const k of ["wheel", "touchmove", "pointerdown", "keydown"]) addEventListener(k, () => c.abort(), { ...o, passive: true }); e.tabIndex = -1; e.style.outline = "none"; e.focus({ preventScroll: true }); }
 
 /** A letter at a time turns over under the pointer, after Motion Prompt #156. */
 export const Roll = ({ children }: { children: string }) => <span className="roll-word"><span className="sr-only">{children}</span><span aria-hidden="true">{[...children].map((c, n) => <i key={n} data-c={c} style={{ "--n": n } as CSSProperties}>{c}</i>)}</span></span>;

@@ -12,7 +12,7 @@ export function parse(hash: string): Route {
   if (p[0] === "quality" || p[0] === "release") return { name: "quality", tab: "file" };
   if (SITE && p[0] === "welcome") return { name: "welcome", tab: "file" };
   if (SITE && p[0] === "research") return { name: "research", tab: "file" };
-  if (p[0] === "settings") return { name: "settings", tab: "file", id: p[1] };
+  if (!SITE && p[0] === "settings") return { name: "settings", tab: "file", id: p[1] };
   if (p[0] === "spot") return { name: "spot", tab: "file" };
   if (p[0] !== "p" || !p[1]) return { name: "home", tab: "file" };
   const base: Route = { name: "project", project: p[1], tab: "file" };

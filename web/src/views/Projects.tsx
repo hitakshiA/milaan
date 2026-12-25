@@ -16,7 +16,7 @@ import { ArrowsDownUp, ArrowUUpLeft, CaretDown, CheckCircle, DotsThree, Download
 import { Line, parts, whole as money } from "../ui/Money";
 import { Head } from "../ui/Shell";
 import { Sure, type Step } from "../ui/Sure";
-import { difference } from "./BillView";
+import { difference, standing } from "./BillView";
 
 const stage = (p: ProjectSummary) => (p.progress.stage === "done" ? (isZero(p.claimed) ? "No bill that can be read in the pile yet" : p.questions ? `${count(p.questions, "number")} for a person to read` : "Checked") : `${STAGE.find(([k]) => k === p.progress.stage)?.[1] ?? p.progress.stage}, ${p.progress.done} of ${p.progress.total}`);
 
@@ -84,12 +84,12 @@ function Samples({ have = [], className }: { have?: string[]; className?: string
 }
 
 function File({ p, big, show, days, person, ask }: { p: ProjectSummary; big: boolean; show: Show; days?: number; person: Session; ask: (s: Step) => void }) {
-  const sums = parts(p).filter(([, , v]) => !isZero(v)), ready = p.progress.stage === "done";
+  const sums = parts(p).filter(([, , v]) => !isZero(v)), ready = p.progress.stage === "done", whole = useLoad(big && ready ? `project:${p.id}` : null, () => api.project(p.id)).data;
   return (
-    <motion.li initial="rest" whileHover="fan" data-tour="bill" className={cn("relative grid items-center gap-x-9 gap-y-5 rounded-[18px] transition-colors", big ? "mx-3 grid-cols-[150px_minmax(0,1fr)] bg-sunk px-7 py-7 hover:bg-hover" : "grid-cols-[104px_minmax(0,1fr)] px-3 py-4 hover:bg-hover")}>
+    <motion.li initial="rest" whileHover="fan" data-tour="bill" className={cn("relative grid items-center gap-x-9 gap-y-5 rounded-[18px] transition-colors max-md:grid-cols-1", big ? "mx-3 grid-cols-[150px_minmax(0,1fr)] bg-sunk px-7 py-7 hover:bg-hover max-md:mx-0 max-md:px-5" : "grid-cols-[104px_minmax(0,1fr)] px-3 py-4 hover:bg-hover")}>
       <div className={cn(big && "origin-left scale-[1.4] self-start pt-1")}><Fan urls={p.cover ?? []} /></div>
-      <div className="min-w-0"><div className="flex items-start justify-between gap-8"><h2 className={cn("font-semibold tracking-[-0.018em]", big ? "text-[21px]/[28px]" : "text-[16px]/[23px]")}><a className="cover line-clamp-2" href={href("p", p.id, ready ? "bill" : "file")}>{p.name}</a></h2>{(big && ready || !REPLAY) && <span className="flex shrink-0 items-center gap-2.5">{big && ready && <Button className="pointer-events-none" variant="primary" tabIndex={-1} aria-hidden="true">See the result</Button>}{!REPLAY && <Row p={p} show={show} person={person} ask={ask} />}</span>}</div>
-        <p className="mt-0.5 text-[14.5px] text-ink-2">{show === "bin" && p.gone_at ? <>In the bin since {clock(p.gone_at).slice(0, 10)}{days ? `, deleted on ${clock(new Date(+new Date(p.gone_at) + days * 86400000).toISOString()).slice(0, 10)}` : ""}. </> : show === "done" && p.done_at ? <>Finished on {clock(p.done_at).slice(0, 10)}. </> : null}{isZero(p.claimed) ? (p.unsure_lines ? <>The bill asks for about Rs {money(p.unsure ?? "0")}. A person has to confirm that before Milaan can count it.</> : stage(p)) : <>The contractor asks for Rs {money(p.claimed)}. {ready ? (p.questions ? `${count(p.questions, "number")} on the papers still need a person to read them.` : "Everything is checked.") : `${stage(p)}.`}</>}</p>
+      <div className="min-w-0"><div className="flex items-start justify-between gap-x-8 gap-y-3 max-md:flex-wrap"><h2 className={cn("font-semibold tracking-[-0.018em]", big ? "text-[21px]/[28px]" : "text-[16px]/[23px]")}><a className="cover line-clamp-2" href={href("p", p.id, ready ? "bill" : "file")}>{p.name}</a></h2>{(big && ready || !REPLAY) && <span className="flex shrink-0 items-center gap-2.5">{big && ready && <Button className="pointer-events-none" variant="primary" tabIndex={-1} aria-hidden="true">See the result</Button>}{!REPLAY && <Row p={p} show={show} person={person} ask={ask} />}</span>}</div>
+        <p className="mt-0.5 text-[14.5px] text-ink-2 max-md:mt-2">{show === "bin" && p.gone_at ? <>In the bin since {clock(p.gone_at).slice(0, 10)}{days ? `, deleted on ${clock(new Date(+new Date(p.gone_at) + days * 86400000).toISOString()).slice(0, 10)}` : ""}. </> : show === "done" && p.done_at ? <>Finished on {clock(p.done_at).slice(0, 10)}. </> : null}{isZero(p.claimed) ? (p.unsure_lines ? <>The bill asks for about Rs {money(p.unsure ?? "0")}. A person has to confirm that before Milaan can count it.</> : stage(p)) : <>The {p.pack === "freight" ? "transporter" : "contractor"} asks for Rs {money(p.claimed)}. {ready ? `${standing(p, p.questions, whole)}${p.unsure_lines ? ` The amounts on ${count(p.unsure_lines, "more line")} are read but not confirmed yet.` : ""}` : `${stage(p)}.`}</>}</p>
         {!isZero(p.claimed) && <><Line of={p} className="mt-4 h-2" /><ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[14px] text-ink-2">{sums.map(([r, word, v]) => <li key={r} className="flex items-center gap-1.5"><Glyph result={r} size={15} />{word} <b className="num font-semibold text-ink">Rs {money(v)}</b></li>)}</ul></>}</div>
     </motion.li>
   );

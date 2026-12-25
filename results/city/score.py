@@ -1,13 +1,13 @@
 """What Milaan read, next to what was typed by eye before anybody saw it.
 usage: score.py lots RUN folder [-v]       folder holds drawn.json (sample.py) and typed.txt: "<number> <figure>", "?" when the eye can't read it, "x" when the cut-out shows no figure
        score.py pages RUN keys_folder [-v] one file per page, <job>.<bill|book>.txt: a first line "file | page", then one line per row: name=figure ...
-Names in a page key: n number, l length, b breadth, d depth, q quantity (of this bill, or the contents in a book), r rate, a amount, p quantity before, u quantity up to date, v amount up to date."""
+Names in a page key: n number, l length, b breadth, d depth, q quantity (of this bill, or the contents in a book), r rate, a amount, p quantity before, u quantity up to date, v amount up to date, w amount before. Since the third test also: g quantity in the agreement or estimate, h rate there, k amount there, c second breadth, x rate up to date, o rate before."""
 import collections, json, math, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[2]))
 from milaan.solve.figures import clean, value
 
-NAME = {"n": ("number",), "l": ("length",), "b": ("breadth_1", "breadth"), "d": ("depth",), "q": ("quantity", "qty_this_bill"), "r": ("rate",), "a": ("amount",), "p": ("qty_last_bill", "previous_quantity"), "u": ("qty_upto_date",), "v": ("upto_amount",), "w": ("previous_amount",)}
+NAME = {"n": ("number",), "l": ("length",), "b": ("breadth_1", "breadth"), "d": ("depth",), "q": ("quantity", "qty_this_bill"), "r": ("rate",), "a": ("amount",), "p": ("qty_last_bill", "previous_quantity"), "u": ("qty_upto_date",), "v": ("upto_amount",), "w": ("previous_amount",), "g": ("qty_agreement",), "h": ("agreed_rate",), "k": ("agreed_amount",), "c": ("breadth_2",), "x": ("upto_rate",), "o": ("previous_rate",)}
 num = lambda t: value(clean(t)) if t else None
 
 
@@ -64,7 +64,7 @@ def pair(K: list[dict], O: list[dict]) -> dict[int, int]:
     return out
 
 
-SAYS = {"n": "number", "l": "length", "b": "breadth", "d": "depth", "q": "quantity", "r": "rate", "a": "amount", "p": "previous quantity", "u": "quantity to date", "v": "amount to date", "w": "previous amount"}
+SAYS = {"n": "number", "l": "length", "b": "breadth", "d": "depth", "q": "quantity", "r": "rate", "a": "amount", "p": "previous quantity", "u": "quantity to date", "v": "amount to date", "w": "previous amount", "g": "agreed quantity", "h": "agreed rate", "k": "agreed amount", "c": "second breadth", "x": "rate to date", "o": "previous rate"}
 
 
 def pages(run: Path, folder: Path, verbose: bool) -> None:

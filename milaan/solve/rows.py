@@ -62,9 +62,40 @@ def differ(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return n
 
 
-def table(row: RowIn, dp: int, mode: Mode, column: dict[str, set[float]], rate: float = 1., keep: int = 64) -> Table:
-    """`column`: sizes seen elsewhere in the same column of the page. `rate`: clerk slips this many times as common, used to test how much an answer leans on that guess."""
-    names = [n for n in FACTORS if n in row.fields and row.fields[n].cands]; Q = row.fields.get("quantity"); slip = min(.5, SLIP * rate); P = {s: slip * w for s, w in SHARE.items()}; ok = 1 - slip
+def table(row: RowIn, dp: int, mode: Mode, column: dict[str, set[float]], rate: float = 1., keep: int = 64, memo: dict | None = None) -> Table:
+    """`column`: sizes seen elsewhere in the same column of the page. `rate`: clerk slips this many times as common, used to test how much an answer leans on that guess.
+    What a row can mean does not depend on the rate, only the weights do: `memo` keeps it while one book is solved with several rates."""
+    key = (id(row), dp, mode.cut, mode.habit, mode.kept); g = None if memo is None else memo.get(key)
+    if g is None:
+        g = _meanings(row, dp, mode, column)
+        if memo is not None: memo[key] = g
+    names, ix, lt, q, inf, den, lq, fits = g; slip = min(.5, SLIP * rate); P = {s: slip * w for s, w in SHARE.items()}; ok = 1 - slip
+    if not len(q):
+        return Table(row, names, q, np.zeros((0, len(names)), int), np.zeros(0), np.zeros((0, 6)), np.zeros(0, bool))
+    W = np.zeros((len(lt), len(q), 6))
+    if fits:
+        right, left, factor, digit, result = fits; W[..., 0] = ok * right
+        for k, s, h in ((1, "left_out", left), (2, "wrong_factor", factor), (4, "result_digit", result)):
+            if h is not None: W[..., k] = P[s] * h[0] / h[1]
+        W[..., 3] = P["factor_digit"] * digit; W[..., 5] = P["unknown"] * den[None]
+    else:
+        W[..., 5] = den[None]                                 # nothing to multiply: the reading stands alone
+    s = W.sum(2)
+    with np.errstate(divide="ignore"):
+        lw = lt[:, None] + lq[None] + np.log(s)
+    a, b = np.unravel_index(np.argsort(-lw, axis=None)[:4000], lw.shape); L = lw[a, b]; g = np.isfinite(L) & (L > L[0] - 30); a, b, L = a[g], b[g], L[g]
+    if len(L) > keep:                                         # keep the best few of every quantity, so no quantity is lost
+        seen: dict[int, int] = {}; pick = []
+        for i, v in enumerate(q[b]):
+            if seen.get(v, 0) < 4 or i < keep:
+                pick.append(i); seen[v] = seen.get(v, 0) + 1
+        a, b, L = a[pick], b[pick], L[pick]
+    z = float(np.logaddexp.reduce(L)); return Table(row, names, q[b] * row.sign, ix[a], L - z, W[a, b] / s[a, b][:, None], inf[b], z)
+
+
+def _meanings(row: RowIn, dp: int, mode: Mode, column: dict[str, set[float]]) -> tuple:
+    """Every reading of the sizes against every reading of the quantity: which slip of the clerk, if any, would lead from one to the other."""
+    names = [n for n in FACTORS if n in row.fields and row.fields[n].cands]; Q = row.fields.get("quantity")
     F = [np.array([float(c.value) for c in row.fields[n].cands[:8]]) for n in names]; LF = [np.array([c.lp for c in row.fields[n].cands[:8]]) for n in names]
     if names:
         ix = np.stack([g.ravel() for g in np.meshgrid(*[np.arange(len(f)) for f in F], indexing="ij")], 1); lt = sum(LF[j][ix[:, j]] for j in range(len(F))); o = np.argsort(-lt)[:400]; ix, lt = ix[o], lt[o]; V = np.stack([F[j][ix[:, j]] for j in range(len(F))], 1)
@@ -85,13 +116,13 @@ def table(row: RowIn, dp: int, mode: Mode, column: dict[str, set[float]], rate: 
             if q not in known:
                 qc.append((q, none + math.log(.6 / 40), True)); known.add(q)
     if not qc:
-        return Table(row, names, np.zeros(0, np.int64), np.zeros((0, len(names)), int), np.zeros(0), np.zeros((0, 6)), np.zeros(0, bool))
-    q = np.array([a for a, _, _ in qc], np.int64); inf = np.array([c for *_, c in qc]); T, K = len(lt), len(q); W = np.zeros((T, K, 6)); den = np.array([density(v) for v in q])
+        return names, ix, lt, np.zeros(0, np.int64), None, None, None, None
+    q = np.array([a for a, _, _ in qc], np.int64); inf = np.array([c for *_, c in qc]); T, K = len(lt), len(q); den = np.array([density(v) for v in q]); fits = None
     lq = np.array([b for _, b, _ in qc]) - np.log(den)        # the sizes now say how likely a quantity is, so the plain chance of seeing it is taken out: agreeing by luck is rare and must count
     if names:
-        W[..., 0] = ok * (imp[:, None] == q[None])
+        right = imp[:, None] == q[None]; left = factor = None
         if mode.kept and names[0] == "number" and len(names) > 1:      # every amount inside the room is as likely as the next, so a wide room proves little
-            p = V.prod(1); w = room(p, V[:, 0], dp); W[..., 0] = ok * (FULL * (imp[:, None] == q[None]) + (1 - FULL) * (np.abs(p[:, None] * 10 ** dp - q[None]) <= w[:, None]) / (2 * w + 1)[:, None])      # but a line that comes out to the paisa hardly does so by chance
+            p = V.prod(1); w = room(p, V[:, 0], dp); right = (FULL * (imp[:, None] == q[None]) + (1 - FULL) * (np.abs(p[:, None] * 10 ** dp - q[None]) <= w[:, None]) / (2 * w + 1)[:, None])      # but a line that comes out to the paisa hardly does so by chance
         full = V.prod(1)
         J = [j for j in range(len(names))]
         if len(names) > 1:
@@ -101,35 +132,23 @@ def table(row: RowIn, dp: int, mode: Mode, column: dict[str, set[float]], rate: 
                 with np.errstate(divide="ignore", invalid="ignore"):
                     a = np.where(V[:, j] > 0, full / np.where(V[:, j] > 0, V[:, j], 1), -1)
                 H += (units(a, dp, mode.cut)[:, None] == q[None]) & live[:, None]
-            W[..., 1] = P["left_out"] * H / m
+            left = (H, m)
             H = np.zeros((T, K)); m = 0
             for j in J:
                 rest = np.where(V[:, j] > 0, full / np.where(V[:, j] > 0, V[:, j], 1), 0)
                 for w in sorted(column.get(names[j], set()))[:14]:
                     m += 1; H += (units(rest * w, dp, mode.cut)[:, None] == q[None]) & (np.abs(V[:, j] - w) > 1e-9)[:, None]
             if m:
-                W[..., 2] = P["wrong_factor"] * H / m
+                factor = (H, m)
         H = np.zeros((T, K))
         for j in J:                                           # one digit of a size misread by the clerk when multiplying
             rest = np.where(V[:, j] > 0, full / np.where(V[:, j] > 0, V[:, j], 1), 0); x = np.round(q[None] / 10 ** dp / np.where(rest > 0, rest, 1)[:, None] * 1000).astype(np.int64); y = np.round(V[:, j] * 1000).astype(np.int64)
             x2 = np.round(x / 10).astype(np.int64) * 10       # sizes mostly have two places
             for z in (x, x2) if (y % 10 != 0).any() else (x2,):
-                H = np.maximum(H, ((rest > 0)[:, None] & (differ(z, y[:, None]) == 1) & (units(rest[:, None] * z / 1000, dp, mode.cut) == q[None])) / (len(J) * 27.))
-        W[..., 3] = P["factor_digit"] * H
-        n = np.array([max(1, len(str(v))) for v in imp]); W[..., 4] = P["result_digit"] * (differ(imp[:, None], q[None]) == 1) / (9. * n[:, None]); W[..., 5] = P["unknown"] * den[None]
-    else:
-        W[..., 5] = den[None]                                 # nothing to multiply: the reading stands alone
-    s = W.sum(2)
-    with np.errstate(divide="ignore"):
-        lw = lt[:, None] + lq[None] + np.log(s)
-    a, b = np.unravel_index(np.argsort(-lw, axis=None)[:4000], lw.shape); L = lw[a, b]; g = np.isfinite(L) & (L > L[0] - 30); a, b, L = a[g], b[g], L[g]
-    if len(L) > keep:                                         # keep the best few of every quantity, so no quantity is lost
-        seen: dict[int, int] = {}; pick = []
-        for i, v in enumerate(q[b]):
-            if seen.get(v, 0) < 4 or i < keep:
-                pick.append(i); seen[v] = seen.get(v, 0) + 1
-        a, b, L = a[pick], b[pick], L[pick]
-    z = float(np.logaddexp.reduce(L)); return Table(row, names, q[b] * row.sign, ix[a], L - z, W[a, b] / s[a, b][:, None], inf[b], z)
+                a, b = np.nonzero((rest > 0)[:, None] & (units(rest[:, None] * z / 1000, dp, mode.cut) == q[None]))      # few places come out: only there the digits are compared
+                if len(a): H[a, b] = np.maximum(H[a, b], (differ(z[a, b], y[a]) == 1) / (len(J) * 27.))
+        n = np.array([max(1, len(str(v))) for v in imp]); u, at = np.unique(imp, return_inverse=True); fits = (right, left, factor, H, (differ(u[:, None], q[None])[at] == 1, 9. * n[:, None]))
+    return names, ix, lt, q, inf, den, lq, fits
 
 
 def modes(rows: list[RowIn], dp: int, typed: bool = False) -> list[Mode]:

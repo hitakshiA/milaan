@@ -150,9 +150,9 @@ class View:
         """Label -> (label as written, value). The value stands behind the label on the same line, or in the next piece of writing to its right."""
         out: dict[str, tuple[str, Spot]] = {}; used: set[int] = set()
         for i, l in enumerate(self.lines):
-            t = l.text
+            t = l.text; flat = plain(t)
             for p, name in LABELS + FIELDS:
-                m = re.search(p, plain(t))
+                m = re.search(p, flat)
                 if not m or m.start() > 14 or name in out:
                     continue
                 k = t.find(":") if 0 < t.find(":") < 40 else None

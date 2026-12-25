@@ -24,11 +24,11 @@
 .lp :focus-visible { outline: 3px solid var(--night); outline-offset: 3px; } .lp .dark :focus-visible { outline-color: #fff; }
 
 /* The opening: what it is on the left, the two pages and what they say on the right. */
-.lp .meet { --pw: min(36vw, 57svh); --in: 1.5vw; position: relative; display: grid; grid-template-columns: 5fr 7fr; min-height: max(100svh, 640px); overflow: clip; }
-.lp .desk { position: relative; background: #e4e4e4; min-height: calc(var(--pw) * 1.5 + 110px); } .lp .flood { position: absolute; inset: 0; background: var(--mint); }
-.lp .desk > div:is(.site, .claim) { position: absolute; width: var(--pw); } .lp .site { left: var(--edge); top: 92px; } .lp .claim { left: calc(var(--edge) + var(--in)); top: calc(92px + var(--pw) * 0.68); z-index: 1; }
-.lp .said-site, .lp .said-claim, .lp .verdict { position: absolute; left: calc(var(--edge) + var(--in) + var(--pw) * 1.03); z-index: 1; } .lp .said-site { top: calc(92px + var(--pw) * 0.483 - 57px); } .lp .said-claim { top: calc(92px + var(--pw) * 1.163 - 57px); }
-.lp .verdict { top: calc(92px + var(--pw) * 1.163 + 40px); color: #0a2f22; }
+.lp .meet { --low: max(280px, (100svh - 290px) / 1.163); --pw: min(36vw, 54svh, var(--low)); --in: 1.5vw; --top: 24px; position: relative; display: grid; grid-template-columns: 5fr 7fr; min-height: max(100svh - 76px, 564px); overflow: clip; }
+.lp .desk { position: relative; background: var(--mint); min-height: max(var(--pw) * 1.5 + 52px, var(--pw) * 1.163 + 214px); }
+.lp .desk > div:is(.site, .claim) { position: absolute; width: var(--pw); } .lp .site { left: var(--edge); top: var(--top); } .lp .claim { left: calc(var(--edge) + var(--in)); top: calc(var(--top) + var(--pw) * 0.68); z-index: 1; }
+.lp .said-site, .lp .said-claim, .lp .verdict { position: absolute; left: calc(var(--edge) + var(--in) + var(--pw) * 1.03); z-index: 1; } .lp .said-site { top: calc(var(--top) + var(--pw) * 0.483 - 57px); } .lp .said-claim { top: calc(var(--top) + var(--pw) * 1.163 - 57px); }
+.lp .verdict { top: calc(var(--top) + var(--pw) * 1.163 + 40px); color: #0a2f22; }
 .lp .ring-said { border: 3px solid var(--go); border-radius: 999px; background: #fff; padding: 0.28em 0.7em 0.26em; margin-left: -4px; }
 .lp .wire { position: absolute; height: 3px; background: var(--go); } .lp .wire.up { width: 3px; }
 .lp .penring { position: absolute; border: 3px solid var(--go); border-radius: 999px; } .lp .penring.no { border-color: #c9341a; }
@@ -37,7 +37,7 @@
 .lp .blink { animation: lp-blink 1s steps(1) infinite; } @keyframes lp-blink { 50% { opacity: 0; } }
 
 /* A question is set in the letters of its language. */
-.lp :is([lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"]) { font-family: "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable", "Anek Gujarati Variable", "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", sans-serif; word-spacing: 0.12em; } .lp [lang="ur"] { font-family: "Noto Sans Arabic Variable", sans-serif; letter-spacing: 0; line-height: 1.5 !important; }
+.lp :is([lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"]) { font-family: "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable", "Anek Gujarati Variable", "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", sans-serif; } .lp [lang="ur"] { font-family: "Noto Sans Arabic Variable", sans-serif; letter-spacing: 0; line-height: 1.5 !important; }
 
 /* The papers it reads. */
 .lp .tape { overflow: clip; background: var(--pine); color: #fff; } .lp .tape ul { display: flex; width: max-content; }
@@ -47,8 +47,8 @@
 .lp .wall i { display: block; width: 100%; height: 100%; background-color: #fff; outline: 1px solid rgb(13 13 13 / 0.1); }
 
 /* Windows drawn to scale: --m is one metre. Yellow is not proved yet, green is proved. */
-.lp .panes { --m: min(5.05vw, 7.4svh); display: grid; justify-content: start; gap: 7px; } .lp .panes svg { display: block; }
-@media (max-width: 900px) { .lp .panes { --m: min(calc((100vw - 116px) / 8.5), 58px); gap: 5px; } .lp .wall { --tall: 54px; gap: 5px; } }
+.lp .panes { --m: min(5.05vw, 7.4svh, (51vw - 106px) / 8.4); display: grid; justify-content: start; gap: 7px; } .lp .panes svg { display: block; } .lp .flat .panes { --m: min(calc((100vw - 116px) / 8.5), 58px); }
+@media (max-width: 900px) { .lp .panes { gap: 5px; } .lp .wall { --tall: 54px; gap: 5px; } }
 
 /* Pen ticks. */
 .lp .tick path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -57,13 +57,7 @@
 .lp .chip { display: inline-flex; align-items: center; height: 34px; padding-inline: 14px; font-size: 16px; font-weight: 600; }
 .lp .num-in { width: 100%; background: rgb(255 255 255 / 0.1); color: #fff; font: 600 clamp(20px, 1.9vw, 28px) / 1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; height: 56px; padding-inline: 14px; transition: background 200ms ease; } .lp .num-in:hover { background: rgb(255 255 255 / 0.16); } .lp .num-in.up { background: #c9341a; }
 .lp .pile { position: sticky; top: 0; }
-@media (min-width: 901px) and (max-width: 1160px) { .lp .meet { --pw: min(32vw, 57svh); } }
-@media (max-width: 900px) { .lp .meet { --pw: 100%; display: block; } .lp .desk { display: grid; gap: 18px; padding: 28px var(--edge) 36px; min-height: 0; } .lp .desk > * { position: relative !important; inset: auto !important; } .lp .desk > .flood { position: absolute !important; inset: 0 !important; } .lp .desk > div:is(.site, .claim) { width: 100%; } .lp .said-site { order: 1; } .lp .site { order: 2; } .lp .said-claim { order: 3; margin-top: 10px; } .lp .claim { order: 4; } .lp .verdict { order: 5; margin-top: 10px; } .lp .wire { display: none; } .lp .pile { position: relative; } }
+@media (min-width: 901px) and (max-width: 1160px) { .lp .meet { --pw: min(32vw, 54svh, var(--low)); } }
+@media (max-width: 900px) { html:has(.lp) { scroll-padding-top: 64px; } .lp .meet { --pw: 100%; display: block; } .lp .desk { display: grid; gap: 18px; padding: 28px var(--edge) 36px; min-height: 0; } .lp .desk > * { position: relative !important; inset: auto !important; } .lp .desk > div:is(.site, .claim) { width: 100%; } .lp .said-site { order: 1; } .lp .site { order: 2; } .lp .said-claim { order: 3; margin-top: 10px; } .lp .claim { order: 4; } .lp .verdict { order: 5; margin-top: 10px; } .lp .wire { display: none; } .lp .pile { position: relative; } }
 @media (max-height: 699px) { .lp .pile { position: relative; } }
 @media (prefers-reduced-motion: reduce) { .lp .blink { animation: none !important; } .lp .tape { overflow-x: auto; } .lp .pile { position: relative; } }
-
-/* From the model cards to the end. */
-/* The next sheet waits a little before it covers this one. */
-@media (max-width: 900px), (max-height: 699px), (prefers-reduced-motion: reduce) { .lp .pile-rest { display: none; } }
-/* Four photographs from four cameras get one grading: less colour, softer contrast, and a blank sky turns into a pale green grey. */
-.lp .photo { isolation: isolate; } .lp .photo img { filter: saturate(0.5) contrast(0.92); } .lp .photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #d3e0d6; mix-blend-mode: multiply; }

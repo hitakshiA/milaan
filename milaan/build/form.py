@@ -6,6 +6,7 @@ Only the paper's own words, its order and the agreement's words decide that. A f
 """
 from __future__ import annotations
 import re
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -475,7 +476,7 @@ def _figures(b: Block) -> list[_Fig]:
 def _triple(b: Block, agreed: Decimal | None) -> tuple[_Fig, _Fig, _Fig] | None:
     """quantity x rate = amount among all the figures that stand under one item, wherever the clerk put them.
     The sum has to come out to the paisa, or to the rupee where the amount was written in whole rupees. A sum that could be chance does not count: the rate must be the agreed one, or be written as a rate, or the amount must have so many figures that nothing else fits it."""
-    F = _figures(b); best = None; top = 0.
+    F = _figures(b); best = None; top = 0.; by = sorted(range(len(F)), key=lambda i: F[i].x); X = [F[i].x for i in by]; hair = Decimal("1e-12")
     for r in F:
         if r.x < Decimal("0.05") or r.x > 10 ** 6 or r.x != agreed and len(re.sub(r"\D", "", str(r.x)).strip("0")) < 3:
             continue
@@ -484,7 +485,8 @@ def _triple(b: Block, agreed: Decimal | None) -> tuple[_Fig, _Fig, _Fig] | None:
             if a.at == r.at and a.cue != "rs" or a.x < 1 or a.line < r.line - 3 or a.role in ("number", "length") and a.cue != "rs":
                 continue
             want = a.x / r.x; whole = a.x == a.x.to_integral_value(); tol = (Decimal("0.99") if whole and a.x > 100 else Decimal("0.011")) / r.x
-            for q in F:
+            for i in sorted(by[bisect_left(X, want - tol - hair):bisect_right(X, want + tol + hair)]):      # only the figures near the quantity that is called for
+                q = F[i]
                 if abs(q.x - want) > tol or q is a or q is r or q.at == r.at and q.x == r.x or q.x == a.x and q.at == a.at or q.cue == "rate" and q.x == r.x:
                     continue
                 if q.x == 1 and not (same and r.at != a.at and a.role in ("reference", "quantity") and a.cue != "rate"):

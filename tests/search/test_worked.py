@@ -69,3 +69,21 @@ def test_papers_in_dollars_are_not_answered_in_rupees():
 def test_a_file_on_which_nothing_can_be_read_is_answered_and_does_not_fail():
     from milaan.find.ask import Search
     a = Search(None).ask([], [], "What does it say?"); assert a.not_found and "Nothing could be read" in a.text
+
+
+def test_a_thing_the_file_does_not_know_is_not_added_up_from_half_its_name():
+    P = papers(); P[0].rows += [line("b", "bill_line", "5", "Machine cut granite", quantity=(5, True, "Sqm"), rate=100, amount=500)]
+    assert ask("What is the total cost of the machine cut granite?", P).worked.value == D(500)
+    for q in ("What is the total cost of the coffee machine?", "How much was spent on the washing machine in all?", "कॉफी मशीन की कुल राशि कितनी है?", "What is the total cost of the telescope?", "How many pipes of copper are in the bill?"): assert ask(q, P) is None, q
+
+
+def test_a_slip_in_a_word_and_words_without_a_thing_change_nothing():
+    for q in ("What is the total amount payable for excavetion in hard rock?", "What is the total cost of excavation in hard rock till now?"): assert ask(q).worked.value == D(700), q
+
+
+def test_the_search_says_so_when_no_paper_has_the_thing():
+    from milaan.find import Search
+    P = papers(); P[0].rows += [line("b", "bill_line", "5", "Machine cut granite", quantity=(5, True, "Sqm"), rate=100, amount=500)]; S = Search("")
+    for q, w in (("What does the coffee machine cost?", "coffee"), ("What is the total cost of the telescope?", "telescope"), ("How much was spent on the swimming pool?", "swimming"), ("कॉफी मशीन की कीमत क्या है?", "कॉफी")):
+        a = S.ask(P, [], q); assert a.not_found and w in a.text and a.worked is None, (q, a.text)
+    a = S.ask(P, [], "What does the machine cut granite cost?"); assert not a.not_found and "500" in a.text

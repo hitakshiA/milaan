@@ -160,6 +160,15 @@ nightly() {
   { crontab -l 2>/dev/null | grep -vF "./milaan.sh backup" || true; [ "${1:-on}" = off ] || echo "$line"; } | crontab -; [ "${1:-on}" = off ] && good "no nightly backup any more" || good "a backup every night at 2:15 into $HERE/backups, the last $(k=$(val BACKUPS_KEEP); echo ${k:-14}) are kept"
 }
 
+# ---------- the evaluation, with this installation's own Patram
+measure() {                                                                                   # reads the public test sets anew and counts everything. The two doors to the models are open only while it runs, and only on this machine
+  running; have uv || die "uv is missing. It brings the right Python: https://docs.astral.sh/uv/getting-started/installation"
+  local p h; p=$(val MEASURE_PATRAM_PORT); h=$(val MEASURE_HELPERS_PORT); p=${p:-8000} h=${h:-8100}
+  trap 'dc --profile measure rm -sf measure >/dev/null 2>&1 || true' EXIT; dc --progress quiet --profile measure up -d --no-deps measure
+  for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:$p/v1/models" && break; sleep 1; done
+  PATRAM=http://127.0.0.1:$p HELPERS=http://127.0.0.1:$h READER=$(val MILAAN_READER) MILAAN_WEIGHTS="$(val WEIGHTS)/weights.json" results/reproduce.sh gpu "$@"
+}
+
 # ---------- without a graphics card
 try_it() {                                                                                    # the screens, the sums, the rules, the questions and the search run live. Patram's readings of the sample papers were saved before
   local port=${1:-8080}; have uv || die "uv is missing. It brings the right Python: https://docs.astral.sh/uv/getting-started/installation"
@@ -196,6 +205,8 @@ ${B}Milaan $(cat VERSION 2>/dev/null)${N}
   ./milaan.sh verify           is every paper still there, is the history untouched, are the models the right ones?
   ./milaan.sh update           a backup, then the new version
 
+  ./milaan.sh measure          the evaluation of docs/RESULTS.md again, with the Patram of this machine. About 10 GB of public test sets, two to three hours
+
   ./milaan.sh password NAME    a new first password for somebody who can't sign in any more
   ./milaan.sh office "Ward 14" "Asha Rao" asha      a further office on this machine and its administrator
   ./milaan.sh remove           take Milaan off this machine
@@ -215,6 +226,7 @@ case $c in
   logs) ready; dc logs --tail 200 -f "$@";;
   check) running; dc exec -T api python -m milaan.api check;;
   verify) running; step "Papers and history"; dc exec -T api python -m milaan.api verify | sed 's/^/  /'; step "Models"; models_tool /deploy/fetch.py /w --check | sed 's/^/  /';;
+  measure) measure "$@";;
   password) running; [ -n "${1:-}" ] || die "Whose? ./milaan.sh password NAME"; w=$(dc exec -T api python -m milaan.api new-password "$1") || die "No new password was made."; printf 'First password for %s, shown once and to be changed at the first sign-in:\n%s\n' "$1" "$w";;
   office) running; office "$@";;
   backup) backup "$@";; restore) restore "$@";; nightly) nightly "$@";; update) update "$@";; _finish_update) finish_update "$@";;

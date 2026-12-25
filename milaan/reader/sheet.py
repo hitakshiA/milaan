@@ -6,7 +6,6 @@ from collections import Counter
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from functools import lru_cache
-import numpy as np
 from ..solve.figures import clean, value
 from .point import pointed
 from .roles import NUMBERS, plain, row_kind
@@ -26,7 +25,7 @@ def html_rows(t: str) -> list[list[list[str]]]:
     return out
 
 
-@lru_cache(20000)
+@lru_cache(100_000)
 def like(a: str, b: str) -> float:
     """How well two readings of one box agree, -0.6 to 1."""
     if not a and not b:
@@ -43,20 +42,22 @@ def like(a: str, b: str) -> float:
 
 def _order(A: list, B: list, score, skip_a: float, skip_b: float) -> tuple[float, list[tuple[int, int]]]:
     """Best match of two lists that keeps the order of both."""
-    n, m = len(A), len(B); S = np.zeros((n + 1, m + 1)); S[:, 0] = np.arange(n + 1) * skip_a; S[0] = np.arange(m + 1) * skip_b; W = np.zeros((n + 1, m + 1), int); W[1:, 0] = 1; W[0, 1:] = 2; M = [[score(a, b) for b in B] for a in A]
-    for i in range(1, n + 1):
-        for j in range(1, m + 1):
-            o = (S[i - 1, j - 1] + M[i - 1][j - 1], S[i - 1, j] + skip_a, S[i, j - 1] + skip_b); W[i, j] = int(np.argmax(o)); S[i, j] = o[W[i, j]]
+    n, m = len(A), len(B); S = [j * skip_b for j in range(m + 1)]; W = [[2] * (m + 1)]
+    for i, a in enumerate(A, 1):
+        N = [i * skip_a]; w = [1]; left = N[0]
+        for j, b in enumerate(B, 1):
+            x, y, z = S[j - 1] + score(a, b), S[j] + skip_a, left + skip_b; k = 0 if x >= y and x >= z else 1 if y >= z else 2; left = (x, y, z)[k]; N.append(left); w.append(k)
+        S = N; W.append(w)
     i, j, P = n, m, []
     while i or j:
-        w = W[i, j]
+        w = W[i][j]
         if w == 0:
             P.append((i - 1, j - 1)); i -= 1; j -= 1
         elif w == 1:
             i -= 1
         else:
             j -= 1
-    return float(S[n, m]), P[::-1]
+    return float(S[m]), P[::-1]
 
 
 def match_row(cells: list[str], boxes: list[str]) -> tuple[float, dict[int, str]]:
