@@ -31,6 +31,7 @@ class Op:
     missing: str | None = None
     paper: str | None = None
     fixed: object = None           # a value that is not read from paper (a setting, a count)
+    here: bool = False             # nothing is missing from the file: the papers are there and a person can say what belongs together
 
 
 @dataclass(frozen=True)

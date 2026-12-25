@@ -73,6 +73,14 @@ def _reason(fs: list[Finding], result: Result) -> str:
     return text + (f". Still open: {left[0].title[:1].lower() + left[0].title[1:]}" if left else "")
 
 
+def _paper_gone(f) -> bool:
+    """Does this check wait for a paper that is not in the file? An empty box, or rows nobody has given an item yet, stand on papers that are there: those wait for a person."""
+    if f.result != Result.CANNOT_CHECK or f.route == "look":
+        return False
+    gone = [o for o in f.judge.ops.values() if o.fig is None and o.fixed is None and o.missing] if f.judge else []
+    return not gone or any(not o.here and o.paper is None for o in gone)
+
+
 def _line(ctx: Papers, line: Line, fs: list[Finding], pack: str) -> BillLine:
     def proven(op) -> Decimal | None:
         r = read(op, ctx.s)
@@ -82,7 +90,7 @@ def _line(ctx: Papers, line: Line, fs: list[Finding], pack: str) -> BillLine:
         return op.fig.value if op.fig and op.fig.value == v else v      # as written: 24835.20, not 24835.2
 
     result = next((w for w in WORST if any(f.result == w for f in fs)), Result.CANNOT_CHECK)
-    claimed = proven(ctx.claim(line, "amount"))
+    claimed = proven(asked := ctx.claim(line, "amount")); seen = read(asked, ctx.s).options if claimed is None else []
     payable, waiting = None, ZERO
     left = max(ZERO, (claimed or ZERO) - sum((f.rupees for f in fs), ZERO))
     open_ = [f for f in fs if f.result in (Result.ASK, Result.CANNOT_CHECK)]
@@ -102,10 +110,10 @@ def _line(ctx: Papers, line: Line, fs: list[Finding], pack: str) -> BillLine:
         parts = [(read(o, ctx.s), row) for _, ps in ends(ctx, line) for o, row in ps]
         measured = num(sum(signed(row, p.options[0][0]) if row is not None else p.options[0][0] for p, row in parts)) if parts and all(p.proven for p, _ in parts) else None
         agreed = proven(rates["agreed_rate"])
-    lr = line.figs.get("lr_no"); waits = None if not open_ or not (claimed is None or waiting) else "paper" if any(f.result == Result.CANNOT_CHECK and f.route != "look" for f in open_) else "person"
+    lr = line.figs.get("lr_no"); waits = None if not open_ or not (claimed is None or waiting) else "paper" if any(_paper_gone(f) for f in open_) else "person"
     return BillLine(id=line.row.id, item_no=line.row.item_no or (lr.text if lr and lr.text else ""), description=line.row.description, unit=line.unit or "",
                     claimed_qty=proven(ctx.claim(line, "quantity")), measured_qty=measured, claimed_rate=proven(ctx.claim(line, "rate")), agreed_rate=agreed,
-                    claimed_amount=claimed, payable_amount=payable, waiting_amount=waiting, waits_for=waits, result=result, reason=_reason(fs, result), check_ids=[f.id for f in fs])
+                    claimed_amount=claimed, read_amount=num(seen[0][0]) if seen else None, payable_amount=payable, waiting_amount=waiting, waits_for=waits, result=result, reason=_reason(fs, result), check_ids=[f.id for f in fs])
 
 
 

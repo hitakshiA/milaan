@@ -143,7 +143,7 @@ def cover(ctx: Papers, line: Line, lots: list[Bought]) -> tuple[dict[str, Op], o
         ops |= {f"b{i}": o for i, (o, _) in enumerate(book)}
         odd = next((b for b in lots if b.unit != line.unit and {b.unit, line.unit} != {"kg", "mt"}), None)
         if odd:
-            ops["unit"] = Op(None, "unit", missing=f"{ctx.title(odd.paper)} counts in {odd.unit or 'no named unit'} and the book in {line.unit or 'no named unit'}")
+            ops["unit"] = Op(None, "unit", missing=f"{ctx.title(odd.paper)} counts in {odd.unit or 'no named unit'} and the book in {line.unit or 'no named unit'}", here=True)
 
     def work(v):
         sold = sum((Fraction(v[n]) * k for n, k in scale.items()), Fraction(0))

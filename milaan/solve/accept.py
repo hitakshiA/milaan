@@ -60,6 +60,17 @@ def _lp(f: Field, t: str) -> float:
     return next((c.lp for c in f.cands if c.text == t or c.value == value(t)), -99.)
 
 
+def _top(e: dict[str, float]) -> str:
+    """The most likely figure. 1 and 1.0 are one figure written in two ways, so they count together."""
+    W: dict = {}
+    for t, p in e.items(): W.setdefault(t if value(t) is None else value(t), []).append((p, t))
+    return max(max(W.values(), key=lambda l: sum(p for p, _ in l)))[1]
+
+
+def _share(e: dict[str, float], t: str) -> float:
+    v = value(t); return min(1., sum(p for x, p in e.items() if x == t or v is not None and value(x) == v))
+
+
 def _loose(f: Field, t: str, passes) -> float:
     """Weight of all other figures, one digit away, that would pass the same sums, against this one, from the ink alone."""
     v = value(t)
@@ -89,7 +100,7 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
         O = runs[0][k]; low = lambda get: min(get(r[k]) for r in runs); D: dict[tuple[str, str], Decision] = {}; find: list[Finding] = []; m, pm = O.mode; tstate = low(lambda o: o.total_state.get("ok", 0.)); tt = max(O.total, key=O.total.get) if O.total else None; pt = low(lambda o: o.total.get(tt, 0.)) if tt else 0.
         adds = bool(tt and tt != "?" and tstate >= cut and pt >= cut) and _exact(P, O, tt); fr = {r.id: r for r in P.rows}; best: dict[str, dict[str, str]] = {}
         for j, r in enumerate(O.rows):
-            F = fr[r.id].fields; v = {n: max(e, key=e.get) for n, e in r.p.items() if e}; best[r.id] = v; pok = low(lambda o: o.rows[j].state["ok"]); fac = [n for n in FACTORS if n in v]; prod = math.prod([value(v[n]) for n in fac], start=Decimal(1)) if fac else None; q = value(v["quantity"]) if "quantity" in v else None
+            F = fr[r.id].fields; v = {n: _top(e) for n, e in r.p.items() if e}; best[r.id] = v; pok = low(lambda o: o.rows[j].state["ok"]); fac = [n for n in FACTORS if n in v]; prod = math.prod([value(v[n]) for n in fac], start=Decimal(1)) if fac else None; q = value(v["quantity"]) if "quantity" in v else None
             hit = q is not None and prod is not None and _round(prod, P.dp, m.cut) == abs(q)
             near = lambda x, y, n: abs(float(x) - float(y)) * 10 ** P.dp <= float(room(x, n, P.dp)); num = value(v["number"]) if m.kept and not hit and "number" in v and len(fac) > 1 else None      # kept places: see rows.Mode
             exact = hit or q is not None and prod is not None and bool(num) and near(prod, abs(q), num); real = [n for n in fac if value(v[n]) != 1]; copyrow = len(real) <= 1      # quantity only repeats the length: the same hand and the same look twice, so no proof by itself
@@ -100,7 +111,7 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
             for n, f in F.items():
                 if n not in v:
                     D[r.id, n] = Decision(r.id, n, None, 0., "cannot_read", blocker="nothing could be read here"); continue
-                t = v[n]; p = low(lambda o: o.rows[j].p.get(n, {}).get(t, 0.)); proof = []; block = None; b = f.best; ink = b is not None and _lp(f, t) >= b.lp - 4.6
+                t = v[n]; p = low(lambda o: _share(o.rows[j].p.get(n, {}), t)); proof = []; block = None; b = f.best; ink = b is not None and _lp(f, t) >= b.lp - 4.6
                 if rowproof:
                     proof.append(("row_product", words))
                 if adds and n == "quantity":
@@ -115,7 +126,7 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
                 if not ink:
                     block = "the sums call for a figure nobody read here"
                 elif p < cut:
-                    o = [x for x in r.p[n] if x != t][:1]; block = f"it may be {t} or {o[0]}" if o else "the reading is not sure enough"
+                    o = [x for x in r.p[n] if x != t and (value(t) is None or value(x) != value(t))][:1]; block = f"it may be {t} or {o[0]}" if o else "the reading is not sure enough"
                 elif not proof and bare:
                     block = "the places after the point may be missing"
                 elif not proof:
