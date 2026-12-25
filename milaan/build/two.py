@@ -59,6 +59,7 @@ def _figure(a: Figure | None, b: Figure | None, id: str) -> Figure:
 def _row(a: Row, b: Row) -> Row:
     F = {n: _figure(a.figures.get(n), b.figures.get(n), f"{a.id}.{n}") for n in [*a.figures, *(n for n in b.figures if n not in a.figures)]}; apart = any(f.blocker == APART for f in F.values()); up = {"figures": F}
     if a.slip != b.slip and (apart or a.slip == ClerkSlip.NONE): up |= {"slip": ClerkSlip.NONE, "slip_text": None, "should_be": None} if apart else {"slip": b.slip, "slip_text": b.slip_text, "should_be": b.should_be}      # a mistake of the clerk is only one when the figures are certain
+    if b.basis and a.basis != b.basis and any(f.state == State.ACCEPT for f in b.figures.values()) and not any(f.state == State.ACCEPT for f in a.figures.values()): up |= {"basis": b.basis, "description": b.description}      # before or after the deductions: the reader that proved the total knows which one it is
     if a.item_no is None and b.item_no is not None: up["item_no"] = b.item_no
     if not a.description and b.description: up["description"] = b.description
     return a.model_copy(update=up)

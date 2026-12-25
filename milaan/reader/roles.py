@@ -6,6 +6,8 @@ from functools import lru_cache
 
 NUMBERS = {"number", "length", "breadth_1", "breadth_2", "breadth", "depth", "quantity", "qty_upto_date", "qty_last_bill", "qty_this_bill", "qty_agreement", "rate", "amount", "weight", "pipe_no", "load", "upto_amount", "previous_amount", "agreed_rate", "agreed_amount", "previous_rate", "upto_rate", "strength", "yield_strength", "tensile_strength", "elongation", "average", "total", "slump"}
 
+ALONE = r"(?!\.?\s?[a-ln-z]\b)"                            # "L", "D (m)" and "B mtr" are sizes; "T.F", "L.S" and "D.I" are short for something else
+
 HEADINGS: list[tuple[str, str]] = [                           # first match wins, so the narrow ones come first
     (r"reference.{0,12}(last|first|prev|measure)", "reference"),
     (r"(amount|amt|value|रक्कम|राशि).*(up ?to ?date|आजपर्यंत|अब तक)", "upto_amount"), (r"(amount|amt|value|रक्कम|राशि).*(last bill|previous|मागील|पिछल)", "previous_amount"),
@@ -24,9 +26,9 @@ HEADINGS: list[tuple[str, str]] = [                           # first match wins
     (r"slump", "slump"),
     (r"\brate|price|per tonne|दर\b|भाव", "rate"),
     (r"weight|tonn?e|\bm\.? ?t\.?\b|वजन", "weight"),
-    (r"^(l|length|लां|लांबी|लंबाई|लं)\b|length|लांबी|लंबाई", "length"),
-    (r"^(b|w|br)\b|breadth|width|रुंदी|चौड़ाई|^रुं|^चौ\b", "breadth"),
-    (r"^(d|h|t)\b|depth|height|thick|खोली|उंची|गहराई|ऊंचाई|ऊँचाई", "depth"),
+    (rf"^(l|length|लां|लांबी|लंबाई|लं)\b{ALONE}|length|लांबी|लंबाई", "length"),
+    (rf"^(b|w|br)\b{ALONE}|breadth|width|रुंदी|चौड़ाई|^रुं|^चौ\b", "breadth"),
+    (rf"^(d|h|t)\b{ALONE}|depth|height|thick|खोली|उंची|गहराई|ऊंचाई|ऊँचाई", "depth"),
     (r"content|quantity|\bqty|परिमाण|मात्रा", "quantity"),
     (r"^unit|\bunit\b|एकक|इकाई", "unit"),
     (r"^number|^no'?s?\b\.?$|^nos?\b\.? ?(of)?|number of|packages|pieces|नग|संख्या", "number"),

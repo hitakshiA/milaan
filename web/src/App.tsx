@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { api, follow, getPerson, isNew, signedIn } from "./lib/api";
 import { useRoute } from "./lib/router";
@@ -34,10 +34,10 @@ export function App() {
   const p = project.data, waiting = questions.data?.length, refused = useRefused();
   const where = route.name === "home" ? "All bills" : route.name === "quality" ? "How accurate it is" : route.name === "spot" ? "Double-check it" : route.name === "settings" ? "Settings" : route.name === "welcome" ? "Pay only what the papers prove" : route.name === "research" ? "How we know it works" : `${TABS.find(([t]) => t === route.tab)![1]}, ${p?.name ?? ""}`;
   useEffect(() => { document.title = `${where} | Milaan`; }, [where]);
-  // A desk tool on a phone keeps its desk layout: the browser shows it smaller, and a person can zoom in.
-  const read = route.name === "welcome" || route.name === "research"; useEffect(() => { document.querySelector("meta[name=viewport]")?.setAttribute("content", read ? "width=device-width, initial-scale=1" : `width=${screen.width < 1000 ? 1180 : "device-width"}`); document.documentElement.classList.toggle("locked", !read); }, [read]);
+  const read = route.name === "welcome" || route.name === "research"; useEffect(() => { document.documentElement.classList.toggle("locked", !read); }, [read]);
   const spot = [route.name, id, route.tab, route.id, route.page].join();
-  useEffect(() => { document.getElementById("main")?.scrollTo(0, 0); }, [spot]);
+  // Before the result looks for the line somebody comes back from. Any other screen in between forgets that line.
+  useLayoutEffect(() => { document.getElementById("main")?.scrollTo(0, 0); if (route.tab !== "bill") sessionStorage.removeItem("milaan.line"); }, [spot]);
 
   // On the screen of questions "?" already means "I can't read it".
   useEffect(() => { const press = (e: KeyboardEvent) => { if (e.key !== "?" || route.tab === "questions" || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || document.querySelector("[role=dialog]")) return; e.preventDefault(); setKeys(true); }; addEventListener("keydown", press); return () => removeEventListener("keydown", press); }, [route.tab]);

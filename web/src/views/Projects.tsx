@@ -37,9 +37,9 @@ export function Projects({ person }: { person: Session }) {
     <>
       <Head title="Bills to check" note="Each one is a contractor's bill with the pile of papers behind it. Open one to see what the papers prove.">{!blank && <Button variant="primary" onClick={() => setOpen(true)}><Plus size={16} weight="bold" />New bill</Button>}</Head>
       {!list ? <Loading what="bills" rows={6} /> : (
-        <div className="flex flex-col gap-10 px-7 pb-12">
+        <div className="flex flex-col gap-10 px-7 pb-12 narrow:px-4">
           {!REPLAY && !(blank && fresh) && <div className="-mt-1 -mb-4 flex flex-wrap items-center gap-2.5">
-            <label className="relative flex items-center"><span className="sr-only">Search the bills</span><MagnifyingGlass size={16} className="absolute left-3 text-ink-3" /><input type="search" className="field h-[34px] w-[280px] pl-9" placeholder="Search names, papers and items" value={text} onChange={(e) => setText(e.target.value)} /></label>
+            <label className="relative flex items-center narrow:w-full"><span className="sr-only">Search the bills</span><MagnifyingGlass size={16} className="absolute left-3 text-ink-3" /><input type="search" className="field h-[34px] w-[280px] pl-9 narrow:w-full" placeholder="Search names, papers and items" value={text} onChange={(e) => setText(e.target.value)} /></label>
             <SegmentedControl aria-label="Which bills" value={show} onChange={(v: Show) => { setShow(v); setNeeds(""); }} options={SHOW} />
             {show === "open" && <DropdownMenu align="start" width={230} aria-label="What the bills wait for" items={(Object.keys(NEEDS) as Needs[]).map((k) => ({ label: NEEDS[k], type: "radio" as const, checked: k === needs, onSelect: () => setNeeds(k) }))} trigger={({ triggerProps }) => <Button {...triggerProps} aria-label={`What the bills wait for: ${NEEDS[needs]}`}><FunnelSimple size={16} />{NEEDS[needs]}<CaretDown size={13} className="text-ink-3" /></Button>} />}
             <DropdownMenu align="start" width={210} aria-label="Order" items={(Object.keys(ORDERS) as Order[]).map((k) => ({ label: ORDERS[k], type: "radio" as const, checked: k === order, onSelect: () => setOrder(k) }))} trigger={({ triggerProps }) => <Button {...triggerProps} aria-label={`Order of the list: ${ORDERS[order]}`}><ArrowsDownUp size={16} />{ORDERS[order]}<CaretDown size={13} className="text-ink-3" /></Button>} />
@@ -52,7 +52,7 @@ export function Projects({ person }: { person: Session }) {
           {plain && <Samples have={list.map((p) => p.name)} />}
         </div>
       )}
-      <NewFile open={open} setOpen={setOpen} />
+      <NewFile open={open} setOpen={setOpen} recorded={REPLAY ? list?.[0]?.id : undefined} />
       <Sure step={step} close={() => setStep(null)} />
     </>
   );
@@ -87,8 +87,8 @@ function File({ p, big, show, days, person, ask }: { p: ProjectSummary; big: boo
   const sums = parts(p).filter(([, , v]) => !isZero(v)), ready = p.progress.stage === "done", whole = useLoad(big && ready ? `project:${p.id}` : null, () => api.project(p.id)).data;
   return (
     <motion.li initial="rest" whileHover="fan" data-tour="bill" className={cn("relative grid items-center gap-x-9 gap-y-5 rounded-[18px] transition-colors max-md:grid-cols-1", big ? "mx-3 grid-cols-[150px_minmax(0,1fr)] bg-sunk px-7 py-7 hover:bg-hover max-md:mx-0 max-md:px-5" : "grid-cols-[104px_minmax(0,1fr)] px-3 py-4 hover:bg-hover")}>
-      <div className={cn(big && "origin-left scale-[1.4] self-start pt-1")}><Fan urls={p.cover ?? []} /></div>
-      <div className="min-w-0"><div className="flex items-start justify-between gap-x-8 gap-y-3 max-md:flex-wrap"><h2 className={cn("font-semibold tracking-[-0.018em]", big ? "text-[21px]/[28px]" : "text-[16px]/[23px]")}><a className="cover line-clamp-2" href={href("p", p.id, ready ? "bill" : "file")}>{p.name}</a></h2>{(big && ready || !REPLAY) && <span className="flex shrink-0 items-center gap-2.5">{big && ready && <Button className="pointer-events-none" variant="primary" tabIndex={-1} aria-hidden="true">See the result</Button>}{!REPLAY && <Row p={p} show={show} person={person} ask={ask} />}</span>}</div>
+      <div className={cn(big && "origin-left scale-[1.4] self-start pt-1 max-md:w-fit max-md:pb-6")}><Fan urls={p.cover ?? []} /></div>
+      <div className="min-w-0"><div className={cn("flex items-start justify-between gap-x-8 gap-y-3", big && "max-md:flex-wrap")}><h2 className={cn("min-w-0 font-semibold tracking-[-0.018em]", big ? "text-[21px]/[28px]" : "text-[16px]/[23px]")}><a className="cover line-clamp-2 narrow:line-clamp-none" href={href("p", p.id, ready ? "bill" : "file")}>{p.name}</a></h2>{(big && ready || !REPLAY) && <span className="flex shrink-0 items-center gap-2.5">{big && ready && <Button className="pointer-events-none" variant="primary" tabIndex={-1} aria-hidden="true">See the result</Button>}{!REPLAY && <Row p={p} show={show} person={person} ask={ask} />}</span>}</div>
         <p className="mt-0.5 text-[14.5px] text-ink-2 max-md:mt-2">{show === "bin" && p.gone_at ? <>In the bin since {clock(p.gone_at).slice(0, 10)}{days ? `, deleted on ${clock(new Date(+new Date(p.gone_at) + days * 86400000).toISOString()).slice(0, 10)}` : ""}. </> : show === "done" && p.done_at ? <>Finished on {clock(p.done_at).slice(0, 10)}. </> : null}{isZero(p.claimed) ? (p.unsure_lines ? <>The bill asks for about Rs {money(p.unsure ?? "0")}. A person has to confirm that before Milaan can count it.</> : stage(p)) : <>The {p.pack === "freight" ? "transporter" : "contractor"} asks for Rs {money(p.claimed)}. {ready ? `${standing(p, p.questions, whole)}${p.unsure_lines ? ` The amounts on ${count(p.unsure_lines, "more line")} are read but not confirmed yet.` : ""}` : `${stage(p)}.`}</>}</p>
         {!isZero(p.claimed) && <><Line of={p} className="mt-4 h-2" /><ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-[14px] text-ink-2">{sums.map(([r, word, v]) => <li key={r} className="flex items-center gap-1.5"><Glyph result={r} size={15} />{word} <b className="num font-semibold text-ink">Rs {money(v)}</b></li>)}</ul></>}</div>
     </motion.li>
@@ -124,7 +124,7 @@ function Waiting({ files, person }: { files: ProjectSummary[]; person: Session }
   }} />;
 }
 
-function NewFile({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => void }) {
+function NewFile({ open, setOpen, recorded }: { open: boolean; setOpen: (b: boolean) => void; /** The bill of the online copy, which can't read another one. */ recorded?: string }) {
   const [name, setName] = useState(""), [pack, setPack] = useState("construction"), [error, setError] = useState(""), [busy, setBusy] = useState(false), input = useRef<HTMLInputElement>(null);
   const make = async (e: FormEvent) => {
     e.preventDefault();
@@ -136,14 +136,15 @@ function NewFile({ open, setOpen }: { open: boolean; setOpen: (b: boolean) => vo
   return (
     <Dialog open={open} onOpenChange={(o: boolean) => { setOpen(o); setError(""); setName(""); }}>
       <DialogPortal><DialogBackdrop className="fixed inset-0 z-40 bg-black/25" />
-        <DialogPopup initialFocus={input} className="fixed top-[22vh] left-1/2 z-50 -ml-[230px] w-[460px] rounded-[20px] bg-raised p-6 shadow-float outline-none" transition={{ type: "spring", stiffness: 320, damping: 30 }}>
-          <DialogTitle className="title">New bill</DialogTitle>
-          <form onSubmit={make} className="mt-5 flex flex-col gap-4">
+        <DialogPopup initialFocus={input} className="fixed top-[22vh] left-1/2 z-50 w-[min(460px,100vw-24px)] -translate-x-1/2 rounded-[20px] bg-raised p-6 shadow-float outline-none narrow:top-4 narrow:p-5" transition={{ type: "spring", stiffness: 320, damping: 30 }}>
+          <DialogTitle className="title">{recorded ? "No new bill in this online copy" : "New bill"}</DialogTitle>
+          {recorded ? <><p className="mt-2 text-[15px]/[23px] text-ink-2">It runs without a graphics card, so it can't read new papers. The same program reads them on your own machine. Here you can open a real bill that Milaan has read already.</p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2.5"><Button onClick={() => setOpen(false)}>Close</Button><Button variant="primary" onClick={() => { setOpen(false); go("p", recorded, "bill"); }}>Open the recorded bill</Button></div></> : <form onSubmit={make} className="mt-5 flex flex-col gap-4">
             <SegmentedControl aria-label="Kind of bill" fullWidth value={pack} onChange={setPack} options={[{ value: "construction", label: "Contractor's bill" }, { value: "freight", label: "Freight bill" }]} />
             <label className="flex flex-col gap-1.5 text-[13.5px] font-medium">What was the work?<input ref={input} className="field h-10 text-[15px] font-normal" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} aria-invalid={!!error} aria-describedby="new-error" /></label>
             <Problem id="new-error">{error}</Problem>
             <div className="flex justify-end gap-2.5"><Button onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary" type="submit" disabled={busy}>Start</Button></div>
-          </form>
+          </form>}
         </DialogPopup></DialogPortal>
     </Dialog>
   );

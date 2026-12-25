@@ -11,6 +11,13 @@ import { CheckCircle, Info, MinusCircle, PauseCircle, Question } from "./icons";
 export { TextureButton as Button } from "../kit/cult-ui/texture-button";
 export { Tooltip };
 
+const media = (query: string) => { const m = matchMedia(query), watch = (f: () => void) => { m.addEventListener("change", f); return () => m.removeEventListener("change", f); }; return () => useSyncExternalStore(watch, () => m.matches); };
+/** A phone or a small tablet: what app.css calls narrow. */
+export const useNarrow = media("screen and (width < 900px)");
+/** A screen worked with a finger. There a field is not given the cursor by itself, because the keyboard would cover the paper. */
+export const finger = () => matchMedia("screen and (width < 900px), (pointer: coarse)").matches;
+export const tap = () => (finger() ? "Tap" : "Click");
+
 /** Shape and word first, colour last. */
 const LOOK: Record<Result, [typeof Info, string]> = { pass: [CheckCircle, "text-tie"], hold: [PauseCircle, "text-hold"], ask: [Question, "text-wait"], cannot_check: [MinusCircle, "text-ink-3"], note: [Info, "text-tie"] };
 const CHECK: Partial<Record<Result, string>> = { pass: "Agrees", note: "A remark", hold: "Disagrees", ask: "Not clear yet", cannot_check: "Can't be compared" };
@@ -24,19 +31,20 @@ export const StateMark = ({ state }: { state: State }) => <span className={cn("i
 export const Key = ({ children, on = false }: { children: ReactNode; on?: boolean }) => <kbd className={cn("inline-grid h-[18px] min-w-[18px] place-items-center rounded-[5px] px-1 font-sans text-[11px] font-medium", on ? "bg-white/18 text-white" : "bg-press text-ink-2")}>{children}</kbd>;
 
 export function IconButton({ label, children, side = "bottom", shortcut, className, ...rest }: { label: string; children: ReactNode; side?: "top" | "bottom" | "left" | "right"; shortcut?: string; className?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <Tooltip content={label} side={side} shortcut={shortcut}><button type="button" aria-label={label} className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-hover hover:text-ink active:bg-press disabled:opacity-35 disabled:hover:bg-transparent", className)} {...rest}>{children}</button></Tooltip>;
+  const narrow = useNarrow();      // no tips there, and a hidden one would still take the first Escape
+  return <Tooltip content={label} side={side} shortcut={shortcut} disabled={narrow}><button type="button" aria-label={label} className={cn("grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 touch:size-11 transition-colors hover:bg-hover hover:text-ink active:bg-press disabled:opacity-35 disabled:hover:bg-transparent", className)} {...rest}>{children}</button></Tooltip>;
 }
 
 export function Empty({ title, children, missing = false }: { title: string; children?: ReactNode; missing?: boolean }) {
-  return <div className="state mx-auto flex max-w-[460px] flex-col items-start gap-2 px-8 py-20" data-state={missing ? "missing" : "empty"}><h2 className="title">{title}</h2>{children && <div className="flex flex-col items-start gap-5 text-[15px]/[23px] text-ink-2">{children}</div>}</div>;
+  return <div className="state mx-auto flex max-w-[460px] flex-col items-start gap-2 px-8 py-20 narrow:px-4 narrow:py-12" data-state={missing ? "missing" : "empty"}><h2 className="title">{title}</h2>{children && <div className="flex flex-col items-start gap-5 text-[15px]/[23px] text-ink-2">{children}</div>}</div>;
 }
 export function Failed({ load, what }: { load: Loaded<unknown>; what: string }) {
-  return <div className="state mx-auto flex max-w-[460px] flex-col items-start gap-2 px-8 py-20" data-state="error" role="alert"><h2 className="title">{what} could not be loaded</h2><p className="text-[15px]/[23px] text-ink-2">{load.error?.message}</p><TextureButton className="mt-4" onClick={load.reload}>Try again</TextureButton></div>;
+  return <div className="state mx-auto flex max-w-[460px] flex-col items-start gap-2 px-8 py-20 narrow:px-4 narrow:py-12" data-state="error" role="alert"><h2 className="title">{what} could not be loaded</h2><p className="text-[15px]/[23px] text-ink-2">{load.error?.message}</p><TextureButton className="mt-4" onClick={load.reload}>Try again</TextureButton></div>;
 }
 export const Loading = ({ what, rows = 8 }: { what: string; rows?: number }) => (
-  <div className="flex w-full flex-col gap-4 px-8 py-8" data-state="loading" role="status"><span className="sr-only">Loading {what}</span>{Array.from({ length: rows }, (_, i) => <i key={i} className="skeleton block h-5" style={{ width: `${82 - ((i * 17) % 38)}%` }} />)}</div>
+  <div className="flex w-full flex-col gap-4 px-8 py-8 narrow:px-4" data-state="loading" role="status"><span className="sr-only">Loading {what}</span>{Array.from({ length: rows }, (_, i) => <i key={i} className="skeleton block h-5" style={{ width: `${82 - ((i * 17) % 38)}%` }} />)}</div>
 );
-export const Problem = ({ id, children }: { id?: string; children: ReactNode }) => <p id={id} role="alert" className="min-h-5 text-[13.5px] font-medium text-hold">{children}</p>;
+export const Problem = ({ id, children }: { id?: string; children: ReactNode }) => <p id={id} role="alert" className="min-h-5 text-[13.5px] font-medium text-hold narrow:empty:min-h-0">{children}</p>;
 
 /** A piece of ink cut from the page picture by its box. */
 export function Cut({ page, box, height = 46, maxWidth = 190, label, className }: { page: Page; box: Box; height?: number; maxWidth?: number; label: string; className?: string }) {
@@ -77,12 +85,12 @@ let timer = 0;
 export function say(text: string) { message = text; ears.forEach((f) => f()); clearTimeout(timer); timer = window.setTimeout(() => { message = ""; ears.forEach((f) => f()); }, 4600); }
 /** One dark pill that grows out of the lower edge, after Cult UI's Dynamic Island. */
 export function Notice() {
-  const text = useSyncExternalStore((f) => { ears.add(f); return () => { ears.delete(f); }; }, () => message);
+  const text = useSyncExternalStore((f) => { ears.add(f); return () => { ears.delete(f); }; }, () => message), narrow = useNarrow();
   return (
-    <div className="noprint pointer-events-none fixed inset-x-0 bottom-6 z-50 grid place-items-center" role="status">
+    <div className="noprint pointer-events-none fixed inset-x-0 bottom-6 z-50 grid place-items-center narrow:top-[70px] narrow:bottom-auto narrow:px-3" role="status">
       <AnimatePresence>{text && (
-        <motion.div layout initial={{ width: 44, height: 20, opacity: 0, y: 18 }} animate={{ width: "auto", height: 42, opacity: 1, y: 0 }} exit={{ width: 44, height: 20, opacity: 0, y: 18 }} transition={{ type: "spring", stiffness: 400, damping: 32 }} className="flex items-center overflow-hidden rounded-full bg-[#171717] text-[14px] font-medium whitespace-nowrap text-white shadow-float">
-          <motion.span initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)", transition: { delay: 0.12 } }} className="flex items-center gap-2 px-5"><CheckCircle size={17} weight="fill" className="text-[#6cc7a0]" />{text}</motion.span>
+        <motion.div layout initial={{ width: 44, height: 20, opacity: 0, y: 18 }} animate={{ width: "auto", height: narrow ? "auto" : 42, opacity: 1, y: 0 }} exit={{ width: 44, height: 20, opacity: 0, y: 18 }} transition={{ type: "spring", stiffness: 400, damping: 32 }} className="flex items-center overflow-hidden rounded-full bg-[#171717] text-[14px] font-medium whitespace-nowrap text-white shadow-float narrow:rounded-[21px] narrow:whitespace-normal">
+          <motion.span initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)", transition: { delay: 0.12 } }} className="flex items-center gap-2 px-5 narrow:py-[11px]"><CheckCircle size={17} weight="fill" className="shrink-0 text-[#6cc7a0]" />{text}</motion.span>
         </motion.div>)}
       </AnimatePresence>
     </div>

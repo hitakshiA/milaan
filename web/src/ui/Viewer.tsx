@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Box, Page } from "../types";
 import { usePicture } from "../lib/store";
+import { Dialog, DialogBackdrop, DialogPopup, DialogPortal, DialogTitle } from "../kit/animate-ui/dialog";
 import { cn } from "../kit/cn";
-import { IconButton, Loading } from "./bits";
-import { CornersOut, MagnifyingGlassMinus, MagnifyingGlassPlus } from "./icons";
+import { IconButton, Loading, useNarrow } from "./bits";
+import { ArrowsHorizontal, CornersOut, MagnifyingGlassMinus, MagnifyingGlassPlus, X } from "./icons";
 
 export type Tone = "bad" | "good" | "open" | "plain";
 export interface Mark { id: string; label: string; box: Box; tone: Tone }
@@ -11,8 +12,19 @@ interface View { z: number; x: number; y: number }
 
 const union = (bs: Box[]) => bs.reduce((a, b) => ({ ...a, x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
 
-export function Viewer({ page, title, marks, rows = [], active, onPick, start = "marks", lead = [], around = [], over, className }: { className?: string; over?: ReactNode; lead?: string[]; /** What has to be in sight beside the marks. */ around?: Box[]; page: Page; title: string; marks: Mark[]; rows?: Box[]; active?: string | null; onPick?: (id: string) => void; start?: "marks" | "page" }) {
-  const pane = useRef<HTMLDivElement>(null), drag = useRef<{ x: number; y: number; id: number } | null>(null);
+interface Props { className?: string; over?: ReactNode; lead?: string[]; /** What has to be in sight beside the marks. */ around?: Box[]; page: Page; title: string; marks: Mark[]; rows?: Box[]; active?: string | null; onPick?: (id: string) => void; start?: "marks" | "page"; /** On a phone, in place of the title. */ head?: ReactNode }
+
+/** One page on the desk. On a phone it has a part of the screen, and a button opens it over the whole of it. */
+export function Viewer(p: Props) {
+  const narrow = useNarrow(), [open, setOpen] = useState(false);
+  if (!narrow) return <Desk {...p} />;
+  return <><Desk {...p} grow={() => setOpen(true)} />
+    <Dialog open={open} onOpenChange={setOpen}><DialogPortal><DialogBackdrop className="fixed inset-0 z-40 bg-black/35" /><DialogPopup className="fixed inset-0 z-50 bg-desk outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+      <DialogTitle className="sr-only">{p.title}</DialogTitle><Desk {...p} head={undefined} className={undefined} close={() => setOpen(false)} /></DialogPopup></DialogPortal></Dialog></>;
+}
+
+function Desk({ page, title, marks, rows = [], active, onPick, start = "marks", lead = [], around = [], over, className, head, grow, close }: Props & { grow?: () => void; close?: () => void }) {
+  const slim = !!grow || !!close, pane = useRef<HTMLDivElement>(null), hands = useRef(new Map<number, { x: number; y: number; free: boolean }>());
   const [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View>({ z: 0.4, x: 0, y: 0 }), [glide, setGlide] = useState(false);
   const { src, failed } = usePicture(page.image_url);
 
@@ -29,21 +41,23 @@ export function Viewer({ page, title, marks, rows = [], active, onPick, start = 
   }, [page, size]);
   const wide = size.w ? (size.w - 24) / page.width : 0.4;
 
-  const show = useCallback((b: Box | null, near: number) => {
+  const show = useCallback((b: Box | null, near: number, low = 0) => {
     if (!size.w) return;
     setGlide(true);
     if (!b) return setView(keep({ z: wide, x: 0, y: 16 }));
     const bw = (b.x1 - b.x0) * page.width, bh = (b.y1 - b.y0) * page.height;
-    const z = Math.max(wide, Math.min(near, size.w / (bw + 90), size.h / (bh + 160)));
-    setView(keep({ z, x: size.w / 2 - ((b.x0 + b.x1) / 2) * page.width * z, y: size.h * 0.42 - ((b.y0 + b.y1) / 2) * page.height * z }));
-  }, [keep, page, size, wide]);
+    // On a phone the ring takes about half of the width, so that its neighbours are in sight too.
+    const z = Math.max(wide, Math.min(near, Math.max(low / bh, size.w / (slim ? bw * 1.7 + 40 : bw + 90)), size.h / (bh + 160)));
+    // A whole row can't be read at the width of a phone. It is shown larger then, from its right end, where the figures stand.
+    setView(keep({ z, x: low && bw * z > size.w - 24 ? size.w - 24 - b.x1 * page.width * z : size.w / 2 - ((b.x0 + b.x1) / 2) * page.width * z, y: size.h * 0.42 - ((b.y0 + b.y1) / 2) * page.height * z }));
+  }, [keep, page, size, wide, slim]);
 
   // With a wrong row on the page, that row is shown first.
   const main = marks.some((m) => lead.includes(m.id)) ? marks.filter((m) => lead.includes(m.id)) : marks;
   const target = active ? marks.find((m) => m.id === active) : undefined, ids = main.map((m) => m.id).join();
   useEffect(() => {
-    if (target) show(target.box, 1.15);
-    else show(start === "marks" && main.length ? union([...main.map((m) => m.box), ...around]) : null, 0.74);
+    if (target) show(target.box, 1.15, slim ? 24 : 0);
+    else show(start === "marks" && main.length ? union([...main.map((m) => m.box), ...around]) : null, slim ? 1.15 : 0.74);
     // Only a new page, a new size, new marks or a new pick should move the page, never a re-render.
   }, [page.id, size.w, size.h, ids, target?.id]);
 
@@ -67,21 +81,34 @@ export function Viewer({ page, title, marks, rows = [], active, onPick, start = 
     if (e.ctrlKey || e.metaKey || !moves[e.key]) return;
     e.preventDefault(); e.stopPropagation(); moves[e.key]!();
   };
-  const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button") || e.button) return; drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; e.currentTarget.setPointerCapture(e.pointerId); };
-  const move = (e: PointerEvent) => { const d = drag.current; if (!d || d.id !== e.pointerId) return; pan(e.clientX - d.x, e.clientY - d.y); drag.current = { ...d, x: e.clientX, y: e.clientY }; };
+  // One hand moves the page, two fingers also zoom it. A finger that comes down on a ring picks it, unless it starts to move.
+  const hold = (e: PointerEvent, id: number) => { hands.current.get(id)!.free = true; e.currentTarget.setPointerCapture(id); };
+  const down = (e: PointerEvent) => {
+    const ring = !!(e.target as HTMLElement).closest("button"), h = hands.current; if (e.button || (ring && e.pointerType === "mouse") || h.size > 1) return;
+    h.set(e.pointerId, { x: e.clientX, y: e.clientY, free: false });
+    if (h.size === 2) [...h.keys()].forEach((id) => hold(e, id)); else if (!ring) hold(e, e.pointerId);
+  };
+  const move = (e: PointerEvent) => {
+    const h = hands.current, a = h.get(e.pointerId), b = [...h].find(([id]) => id !== e.pointerId)?.[1], x = e.clientX, y = e.clientY; if (!a || (!a.free && Math.hypot(x - a.x, y - a.y) < 8)) return;
+    if (!a.free) hold(e, e.pointerId);
+    if (b) { const r = pane.current!.getBoundingClientRect(); pan((x - a.x) / 2, (y - a.y) / 2); zoom(Math.hypot(x - b.x, y - b.y) / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), (x + b.x) / 2 - r.left, (y + b.y) / 2 - r.top, false); } else pan(x - a.x, y - a.y);
+    h.set(e.pointerId, { x, y, free: true });
+  };
+  const up = (e: PointerEvent) => { hands.current.delete(e.pointerId); };
   const place = (b: Box): CSSProperties => ({ left: `${b.x0 * 100}%`, top: `${b.y0 * 100}%`, width: `${(b.x1 - b.x0) * 100}%`, height: `${(b.y1 - b.y0) * 100}%` });
 
   return (
     <figure className={cn("viewer flex h-full min-w-0 flex-col bg-desk", className)}>
-      <figcaption className="flex h-11 shrink-0 items-center justify-between gap-3 pr-2 pl-4">
-        <span className="truncate text-[13.5px] font-medium" title={title}>{title}</span>
-        <span className="flex">
+      <figcaption className="flex h-11 shrink-0 items-center justify-between gap-3 pr-2 pl-4 narrow:h-auto narrow:min-h-11 narrow:gap-2 narrow:pr-1">
+        {head ?? <span className="truncate text-[13.5px] font-medium narrow:line-clamp-2 narrow:text-balance narrow:py-1 narrow:leading-[18px] narrow:whitespace-normal" title={title}>{title}</span>}
+        {grow ? <IconButton label="Open the page over the whole screen" onClick={grow}><CornersOut size={20} /></IconButton> : <span className="flex">
           <IconButton label="Zoom out" onClick={() => zoom(0.8)}><MagnifyingGlassMinus size={17} /></IconButton>
           <IconButton label="Zoom in" onClick={() => zoom(1.25)}><MagnifyingGlassPlus size={17} /></IconButton>
-          <IconButton label="Show the whole width" onClick={() => show(null, 1)}><CornersOut size={17} /></IconButton>
-        </span>
+          <IconButton label="Show the whole width" onClick={() => show(null, 1)}>{close ? <ArrowsHorizontal size={19} /> : <CornersOut size={17} />}</IconButton>
+          {close && <IconButton label="Close" onClick={close}><X size={19} /></IconButton>}
+        </span>}
       </figcaption>
-      <div className="pane relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden active:cursor-grabbing" ref={pane} tabIndex={0} role="group" aria-label={`${title}. Arrow keys move the page, plus and minus zoom, 0 shows the whole width.`} onKeyDown={press} onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}>
+      <div className="pane relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden active:cursor-grabbing" ref={pane} tabIndex={0} role="group" aria-label={`${title}. Arrow keys move the page, plus and minus zoom, 0 shows the whole width.`} onKeyDown={press} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {failed ? <p className="p-8 text-ink-2" role="alert">The picture of this page could not be loaded.</p> : !src ? <Loading what="page picture" rows={5} /> : (
           <div className="paper" data-glide={glide} style={{ width: page.width, height: page.height, transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`, "--z": view.z } as CSSProperties}>
             <img src={src} alt={`Picture of ${title}`} width={page.width} height={page.height} draggable={false} />

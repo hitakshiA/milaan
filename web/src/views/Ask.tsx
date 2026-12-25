@@ -6,7 +6,7 @@ import { cn } from "../kit/cn";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../kit/affectui/resizable";
 import { api, REPLAY } from "../lib/api";
 import { useLoad } from "../lib/store";
-import { Button, Empty, Failed, Loading, Problem, useKeys } from "../ui/bits";
+import { Button, Empty, Failed, finger, Loading, Problem, useKeys, useNarrow } from "../ui/bits";
 import { pageTitle } from "../ui/file";
 import { ArrowUp, CaretDown } from "../ui/icons";
 import { Viewer } from "../ui/Viewer";
@@ -16,7 +16,7 @@ const kept = new Map<string, { list: Answer[]; at: number }>();
 
 export function Ask({ project, first }: { project: Project; first?: string }) {
   const was = kept.get(project.id), [list, setList] = useState<Answer[]>(was?.list ?? []), [at, setAt] = useState(was?.at ?? 0), [text, setText] = useState(""), [busy, setBusy] = useState<string | null>(null), [error, setError] = useState(""), [hit, setHit] = useState(0);
-  const box = useRef<HTMLInputElement>(null), room = useRef<HTMLDivElement>(null), now = busy ? undefined : list[at], found = now?.found ?? [], on = found[hit];
+  const box = useRef<HTMLInputElement>(null), narrow = useNarrow(), now = busy ? undefined : list[at], found = now?.found ?? [], on = found[hit];
   useEffect(() => { kept.set(project.id, { list, at }); }, [project.id, list, at]);
   const pages = useLoad(found.length ? `rows:ask:${[...new Set(found.map((f) => f.page_id))].join()}` : null, async () => Object.fromEntries((await Promise.all([...new Set(found.map((f) => f.page_id))].map((id) => api.page(id)))).map((p) => [p.page.id, p.page])));
   const saved = useLoad(REPLAY ? "saved" : null, api.saved).data, means = (q: string) => saved?.find((x) => x.question === q)?.means;
@@ -36,22 +36,21 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
   if (!project.papers.length) return <Empty missing title="There are no papers yet"><p>Add papers first. Then ask about any number, name or item in them.</p></Empty>;
   const composer = (
     <form className={cn("flex items-center gap-2 rounded-[18px] bg-raised py-1.5 pr-1.5 pl-5 shadow-card transition-shadow focus-within:shadow-[0_0_0_1.5px_var(--tie-line)]")} onSubmit={(e: FormEvent) => { e.preventDefault(); void put(text); }}>
-      <label className="flex-1"><span className="sr-only">Your question</span><input ref={box} autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a question" autoComplete="off" className="h-10 w-full bg-transparent text-[16px] outline-none placeholder:text-ink-3" /></label>
-      <button type="submit" aria-label="Ask" disabled={!!busy} className="grid size-10 place-items-center rounded-[13px] bg-tie-2 text-white transition-colors hover:bg-tie-lift disabled:opacity-50"><ArrowUp size={18} weight="bold" /></button>
+      <label className="min-w-0 flex-1"><span className="sr-only">Your question</span><input ref={box} autoFocus={!finger()} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a question" autoComplete="off" className="h-10 w-full bg-transparent text-[16px] touch:h-11 outline-none placeholder:text-ink-3" /></label>
+      <button type="submit" aria-label="Ask" disabled={!!busy} className="grid size-10 shrink-0 place-items-center rounded-[13px] touch:size-11 bg-tie-2 text-white transition-colors hover:bg-tie-lift disabled:opacity-50"><ArrowUp size={18} weight="bold" /></button>
     </form>
   );
   const open = !!list.length || !!busy;
   if (!open) return (
-    <div className={cn("ideas mx-auto flex min-h-full w-full max-w-[680px] flex-col px-7", REPLAY ? "pt-10 pb-12" : "justify-center pb-24")}>
+    <div className={cn("ideas mx-auto flex min-h-full w-full max-w-[680px] flex-col px-7 narrow:px-4", REPLAY ? "pt-10 pb-12 narrow:pt-5" : "justify-center pb-24")}>
       <h1 className="text-[28px]/[36px] font-semibold tracking-[-0.024em]">Ask the papers</h1><p className="mt-1.5 mb-6 text-[15px]/[23px] text-ink-2">Ask in any of 14 languages. Milaan finds the answer, shows the page it stands on, and says so when the papers don't hold it.</p>
       {composer}<Problem>{error}</Problem>
-      {REPLAY ? <Saved ask={(q) => void put(q)} /> : !!ideas.length && <ul className="mt-2 flex flex-col">{ideas.map((q) => <li key={q}><button type="button" className="link -mx-2 rounded-lg px-2 py-1.5 text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => void put(q)}>{q}</button></li>)}</ul>}
+      {REPLAY ? <Saved ask={(q) => void put(q)} /> : !!ideas.length && <ul className="mt-2 flex flex-col">{ideas.map((q) => <li key={q}><button type="button" className="link -mx-2 rounded-lg px-2 py-1.5 text-left text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => void put(q)}>{q}</button></li>)}</ul>}
     </div>
   );
-  return (
-    <div ref={room} className="absolute inset-0 border-t border-line"><ResizablePanelGroup className="h-full">
-      <ResizablePanel defaultSize={40} minSize={30}><div className="flex h-full flex-col">
-        <div className="min-h-0 flex-1 overflow-auto px-7 pt-6" aria-live="polite" data-testid="answer" data-tour="answer">
+  const answer = (
+      <div className="flex h-full flex-col">
+        <div className="min-h-0 flex-1 overflow-auto px-7 pt-6 narrow:px-4 narrow:pt-4" aria-live="polite" data-testid="answer" data-tour="answer">
           {busy ? <div className="flex items-center gap-4 pt-2" role="status"><ThinkingOrb state="searching" size={64} theme="auto" /><p className="text-[17px] font-semibold">{busy}</p></div>
             : now && <motion.section key={now.question} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}><h1 className="title">{now.question}</h1>{means(now.question) && <p className="mt-1 text-[14px]/[20px] text-ink-3">In English: {means(now.question)}</p>}
               {now.not_found ? <><p className="mt-3 text-[16px] font-medium text-hold">The papers don't say.</p><p className="mt-1 text-ink-2">{now.text && !/^Not found/.test(now.text) ? now.text : "No page answers this well enough. Check the number, or ask with fewer words."}</p><Searched a={now} /></> : <>
@@ -62,12 +61,17 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
           {list.length > 1 && !busy && <section className="mt-8 pb-6"><h2 className="text-[14px] font-semibold text-ink-3">Asked before</h2><ul className="mt-1.5">{list.map((a, i) => i !== at && <li key={a.question}><button type="button" className="link -mx-2 flex w-full justify-between gap-4 rounded-lg px-2 py-1.5 text-left hover:bg-hover" onClick={() => { setAt(i); setHit(0); }}>{a.question}<span className="shrink-0 text-ink-3">{a.not_found ? "not found" : a.worked?.shown || `${a.found.length} found`}</span></button></li>)}</ul></section>}
           {REPLAY && !busy && <div className="pb-8"><Saved ask={(q) => void put(q)} few /></div>}
         </div>
-        <div className="shrink-0 px-7 pt-3 pb-6">{error && <Problem>{error}</Problem>}{composer}</div>
-      </div></ResizablePanel>
+        <div className="shrink-0 px-7 pt-3 pb-6 narrow:px-3 narrow:pt-2 narrow:pb-2.5">{error && <Problem>{error}</Problem>}{composer}</div>
+      </div>
+  );
+  const paper = pages.error ? <Failed load={pages} what="The page" /> : on && pages.data?.[on.page_id] ? <Viewer page={pages.data[on.page_id]!} title={pageTitle(project, pages.data[on.page_id]!)} marks={on.box ? [{ id: "hit", label: on.why, box: on.box, tone: now?.not_found ? "plain" : "good" }] : []} active="hit" /> : found.length ? <Loading what="page" /> : <div className="h-full bg-desk" />;
+  // On a phone the page stands above the answer, once there is one to show.
+  if (narrow) return <div className="absolute inset-0 flex flex-col">{!!found.length && <div className="h-[42%] shrink-0 border-b border-line">{paper}</div>}<div className="relative min-h-0 flex-1 overflow-hidden">{answer}</div></div>;
+  return (
+    <div className="absolute inset-0 border-t border-line"><ResizablePanelGroup className="h-full">
+      <ResizablePanel defaultSize={40} minSize={30}>{answer}</ResizablePanel>
       <ResizableHandle aria-label="Width of the page" />
-      <ResizablePanel defaultSize={60} minSize={30}>
-        {pages.error ? <Failed load={pages} what="The page" /> : on && pages.data?.[on.page_id] ? <Viewer page={pages.data[on.page_id]!} title={pageTitle(project, pages.data[on.page_id]!)} marks={on.box ? [{ id: "hit", label: on.why, box: on.box, tone: now?.not_found ? "plain" : "good" }] : []} active="hit" /> : found.length ? <Loading what="page" /> : <div className="h-full bg-desk" />}
-      </ResizablePanel>
+      <ResizablePanel defaultSize={60} minSize={30}>{paper}</ResizablePanel>
     </ResizablePanelGroup></div>
   );
 }
@@ -77,9 +81,9 @@ function Searched({ a }: { a: Answer }) {
   if (!a.steps?.length) return null;
   const top = 4, part = (x: number) => `${Math.min(100, Math.max(0, (x / top) * 100))}%`, ok = a.best !== null && a.needed !== null && a.best >= a.needed;
   return (
-    <details className="group mt-6 text-[14px]"><summary className="-mx-2 inline-flex list-none items-center gap-1.5 rounded-lg px-2 py-1 font-medium text-ink-2 hover:bg-hover hover:text-ink">{a.worked ? "How it was worked out" : "How it was found"}<CaretDown size={14} className="transition-transform group-open:rotate-180" /></summary>
-      <dl className="mt-2 flex flex-col">{a.steps.map((s) => <div key={s.name} className="grid grid-cols-[150px_minmax(0,1fr)] gap-4 border-t border-line py-2.5"><dt className="font-medium">{s.name}</dt><dd className="text-ink-2">{s.text}</dd></div>)}
-        {a.best !== null && a.needed !== null && <div className="grid grid-cols-[150px_minmax(0,1fr)] gap-4 border-t border-line py-2.5"><dt className="font-medium">Sure enough?</dt><dd className="text-ink-2">The best passage scores {a.best.toFixed(2)} of 4. An answer needs {a.needed.toFixed(2)}.
+    <details className="group mt-6 text-[14px]"><summary className="-mx-2 inline-flex list-none items-center gap-1.5 rounded-lg px-2 py-1 font-medium text-ink-2 hover:bg-hover hover:text-ink touch:min-h-11">{a.worked ? "How it was worked out" : "How it was found"}<CaretDown size={14} className="transition-transform group-open:rotate-180" /></summary>
+      <dl className="mt-2 flex flex-col">{a.steps.map((s) => <div key={s.name} className="grid grid-cols-[150px_minmax(0,1fr)] gap-4 border-t border-line py-2.5 narrow:grid-cols-1 narrow:gap-0.5"><dt className="font-medium">{s.name}</dt><dd className="text-ink-2">{s.text}</dd></div>)}
+        {a.best !== null && a.needed !== null && <div className="grid grid-cols-[150px_minmax(0,1fr)] gap-4 border-t border-line py-2.5 narrow:grid-cols-1 narrow:gap-0.5"><dt className="font-medium">Sure enough?</dt><dd className="text-ink-2">The best passage scores {a.best.toFixed(2)} of 4. An answer needs {a.needed.toFixed(2)}.
           <span aria-hidden="true" className="relative mt-3 mb-1 block h-1.5 rounded-full bg-press"><i className={cn("absolute inset-y-0 left-0 rounded-full", ok ? "bg-tie-line" : "bg-hold-line")} style={{ width: part(a.best) }} /><i className="absolute -inset-y-1 w-0.5 rounded-full bg-ink" style={{ left: part(a.needed) }} /></span></dd></div>}</dl></details>
   );
 }

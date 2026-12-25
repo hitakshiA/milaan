@@ -2,6 +2,10 @@
 @source "../node_modules/thinking-orbs/dist";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Phones and small tablets, below 900 px: a bar on top, one column. Paper is never narrow, whatever printed on it. ui/bits.tsx asks the same question. */
+@custom-variant narrow (@media screen and (width < 900px));
+/* A finger: every narrow screen, and a large one that is worked by touch. The first page has sizes of its own. */
+@custom-variant touch { @media screen and (width < 900px), (pointer: coarse) { &:where(html.locked *) { @slot; } } }
 
 /* Neutral greys carry the screen. Green means the papers agree, vermilion means they do not, amber means somebody has to look. */
 :root {
@@ -54,6 +58,22 @@
 
 /* The working screens stand still in the window. Only lists inside them scroll. */
 html.locked, html.locked body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+/* On a phone the small print grows to 14 px. A field below 16 px makes a phone zoom in, and nothing to be tapped is lower than 44 px. */
+@media screen and (width < 900px) { html.locked :is([class*="text-[11"], [class*="text-[12"], [class*="text-[13"], .ui-di__detail, .ui-di__done, .ui-di__empty, .ui-dm__desc, .ui-seg) { font-size: 14px; } html.locked .ui-dm__panel { font-size: 15px; } html.locked .ui-dm__title { font-size: 14px; } html.locked .ui-tip { display: none; } html.locked :is(.ui-dm__desc, .ui-dm__text) { white-space: normal; }
+  html.locked { overflow-wrap: break-word; }
+  html.locked .ui-seg[data-full] .ui-seg__track { width: 100%; grid-auto-columns: minmax(0, 1fr); } html.locked .ui-seg[data-full] .ui-seg__opt { padding: 0 8px; white-space: normal; line-height: 18px; } html.locked .ui-seg[data-full] .ui-seg__content { flex: 0 1 auto; } }
+@media screen and (width < 360px) { html.locked .ui-seg[data-size] { --ui-seg-px: 6px; } }
+@media screen and (width < 900px), (pointer: coarse) {
+  html.locked .field { min-height: 44px; font-size: 16px; }
+  html.locked .link { min-height: 44px; }
+  html.locked button kbd { display: none; }
+  html.locked .ui-seg[data-size] { --ui-seg-h: 44px; } html.locked .ui-dm__item { min-height: 44px; }
+  html.locked .ui-di__btn { min-height: 44px; padding-inline: 16px; font-size: 14px !important; } html.locked .ui-di__title--folded { min-height: 32px; }
+}
+
+/* On a phone the card of the tour stands below the screen it speaks about, so it covers nothing. */
+@media screen and (width < 900px) { .app { bottom: var(--tour, 0px); transition: bottom 240ms var(--ease-out-soft); } }
 
 @utility num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11", "ss03"; white-space: nowrap; }
 @utility title { font-size: 21px; line-height: 28px; font-weight: 600; letter-spacing: -0.018em; }
