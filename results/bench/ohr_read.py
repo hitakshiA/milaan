@@ -1,9 +1,9 @@
-"""Read OHR-Bench pages (public, 7 kinds of document) with the model on a port. usage: ohr_read.py out.jsonl port pages_per_kind(0 = all) [threads]
+"""Read OHR-Bench pages (public, 7 kinds of document) with the model on a port. usage: [ASK="..."] ohr_read.py out.jsonl port|http://host:port pages_per_kind(0 = all) [threads]
 Pages already read in out.jsonl are skipped, failed ones are tried again, so a stopped run carries on."""
 import sys, io, json, os, base64, time, zipfile, random, urllib.request, collections, cv2, numpy as np, pypdfium2 as pdfium
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 from ohr_find import H
-Z = H + 'pdfs.zip'; IM = H + 'img/'; P = 'Extract all text from this page.'
+Z = H + 'pdfs.zip'; IM = H + 'img/'; P = os.environ.get('ASK') or 'Extract all text from this page.'      # the other forms: "Parse this document to Markdown.", the same with HTML and JSON
 def render(a):      # one document -> its wanted pages as pictures, long side 1650
     n, pp = a; out = []
     try: d = pdfium.PdfDocument(zipfile.ZipFile(Z).read(n + '.pdf'))
@@ -23,7 +23,7 @@ def pages(per):      # the same pages every time: seed fixed, spread over the se
 def ask(j):
     n, p, f = j; port = sys.argv[2]; body = {'model': 'patram', 'temperature': 0, 'max_tokens': 4096, 'messages': [{'role': 'user', 'content': [{'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(open(f, 'rb').read()).decode()}}, {'type': 'text', 'text': P}]}]}
     for _ in range(3):
-        try: r = json.load(urllib.request.urlopen(urllib.request.Request(f'http://localhost:{port}/v1/chat/completions', json.dumps(body).encode(), {'Content-Type': 'application/json'}), timeout=600)); c = r['choices'][0]; return {'doc': n, 'page': p, 'text': c['message']['content'], 'fin': c['finish_reason'], 'out': r['usage']['completion_tokens']}
+        try: r = json.load(urllib.request.urlopen(urllib.request.Request((port if '//' in port else f'http://localhost:{port}') + '/v1/chat/completions', json.dumps(body).encode(), {'Content-Type': 'application/json'}), timeout=600)); c = r['choices'][0]; return {'doc': n, 'page': p, 'text': c['message']['content'], 'fin': c['finish_reason'], 'out': r['usage']['completion_tokens']}
         except Exception as e: err = repr(e)[:120]; time.sleep(1)
     return {'doc': n, 'page': p, 'text': '', 'fin': err, 'out': 0}
 if __name__ == '__main__':

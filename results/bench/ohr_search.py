@@ -1,5 +1,6 @@
 """Track 2 on OHR-Bench v2 (public, 8,561 pages, 7 kinds of document): the search of the product, step by step, over different read-outs of the same pages.
-usage: ohr_search.py helpers_url out.jsonl name=reads.jsonl ... [col:gt_text ...] [only=reads.jsonl] [n=2000] [far=1]
+usage: ohr_search.py helpers_url out.jsonl name=reads.jsonl ... [col:gt_text ...] [only=reads.jsonl] [n=2000] [far=1] [piece=120] [order=file.jsonl]
+  piece=         length of a piece in words        order=   writes the first five pages found for each question, with and without the right page
   far=1          the pages of only= hold the text of each reader, ALL other pages of the collection stay there as perfect text, so the question has to find its page among 8,561
   words          BM25 over whole pages                        meaning    vectors of pieces of about 120 words, a page counts by its best piece
   both           the two orders joined (reciprocal ranks)     again      the best 24 pieces of `both` read again together with the question (reranker)
@@ -15,7 +16,7 @@ from milaan.find.meaning import Meaning
 from milaan.find.ask import ENOUGH
 A = sys.argv[1:]; M = Meaning(A[0], 600); out = open(A[1], 'a'); get = lambda k, d: next((a[len(k):] for a in A if a.startswith(k)), d); only = get('only=', None); N = int(get('n=', 2000)); cols = [a[4:] for a in A if a.startswith('col:')]
 keep = {(r['doc'], r['page']) for r in map(json.loads, open(only))} if only else None
-def pieces(t, size=120):      # blocks (a table row, a line) joined up to about 120 words, half a piece of overlap at the seam
+def pieces(t, size=int(get('piece=', 120))):      # blocks (a table row, a line) joined up to about 120 words, half a piece of overlap at the seam
     B = [b for b, _ in _blocks(t) if b.strip()]; P, cur, n = [], [], 0
     for b in B:
         for part in [b] if len(b.split()) <= 2 * size else [' '.join(b.split()[i:i + size]) for i in range(0, len(b.split()), size)]:
@@ -27,7 +28,7 @@ T = pq.read_table(H + 'OHR-Bench_v2.parquet', columns=list(dict.fromkeys(['doc_n
 Q = [q for q in load() if q['p'] in ix and mine[ix[q['p']]]]; random.Random(7).shuffle(Q); Q = Q[:N]; g = np.array([ix[q['p']] for q in Q]); qs = [q['questions'] for q in Q]; print(len(pages), 'pages', len(Q), 'questions', flush=True)
 src = {c: [t[c] or '' for t in T] for c in cols}
 for a in A[2:]:
-    if '=' in a and not a.startswith(('only=', 'n=', 'far=')): n, f = a.split('='); R = {(r['doc'], r['page']): r['text'] for r in map(json.loads, open(f))}; src[n] = [(R.get(p) or '') if k else t['gt_text'] or '' for p, k, t in zip(pages, mine, T)]; print(n, 'pages missing', sum(p not in R for p, k in zip(pages, mine) if k))
+    if '=' in a and not a.startswith(('only=', 'n=', 'far=', 'piece=', 'order=')): n, f = a.split('='); R = {(r['doc'], r['page']): r['text'] for r in map(json.loads, open(f))}; src[n] = [(R.get(p) or '') if k else t['gt_text'] or '' for p, k, t in zip(pages, mine, T)]; print(n, 'pages missing', sum(p not in R for p, k in zip(pages, mine) if k))
 qv = M.vectors(qs, True); HAD = {}
 def vectors(L):      # the same piece is only turned into a vector once
     new = [x for x in dict.fromkeys(L) if x not in HAD]
@@ -47,7 +48,8 @@ for name, texts in src.items():
             pick = [first[p] + int(np.argmax(s[i, first[p]:first[p] + len(P[p])])) for p in top[i]]; return M.rerank(qs[i], [flat[k][:3000] for k in pick])
         with ThreadPoolExecutor(6) as ex: Z = np.array(list(ex.map(one, range(len(g)))))
         full = B - 10; full[np.arange(len(g))[:, None], top] = Z; return full, Z.max(1)
-    t2 = time.time(); res['again'], here = again(False); t3 = time.time(); _, away = again(True)
+    t2 = time.time(); res['again'], here = again(False); t3 = time.time(); gone, away = again(True)
+    if get('order=', None): open(get('order=', None), 'a').writelines(json.dumps(dict(text=name, id=q['ID'], page=q['p'], found=[pages[j] for j in np.argsort(-res['again'][i])[:5]], gone=[pages[j] for j in np.argsort(-gone[i])[:5]], sure=float(here[i]), sure_gone=float(away[i]))) + '\n' for i, q in enumerate(Q))
     for k, S in res.items():
         al, own = place(S); kinds = collections.defaultdict(list); [kinds[q['evidence_source']].append(i) for i, q in enumerate(Q)]
         r = dict(text=name, way=k, pages=len(pages), questions=len(Q), first=float((al < 1).mean()), top5=float((al < 5).mean()), own_first=float((own < 1).mean()), own_top5=float((own < 5).mean()), by={a: float((al[b] < 5).mean()) for a, b in sorted(kinds.items())}); out.write(json.dumps(r) + '\n'); out.flush()

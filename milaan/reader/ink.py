@@ -279,6 +279,12 @@ def through(im: np.ndarray, T: list[Table], dark: float = .22) -> list[Table]:
     return out
 
 
+def crossed(d: np.ndarray, y: np.ndarray, x: np.ndarray) -> bool:
+    """Does this line run through writing? A line drawn to strike out a row has ink both just above and just below it where the words are, and goes on by itself in the gaps between them. A printed line of the table has nothing across it; a row of close print has no line in its gaps. `y`, `x`: the points of the line on the contrast picture `d`."""
+    h = d.shape[0]; at = lambda e: d[np.clip(y + e, 0, h - 1), x]; line = np.max([at(e) for e in (-2, -1, 0, 1, 2)], 0); low = .35 * float(np.median(line)); up, down = (np.max([at(s * e) for e in (4, 5)], 0) > low for s in (-1, 1)); bare = np.max([at(e) for e in range(-10, 11) if abs(e) > 4], 0) <= low
+    return min(up.mean(), down.mean()) >= .25 and bare.mean() > .08 and float(np.mean(line[bare] > low)) > .55
+
+
 def struck(im: np.ndarray, g: Grid, work: int = 1600) -> list[Piece]:
     """Rows with a pen line drawn through them: one unbroken dark line that runs through the middle of the row, across several boxes. Writing has gaps, a ruling stands at the edge of the row and not in it."""
     k = work / max(im.shape[:2]); X0, X1 = int(g.x[0] * k), int(g.x[-1] * k); out = []; d = contrast(cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)); s = cv2.blur(cv2.dilate(d, np.ones((3, 1), np.uint8)), (31, 1)); h = d.shape[0]; xs = np.arange(X0 + 4, X1 - 4)
@@ -307,6 +313,6 @@ def struck(im: np.ndarray, g: Grid, work: int = 1600) -> list[Piece]:
             continue
         lo, hi = np.percentile(at[0], (1, 99)); X = np.arange(int(lo), int(hi) + 1); L = int(np.ceil(1.6 * lim)); cover = np.mean(np.max([w[np.clip((line[X] + e).round().astype(int), 0, len(w) - 1), X] for e in range(-L, L + 1)], 0) > .18); wide = (hi - lo) / len(on); c0, c1 = (int(np.searchsorted(g.x, (v + xs[0]) / k)) for v in (lo, hi))
         Y = (line[X] + y0).round().astype(int); solid = np.mean(np.max([d[np.clip(Y + e, 0, h - 1), xs[0] + X] for e in range(-L, L + 1)], 0) > .15)      # without the blur: close writing has small gaps, a pen line has none
-        if wide > .4 and cover > .95 and solid > .9 and c1 - c0 >= 2:
+        if wide > .4 and cover > .95 and solid > .9 and c1 - c0 >= 2 and crossed(d, Y, xs[0] + X):
             out.append(Piece(float(lo + xs[0]) / k, float(at[1].min() + y0) / k, float(hi + xs[0]) / k, float(at[1].max() + y0 + 1) / k, best))
     return out
