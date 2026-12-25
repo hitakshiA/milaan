@@ -1,0 +1,83 @@
+"""The real engine: Patram reads, our own geometry says where, sums and second papers prove, rules check, search finds.
+
+    MILAAN_ENGINE=milaan.patram_engine:PatramEngine
+    MILAAN_PATRAM   addresses of the Patram servers, with commas between them    http://127.0.0.1:8000
+    MILAAN_HELPERS  address of the small models beside it (finder, search)       http://127.0.0.1:8100   may be left out
+    MILAAN_WEIGHTS  a file that names the weights in use (written by tune/merge.py and helpers/start.sh)
+
+`check`, `assemble` and `questions` need no GPU and no picture. OpenCV is only loaded where a picture is opened.
+"""
+from __future__ import annotations
+import hashlib, json, os
+from functools import cached_property
+from pathlib import Path
+from . import rules
+from .build import assemble
+from .engine import CheckOut, PageReads, PersonAnswer
+from .types import Answer, Page, Paper, Question
+
+HERE = Path(__file__).parent
+PICTURE = ("reader/prepare.py", "reader/flat.py", "reader/ink.py", "reader/table.py")      # what changes the page picture
+READING = PICTURE + ("reader/page.py", "reader/look.py", "reader/prompts.py", "reader/finder.py", "reader/mend.py", "reader/point.py", "reader/printed.py", "reader/led.py", "reader/sheet.py", "reader/roles.py", "solve/figures.py")
+
+
+def _hash(names) -> str:
+    return hashlib.sha256(b"".join((HERE / n).read_bytes() for n in names)).hexdigest()[:20]
+
+
+class PatramEngine:
+    def __init__(self):
+        self.urls = [u.strip() for u in os.environ.get("MILAAN_PATRAM", "http://127.0.0.1:8000").split(",") if u.strip()]; self.helpers = os.environ.get("MILAAN_HELPERS", "").strip()
+
+    @cached_property
+    def weights(self) -> dict:
+        """What the running servers say they are, so that a release names the weights and not only a folder."""
+        f = os.environ.get("MILAAN_WEIGHTS"); return json.loads(Path(f).read_text()) if f and Path(f).exists() else {"patram": "not named"}
+
+    @cached_property
+    def patram(self):
+        from .reader.look import Patram
+        return Patram(self.urls, model=os.environ.get("MILAAN_MODEL", "patram"), key=json.dumps(self.weights, sort_keys=True))
+
+    @cached_property
+    def finder(self):
+        from .reader.finder import Finder
+        return Finder(self.helpers) if self.helpers else None
+
+    @cached_property
+    def search(self):
+        from .find import Search
+        return Search(self.helpers)
+
+    def prepare(self, project_id: str, file_name: str, data: bytes, out_dir: str, cache=None) -> list[Page]:
+        from .reader.prepare import prepare
+        return prepare(project_id, file_name, data, out_dir, self.patram.with_cache(cache) if cache is not None else self.patram)
+
+    def read(self, page: Page, urgent: bool = False, cache=None) -> PageReads:
+        import cv2
+        from .reader.page import Reading
+        im = cv2.imread(page.image_url)
+        if im is None:
+            raise ValueError("the picture of this page can't be opened")
+        R = Reading(page.id, im, self.patram.with_cache(cache) if cache is not None else self.patram, self.finder).run()
+        if sum(r.get("finish") == "error" for r in R) > .1 * len(R):      # a server that went away is not a page that can't be read
+            raise ConnectionError("Patram did not answer")
+        return PageReads(page_id=page.id, release=self.release()["step_ids"]["read"], reads=R)
+
+    def assemble(self, project_id: str, pack: str, pages: list[Page], reads: list[PageReads], answers: list[PersonAnswer]) -> list[Paper]:
+        return assemble(project_id, pack, pages, reads, answers)
+
+    def check(self, pack: str, papers: list[Paper]) -> CheckOut:
+        return rules.check(pack, papers)
+
+    def questions(self, papers: list[Paper], out: CheckOut) -> list[Question]:
+        return rules.questions(papers, out)
+
+    def ask(self, papers: list[Paper], reads: list[PageReads], question: str) -> Answer:
+        return self.search.ask(papers, reads, question)
+
+    def release(self) -> dict:
+        from .reader import prompts
+        w = json.dumps(self.weights, sort_keys=True); said = hashlib.sha256("|".join((prompts.PAGE, prompts.CELL, prompts.UPSIDE_DOWN, prompts.POINT, prompts.BY_HAND)).encode()).hexdigest()[:20]; tag = lambda *a: hashlib.sha256("|".join(a).encode()).hexdigest()[:20]
+        return {"weights": self.weights, "prompts": said, "rules": None, "tables": None, "code": _hash(READING), "server_flags": {"patram": os.environ.get("MILAAN_PATRAM_FLAGS", "vllm 0.30.0, temperature 0")},
+                "step_ids": {"prepare": tag(_hash(PICTURE), w), "read": tag(_hash(READING), w, said, "finder" if self.helpers else "no finder")}, "tests": None}
