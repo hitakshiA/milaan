@@ -8,9 +8,9 @@ from __future__ import annotations
 from decimal import Decimal
 from ..types import Figure, Paper, PaperKind as K, Proof, ProofKind, Row, State
 from .pens import BESIDE
-from .trace import UNSEEN
+from .trace import TWICE, UNSEEN
 
-NEVER = (BESIDE, UNSEEN, "the sums call for", "nothing could", "it is not in the file")
+NEVER = (BESIDE, UNSEEN, TWICE, "the sums call for", "nothing could", "it is not in the file")
 OTHER_INK = {ProofKind.SECOND_PAPER, ProofKind.PERSON, ProofKind.PDF_TEXT}
 
 

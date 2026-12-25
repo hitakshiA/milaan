@@ -14,7 +14,7 @@ from score import num, upper
 
 def keyed(keys: Path):
     """job, bill or book, file, page, rows of the key"""
-    for k in sorted(keys.glob("*.txt")):
+    for k in sorted(keys.glob("[!.]*.txt")):
         job, kind = k.name.split(".")[:2]; L = [l.strip() for l in k.read_text().splitlines() if l.strip() and not l.startswith("#")]; file, n = (x.strip() for x in L[0].rsplit("|", 1))
         yield job, kind, file, int(n), [dict(x.split("=", 1) for x in l.split("|")[-1].split()) for l in L[1:]]
 

@@ -26,7 +26,7 @@ export type ProofKind =
   | "second_paper" // another paper says the same
   | "in_words" // the same paper writes the figure out in words
   | "pdf_text" // the file holds the figure as computer text, nothing was read from a picture
-  | "alike" // typed, not handwritten, and every separate look read the same: a measured rule, no proof
+  | "alike" // typed, not handwritten, and every separate look read the same. No proof but a measured rule; never used for handwriting
   | "person" // a person looked at the ink
 ;
 
@@ -47,7 +47,7 @@ export interface Figure {
   text: string | null; // as written on the paper, including the clerk's own mistakes
   value: string | null;
   unit: string | null;
-  unit_seen?: boolean | null; // a look at this line alone says the same unit (true) or another one (false); null: no such look
+  unit_seen: boolean | null; // a look at this line alone says the same unit (True) or another one (False); None: no such look
   state: State;
   proofs: Proof[];
   blocker: string | null; // what is missing when it is not accepted: "page total can't be read"
@@ -71,7 +71,7 @@ export interface Row {
   paper_id: string;
   page_id: string;
   order: number;
-  basis: string | null; // what a total of a book is: gross, deductions, net, limited ("Qty Ltd to"), other_book (measured in a book that is named here), direct (one figure, no sizes)
+  basis: string | null; // what a total of a book is: gross, deductions, net, limited ("Qty Ltd to"), other_book (measured in a book that is named here), direct (one figure, no sizes: "50.0 m @ 474.13")
   kind: string; // measurement, total, part_total, book_rate, book_amount, brought_forward, carried_forward, rate_line, invoice_line, pipe_line, material_line, test_line, bill_line, heading, note, struck_out
   item_no: string | null; // item of the agreement it belongs to
   description: string;
@@ -102,9 +102,12 @@ export interface Page {
   original_url: string; // exactly as uploaded
   width: number;
   height: number;
-  quality: string; // ok, retake, private (set aside, not read)
+  quality: string; // ok, retake, private (a bank or identity paper: set aside, not read)
   quality_reason: string | null;
+  file_name: string; // the name the file had when it was sent in
   marks: Record<string, unknown>[]; // {"kind": "stamp|signature|tick|struck_out", "box": Box}
+  said_kind: PaperKind | null; // what a person said this paper is. It counts more than any word on it
+  rows_missing: boolean; // a person said that Milaan left out a row of this page
 }
 
 export interface Paper {
@@ -119,6 +122,7 @@ export interface Paper {
   page_numbers: (string | null)[]; // what is printed on each page, next to page_ids: "41", "42". None = no number on it
   fields: Record<string, Figure>; // header and footer figures
   rows: Row[];
+  short_pages: string[]; // pages on which a person missed a row: no difference is held against such a page
 }
 
 export type Result =
@@ -136,7 +140,7 @@ export interface Check {
   stage: string; // agreement, measurement, materials, running_bill, final_bill, freight
   line_id: string | null;
   result: Result;
-  title: string; // "Rate is higher than the agreement"
+  title: string; // "The price is higher than agreed"
   steps: string[]; // short plain lines: what was read, what was worked out, what it should match
   rupees: string; // money this check says should not be paid (0 if none)
   figures: string[]; // every figure used, so the screen can box them
@@ -153,15 +157,17 @@ export interface BillLine {
   claimed_rate: string | null;
   agreed_rate: string | null;
   claimed_amount: string | null;
+  read_amount: string | null; // the claimed amount as it was read, while no sum and no person has confirmed it
   payable_amount: string | null; // the most the papers support so far: claimed less held. None when that isn't known yet
   waiting_amount: string; // the part of it that still hangs on an open figure or a missing paper
-  waits_for?: "paper" | "person" | null; // paper: something is not in the file. person: a figure has to be read
+  waits_for: string | null; // paper: something is not in the file, and no answer can replace it. person: every paper is there, a figure has to be read
   result: Result;
   reason: string; // one line
   check_ids: string[];
   decided_by: string | null;
   decision: string | null; // paid, held, accepted_with_reason
   decision_reason: string | null;
+  version: string; // changes whenever anything on this line changes. A decision names the version that was on the screen
 }
 
 export interface Question {
@@ -169,10 +175,11 @@ export interface Question {
   figure_id: string;
   crop_url: string; // the ink, cut out
   context_url: string; // the row around it
-  text: string; // "What is written in this box?" The screen never shows our guess first.
+  text: string; // "What is written in the ring?" The screen never shows our guess first.
   rupees: string; // money that hangs on it
   settles: number; // how many figures an answer is expected to settle
-  options: string[]; // only for page questions such as "is the depth 0.07 or 0.10?"
+  options: string[]; // only for page questions such as "is the depth 0.07 or 0.10?", and for "which item?"
+  labels: string[]; // which item?: the words of each option. Then any other item of the bill can be typed as well
   applies_to: string[]; // a page question: every figure the one answer is stored for. Empty = figure_id only
   where: string; // a short place: "measurement book, page 42, row 5"
   second_person: boolean; // the first answer did not match the ink; somebody else must read it
@@ -215,7 +222,7 @@ export interface Worked {
   shown: string; // the answer as it is written here: "Rs 19,01,288.00"
   proven: number;
   open: number;
-  rows: WorkedRow[]; // one for one with found
+  rows: WorkedRow[];
 }
 
 export interface Answer {
@@ -227,7 +234,7 @@ export interface Answer {
   steps: Step[]; // how it was searched, in order
   best: number | null; // how well the best piece answers, and how well it must
   needed: number | null;
-  worked?: Worked | null; // set when the answer was worked out and not found
+  worked: Worked | null; // set when the answer was worked out and not found
 }
 
 export interface Checklist {
@@ -250,12 +257,16 @@ export interface Project {
   release: string; // numbered release: weights + prompts + rules + tables + code
   checklist: Checklist[];
   papers: Paper[];
+  done_at: string | null; // somebody marked the bill as finished
+  gone_at: string | null; // it lies in the bin since
   progress: Progress;
   claimed: string;
   payable: string;
   held: string;
   waiting: string; // money behind open questions and missing papers
   waiting_paper: string; // the part of it that waits for a paper
+  unsure: string; // amounts that were read but not confirmed yet; they are in none of the sums above
+  unsure_lines: number; // lines of the bill whose amount is not confirmed yet
 }
 
 /** One line of the record. Each carries the seal of the one before, so an edit breaks the chain. */
@@ -303,7 +314,13 @@ export interface Measure {
   value: string;
   text: string;
   note: string;
-  step: string | null; // the step of the pipeline it was measured on
+  step: string | null; // the step of the pipeline it was measured on; the first page shows it there
+}
+
+export interface RealFile {
+  name: string;
+  about: string;
+  pages: number;
 }
 
 export interface Curve {
@@ -352,12 +369,25 @@ export interface Spoken {
   tuned: number;
 }
 
+/** One blind test: papers nobody had looked at, read once with the code locked. */
+export interface Unseen {
+  name: string;
+  bills: number;
+  pages: number; // pages typed by eye
+  figures: number;
+  right: number;
+  accepted: number;
+  wrong: number;
+  unseen: number;
+}
+
 export interface Quality {
   measured: string;
   reader: string;
   trade: TradeOff;
   real: Part[];
-  real_file: { name: string; about: string; pages: number };
+  real_file: RealFile;
+  blind: Unseen[];
   asked: number; // figures of the real file a person is asked about
   unseen: number;
   damage: Damage[];

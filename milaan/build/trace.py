@@ -8,10 +8,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from ..reader.point import SMALL, amounts, close
 from ..solve.figures import DEVANAGARI
-from ..types import Box, Figure, Paper, State
+from ..types import Box, Figure, Paper, ProofKind, State
 from .prove import WORDS
 
 UNSEEN = "only the reading of the whole page has it, no look at one place shows it"
+UNSURE = "one of the numbers it was worked out with was seen only in the reading of the whole page"
+TWICE = "the same writing was taken for the number in another column too"
+MEANS = {"qty_this_bill": "size", "quantity": "size", "qty_upto_date": "size", "rate": "rate", "amount": "money", "upto_amount": "money"}
 TALL = .05                                                    # a figure is never higher than a twentieth of the page: such a box is a guess
 
 
@@ -110,6 +113,24 @@ def trace(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
                 if b is not None and b.y1 - b.y0 < TALL and any(_on(q, b) > .5 and any(close(str(v), a) for a, _ in amounts(t)) for q, t in near):
                     continue                                  # the place is known, and the looks at it differ a little from what the sums call for
                 _unseen(f, r, L)
+    for r in (r for p in papers for r in p.rows):
+        _sums_need_ink(r)
+
+
+def _sums_need_ink(r) -> None:
+    """Quantity x rate = amount proves nothing when one of the three was never seen at its own place: "1600=00" read as 16.00 and "263520=00" as 2,635.20 slip by the same hundred, and the product still holds."""
+    U = [re.sub(r"[^\d.]", "", f.text or "") for n, f in r.figures.items() if n in MEANS and f.blocker == UNSEEN]
+    for f in r.figures.values():
+        if U and f.state == State.ACCEPT and f.read_by == "patram":
+            L = [p for p in f.proofs if p.kind != ProofKind.AMOUNT or not any(u in re.findall(r"[\d.]+", p.text.replace(",", "")) for u in U)]
+            if len(L) < len(f.proofs):
+                f.proofs = L
+                if not L: f.state = State.REVIEW; f.blocker = UNSURE
+
+
+def twice(f: Figure, r) -> bool:
+    """The same ink was filed under two columns that mean different things: a price that is really the amount beside it."""
+    return f.field in MEANS and f.box is not None and any(g is not f and g.value == f.value and MEANS.get(g.field, MEANS[f.field]) != MEANS[f.field] and g.box is not None and g.box.page_id == f.box.page_id and _on(g.box, f.box) > .8 for g in r.figures.values())
 
 
 def _unseen(f: Figure, r, L: list) -> None:

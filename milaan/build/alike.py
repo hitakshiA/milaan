@@ -8,7 +8,7 @@ from ..reader.point import SMALL, amounts
 from ..solve.figures import clean, value
 from ..types import Figure, Paper, Proof, ProofKind, State
 from .prove import WORDS
-from .trace import _on
+from .trace import TWICE, _on, twice
 
 TYPED = -1.5                                                  # log odds of "written by hand". 280 figures looked at: every typed one below .5, every handwritten one above
 BAR = .995                                                    # how certain the closest look has to be
@@ -37,9 +37,11 @@ def looks_at(f: Figure, reads: list[dict]) -> tuple[list, float]:
 def alike(papers: list[Paper], reads: dict[str, list[dict]], bar: float = BAR) -> None:
     T: dict[str, list[dict]] = {i: [r for r in R if r["kind"] == "typed"] for i, R in reads.items()}; told: dict[str, set] = {}
     for p in papers:
-        for f in [*p.fields.values(), *(f for r in p.rows for f in r.figures.values())]:
+        for f, r in [*((f, None) for f in p.fields.values()), *((f, r) for r in p.rows for f in r.figures.values())]:
             if f.state == State.ACCEPT or f.value is None or f.box is None or f.field in WORDS or f.field == "item_no" or f.read_by != "patram" or not T.get(f.box.page_id):
                 continue
+            if r is not None and twice(f, r):
+                f.blocker = TWICE; continue
             if (n := rule(f, reads[f.box.page_id], T[f.box.page_id], told, bar)):
                 f.state = State.ACCEPT; f.blocker = None; f.proofs = [Proof(kind=ProofKind.ALIKE, text=f"typed, and {n} separate looks all read {f.text}")]
 

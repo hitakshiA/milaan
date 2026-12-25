@@ -379,12 +379,25 @@ class Spoken(BaseModel):
     tuned: float
 
 
+class Unseen(BaseModel):
+    """One blind test: papers nobody had looked at, read once with the code locked."""
+    name: str
+    bills: int
+    pages: int                       # pages typed by eye
+    figures: int
+    right: int
+    accepted: int
+    wrong: int
+    unseen: int
+
+
 class Quality(BaseModel):
     measured: str
     reader: str
     trade: TradeOff
     real: list[Part]
     real_file: RealFile
+    blind: list[Unseen]
     asked: int                       # figures of the real file a person is asked about
     unseen: int
     damage: list[Damage]

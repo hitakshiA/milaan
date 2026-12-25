@@ -69,7 +69,7 @@ SAYS = {"n": "number", "l": "length", "b": "breadth", "d": "depth", "q": "quanti
 
 def pages(run: Path, folder: Path, verbose: bool) -> None:
     T = collections.defaultdict(collections.Counter); by = collections.defaultdict(collections.Counter)      # by kind of page, and by field
-    for k in sorted(folder.glob("*.txt")):
+    for k in sorted(folder.glob("[!.]*.txt")):
         job, kind = k.name.split(".")[:2]; L = [l.strip() for l in k.read_text().splitlines() if l.strip() and not l.startswith("#")]; file, n = (x.strip() for x in L[0].rsplit("|", 1)); c = collections.Counter()
         K = [dict(x.split("=", 1) for x in l.split("|")[-1].split()) for l in L[1:]]; b = json.loads(f.read_text()) if (f := run / job / "build.json").exists() else None; ids = [x["page"]["id"] for f in (run / job).glob("page.*.json") if (x := json.load(open(f)))["file"] == file and x["page"]["number"] == int(n)]
         O = rows_of(b, ids[0]) if ids and b else []; at = pair(K, O)
