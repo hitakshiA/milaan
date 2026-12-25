@@ -20,7 +20,7 @@ def test_most_rupees_first():
     q = ask(p)
     assert [x.figure_id for x in q] == ["44.3.2.quantity", "b.5.rate", "41.1.1.quantity"]
     assert q[0].rupees >= q[1].rupees >= q[2].rupees > 0
-    assert all(x.text == "What is written in this box?" and x.options == [] and x.settles >= 1 for x in q)       # our guess is never shown
+    assert all(x.text.startswith("What ") and not any(g in x.text for g in ("9.00", "19.00", "325", "32.40")) and x.options == [] and x.settles >= 1 for x in q)       # our guess is never shown
 
 
 def test_a_sure_reading_is_worth_less_than_a_coin_toss():
@@ -99,4 +99,4 @@ def test_links_to_the_pictures():
     p = make(spec())
     unsure(p, "b.5.rate", ("325.00", .5), ("335.00", .5))
     q = ask(p)[0]
-    assert q.crop_url.startswith("/api/figures/b.5.rate/crop") and q.context_url.startswith("/api/figures/b.5.rate/crop")
+    assert q.crop_url == q.context_url == "/api/pages/bill1/image?w=1600"      # the whole page, never a piece cut out of it

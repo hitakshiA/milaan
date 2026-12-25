@@ -8,6 +8,7 @@ from .types import Box, Look, Page, PageStory, Paper, Stage
 
 VIEW = {"box": "alone in its box", "near": "closer", "wide": "with more around it", "sharp": "with more contrast", "words": "as words", "words2": "as words, larger", "line": "as one line", "large": "as one line, larger", "found": "where Patram points", "found near": "where Patram points, closer", "found wide": "where Patram points, with more around it"}
 KIND = {"line": "a line outside the tables", "head": "a heading", "print": "a printed figure", "found": "a figure Patram pointed at", "led": "a line of the form", "across": "a line that runs over the columns", "rate": "as a rate", "fact": "where Patram points"}
+BY = {"row_product": "by the multiplication in their row", "page_sum": "by the total at the end", "carry": "by the page before", "amount": "by quantity times price", "second_paper": "by a second paper", "in_words": "by the words beside them", "pdf_text": "from the text inside the PDF", "alike": "because they are typed and read the same every time", "person": "by a person"}
 MANY = lambda n, w, s=None: f"{n:,} {w if n == 1 else s or w + 's'}"
 
 
@@ -28,25 +29,25 @@ def story(page: Page, reads: PageReads, papers: list[Paper], release: str = "") 
     turn = next((m["by"] for m in page.marks if m.get("kind") == "turned"), 0); mended = lay.get("mended")
     add("picture", "Picture", "; ".join(x for x in (f"turned by {turn}°, the one way Patram does not call upside down" if turn else "upright already", "cut at the fold, because the photo also shows the page beside it" if any(m.get("kind") == "part" and tuple(m["x"]) != (0., 1.) for m in page.marks) else "", "flattened", f"{mended} for finding the lines, because they were weak" if mended else "", page.quality_reason or "") if x).capitalize())
     if lay:
-        n = Counter(m["kind"] for m in lay.get("marks", [])); found = [MANY(len(G), "table"), MANY(sum(len(g["rows"]) - g.get("head", 0) for g in G), "row"), MANY(sum(any(l) for g in G for l in g.get("ink", [])), "row") + " with ink"] if G else ["no table"]
-        add("layout", "Lines, boxes and marks", ", ".join(found + [MANY(n[k], w, s) for k, w, s in (("stamp", "stamp", None), ("signature", "signature", None), ("tick", "tick", None), ("struck_out", "struck row", None)) if n[k]]))
+        n = Counter(m["kind"] for m in lay.get("marks", [])); found = [MANY(len(G), "table"), MANY(sum(len(g["rows"]) - g.get("head", 0) for g in G), "row")] if G else ["no table"]
+        add("layout", "The table and the marks", ", ".join(found + [MANY(n[k], w, s) for k, w, s in (("stamp", "stamp", None), ("signature", "signature", None), ("tick", "tick", None), ("struck_out", "struck row", None)) if n[k]]))
     if P := by("page"):
-        add("page", "The whole page", "The PDF carries its own text" if words and not P[0].get("tokens") else "One look at everything: words, headings, order", P, [])
+        add("page", "A look at the whole page", "The PDF carries its own text" if words and not P[0].get("tokens") else "Patram reads everything once: words, headings, order", P, [])
     if L := by("line", "head"):
-        add("lines", "Lines and headings", f"{MANY(len(by('line')), 'line')} outside the tables, {MANY(len(by('head')), 'heading')}", L)
+        add("lines", "Lines and headings", f"{MANY(len(by('line')), 'line')} outside the table and {MANY(len(by('head')), 'heading')}, each read alone", L)
     C = by("cell", "print", "found"); first = [r for r in C if r.get("view") in ("box", "words", None)]; more = [r for r in C if r not in first] + by("led", "across", "rate")
     if first:
-        add("boxes", "Every figure alone", f"{MANY(len(first), 'box', 'boxes')}, each cut out so that nothing beside it can be guessed from", first)
+        add("boxes", "Each number alone", f"Patram sees {MANY(len(first), 'box', 'boxes')}, one at a time, so it can't guess from the numbers around them", first)
     if L := by("strip", "half"):
-        add("strips", "The same rows again", f"{MANY(len(L), 'strip')} with all their neighbours, as a second reading", L)
+        add("strips", "Each number in its row", "The same numbers again, now with their neighbours, as a second opinion", L)
     if more:
-        add("closer", "Closer looks", f"{MANY(len(more), 'more look')} where two readings differ, and at every total and rate", more)
+        add("closer", "A closer look", f"{MANY(len(more), 'more look')}, wherever two readings differ and at every total and price", more)
     if L := by("facts"):
         from .reader.facts import details
         n = len(details(L[0]["text"])[1]); add("details", "Labelled details", f"{MANY(n, 'detail')} asked for as a form, then each looked for on the paper", L + by("fact"), [tuple(round(r["box"][k], 4) for k in ("x0", "y0", "x1", "y1")) for r in by("written")])
     F = {f.id: f for p in papers for f in [*p.fields.values(), *(f for r in p.rows for f in r.figures.values())] if f.box and f.box.page_id == page.id}; ok = [f for f in F.values() if f.state.value == "accept"]; why = Counter(q.kind.value for f in ok for q in f.proofs[:1])
     if F:
-        add("proof", "Proof", f"{len(ok)} of {MANY(len(F), 'figure')} proved" + (": " + ", ".join(f"{n} by {k.replace('_', ' ')}" for k, n in why.most_common(4)) if why else ""))
+        add("proof", "The sums decide", f"{len(ok)} of {MANY(len(F), 'number')} are proved" + (": " + ", ".join(f"{n} {BY[k]}" for k, n in why.most_common(4)) if why else ""))
     looks: dict[str, list[Look]] = {}; near = [r for r in R if r.get("box") and r.get("text") is not None and r.get("kind") in ("cell", "line", "print", "found", "led", "across", "rate", "fact")]
     for f in F.values():
         L = [r for r in near if _in(r["box"], f.box) > .6 and (r["box"]["y1"] - r["box"]["y0"]) < 3 * max(.004, f.box.y1 - f.box.y0)]
