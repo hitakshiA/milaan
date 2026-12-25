@@ -8,7 +8,7 @@ import { clock, count, rs } from "../lib/format";
 import { useLoad } from "../lib/store";
 import { brief, fieldName, PAPER_SHORT, RESULT } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
-import { Empty, Failed, IconButton, Loading } from "../ui/bits";
+import { Empty, Failed, finger, IconButton, Loading } from "../ui/bits";
 import { itemWord, nameOf, pageTitle, paperOf } from "../ui/file";
 import { ArrowRight, CaretDown, LockSimple, SealCheck } from "../ui/icons";
 import { Notes } from "../ui/Notes";
@@ -49,11 +49,11 @@ export function RecordView({ project }: { project: Project }) {
     <div ref={scroller} className="absolute inset-0 overflow-auto">
       <Head title="History" note="Everything that happened to this bill, newest first: what Milaan read, what people answered, and what was decided.">{events.length > 0 && <SegmentedControl aria-label="Whose lines" value={only} onChange={setOnly} options={[{ value: "all", label: "Everything" }, { value: "people", label: "By people" }, { value: "machine", label: "By Milaan" }]} />}</Head>
       {!events.length ? <Empty title="Nothing has happened yet"><p>Every reading, answer and decision will be listed here, with who and when.</p></Empty> : (
-        <div className="record mx-7 mb-14 max-w-[980px]">
+        <div className="record mx-7 mb-14 max-w-[980px] narrow:mx-4">
           <p className={cn("mb-8 flex items-center gap-3 rounded-[14px] px-4 py-3 text-[14.5px]", sealed ? "bg-tie-soft" : "bg-hold-soft text-hold")}>{sealed ? <SealCheck size={22} weight="fill" className="shrink-0 text-tie" /> : <LockSimple size={22} weight="fill" className="shrink-0" />}<span><b className="font-semibold">{sealed ? "Nothing was changed afterwards." : "A line was changed afterwards."}</b> {sealed ? "Each line is locked to the one before it, so a later change would show at once." : `${problem ?? "A line was changed after it was written"}.`}{sealed && !!loose.size && ` ${count(loose.size, "line")} from your own visit ${loose.size === 1 ? "was" : "were"} added and locked in this browser only.`}</span></p>
           {!REPLAY && <Notes project={project.id} className="mb-9 max-w-[640px]" />}
           <TracingBeam scroller={scroller} broken={!sealed}>
-            {days.map((d) => { const today = shown.filter((e) => clock(e.at).startsWith(d)); return <section key={d} className="pb-6 pl-9"><h2 className="num mb-2 text-[14px] font-semibold text-ink-3">{d}</h2>
+            {days.map((d) => { const today = shown.filter((e) => clock(e.at).startsWith(d)); return <section key={d} className="pb-6 pl-9 narrow:pl-7"><h2 className="num mb-2 text-[14px] font-semibold text-ink-3">{d}</h2>
               <ol aria-label={`${count(today.length, "line")} on ${d}`}>{runs(today).map((r) => (r.length > 1 ? <Run key={`${r.at(-1)!.at} ${r.at(-1)!.seal}`} list={r} line={line} /> : line(r[0]!)))}</ol></section>; })}
           </TracingBeam>
         </div>
@@ -62,20 +62,20 @@ export function RecordView({ project }: { project: Project }) {
   );
 }
 
-const ROW = "grid grid-cols-[52px_24px_minmax(0,1fr)_32px] items-start gap-3 rounded-[10px] px-3 py-2.5";
+const ROW = "grid grid-cols-[52px_24px_minmax(0,1fr)_32px] items-start gap-3 rounded-[10px] px-3 py-2.5 touch:grid-cols-[42px_24px_minmax(0,1fr)_44px] narrow:gap-2";
 const Who = ({ who }: { who: string }) => (machine(who) ? <span className="grid size-6 place-items-center"><Mark size={18} /></span> : <Avatar name={who} />);
 const Did = ({ e, children }: { e: Entry; children: string }) => <><span className="text-ink-2" title={machine(e.who) ? undefined : e.who}>{nameOf(e.who)}</span> <b className="font-semibold">{(/^result/.test(e.about) && e.what === "solved" ? "Worked out" : WHAT[e.what] ?? e.what.replace(/_/g, " ")).toLowerCase()}</b> {children}</>;
-const Value = ({ before = "", after }: { before?: string; after: string }) => (after ? <span className="ml-2 inline-flex items-center gap-1.5 rounded-md bg-hover px-2 text-[13.5px]">{before && <><span className="text-ink-3">{before}</span><ArrowRight size={12} className="text-ink-3" /></>}<b className="font-semibold">{after}</b></span> : null);
+const Value = ({ before = "", after }: { before?: string; after: string }) => (after ? <span className="ml-2 inline-flex items-center gap-1.5 rounded-md bg-hover px-2 text-[13.5px] narrow:ml-0 narrow:flex narrow:w-fit">{before && <><span className="text-ink-3">{before}</span><ArrowRight size={12} className="text-ink-3" /></>}<b className="font-semibold">{after}</b></span> : null);
 
 /** One line of the record. Its lock opens to the fingerprints, for whoever has to compare them. */
 function Line({ e, about, loose, inside }: { e: Entry; about: string; loose: boolean; inside: boolean }) {
   const [open, setOpen] = useState(false), quiet = e.what === "shadow" || e.what === "release_changed" || e.what === "added";
-  const prints: [string, string][] = [["Lock of this line", loose ? `${e.seal} (made in your browser, not part of the recording)` : e.seal], ...[...(e.after ?? "").matchAll(SEALED)].map((m): [string, string] => [OF[m[1] ?? ""] ?? "Fingerprint of the reading", m[2]!]), ...(e.what === "release_changed" && e.before ? [["Program version before", e.before] as [string, string]] : []), ["Program version", e.release]];
+  const prints: [string, string][] = [["Lock of this line", loose ? `${e.seal} (made in your browser, not part of the recording)` : e.seal], ...[...(e.after ?? "").matchAll(SEALED)].map((m): [string, string] => [OF[m[1] ?? ""] ?? "Fingerprint of the reading", m[2]!]), ...(e.what === "release_changed" && e.before ? [["Program version before", e.before] as [string, string]] : []), ["Program version", e.release], ...(finger() && !machine(e.who) ? [["Sign-in name", e.who] as [string, string]] : [])];
   return (
     <li className="-mx-3"><div className={cn(ROW, "hover:bg-hover")}><time className="num text-[13.5px]/[24px] text-ink-3">{clock(e.at).slice(11)}</time>{inside ? <span /> : <Who who={e.who} />}
       <div className="min-w-0 text-[14.5px]/[24px]"><p>{inside ? about : <Did e={e}>{about}</Did>}{!quiet && <Value before={say(e.before)} after={say(e.after)} />}</p>
-        {open && <dl className="num mt-1.5 mb-1 grid grid-cols-[170px_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px]/[19px]">{prints.map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-3">{k}</dt><dd className="break-all text-ink-2">{v}</dd></div>)}</dl>}</div>
-      <IconButton label={open ? "Close the lock" : "The lock of this line"} side="left" aria-expanded={open} className="-my-1 text-ink-3" onClick={() => setOpen(!open)}><LockSimple size={14} /></IconButton></div></li>
+        {open && <dl className="num mt-1.5 mb-1 grid grid-cols-[170px_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px]/[19px] narrow:grid-cols-1 narrow:gap-y-0">{prints.map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-3">{k}</dt><dd className="break-all whitespace-normal text-ink-2 narrow:mb-2">{v}</dd></div>)}</dl>}</div>
+      <IconButton label={open ? "Close the lock" : "The lock of this line"} side="left" aria-expanded={open} className="-my-1 text-ink-3 touch:-my-2.5" onClick={() => setOpen(!open)}><LockSimple size={14} /></IconButton></div></li>
   );
 }
 

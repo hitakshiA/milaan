@@ -7,7 +7,7 @@ import { count, rs } from "../lib/format";
 import { href } from "../lib/router";
 import { peek, refresh, useLoad, type Loaded } from "../lib/store";
 import { brief, why } from "../lib/words";
-import { Button, Empty, Failed, Key, Loading, Problem, ResultMark } from "../ui/bits";
+import { Button, Empty, Failed, finger, Key, Loading, Problem, ResultMark, useNarrow } from "../ui/bits";
 import { itemWord, whereOf, whereShort } from "../ui/file";
 import { ArrowRight, Users } from "../ui/icons";
 import { OnPage } from "../ui/Ink";
@@ -21,9 +21,9 @@ interface Outcome { n: number; where: string; wrote: string | null; settled: num
 export function Questions({ project, person, load }: { project: Project; person: string; load: Loaded<QuestionPlus[]> }) {
   const [later, setLater] = useState<string[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [last, setLast] = useState<Outcome | null>(null), [done, setDone] = useState(0);
   const bill = useLoad(`bill:${project.id}`, () => api.bill(project.id)).data?.lines, about = useMemo(() => { const by = new Map(bill?.map((l) => [l.item_no, l])); return new Map(project.papers.flatMap((p) => p.rows.flatMap((r) => { const l = r.item_no ? by.get(r.item_no) : undefined; return l ? Object.values(r.figures).map((f) => [f.id, l] as const) : []; }))); }, [project, bill]);
-  const input = useRef<HTMLInputElement>(null), all = load.data ?? [], mine = all.filter((q) => !(q.second_person && q.first_answer_by === person)), others = all.length - mine.length;
+  const narrow = useNarrow(), input = useRef<HTMLInputElement>(null), all = load.data ?? [], mine = all.filter((q) => !(q.second_person && q.first_answer_by === person)), others = all.length - mine.length;
   const line = [...mine.filter((q) => !later.includes(q.id)), ...later.flatMap((id) => mine.filter((q) => q.id === id))], q = line[0];
-  useEffect(() => { setText(""); setError(""); input.current?.focus(); }, [q?.id]);
+  useEffect(() => { setText(""); setError(""); if (!finger()) input.current?.focus(); }, [q?.id]);
 
   const save = async (body: { text: string } | { cannot_read: true }) => {
     if (!q || busy) return;
@@ -54,33 +54,34 @@ export function Questions({ project, person, load }: { project: Project; person:
   if (!load.data) return <Loading what="questions" rows={5} />;
   const outcome = <div className="min-h-0" aria-live="polite">{last && <Result key={last.n} last={last} project={project} />}</div>;
   if (!q) return (
-    <div className="absolute inset-0 grid place-items-center overflow-auto px-7 py-10"><div className="w-full max-w-[560px]"><Empty title={others ? "You have read your part" : "Nothing is unclear any more"}><p>{others ? `${count(others, "number")} must be read by a second person. Change who you are at the bottom left to go on.` : project.papers.length ? "Every number that matters is proved by a sum or was read by a person." : "Questions appear here after papers are added and read."}</p><Button variant="primary" href={href("p", project.id, project.papers.length ? "bill" : "file")}>{project.papers.length ? "See the result" : "Add papers"}</Button></Empty>{outcome}</div></div>
+    <div className="absolute inset-0 grid place-items-center overflow-auto px-7 py-10 narrow:px-0"><div className="w-full max-w-[560px]"><Empty title={others ? "You have read your part" : "Nothing is unclear any more"}><p>{others ? `${count(others, "number")} must be read by a second person. Change who you are ${narrow ? "in the menu" : "at the bottom left"} to go on.` : project.papers.length ? "Every number that matters is proved by a sum or was read by a person." : "Questions appear here after papers are added and read."}</p><Button variant="primary" href={href("p", project.id, project.papers.length ? "bill" : "file")}>{project.papers.length ? "See the result" : "Add papers"}</Button></Empty>{outcome}</div></div>
   );
   const total = done + line.length, item = about.get(q.figure_id), next = line.slice(1, 40);
+  const belongs = <p className="mt-1.5 text-[14.5px]/[21px] text-ink-2 narrow:mt-0">{item?.claimed_amount ? <>It belongs to {itemWord(project).toLowerCase()} {item.item_no}, {brief(item.description).toLowerCase()}. The bill asks for Rs {money(item.claimed_amount)} for it.</> : <>Rs {money(q.rupees)} of the bill waits for it.</>}</p>;
   return (
-    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_410px] border-t border-line max-[1000px]:grid-cols-[minmax(0,1fr)_350px]">
-      <OnPage key={q.id} figure={q.figure_id} url={q.crop_url} where={whereOf(project, q)} className="h-full" />
-      <aside aria-label="The question" className="flex min-h-0 flex-col border-l border-line">
-        <div className="shrink-0 px-6 pt-5 pb-5">
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_410px] border-t border-line max-[1000px]:grid-cols-[minmax(0,1fr)_350px] narrow:flex narrow:flex-col narrow:border-t-0">
+      <OnPage key={q.id} figure={q.figure_id} url={q.crop_url} where={whereOf(project, q)} className="h-full narrow:h-[45%] narrow:shrink-0" />
+      <aside aria-label="The question" className="flex min-h-0 flex-col border-l border-line narrow:relative narrow:flex-1 narrow:overflow-auto narrow:border-t narrow:border-l-0">
+        <div className="shrink-0 px-6 pt-5 pb-5 narrow:px-4 narrow:pt-3 narrow:pb-4">
           <div className="flex items-center gap-3 text-[13.5px] text-ink-3"><p className="num">Question {done + 1} of {total}</p><div className="h-1 flex-1 overflow-hidden rounded-full bg-hover"><motion.i className="block h-full rounded-full bg-tie-line" initial={false} animate={{ width: `${(done / total) * 100}%` }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} /></div></div>
-          <h1 data-tour="question" className="mt-4 text-[23px]/[30px] font-semibold tracking-[-0.022em]">{q.text}</h1>
-          <p className="mt-1.5 text-[14.5px]/[21px] text-ink-2">{item?.claimed_amount ? <>It belongs to {itemWord(project).toLowerCase()} {item.item_no}, {brief(item.description).toLowerCase()}. The bill asks for Rs {money(item.claimed_amount)} for it.</> : <>Rs {money(q.rupees)} of the bill waits for it.</>}</p>
+          <h1 data-tour="question" className="mt-4 text-[23px]/[30px] font-semibold tracking-[-0.022em] narrow:mt-2.5 narrow:text-[19px]/[25px]">{q.text}</h1>
+          {!narrow && belongs}
           {q.second_person && <p className="mt-2.5 flex items-start gap-2 text-[14px]/[20px] font-medium text-wait"><Users size={17} weight="fill" className="mt-px shrink-0" />A second person has to read this one, without knowing what the first one wrote.</p>}
-          <form className="mt-4 flex flex-col gap-2.5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!q.options.length || q.labels.length) void save({ text }); }}>
-            {q.labels.length ? <><ul className="flex max-h-[38vh] flex-col gap-1.5 overflow-auto" aria-label="Items of the bill">{q.options.map((o, i) => <li key={o}><button type="button" disabled={busy} onClick={() => void save({ text: o })} className="flex w-full items-baseline gap-3 rounded-[10px] bg-hover px-3.5 py-2.5 text-left text-[14px]/[19px] transition-colors hover:bg-press disabled:opacity-50"><b className="num shrink-0 font-semibold">{o}</b><span className="line-clamp-2 text-ink-2">{q.labels[i]}</span>{i < 9 && <span className="ml-auto"><Key>{i + 1}</Key></span>}</button></li>)}</ul>
+          <form className="mt-4 flex flex-col gap-2.5 narrow:mt-3" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!q.options.length || q.labels.length) void save({ text }); }}>
+            {q.labels.length ? <><ul className="flex max-h-[38vh] flex-col gap-1.5 overflow-auto narrow:max-h-none" aria-label="Items of the bill">{q.options.map((o, i) => <li key={o}><button type="button" disabled={busy} onClick={() => void save({ text: o })} className="flex w-full items-baseline gap-3 rounded-[10px] bg-hover px-3.5 py-2.5 text-left text-[14px]/[19px] transition-colors hover:bg-press disabled:opacity-50"><b className="num shrink-0 font-semibold">{o}</b><span className="line-clamp-2 text-ink-2 narrow:line-clamp-none">{q.labels[i]}</span>{i < 9 && <span className="ml-auto"><Key>{i + 1}</Key></span>}</button></li>)}</ul>
               <div className="flex items-center gap-2"><label className="min-w-0 flex-1"><span className="sr-only">Another item number</span><input ref={input} autoComplete="off" spellCheck={false} value={text} readOnly={busy} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Another item number" aria-invalid={!!error} aria-describedby="answer-error" className="field num h-9 text-[15px]" /></label><Button type="submit" disabled={busy || !text.trim()}>Save</Button></div></>
               : q.options.length ? <div className="flex flex-wrap gap-2.5" role="group" aria-label="What is written">{q.options.map((o, i) => <Button key={o} size="lg" className="min-w-[110px]" face="num text-[18px] font-semibold" disabled={busy} onClick={() => void save({ text: o })}>{o}<Key>{i + 1}</Key></Button>)}{q.applies_to.length > 1 && <Button size="lg" disabled={busy} onClick={() => void save({ text: DIFFERS })}>Not all the same</Button>}</div>
-              : <div data-tour="type" className="flex w-full items-center gap-2 rounded-[14px] bg-hover p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_2px_var(--tie-line)]"><label className="min-w-0 flex-1"><span className="sr-only">What you see in the ring</span><input ref={input} autoFocus autoComplete="off" spellCheck={false} value={text} readOnly={busy} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Type what you see" aria-invalid={!!error} aria-describedby="answer-error" className="num h-10 w-full bg-transparent text-[19px] font-medium outline-none placeholder:text-[16px] placeholder:font-normal placeholder:text-ink-3" /></label><Button variant="primary" size="lg" type="submit" disabled={busy}>Save<Key on>↵</Key></Button></div>}
+              : <div data-tour="type" className="flex w-full items-center gap-2 rounded-[14px] bg-hover p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_2px_var(--tie-line)]"><label className="min-w-0 flex-1"><span className="sr-only">What you see in the ring</span><input ref={input} autoFocus={!finger()} autoComplete="off" spellCheck={false} value={text} readOnly={busy} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Type what you see" aria-invalid={!!error} aria-describedby="answer-error" className="num h-10 w-full bg-transparent text-[19px] touch:h-11 font-medium outline-none placeholder:text-[16px] placeholder:font-normal placeholder:text-ink-3" /></label><Button variant="primary" size="lg" type="submit" disabled={busy}>Save<Key on>↵</Key></Button></div>}
             <Problem id="answer-error">{error}</Problem>
             <div className="-mt-1 flex gap-2"><Button disabled={busy} onClick={cant}>I can't read it</Button>{line.length > 1 && <Button variant="quiet" onClick={() => setLater((x) => [...x.filter((id) => id !== q.id), q.id])}>Skip</Button>}</div>
           </form>
         </div>
-        <div className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-line px-6 pt-4 pb-6" data-testid="queue">
-          {outcome}
+        <div className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-line px-6 pt-4 pb-6 narrow:flex-none narrow:overflow-visible narrow:px-4" data-testid="queue">
+          {outcome}{narrow && <div className={last ? "mt-4 mb-2" : "mb-2"}>{belongs}</div>}
           {!last && <p className="text-[14px]/[21px] text-ink-2">Patram read this number several times, and no sum could settle it. Milaan never guesses, so it asks you. What you type counts as proof, with your name beside it.</p>}
           {!!next.length && <section aria-labelledby="queue" className="mt-6"><h2 id="queue" className="text-[14px] font-semibold">Coming up</h2>
-            <ol className="queue mt-1.5"><AnimatePresence initial={false}>{next.map((x) => { const l = about.get(x.figure_id); return <motion.li layout key={x.id} exit={{ opacity: 0, x: -24 }} transition={{ type: "spring", bounce: 0, duration: 0.35 }} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-line py-2 text-[13.5px]/[19px] first:border-t-0"><span className="truncate">{l ? brief(l.description) : "The final amount"}</span><span className="num text-ink-3">Rs {money(l?.claimed_amount ?? x.rupees)}</span><span className="col-span-2 truncate text-ink-3">{whereShort(project, x)}</span></motion.li>; })}</AnimatePresence></ol>
-            {line.length > next.length + 1 && <p className="pt-2 text-[13.5px] text-ink-3">and {count(line.length - next.length - 1, "more")}</p>}
+            <ol className="queue mt-1.5"><AnimatePresence initial={false}>{next.map((x) => { const l = about.get(x.figure_id); return <motion.li layout key={x.id} exit={{ opacity: 0, x: -24 }} transition={{ type: "spring", bounce: 0, duration: 0.35 }} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-line py-2 text-[13.5px]/[19px] first:border-t-0"><span className="truncate narrow:whitespace-normal">{l ? brief(l.description) : "The final amount"}</span><span className="num text-ink-3">Rs {money(l?.claimed_amount ?? x.rupees)}</span><span className="col-span-2 truncate text-ink-3 narrow:whitespace-normal">{whereShort(project, x)}</span></motion.li>; })}</AnimatePresence></ol>
+            {line.length > next.length + 1 && <p className="pt-2 text-[13.5px] text-ink-3">and {line.length - next.length - 1} more</p>}
             {others > 0 && <p className="pt-3 text-[13.5px] text-ink-3">{count(others, "more number")} must be read by a second person.</p>}</section>}
         </div>
       </aside>

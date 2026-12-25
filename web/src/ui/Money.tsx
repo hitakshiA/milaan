@@ -29,6 +29,7 @@ export function Line({ of, className }: { of: Totals; className?: string }) {
 }
 
 /** The money of one bill, above every screen of it: one figure that grows, and the bar. The parts are explained on the result itself. */
-export function Money({ of }: { of: Totals }) {
+export function Money({ of, short }: { of: Totals; short?: boolean }) {
+  if (short) return <p className="num text-[14px]/[18px] text-ink-2" data-testid="money"><b className="font-semibold text-ink">Rs {whole(of.payable)}</b> backed, of Rs {whole(of.claimed)}</p>;
   return <p className="flex shrink-0 items-baseline gap-1.5 text-[14px] text-ink-2" data-testid="money"><span className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Rs <Rolling>{whole(of.payable)}</Rolling></span>backed by the papers, of Rs {whole(of.claimed)}</p>;
 }

@@ -4,6 +4,7 @@ export { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/csr/Arrow
 export { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 export { ArrowUpIcon as ArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
 export { ArrowUpRightIcon as ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+export { ArrowsHorizontalIcon as ArrowsHorizontal } from "@phosphor-icons/react/dist/csr/ArrowsHorizontal";
 export { ArrowsOutIcon as ArrowsOut } from "@phosphor-icons/react/dist/csr/ArrowsOut";
 export { BookOpenTextIcon as BookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
 export { BuildingsIcon as Buildings } from "@phosphor-icons/react/dist/csr/Buildings";
@@ -28,6 +29,7 @@ export { FolderIcon as Folder } from "@phosphor-icons/react/dist/csr/Folder";
 export { FolderOpenIcon as FolderOpen } from "@phosphor-icons/react/dist/csr/FolderOpen";
 export { InfoIcon as Info } from "@phosphor-icons/react/dist/csr/Info";
 export { ListChecksIcon as ListChecks } from "@phosphor-icons/react/dist/csr/ListChecks";
+export { ListIcon as List } from "@phosphor-icons/react/dist/csr/List";
 export { LockSimpleIcon as LockSimple } from "@phosphor-icons/react/dist/csr/LockSimple";
 export { MagnifyingGlassIcon as MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 export { MapPinIcon as MapPin } from "@phosphor-icons/react/dist/csr/MapPin";

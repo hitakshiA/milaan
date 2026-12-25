@@ -10,6 +10,8 @@ const HIDDEN = ["change", "bin", "binForGood", "restore", "notes", "addNote", "b
 const REFUSED: Record<string, unknown[]> = { create: ["A bill", "civil_works"], upload: [PID, [], false], openPage: ["mb48"] };
 
 let vite: ViteDevServer, files: Record<string, unknown>;
+/** This file plays the browser. Another file can run in the same process afterwards, so all of it goes back at the end. */
+const own = new Map(["fetch", "location", "localStorage", "sessionStorage"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
 const room = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
 /** What the browser does when the tab is loaded: everything new, only the storage stays. */
 const load = async () => { vite.moduleGraph.invalidateAll(); const lib = await vite.ssrLoadModule("/src/lib/api.ts") as typeof Lib; await lib.meet(); return lib; };
@@ -29,7 +31,7 @@ test.beforeAll(async () => {
   };
   globalThis.fetch = async (url) => { const name = /replay\/([\w.]+)/.exec(String(url))?.[1] ?? ""; return files[name] ? Response.json(files[name]) : new Response("", { status: 404 }); };
 });
-test.afterAll(() => vite.close());
+test.afterAll(async () => { for (const [k, was] of own) was ? Object.defineProperty(globalThis, k, was) : Reflect.deleteProperty(globalThis, k); await vite?.close(); });
 test.describe.configure({ mode: "serial" });
 
 test("the online copy answers every address the screens ask for", async () => {

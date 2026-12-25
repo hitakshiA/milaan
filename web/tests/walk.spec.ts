@@ -84,7 +84,7 @@ test("an engineer holds a line, and pays one against the papers only with a reas
   await as(page, "engineer@demo");
   await page.getByRole("button", { name: /^Hold Rs 7,565\.25/ }).waitFor();
   await page.locator("h1").click(); await page.keyboard.press("h");
-  await expect(page.locator(".decide")).toContainText(/Held.* by engineer@demo/i);
+  await expect(page.locator(".decide")).toContainText(/Held.* by Engineer/);
   await page.keyboard.press("[");
   await expect(page.locator("h1")).toContainText("DI K9 pipe 150 mm");
   await page.keyboard.press("a");

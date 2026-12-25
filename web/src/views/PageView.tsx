@@ -8,7 +8,7 @@ import { api, REPLAY } from "../lib/api";
 import { go, href } from "../lib/router";
 import { refresh, useLoad, usePicture } from "../lib/store";
 import { fieldName, SLIP } from "../lib/words";
-import { Button, Empty, Failed, IconButton, Loading, say, useKeys } from "../ui/bits";
+import { Button, Empty, Failed, IconButton, Loading, say, tap, useKeys, useNarrow } from "../ui/bits";
 import { itemWord, pageTitle, paperOf, reading, rowBox } from "../ui/file";
 import { ArrowLeft, CaretDown, CaretUp } from "../ui/icons";
 import { Notes } from "../ui/Notes";
@@ -20,7 +20,7 @@ let kept: "what" | "how" = "what";      // the choice stays while a person turns
 
 /** One page as it is, with every figure Milaan read on it, and how it came to them. */
 export function PageView({ project, pageId, how: told_ = false }: { project: Project; pageId: string; how?: boolean }) {
-  const load = useLoad(`rows:page:${pageId}`, () => api.page(pageId)), [on, setOn] = useState<string | null>(null), [look, setLook] = useState(told_ ? "how" as const : kept), [step, setStep] = useState("proof");
+  const load = useLoad(`rows:page:${pageId}`, () => api.page(pageId)), [on, setOn] = useState<string | null>(null), [look, setLook] = useState(told_ ? "how" as const : kept), [step, setStep] = useState("proof"), narrow = useNarrow();
   const live = useLoad(REPLAY ? null : `pages:${project.id}`, () => api.pages(project.id)), story = useLoad(look === "how" ? `reading:${pageId}` : null, () => api.reading(pageId));
   const paper = paperOf(project, pageId), i = paper?.page_ids.indexOf(pageId) ?? -1, turn = (by: number) => { const to = paper?.page_ids[i + by]; if (to) go("p", project.id, "page", to); };
   useKeys({ Escape: () => (on ? setOn(null) : go("p", project.id, "file")), "[": () => turn(-1), "]": () => turn(1) });
@@ -31,19 +31,24 @@ export function PageView({ project, pageId, how: told_ = false }: { project: Pro
   const figures = [...Object.values(paper?.fields ?? {}), ...rows.flatMap((r) => Object.values(r.figures))].filter((f) => f.box?.page_id === pageId && !seen.has(f.id) && !!seen.add(f.id)), aside = page.quality === "private", how = look === "how" && !aside, told = how ? story.data : undefined, picked = figures.find((f) => f.id === on), its = !how && on ? rows.find((r) => Object.values(r.figures).some((f) => f.id === on)) : undefined, band = its ? rowBox(its) : null;
   const details = figures.filter((f) => Object.values(paper?.fields ?? {}).includes(f)).sort((a, b) => a.box!.y0 - b.box!.y0).concat(Object.values(paper?.fields ?? {}).filter((f) => !f.box && f.id.startsWith(`${pageId}.d.`)));
   const marks: Mark[] = how && !["boxes", "strips", "closer", "details", "proof"].includes(step) ? [] : figures.map((f) => ({ id: f.id, box: f.box!, tone: f.state !== "accept" ? "open" : how && step === "proof" ? "good" : "plain", label: `${fieldName(f.field)}: ${reading(f) ?? "not clear yet"}` }));
-  return (
-    <div className="proof absolute inset-0 border-t border-line"><ResizablePanelGroup className="h-full">
-      <ResizablePanel defaultSize={66} minSize={30}><div className="h-full" data-tour="page">{how && step === "picture" ? <Scan before={page.original_url} after={page.image_url} ratio={page.width / page.height} /> : <Viewer page={page} title={pageTitle(project, page)} marks={marks} rows={band ? [band] : []} active={on} onPick={setOn} start="page" over={told && step !== "proof" ? <Traces story={told} step={step} /> : undefined} />}</div></ResizablePanel>
-      <ResizableHandle aria-label="Width of the figures" />
-      <ResizablePanel defaultSize={34} minSize={27}><div className="h-full overflow-auto" data-tour="steps">
-        <div className="flex h-11 items-center justify-between pr-2 pl-3"><a href={href("p", project.id, "file")} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink"><ArrowLeft size={16} />Papers</a>
+  const sheet = <div className="h-full" data-tour="page">{how && step === "picture" ? <Scan before={page.original_url} after={page.image_url} ratio={page.width / page.height} /> : <Viewer page={page} title={pageTitle(project, page)} marks={marks} rows={band ? [band] : []} active={on} onPick={setOn} start="page" over={told && step !== "proof" ? <Traces story={told} step={step} /> : undefined} />}</div>;
+  const side = (
+      <div className="h-full overflow-auto" data-tour="steps">
+        <div className="flex h-11 items-center justify-between pr-2 pl-3 narrow:pr-1 narrow:pl-2"><a href={href("p", project.id, "file")} className="flex h-8 touch:h-11 items-center gap-2 rounded-lg px-2 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink"><ArrowLeft size={16} />Papers</a>
           {paper && paper.page_ids.length > 1 && <span className="flex items-center text-[13.5px] text-ink-3"><span className="num mr-1">{i + 1} of {paper.page_ids.length}</span><IconButton label="Page before" shortcut="[" disabled={i <= 0} onClick={() => turn(-1)}><CaretUp size={16} /></IconButton><IconButton label="Next page" shortcut="]" disabled={i === paper.page_ids.length - 1} onClick={() => turn(1)}><CaretDown size={16} /></IconButton></span>}{!REPLAY && <PageMenu project={project.id} pack={project.pack} page={state} kind={paper?.kind} pages={paper?.page_ids.length} className={cn(!(paper && paper.page_ids.length > 1) && "ml-auto")} />}</div>
-        <div className="px-5 pb-4"><h1 className="text-[18px]/[25px] font-semibold tracking-[-0.016em]">{pageTitle(project, page)}</h1>{!aside && <p className="mt-1 text-[14px]/[20px] text-ink-2">{look === "how" ? "Every step from the photo to a proved number. Click one to see it on the page." : "Click a line to see where it stands on the page. Amber is not clear yet."}</p>}{!aside && <SegmentedControl className="mt-4" aria-label="What to look at" value={look} onChange={(v: typeof kept) => { kept = v; setLook(v); }} options={[{ value: "what", label: "What it read" }, { value: "how", label: "How it read it" }]} />}</div>
+        <div className="px-5 pb-4 narrow:px-4"><h1 className="text-[18px]/[25px] font-semibold tracking-[-0.016em] narrow:sr-only">{pageTitle(project, page)}</h1>{!aside && <p className="mt-1 text-[14px]/[20px] text-ink-2">{look === "how" ? `Every step from the photo to a proved number. ${tap()} one to see it on the page.` : `${tap()} a line to see where it stands on the page. Amber is not clear yet.`}</p>}{!aside && <SegmentedControl className="mt-4" aria-label="What to look at" value={look} onChange={(v: typeof kept) => { kept = v; setLook(v); }} options={[{ value: "what", label: "What it read" }, { value: "how", label: "How it read it" }]} />}</div>
         {aside ? <Aside project={project} pageId={pageId} /> : how ? story.error && !told ? <Failed load={story} what="How this page was read" /> : !told ? <Loading what="steps" rows={6} /> : <>{picked && <Looks page={page} figure={picked} story={told} onClose={() => setOn(null)} />}<div className={picked ? "pt-4" : undefined}><Steps story={told} step={step} onStep={(s) => { setStep(s); setOn(null); }} /></div></>
           : rows.length || details.length ? <>{!!details.length && <Details figures={details} on={on} onPick={setOn} />}{!!rows.length && <Rows project={project} rows={rows} above={new Set(details.map((f) => f.id))} on={on} onPick={setOn} />}</> : <Empty title="Nothing with a label or a figure was read on this page" />}
         {!REPLAY && !aside && look !== "how" && rows.length > 0 && <Short project={project.id} page={pageId} missing={!!(state as { rows_missing?: boolean | null }).rows_missing} />}
-        {!REPLAY && !aside && <Notes project={project.id} page={pageId} title="Notes on this page" className="border-t border-line px-5 pt-5 pb-8" />}
-      </div></ResizablePanel>
+        {!REPLAY && !aside && <Notes project={project.id} page={pageId} title="Notes on this page" className="border-t border-line px-5 pt-5 pb-8 narrow:px-4" />}
+      </div>
+  );
+  if (narrow) return <div className="proof absolute inset-0 flex flex-col"><div className="h-[45%] shrink-0 border-b border-line">{sheet}</div><div className="relative min-h-0 flex-1 overflow-hidden">{side}</div></div>;
+  return (
+    <div className="proof absolute inset-0 border-t border-line"><ResizablePanelGroup className="h-full">
+      <ResizablePanel defaultSize={66} minSize={30}>{sheet}</ResizablePanel>
+      <ResizableHandle aria-label="Width of the figures" />
+      <ResizablePanel defaultSize={34} minSize={27}>{side}</ResizablePanel>
     </ResizablePanelGroup></div>
   );
 }
@@ -101,12 +106,12 @@ function Details({ figures, on, onPick }: { figures: Figure[]; on: string | null
 
 /** Drag across: the scan as it came in, and the same page after it was turned upright and flattened. */
 function Scan({ before, after, ratio }: { before: string; after: string; ratio: number }) {
-  const a = usePicture(before), b = usePicture(after);
+  const a = usePicture(before), b = usePicture(after), narrow = useNarrow();
   if (a.failed || b.failed) return <Empty title="The first scan of this page is not kept" />;
   if (!a.src || !b.src) return <Loading what="scan" />;
   return (
-    <div className="grid h-full place-items-center bg-desk p-8"><div className="w-full" style={{ maxWidth: `min(100%, calc((100dvh - 190px) * ${ratio}))` }}>
+    <div className="grid h-full place-items-center bg-desk p-8 narrow:p-3 narrow:[container-type:size]"><div className="w-full" style={{ maxWidth: `min(100%, calc((${narrow ? "100cqh - 32px" : "100dvh - 190px"}) * ${ratio}))` }}>
       <ImageComparison enableHover className="w-full rounded-[4px] bg-white shadow-paper"><div style={{ aspectRatio: ratio }} /><ImageComparisonImage src={b.src} alt="After it was made upright and flat" position="left" className="object-contain" /><ImageComparisonImage src={a.src} alt="As it came in" position="right" className="object-contain" /><ImageComparisonSlider className="w-0.5 bg-tie-line" /></ImageComparison>
-      <div className="mt-3 flex justify-between text-[13.5px] text-ink-2"><span>As it came in</span><span>Upright and flat</span></div></div></div>
+      <div className="mt-3 flex justify-between text-[13.5px] text-ink-2 narrow:mt-2"><span>As it came in</span><span>Upright and flat</span></div></div></div>
   );
 }

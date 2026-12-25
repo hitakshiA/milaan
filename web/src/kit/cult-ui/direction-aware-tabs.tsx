@@ -69,7 +69,7 @@ function DirectionAwareTabs({
 
   return (
     <div className="flex w-full flex-col">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 narrow:flex-wrap narrow:gap-y-2">
       <div
         role="tablist"
         className={cn(
@@ -86,7 +86,7 @@ function DirectionAwareTabs({
             aria-selected={activeTab === tab.id}
             onClick={() => handleTabClick(tab.id)}
             className={cn(
-              "relative h-7 rounded-[8px] px-3.5 text-[13.5px] font-medium transition-colors",
+              "relative h-7 rounded-[8px] px-3.5 text-[13.5px] font-medium transition-colors touch:h-11 narrow:px-3",
               activeTab === tab.id
                 ? "text-ink"
                 : "text-ink-3 hover:text-ink",

@@ -8,7 +8,7 @@ import { Full, Runs, Top, Tuned } from "./charts";
 import { During, Grow, held, Move, out, Passing, Pin, useClock } from "./clock";
 import { Command } from "./End";
 import { OTHERS } from "./facts";
-import { useWide } from "./parts";
+import { Fold, useSmall, useWide } from "./parts";
 import { picture, type At } from "./story";
 
 export const HUB = "https://huggingface.co/hitakshiA/";
@@ -19,7 +19,7 @@ const KIND = { size: ["Numbers and sizes", "#1c5bd8"], made: ["Quantities", "#0f
 export const OPEN: boolean = true;
 /** The model card is where everything about a model stands; the line under it fetches the files. */
 const Doors = ({ name, more }: { name: string; more: ReactNode }) => !OPEN ? <div className="flex flex-col gap-2"><p className="font-semibold">On Hugging Face, not open to everybody yet.</p><p className="small">{more}</p></div> : (
-  <div className="flex flex-col gap-2.5"><a href={HUB + name} className="go w-fit gap-2.5">Model card on Hugging Face<ArrowUpRight size={20} weight="bold" /></a><Command text={`hf download hitakshiA/${name}`} /><p className="small">{more}</p></div>
+  <div className="flex flex-col gap-2.5"><a href={HUB + name} className="go w-fit gap-2.5 max-[350px]:!px-3.5 max-[350px]:!text-[16px]">Model card on Hugging Face<ArrowUpRight size={20} weight="bold" /></a><Command text={`hf download hitakshiA/${name}`} /><p className="small">{more}</p></div>
 );
 
 /* The reader: the marked rows are typed one after the other while the page is scrolled. */
@@ -31,7 +31,7 @@ function Row({ cells, i }: { cells: string[]; i: number }) {
 function Typed() {
   const c = useClock()!, top = useTransform(c, (v) => `${at[1] + (at[3] / rows.length) * Math.min(rows.length - 1, Math.max(0, (v - T0) / STEP))}%`), opacity = useTransform(c, (v) => (v > T0 - 0.05 ? 1 : 0));
   return (
-    <div className="relative flex h-full items-center max-[900px]:block"><Move when={[0, 0.3]} y={60} fade={false} className="relative h-full shrink-0 max-[900px]:h-auto max-[900px]:w-[78%]"><img src={weather} width={1100} height={1589} alt="A full 1904 handwritten weather log page" className="block h-full w-auto max-[900px]:h-auto max-[900px]:w-full" loading="lazy" />
+    <div className="relative flex h-full items-center max-[900px]:block"><Move when={[0, 0.3]} y={60} fade={false} className="relative h-full shrink-0 max-[900px]:h-auto max-[900px]:w-[78%] max-[640px]:w-[64%]"><img src={weather} width={1100} height={1589} alt="A full 1904 handwritten weather log page" className="block h-full w-auto max-[900px]:h-auto max-[900px]:w-full" loading="lazy" />
       <motion.span aria-hidden="true" className="absolute outline-3 outline-offset-2 outline-[var(--night)]" style={{ left: `${at[0]}%`, top: `${at[1]}%`, width: `${at[2]}%`, height: `${at[3]}%`, opacity }} />
       <motion.span aria-hidden="true" className="absolute bg-[var(--sun)] mix-blend-multiply" style={{ left: `${at[0]}%`, width: `${at[2]}%`, height: `${at[3] / rows.length}%`, top, opacity }} /></Move>
       <div data-ui className="relative -ml-[15%] shrink-0 self-center bg-[var(--night)] p-[clamp(18px,1.9vw,32px)] text-white max-[900px]:-mt-24 max-[900px]:ml-auto max-[900px]:w-fit"><table className="num text-[clamp(17px,min(1.55vw,3svh),29px)]/[1.2] font-medium tracking-[-0.02em]"><caption className="sr-only">What the model typed for seven rows of the page</caption><tbody>{rows.map((r, i) => <Row key={i} cells={r} i={i} />)}</tbody></table></div></div>
@@ -50,7 +50,7 @@ function Boxes() {
 
 const Points = ({ of }: { of: [string, string][] }) => <dl className="grid gap-[3.4svh]">{of.map(([k, v]) => <div key={k}><dt className="text-[clamp(23px,2.2vw,36px)]/[1.1] font-semibold tracking-[-0.04em]">{k}</dt><dd className="mt-2 max-w-[36em]">{v}</dd></div>)}</dl>;
 const LIMITS: [string, string][] = [
-  ["It is overconfident", "In the open test, 38 of 575 numbers were wrong, and it flagged only one as unreadable."],
+  ["It is overconfident", "In the test on old weather books, 38 of 575 numbers were wrong, and it marked only one of them as unreadable."],
   ["Some 7s still turn into 1s", "Long numbers with no sum beside them are read a little worse than before."],
   ["Plain Hindi and Marathi text", "It lost about one point in a hundred. For running text, the original model is better."],
   ["Heavy blur and tiny images", "Both make it fail. Straighten and crop the page into three to ten rows first."],
@@ -59,26 +59,27 @@ const LIMITS: [string, string][] = [
 /* What the finder tells apart, in the words of a building office. */
 const KINDS: [string, string, string[]][] = [["#0d0d0d", "The page", ["Table", "Row"]], [KIND.size[1], "Sizes", ["How many", "Length", "Width", "Depth", "Pipe number"]], [KIND.made[1], "Results", ["Quantity", "Total", "Brought forward"]], [KIND.money[1], "Money", ["Rate", "Amount"]], [KIND.tick[1], "The checker's pen", ["Tick", "Crossed out", "Stamp", "Signature"]]];
 const Kinds = () => (
-  <div className="flex flex-col gap-[4.4svh]"><ul className="grid gap-[1.9svh]">{KINDS.map(([c, k, of]) => <li key={k} className="grid grid-cols-[9.5em_1fr] items-baseline gap-x-6 max-[900px]:grid-cols-1 max-[900px]:gap-y-1.5"><span className="font-medium">{k}</span><span className="flex flex-wrap gap-1.5">{of.map((w) => <span key={w} className="block px-4 py-[1.1svh] text-[clamp(18px,1.6vw,26px)]/[1.2] font-semibold tracking-[-0.03em] text-white" style={{ background: c }}>{w}</span>)}</span></li>)}</ul>
+  <div className="flex flex-col gap-[4.4svh]"><ul className="grid gap-[1.9svh]">{KINDS.map(([c, k, of]) => <li key={k} className="grid grid-cols-[9.5em_1fr] items-baseline gap-x-6 max-[900px]:grid-cols-[6em_1fr] max-[900px]:gap-x-3"><span className="font-medium">{k}</span><span className="flex flex-wrap gap-1.5">{of.map((w) => <span key={w} className="block px-4 py-[1.1svh] text-[clamp(18px,1.6vw,26px)]/[1.2] max-[640px]:px-2.5 max-[640px]:text-[16px]/[1.2] font-semibold tracking-[-0.03em] text-white" style={{ background: c }}>{w}</span>)}</span></li>)}</ul>
     <div className="grid gap-[1.6svh]">{([["Handwritten figures boxed on two real book pages", 52, 57], ["Boxes it drew that hold one figure", 52, 83]] as const).map(([k, a, b]) => <div key={k}><p className="mb-1.5 flex justify-between gap-6 font-medium"><span>{k}</span><Full className="num font-semibold">{a} of {b}</Full></p><span className="relative block h-[clamp(20px,3.4svh,32px)] bg-black/8"><Grow when={[0, 1]} className="absolute inset-y-0 left-0 bg-[var(--night)]" style={{ width: `${(a / b) * 100}%` }} /></span></div>)}</div></div>
 );
 
-interface Panel { tab: string; say: string; body: ReactNode; full?: boolean; draws?: number }
+/** `fold`: on a phone it is a row that opens. */
+interface Panel { tab: string; say: string; body: ReactNode; full?: boolean; draws?: number; fold?: boolean }
 interface Model { id: string; lines: string[]; one: string[]; name: string; more: ReactNode; panels: Panel[] }
 const READER: Model = {
   id: "reader-h", lines: ["Milaan", "Reader 7B"], one: ["Milaan", "Reader 7B"], name: "Milaan-Reader-7B", more: <>{OPEN && <>Also <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-FP8`}>in 8 bits</a>, <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-W4A16`}>in 4 bits</a> and as <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-LoRA`}>a LoRA of 341 MB</a>. </>}Tuned from Patram 1.5 7B by BharatGen. Apache 2.0.</>,
   panels: [
-    { tab: "At work", say: "Give it a handwritten table and it types it out. This page was kept out of training.", body: <Typed />, full: true, draws: 0.22 },
-    { tab: "Results", say: "Out of 100 handwritten numbers in old weather books, the original read 70 right and ours reads 93. Three scores dropped slightly and are shown too.", body: <Tuned /> },
-    { tab: "Training", say: "We did four training runs, each fixing errors from the last. The final one took an hour on one graphics card, with no real bills.", body: <Runs /> },
-    { tab: "Limits", say: "One reading never approves money in Milaan. A sum, another paper or a person must confirm it for these reasons.", body: <Points of={LIMITS} /> },
+    { tab: "At work", say: "It reads a handwritten table and types it out. The page shown here was kept out of training.", body: <Typed />, full: true, draws: 0.22 },
+    { tab: "Results", say: "Out of 100 handwritten numbers in old weather books, the original read 70 right and ours reads 93. Four other scores dropped by up to two points and are shown too.", body: <Tuned /> },
+    { tab: "Training", say: "We trained it four times, and planned each run from the mistakes of the one before. The last run took an hour on one graphics card. No real bills were used.", body: <Runs />, fold: true },
+    { tab: "Limits", say: "These are its weaknesses, and the reason why one reading never approves money in Milaan. A sum, another paper or a person has to confirm it.", body: <Points of={LIMITS} />, fold: true },
   ],
 };
 const FINDER: Model = {
   id: "finder-h", lines: ["Milaan", "Finder"], one: ["Milaan Finder"], name: "Milaan-Finder", more: <>Tuned from RF-DETR Small by Roboflow. 135 MB. Apache 2.0.</>,
   panels: [
-    { tab: "At work", say: "It draws a box around each figure so it can be read alone. Here it missed two and boxed five non-figures, so Milaan also checks for ink and reads each full row.", body: <Boxes />, draws: 0.2 },
-    { tab: "What it knows", say: "It detects sixteen types of marks and was trained on 4,000 pages we drew ourselves. It mistakes some words for figures and misses many ticks, so it never runs alone.", body: <Kinds /> },
+    { tab: "At work", say: "It draws a box around each figure so it can be read alone. On this page it missed two and boxed five things that are not figures, so Milaan also checks for ink and reads each full row.", body: <Boxes />, draws: 0.2 },
+    { tab: "What it knows", say: "It detects sixteen types of marks and was trained on 4,000 pages we drew ourselves. It mistakes some words for figures and misses many ticks.", body: <Kinds />, fold: true },
   ],
 };
 
@@ -101,13 +102,15 @@ function Both({ s, to }: { s: MotionValue<number>; to: (v: number) => void }) {
   const [two, setTwo] = useState(false), y = useTransform(s, (v) => `${((1 - held((v - SECOND + RISE) / RISE)) * 100).toFixed(2)}%`); useMotionValueEvent(s, "change", (v) => setTwo(v > SECOND - RISE / 2));
   return <><div className="h-full" inert={two}><Page of={READER} s={s} start={0} from={COMES} to={to} /></div><motion.div className="absolute inset-0 bg-[var(--sun)]" style={{ y }} inert={!two}><Page of={FINDER} s={s} start={SECOND} from={SECOND - RISE} to={to} /></motion.div></>;
 }
-const Flat = ({ of: m, className }: { of: Model; className: string }) => (
-  <section aria-labelledby={m.id} className={cn("room flex flex-col gap-14 py-16 text-[var(--night)]", className)}><Top id={m.id} lines={m.one} />{m.panels.map((p) => <div key={p.tab}><h3 className="text-[28px]/[1.1] font-semibold tracking-[-0.04em]">{p.tab}</h3><p className="mt-3 mb-7">{p.say}</p><Passing from={0.88} to={p.draws ? 0.3 : 0.7} className={cn(p.full && "min-[901px]:h-[min(80svh,50vw)]")}>{p.body}</Passing></div>)}<Doors name={m.name} more={m.more} /></section>
-);
+function Flat({ of: m, className }: { of: Model; className: string }) {
+  const small = useSmall(), head = (p: Panel) => <h3 className="text-[28px]/[1.1] font-semibold tracking-[-0.04em] max-[900px]:text-[25px]/[1.1]">{p.tab}</h3>, rest = (p: Panel) => <><p className="mt-3 mb-7 max-[900px]:mt-2 max-[900px]:mb-5">{p.say}</p><Passing from={0.88} to={p.draws ? 0.3 : 0.7} className={cn(p.full && "min-[901px]:h-[min(80svh,50vw)]")}>{p.body}</Passing></>;
+  return <section aria-labelledby={m.id} className={cn("room flex flex-col gap-14 py-16 text-[var(--night)] max-[900px]:gap-9 max-[900px]:py-11", className)}><Top id={m.id} lines={m.one} />{m.panels.filter((p) => !small || !p.fold).map((p) => <div key={p.tab}>{head(p)}{rest(p)}</div>)}
+    {small && <div className="border-b border-black/25">{m.panels.filter((p) => p.fold).map((p) => <Fold key={p.tab} head={head(p)} className="border-t border-black/25 open:pb-7">{rest(p)}</Fold>)}</div>}<Doors name={m.name} more={m.more} /></section>;
+}
 /** The two models we tuned, each on a page of its own, for anybody to take. The second slides over the first. */
 export function Take() {
   const wide = useWide(1001, 700);
   return <>{wide ? <Pin screens={END} id="models" label="reader-h" className="bg-[var(--mint)] text-[var(--night)]">{(s, to) => <Both s={s} to={to} />}</Pin> : <div id="models"><Flat of={READER} className="bg-[var(--mint)]" /><Flat of={FINDER} className="bg-[var(--sun)]" /></div>}
-    <section aria-labelledby="others-h" className="room grid grid-cols-12 items-end gap-x-6 gap-y-8 bg-white py-[clamp(48px,9svh,96px)]"><h3 id="others-h" className="col-span-5 text-[clamp(26px,2.5vw,40px)]/[1.08] font-semibold tracking-[-0.04em] max-[900px]:col-span-12">Three more open models find the page that answers a question</h3>
-      <ul className="col-span-7 grid gap-1.5 max-[900px]:col-span-12">{OTHERS.map(([k, by, hub]) => <li key={hub}><a href={`https://huggingface.co/${hub}`} className="group flex items-center justify-between gap-5 bg-[#efefef] px-6 py-4 transition-colors duration-300 hover:bg-[var(--mint)]"><span><b className="text-[20px] font-semibold tracking-[-0.03em]">{k}</b> by {by}</span><ArrowUpRight size={20} weight="bold" className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></a></li>)}</ul></section></>;
+    <section aria-labelledby="others-h" className="room grid grid-cols-12 items-end gap-x-6 gap-y-8 bg-white py-[clamp(48px,9svh,96px)] max-[900px]:gap-y-5 max-[900px]:py-10"><h3 id="others-h" className="col-span-5 text-[clamp(26px,2.5vw,40px)]/[1.08] font-semibold tracking-[-0.04em] max-[900px]:col-span-12">Three more open models find the page that answers a question</h3>
+      <ul className="col-span-7 grid gap-1.5 max-[900px]:col-span-12">{OTHERS.map(([k, by, hub]) => <li key={hub}><a href={`https://huggingface.co/${hub}`} className="group flex items-center justify-between gap-5 bg-[#efefef] px-6 py-4 max-[900px]:px-4 max-[900px]:py-3 transition-colors duration-300 hover:bg-[var(--mint)]"><span><b className="text-[20px] font-semibold tracking-[-0.03em]">{k}</b> by {by}</span><ArrowUpRight size={20} weight="bold" className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></a></li>)}</ul></section></>;
 }

@@ -7,7 +7,7 @@ export function Window({ open, close, title, children, width = 460 }: { open: bo
   return (
     <Dialog open={open} onOpenChange={(o: boolean) => { if (!o) close(); }}>
       <DialogPortal><DialogBackdrop className="fixed inset-0 z-40 bg-black/25" />
-        <DialogPopup className="fixed top-[18vh] left-1/2 z-50 max-h-[72vh] overflow-auto rounded-[20px] bg-raised p-6 shadow-float outline-none" style={{ width, marginLeft: -width / 2 }} transition={{ type: "spring", stiffness: 320, damping: 30 }}>
+        <DialogPopup className="fixed top-[18vh] left-1/2 z-50 max-h-[72vh] -translate-x-1/2 overflow-auto rounded-[20px] bg-raised p-6 shadow-float outline-none narrow:top-4 narrow:max-h-[calc(100dvh-32px)] narrow:p-5" style={{ width: `min(${width}px, 100vw - 24px)` }} transition={{ type: "spring", stiffness: 320, damping: 30 }}>
           <DialogTitle className="title">{title}</DialogTitle>{children}</DialogPopup></DialogPortal>
     </Dialog>
   );
@@ -33,7 +33,7 @@ export function Sure({ step, close }: { step: Step | null; close: () => void }) 
         {s?.text && <p className="text-[14.5px]/[22px] text-ink-2">{s.text}</p>}
         {s?.field && <label className="mt-1 flex flex-col gap-1.5 text-[13.5px] font-medium">{s.field.label}<input ref={input} autoFocus maxLength={s.field.max ?? 200} className="field h-10 text-[15px] font-normal" value={text} onChange={(e) => { setText(e.target.value); setError(""); }} aria-invalid={!!error} aria-describedby="sure-error" /></label>}
         <Problem id="sure-error">{error}</Problem>
-        <div className="flex justify-end gap-2.5"><Button onClick={close}>Cancel</Button><Button variant={s?.danger ? "danger" : "primary"} type="submit" disabled={busy}>{s?.yes}</Button></div>
+        <div className="flex flex-wrap justify-end gap-2.5"><Button onClick={close}>Cancel</Button><Button variant={s?.danger ? "danger" : "primary"} type="submit" disabled={busy}>{s?.yes}</Button></div>
       </form>
     </Window>
   );

@@ -9,9 +9,9 @@ import { called, rupees, story, unit } from "./story";
 const { book, bill, agreement, line } = story.agree, U = unit(line.unit), total = fig(book, "total");
 const ROOMS = [
   { say: ["Drop in", "the papers"], text: "Upload phone photos, scans or PDFs in any order. Milaan straightens and sorts them for you.", field: "bg-[var(--pine)] text-white dark" },
-  { say: ["It reads the", "handwriting"], text: "It finds the figures on the page and reads them, printed or written by hand.", field: "bg-[var(--paper)]" },
-  { say: ["It checks", "the sums"], text: "A figure counts only when the sums on the paper prove it. If they don't, Milaan looks again.", field: "bg-[var(--sun)]" },
-  { say: ["You get", "an answer"], text: "Each bill line is backed by the papers, is on hold or needs a person. You see its amount and the reason.", field: "bg-[var(--mint)]" },
+  { say: ["It reads the", "handwriting"], text: "It finds the figures on the page and reads them, whether they are printed or written by hand.", field: "bg-[var(--paper)]" },
+  { say: ["It checks", "the sums"], text: "The sizes must multiply to the quantities beside them, and the quantities must add up to the total. If a figure doesn't fit, Milaan reads it again.", field: "bg-[var(--sun)]" },
+  { say: ["You get", "an answer"], text: "Every line of the bill is backed by the papers, on hold, or needs a person. You see the amount and the reason.", field: "bg-[var(--mint)]" },
 ];
 /** The rows of the item, put together from the places of their figures: how many, how long, how high, and what that makes. */
 const rows = book.figures.filter((f) => f.key === "quantity").map((q) => { const y = q.at[1] + q.at[3] / 2; return { q, of: book.figures.filter((f) => ["number", "length", "breadth", "depth"].includes(f.key) && Math.abs(f.at[1] + f.at[3] / 2 - y) < 2.4 && f.at[0] < q.at[0]).sort((a, b) => a.at[0] - b.at[0]) }; });
@@ -43,22 +43,22 @@ const Sums = () => (
     {rows.map((r, i) => { const n = Number(r.of[0]!.text), [w, h] = r.of.slice(1).map((f) => Number(f.text)) as [number, number], t = 0.05 + i * 0.36, each = 0.26 / n; return (
       <div key={r.q.text}><div className="panes" style={{ gridTemplateColumns: `repeat(${n > 7 ? Math.ceil(n / 2) : n}, auto)` }}>{Array.from({ length: n }, (_, k) => <Pane key={k} w={w} h={h} proved={[t + k * each, t + (k + 1) * each]} />)}</div>
         <p className="mt-[1.3svh] flex items-center gap-x-4 text-[clamp(17px,1.5vw,23px)]/[1.2] font-semibold tracking-[-0.03em] max-[900px]:flex-wrap"><span className="num max-[900px]:w-full">{inWords(r)}</span><span className="num ml-auto whitespace-nowrap max-[900px]:ml-0">{r.q.text} {U}</span><Tick when={[t + 0.26, t + 0.32]} size={26} className="text-[var(--go)]" /></p></div>); })}
-    <div className={cn(FOOT, "bg-[#ececec] py-[2.4svh] max-[900px]:py-5")}><Wipe from="left" when={[0.75, 0.87]} className="absolute inset-0 bg-[var(--mint)]" /><div className="relative flex items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-start"><div><p>Total</p><p className="num flex items-center gap-4 text-[clamp(28px,3.1vw,50px)]/[1.1] font-semibold tracking-[-0.045em] whitespace-nowrap">{total.text} {U}</p><p className="mt-1 flex items-center gap-2.5">The engineer wrote {total.text} too<Tick when={[0.94, 1]} size={22} className="text-[var(--go)]" /></p></div>
-      <Paper of={book} name="measurement book" alt={`The page of the measurement book with ${total.text} written as the total`} className="w-[clamp(110px,min(23svh,14.4vw),230px)] shrink-0 max-[520px]:w-full"><Ring at={total.at} by={0.5} when={[0.87, 0.94]} /></Paper></div></div></div>
+    <div className={cn(FOOT, "bg-[#ececec] py-[2.4svh] max-[900px]:py-5")}><Wipe from="left" when={[0.75, 0.87]} className="absolute inset-0 bg-[var(--mint)]" /><div className="relative flex items-center justify-between gap-4 max-[520px]:gap-3"><div><p>Total</p><p className="num flex items-center gap-4 text-[clamp(28px,3.1vw,50px)]/[1.1] font-semibold tracking-[-0.045em] whitespace-nowrap">{total.text} {U}</p><p className="mt-1 flex items-center gap-2.5">The engineer wrote {total.text} too<Tick when={[0.94, 1]} size={22} className="text-[var(--go)]" /></p></div>
+      <Paper of={book} name="measurement book" alt={`The page of the measurement book with ${total.text} written as the total`} className="w-[clamp(110px,min(23svh,14.4vw),230px)] shrink-0 max-[520px]:w-[42%]"><Ring at={total.at} by={0.5} when={[0.87, 0.94]} /></Paper></div></div></div>
 );
 const SAME = [
   { of: book, at: total.at, by: 0.6, name: "measurement book", k: "Measured on site", v: `${total.text} ${U}` },
   { of: bill, at: fig(bill, "qty_this_bill").at, by: 3, name: "contractor's bill", k: "On the bill", v: `${line.claimed_qty} ${U}` },
   { of: agreement, at: fig(agreement, "rate").at, by: 2.4, name: "price list", k: `Agreed price per ${U}`, v: `Rs ${amount(line.agreed_rate)}` },
 ];
-/** The amount stays where it is. What stands beside it changes in one step, when the colour has run through. */
+/** The amount stays where it is. What stands beside it changes in one step, when the colour has passed it. */
 function Result() {
-  const at = useRef<HTMLDivElement>(null), q = useGo(at, { when: [0.82, 0.98] }), asked = useTransform(q, (v) => (v < 1 ? "visible" : "hidden")), backed = useTransform(q, (v) => (v < 1 ? "hidden" : "visible"));
+  const at = useRef<HTMLDivElement>(null), q = useGo(at, { when: [0.82, 0.98] }), asked = useTransform(q, (v) => (v < 0.6 ? "visible" : "hidden")), backed = useTransform(q, (v) => (v < 0.6 ? "hidden" : "visible"));
   return <div ref={at} className={cn(FOOT, "bg-[var(--night)] py-[3svh] text-white max-[900px]:py-5")}><Wipe from="left" when={[0.82, 0.98]} className="absolute inset-0 bg-[var(--go)]" /><div className="relative flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><p className="big grid !text-[clamp(27px,2.7vw,46px)] whitespace-nowrap *:col-start-1 *:row-start-1"><motion.span style={{ visibility: asked }}>The bill asks for</motion.span><motion.span style={{ visibility: backed }}>Backed by the papers</motion.span></p><p className="num text-[clamp(30px,3.6vw,58px)]/[1] font-semibold tracking-[-0.05em]">Rs {rupees(line.payable_amount)}</p></div></div>;
 }
 const Answer = () => (
   <div className="flex h-full flex-col justify-between gap-[2.2svh] max-[900px]:gap-6"><p className="text-[clamp(20px,1.6vw,25px)]/[1.2] font-semibold tracking-[-0.03em]">{called(line)}</p>
-    <div className="grid grid-cols-3 items-end gap-4 max-[900px]:gap-2.5">{SAME.map((x, i) => <div key={x.k}><Paper of={x.of} name={x.name} alt={`The whole page of the ${x.name} with ${x.v} ringed`} className="outline-1 outline-black/15"><Ring at={x.at} by={x.by} when={[0.06 + i * 0.12, 0.18 + i * 0.12]} /></Paper><p className="mt-3 text-[16px]/[1.3]">{x.k}</p><p className="num text-[clamp(16px,1.7vw,27px)]/[1.2] font-semibold tracking-[-0.035em] whitespace-nowrap">{x.v}</p></div>)}</div>
+    <div className="grid grid-cols-3 items-end gap-4 max-[900px]:gap-2.5">{SAME.map((x, i) => <div key={x.k}><Paper of={x.of} name={x.name} alt={`The whole page of the ${x.name} with ${x.v} ringed`} className="outline-1 outline-black/15"><Ring at={x.at} by={x.by} when={[0.06 + i * 0.12, 0.18 + i * 0.12]} /></Paper><p className="mt-3 text-[16px]/[1.3]">{x.k}</p><p className="num text-[clamp(16px,1.7vw,27px)]/[1.2] max-[350px]:text-[14px]/[1.2] font-semibold tracking-[-0.035em] whitespace-nowrap">{x.v}</p></div>)}</div>
     <ul className="grid gap-2 text-[clamp(17px,1.4vw,21px)]/[1.3] font-medium">{["The bill asks for what was measured", `The bill uses the agreed price, Rs\u00a0${amount(line.claimed_rate)}`].map((t, i) => <li key={t} className="flex items-center gap-3"><Tick when={[0.5 + i * 0.14, 0.6 + i * 0.14]} size={24} className="shrink-0 text-[var(--go)]" />{t}</li>)}</ul>
     <Result /></div>
 );
@@ -78,6 +78,6 @@ const Rooms = ({ s, to }: { s: MotionValue<number>; to: (v: number) => void }) =
 /** One line of a bill goes from paper to payment, after Motion Prompt #077. */
 export function Walk() {
   const wide = useWide(), head = <h2 id="how-h" className="sr-only">How it works: from paper to an answer</h2>;
-  if (!wide) return <section id="how" aria-labelledby="how-h">{head}{ROOMS.map((r, i) => <div key={r.say[0]} className={cn("room flex flex-col gap-8 overflow-clip py-16", r.field)}><Head as="h3" lines={r.say} /><Rise i={1}><p className="max-w-[26em]">{r.text}</p></Rise><Passing from={0.95} to={i ? 0.12 : 0.35}><Box n={i} className={cn("flat w-full max-w-[640px]", i === 0 && "aspect-[1/1.12]", i > 1 && "min-h-[380px]")} /></Passing></div>)}</section>;
+  if (!wide) return <section id="how" aria-labelledby="how-h">{head}{ROOMS.map((r, i) => <div key={r.say[0]} className={cn("room flex flex-col gap-8 overflow-clip py-16 max-[900px]:gap-5 max-[900px]:py-10", r.field)}><Head as="h3" lines={r.say} /><Rise i={1}><p className="max-w-[26em]">{r.text}</p></Rise><Passing from={0.95} to={i ? 0.12 : 0.35}><Box n={i} className={cn("flat w-full max-w-[640px]", i === 0 && "aspect-[1/1.12]", i > 1 && "min-h-[380px]")} /></Passing></div>)}</section>;
   return <Pin screens={END} id="how" label="how-h">{(s, to) => <>{head}<Rooms s={s} to={to} /></>}</Pin>;
 }

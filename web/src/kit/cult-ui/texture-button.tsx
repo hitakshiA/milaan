@@ -14,7 +14,7 @@ const FACE = {
   secondary: "bg-raised text-ink group-hover/b:bg-[color-mix(in_srgb,var(--raised)_94%,var(--ink))] group-active/b:bg-[color-mix(in_srgb,var(--raised)_88%,var(--ink))]",
   quiet: "text-ink-2 group-hover/b:bg-hover group-hover/b:text-ink group-active/b:bg-press",
 };
-const SIZE = { sm: ["rounded-[8px]", "h-[26px] rounded-[7px] px-2.5 text-[13px]"], md: ["rounded-[10px]", "h-[32px] rounded-[9px] px-3.5 text-[13.5px]"], lg: ["rounded-[12px]", "h-[42px] rounded-[11px] px-5 text-[15px]"] } as const;
+const SIZE = { sm: ["rounded-[8px]", "h-[26px] rounded-[7px] px-2.5 text-[13px] touch:h-[42px] touch:px-3.5"], md: ["rounded-[10px]", "h-[32px] rounded-[9px] px-3.5 text-[13.5px] touch:h-[42px]"], lg: ["rounded-[12px]", "h-[42px] rounded-[11px] px-5 text-[15px] touch:h-[46px] narrow:px-3.5"] } as const;
 export type Look = { variant?: keyof typeof EDGE; size?: keyof typeof SIZE; children: ReactNode; className?: string; face?: string };
 type Props = Look & ({ href: string; ref?: Ref<HTMLAnchorElement> } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "className"> | { href?: undefined; ref?: Ref<HTMLButtonElement> } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className">);
 

@@ -1,5 +1,5 @@
 /** Stands in for the server in sample mode (VITE_MOCK=1). Same routes and shapes as milaan/docs/API.md.
- *  To see other states: ?mockfail=bill makes every route holding "bill" fail, ?mockslow=1 answers slowly, ?mockempty=1 has no projects, ?mockodd=questions sends something no screen understands. */
+ *  To see other states: ?mockfail=bill makes every route holding "bill" fail, ?mockslow=1 answers slowly, ?mockempty=1 has no projects, ?mockodd=questions sends something no screen understands, ?mockstart=setup is a new installation, ?mockstart=token asks for a password. */
 import type { Answer, BillLine, Check, Checklist, Event as Entry, Figure, Found, Page, PageStory, Quality, Paper, PaperKind, Project, Question, Result, Row } from "../types";
 import { add, amount, cmp, fromInt, isZero, minus, rs, toInt } from "../lib/format";
 import { workbook } from "./xlsx";
@@ -230,7 +230,9 @@ export async function handle(path: string, init: RequestInit): Promise<Response>
   const [, a = "", b = "", c = ""] = path.split("?")[0]!.split("/").map(decodeURIComponent), post = init.method === "POST", who = new Headers(init.headers).get("X-Person") ?? "";
   const body = post && typeof init.body === "string" ? JSON.parse(init.body) as Record<string, string | boolean> : {};
   if (a === "release") return json(release);
-  if (a === "start") return json({ auth: "demo", setup: false });
+  const start = look.get("mockstart");
+  if (a === "start") return json({ auth: start ? "token" : "demo", setup: start === "setup" });
+  if (start) return fail(401, "sign_in", "Sign in first.");
   if (a === "system") return json(machine());
   if (a === "office") return json({ id: "demo", name: "Demo office", mode: "shadow", auto_cap: "0", auto_accept: false, why: null, bin_days: 30, public_url: "", inbox: "", counts: { open: db.projects.length, done: 0, bin: 0 } });
   if (a === "keys") return json([]);
