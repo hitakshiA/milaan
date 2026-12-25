@@ -50,6 +50,25 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
             return [f"{p.title}, {row[-1]}", *row[:-1]]
         return [next((p.title for p in ctx.all if any(x.id == i for x in p.fields.values())), ""), figure[i].field.replace("_", " ")]
 
+    worth = {l.id: float(l.claimed_amount) for l in out.lines if l.claimed_amount is not None} if out else {}; whole = sum(worth.values())
+    hang = lambda by: min(sum(min(v, worth.get(k, v)) for k, v in by.items()), whole or float("inf"))      # one wrong digit can multiply an amount by ten; more than is claimed can't be paid
+
+    def ask(i: str) -> str:
+        x = figure[i]; r = row_of[i][1] if i in row_of else None
+        if x.field == "item_no":
+            return "Which item number stands in this heading?"
+        if x.box is None:
+            return f"What does the paper say for \u201c{x.field.replace('_', ' ')}\u201d?"      # no place is known: the whole page is shown
+        if x.box.x1 - x.box.x0 < .3 or r is None:
+            return "What is written in this box?"
+        return f"What {x.field.replace('_', ' ')} is written in this row?" if r.kind == "measurement" or not r.description else f"Which figure stands at \u201c{r.description[:60]}\u201d?"      # no place of its own is known: the whole row is shown
+
+    def pictures(i: str) -> dict[str, str]:
+        if figure[i].box is not None:
+            return {"crop_url": _crop(i, "0.005"), "context_url": _crop(i, "0.08")}
+        p = row_of[i][0] if i in row_of else next(p for p in ctx.all if any(x.id == i for x in p.fields.values())); g = row_of[i][1].page_id if i in row_of else max((g for g in p.page_ids if i.startswith(g)), key=len, default=p.page_ids[0]); u = f"/api/pages/{g}/image?w=1600"
+        return {"crop_url": u, "context_url": u}
+
     found: list[tuple[float, float, str, Question]] = []
     asked: set[str] = set()
     # One page question instead of many: the same size, the same two or three likely readings, on several rows of one page.
@@ -67,7 +86,11 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
         for i in ids:
             for line, g in gain[i].items():
                 by_line[line] += g
-        total, hangs = sum(by_line.values()), sum(sum(risk[i].values()) for i in ids)
+        together: dict[str, float] = defaultdict(float)
+        for i in ids:
+            for line, v in risk[i].items():
+                together[line] += v
+        total, hangs = hang(by_line), hang(together)
         first = max(ids, key=lambda i: (sum(gain[i].values()), i))
         p = row_of[first][0]
         asked |= set(ids)
@@ -77,8 +100,8 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
     for i, x in figure.items():
         if i in asked:
             continue
-        total, hangs = sum(gain[i].values()), sum(risk[i].values())
-        found.append((total, hangs, i, Question(id=f"figure:{i}", figure_id=i, crop_url=_crop(i, "0.005"), context_url=_crop(i, "0.08"), text="Which item number stands in this heading?" if x.field == "item_no" else "What is written in this box?",
+        total, hangs = hang(gain[i]), hang(risk[i])
+        found.append((total, hangs, i, Question(id=f"figure:{i}", figure_id=i, **pictures(i), text=ask(i),
                                                 rupees=half_up(Decimal(str(hangs))), settles=max(1, round(settles[i])), where=", ".join(place(i)))))
     found.sort(key=lambda q: (-round(q[0], 2), -round(q[1], 2), q[2]))
     return [q for _, _, _, q in found]

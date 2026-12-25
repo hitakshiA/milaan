@@ -115,6 +115,11 @@ def workbook(v: View, base: str) -> bytes:
     wb.calculation.fullCalcOnLoad = True; out = io.BytesIO(); wb.save(out); return out.getvalue()
 
 
+def say(c) -> str:
+    """A check as plain sentences, with one full stop each."""
+    return " ".join(s.strip().rstrip(".") + "." for s in (c.title, *c.steps) if s.strip())
+
+
 def note(v: View) -> dict[str, str]:
     """One page to the contractor: each held line and why. Built from checked facts only; page text is escaped."""
     by = {c.id: c for c in v.checks}; rows = []; draft = False
@@ -123,11 +128,11 @@ def note(v: View) -> dict[str, str]:
         if held <= 0: continue
         why = [by[i] for i in x.check_ids if i in by and by[i].result == Result.HOLD]
         if x.decision is None and x.result == Result.HOLD: draft = True
-        facts = [f"{c.title}. " + "; ".join(c.steps) + "." for c in why] or [x.reason + "."]
+        facts = [say(c) for c in why] or [x.reason + "."]
         if x.decision == "held" and x.decision_reason: facts.append(f"The engineer says: {x.decision_reason}")
         rows.append((f"Item {x.item_no}, {x.description}", held, facts))
     for c in v.checks:
-        if c.line_id is None and c.result == Result.HOLD: rows.append(("Whole bill", c.rupees, [f"{c.title}. " + "; ".join(c.steps) + "."]))
+        if c.line_id is None and c.result == Result.HOLD: rows.append(("Whole bill", c.rupees, [say(c)]))
     t = totals(v.lines, v.checks); waiting = sum(1 for x in v.lines if money(x)[2] > 0); title = f"Note on the bill: {v.project['name']}"
     top = [f"Billed {rupees(t['claimed'])}. To pay {rupees(t['payable'])}. Held {rupees(t['held'])}." + (f" Still being checked {rupees(t['waiting'])} ({waiting} line{'s' if waiting != 1 else ''})" + (f", of which {rupees(t['waiting_paper'])} waits for a paper that is not in the file." if t["waiting_paper"] else ".") if waiting else "")]
     if draft: top.insert(0, "DRAFT. The engineer has not decided on every held line yet.")
