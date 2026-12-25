@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 HERE = Path(__file__).resolve().parent
+VERSION = (HERE.parent / "VERSION").read_text().strip() if (HERE.parent / "VERSION").exists() else "unknown"
 ENGINE = {"patram", "patram_flags", "helpers", "weights", "model"}      # read by the engine itself, see patram_engine.py
 
 
@@ -45,6 +46,11 @@ class Settings(BaseModel):
     max_file_mb: int = 200
     max_files: int = 100
     max_pages: int = 1000                        # in one file
+    bin_days: int = Field(30, ge=1)              # a bill in the bin is deleted for good after so many days
+    inbox: Path | None = None                    # a folder to watch: whatever a scanner puts there becomes a bill, see inbox.py
+    inbox_name: str = ""                         # what the people of the office call that folder, when it has another path inside the container
+    inbox_customer: str = ""                     # whose bills these are. May stay empty while there is only one office
+    inbox_pack: Literal["construction", "freight"] = "construction"      # which kind of bill comes in there
     db_pool: int = 16
 
     # money and trust. A customer can change the first two for itself (`milaan customer`)

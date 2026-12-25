@@ -2,11 +2,13 @@
 The city of Bengaluru publishes the papers of its works. The Internet Archive holds a public copy: 9,119 jobs (collection bruhatbengalurumahanagara-palike).
 A job counts when it has a measurement book, a bill and a rate list. Only those three kinds are taken: no photos of people, no bank papers, no notes.
 usage: python results/city/draw.py            writes jobs.json: 10 jobs to practise on and 40 for the test, with every file's address and SHA-1
-       python results/city/draw.py get FOLDER [practice|test]      downloads them into FOLDER/<job>/"""
-import hashlib, json, random, re, sys, urllib.parse, urllib.request
+       python results/city/draw.py get FOLDER [practice|test]      downloads them into FOLDER/<job>/
+AGAIN=1 before either: the second draw, 12 jobs for one more blind test after the repairs. It goes into jobs2.json and leaves out everything drawn or looked at before"""
+import hashlib, json, os, random, re, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; LIST = HERE / "jobs.json"; SEED = 20261225; WANT = {"practice": 10, "test": 40}
+if os.environ.get("AGAIN"): FIRST, LIST, SEED, WANT = json.loads(LIST.read_text()), HERE / "jobs2.json", 20261226, {"test": 12}
 KIND = {"book": r"WB-MB", "bill": r"WB-Bill", "rates": r"WO-4"}      # the city's own marks at the start of a file name
 get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "python-urllib"}), timeout=90).read()
 
@@ -37,7 +39,7 @@ def draw(out: list[str]) -> None:
                 seen += 1
                 if x and len(good) < n: good.append(x)
                 if len(good) == n: break
-    k = WANT["practice"]; LIST.write_text(json.dumps({"seed": SEED, "jobs in the archive": len(ids), "left out, seen before": sorted(out), "looked at": seen, "practice": good[:k], "test": good[k:]}, indent=1)); print(len(ids), "jobs, looked at", seen, "to find", n, "with all three papers")
+    k = WANT.get("practice", 0); LIST.write_text(json.dumps({"seed": SEED, "jobs in the archive": len(ids), "left out, seen before": sorted(out), "looked at": seen, "practice": good[:k], "test": good[k:]}, indent=1)); print(len(ids), "jobs, looked at", seen, "to find", n, "with all three papers")
 
 
 def fetch(to: Path, part: str) -> int:
@@ -57,4 +59,4 @@ def fetch(to: Path, part: str) -> int:
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "get": sys.exit(fetch(Path(sys.argv[2]).expanduser(), sys.argv[3] if len(sys.argv) > 3 else ""))
-    draw([l.strip() for l in open(HERE / "seen_before.txt") if l.strip()])
+    draw([l.strip() for l in open(HERE / "seen_before.txt") if l.strip()] + ([j["job"] for p in ("practice", "test") for j in FIRST[p]] if os.environ.get("AGAIN") else []))

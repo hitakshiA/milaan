@@ -2,7 +2,7 @@
 
 Everything the screens do goes through these routes, so anything a person can do another program can do too. The shapes are in [`milaan/types.py`](../milaan/types.py); `web/src/types.ts` is made from it. Every route is under `/api`.
 
-**Who is asking.** `Authorization: Bearer <token>` (`milaan person` prints the token once), or the cookie that `POST /session` sets, which pictures and event streams need. In the demo on your own machine the header `X-Person: clerk@demo` is enough. A customer only ever sees its own files; the database itself refuses anything else. A clerk answers questions. Only an engineer decides about money.
+**Who is asking.** `Authorization: Bearer <token>`. The token comes from `POST /sign-in`, or it is a key made in the settings (`mil_...`) for another program. Pictures and event streams may also use the cookie that signing in sets; nothing else accepts it, so another web page can never act for you. In the demo on your own machine the header `X-Person: clerk@demo` is enough.
 
 **Figures are strings**, never floats: `"477.20"`. Money always adds up: `claimed = payable + held + waiting`.
 
@@ -18,14 +18,21 @@ Everything the screens do goes through these routes, so anything a person can do
 
 | Route | Does | Returns |
 |---|---|---|
-| `GET /projects` | all files, newest first | `[{id, name, pack, claimed, payable, held, waiting, progress, questions, pages, cover}]` |
+| `GET /projects` | the bills. `?show=open`, `done` or `bin`; `?q=` words that must all appear on the papers or in the name; `?order=new`, `old`, `name`, `money` or `questions`; `?needs=person`, `paper` or `engineer`; `?most=200&skip=0` | `[{id, name, pack, claimed, payable, held, waiting, progress, questions, lines, pages, cover, at, done_at, gone_at}]` |
 | `POST /projects` `{name, pack}` | a new, empty file. `pack` is `construction` or `freight` | `Project`, 201 |
 | `GET /samples` | sample files that can be opened with one click | `[{id, name, pack, about, real, credit, source, pages, ready}]` |
 | `POST /samples/{id}` | opens one as a new file | `Project`, 201. 404 `no_sample` while its papers are not on this machine |
 | `GET /projects/{pid}` | checklist, papers, progress, money | `Project` |
 | `POST /projects/{pid}/files` | adds scans, photos, PDFs (form field `files`, repeated). `?lane=urgent` goes ahead of the queue. The same papers sent twice give the same job | `{job_id, pages, files}`, 202 |
+| `POST /projects/{pid}` `{name}` or `{done}` | gives a bill another name, marks it as finished or takes it up again | `Project` |
+| `DELETE /projects/{pid}` | puts a bill in the bin. It is deleted for good after `MILAAN_BIN_DAYS` | `{id, days}` |
+| `DELETE /projects/{pid}?for_good=true` | administrator: deletes a bill that is in the bin, with its pages and readings. Its sealed history stays | `{id, files_removed}`. 409 `not_in_bin` |
+| `POST /projects/{pid}/restore` | takes a bill out of the bin | `{id}` |
+| `GET /projects/{pid}/notes` | what people wrote down about the bill | `[{id, line_id, text, who, at}]` |
+| `POST /projects/{pid}/notes` `{text, line_id, page_id}` | adds a note to the bill, to one line, or to a page on which something is missing. After a note on a page nothing on the bill is approved by itself | the note, 201 |
+| `GET /projects/{pid}/bundle.zip` | everything in one file: the papers as they came in, the Excel file, the note, all figures and the sealed history. A file with a covered page stays out; an administrator can add `?covered=true` | file |
 | `GET /projects/{pid}/events` | server-sent events, see below | stream |
-| `GET /projects/{pid}/pages` | every page and whether it is waiting, being read or done | `[{id, number, name, state, image_url, width, height}]` |
+| `GET /projects/{pid}/pages` | every page and whether it is waiting, being read, read, set aside or left out | `[{id, number, name, state, problem, said_kind, image_url, width, height}]` |
 
 ## Papers and pages
 
@@ -35,6 +42,7 @@ Everything the screens do goes through these routes, so anything a person can do
 | `GET /pages/{id}` | one page with its rows | `{page, rows}` |
 | `GET /pages/{id}/reading` | how the page was read: every step, and what every look at a figure said | `PageStory`. 409 `not_read` before that |
 | `GET /pages/{id}/image` | the straightened picture. `?w=1600` smaller, `?original=1` as it was sent. A page that was set aside comes back covered | picture |
+| `POST /pages/{id}` `{turn, kind, out, whole_paper, rows_missing}` | a person puts a page right: turns it by 90, 180 or 270 degrees and has it read again, says which paper it is (`kind`, empty: Milaan decides), leaves it out, or says that a row of it was not read (`rows_missing`) | `{project, pending, read_again}` |
 | `POST /pages/{id}/open` | reads a page after all that was set aside as a bank or identity paper | 202 `{id, state}`. 409 `not_set_aside` |
 | `GET /figures/{id}/crop` | the ink of one figure. `?pad=0.02` more around it, `?row=1` its whole row | picture |
 
@@ -45,7 +53,7 @@ Everything the screens do goes through these routes, so anything a person can do
 | `GET /projects/{pid}/bill` | every line with its result, and every check | `{lines: [BillLine], checks: [Check]}` |
 | `GET /lines/{lid}` | the proof of one line | `{line, checks, figures: {id: Figure}, pages: {id: Page}}` |
 | `GET /checks/{id}` | the proof of one check, also of one on the whole bill (`line` is null) | the same shape |
-| `POST /lines/{lid}/decision` `{decision, reason}` | engineer only. `pay` a line that passed, `hold` it, or `accept` a held or open line with a `reason` | `BillLine`. 403 `engineer_only`, 409 `still_reading`, 422 `reason_needed` |
+| `POST /lines/{lid}/decision` `{decision, reason, seen}` | engineer only. `pay` a line that passed, `hold` it, or `accept` a held or open line with a `reason` | `BillLine`. 403 `engineer_only`, 409 `still_reading`, 422 `reason_needed`. `seen` is the `version` of the line that was on the screen; if the line has changed since, 409 `line_changed` |
 
 If the papers change after a decision, the decision falls away and the line is undecided again.
 
@@ -82,18 +90,38 @@ If the papers change after a decision, the decision falls away and the line is u
 | `GET /spot-checks` | accepted figures drawn by chance, to be read again blind | `[{id, text, crop_url, context_url}]` |
 | `POST /spot-checks/{sid}/answer` `{text}` or `{cannot_read: true}` | one blind reading | object |
 | `GET /spot-checks/status` | whether automatic acceptance is on, and why not | `{auto_accept, checked, wrong, stop_reason}` |
+| `GET /system` | the state of the machine: pages waiting and failed, seconds a page, room on the disk, last backup, health | object |
 | `GET /people` | demo on your own machine only: whom you can work as. Empty with real sign-in | `[{login, name, role}]` |
 | `GET /quality` | what the tests of this release measured | `Quality` |
 | `GET /release` | the running release with the hash of code, rules, prompts and weights | object |
-| `GET /health` | database, model servers, queue. No sign-in needed | object, 503 without a database |
+| `GET /health` | database, model servers, queue, and `can_read`: false when no reader is running, so papers would only wait. No sign-in needed | object, 503 without a database |
 | `GET /openapi.json` | this table for machines (OpenAPI), so a client can be generated. No sign-in needed | object |
 
 ## Signing in
 
 | Route | Does | Returns |
 |---|---|---|
-| `POST /session` | sets the cookie for the person in the header | `{login, name, role}` |
+| `GET /start` | before anybody is signed in: which kind of sign-in, and whether the first account is still to be made | `{auth, setup}` |
+| `POST /setup` `{office, name, login, password}` | the first office and its administrator. Works once | token and person, 201. 409 `already_set_up` |
+| `POST /sign-in` `{login, password, keep}` | signs in for 12 hours, or for 30 days with `keep`. Six wrong passwords for one name lock it for 15 minutes | `{token, ends_at, login, name, role, is_admin, must_change}`. 401 `wrong_password`, 429 `too_many_tries` |
+| `POST /session` | sets the cookie for the person in the header | `{login, name, role, is_admin, must_change}` |
 | `DELETE /session` | signs out | 204 |
+| `GET /me` | who is signed in | the same as above |
+| `POST /me/password` `{old, new}` | another password. Every other session of this person ends | the same as above |
+| `DELETE /me/sessions` | signs this person out everywhere else | `{ended}` |
+| `GET /keys` | keys for other programs: your own, or all of the office for an administrator | `[{id, login, name, at, seen_at}]` |
+| `POST /keys` `{name}` | a new key. It may do what you may do, and is shown once | `{id, name, key}`, 201 |
+| `DELETE /keys/{kid}` | takes a key back at once | 204 |
+
+## The office
+
+| Route | Does | Returns |
+|---|---|---|
+| `GET /office` | name, what may be approved without a person, days in the bin, number of bills, the watched folder and `inbox_problem`: why nothing can be taken from it, or null | object |
+| `POST /office` `{name, mode, auto_cap, auto_accept, why}` | administrator: another name; administrator who is also an engineer: what may be paid without a person, with a reason for the record | the same. 403 `not_admin` |
+| `GET /office/people` | administrator: everybody in the office | `[{login, name, role, is_admin, active, must_change, at, seen_at}]` |
+| `POST /office/people` `{login, name, role, is_admin}` | administrator: adds a person | `{login, first_password}`, 201. The password is shown once and has to be changed at the first sign-in |
+| `POST /office/people/{login}` `{name, role, is_admin, active, new_password}` | administrator: changes a person, shuts them out, or gives a new first password | `{login, first_password}`. 409 `last_admin` |
 
 ## Events
 

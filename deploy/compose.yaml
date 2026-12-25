@@ -1,14 +1,13 @@
-# Everything on one machine. Run in milaan/:
-#   export POSTGRES_PASSWORD=... APP_PASSWORD=... MILAAN_ENGINE=fake     (letters and digits only, they go into an address)
-#   docker compose -f deploy/compose.yaml up --build -d
-# With a GPU and the real engine: add  --profile gpu  and set  WEIGHTS=/folder  MILAAN_ENGINE=milaan.patram_engine:PatramEngine
+# Everything on one machine. `./milaan.sh setup` writes the file .env beside it with every choice that stands here in ${...}, so afterwards plain `docker compose ps`, `logs` and `up -d` work too.
+# Without a graphics card, for work on the server:  MILAAN_ENGINE=fake COMPOSE_PROFILES= docker compose up --build -d     (the stand-in reader only knows the invented papers)
 name: milaan
 x-milaan: &milaan
   image: milaan-api
   build: { context: .., dockerfile: deploy/Dockerfile, target: api }
+  user: "${MILAAN_USER:-10001:10001}"          # whoever installed it, so that the inbox and the backups are theirs
   environment: &env
     MILAAN_DB_URL: postgresql://milaan_app:${APP_PASSWORD:?choose a password for the app}@postgres:5432/milaan
-    MILAAN_ENGINE: ${MILAAN_ENGINE:?fake, or package.module:Class}
+    MILAAN_ENGINE: ${MILAAN_ENGINE:-milaan.patram_engine:PatramEngine}
     MILAAN_AUTH: token
     MILAAN_PUBLIC_URL: ${MILAAN_PUBLIC_URL:-http://localhost:8080}
     MILAAN_REQUIRE_RELEASE: ${MILAAN_REQUIRE_RELEASE:-false}
@@ -16,6 +15,10 @@ x-milaan: &milaan
     MILAAN_PATRAM: ${MILAAN_PATRAM:-http://patram:8000}
     MILAAN_HELPERS: ${MILAAN_HELPERS:-http://helpers:8100}
     MILAAN_WEIGHTS: ${MILAAN_WEIGHTS:-/weights/weights.json}
+    MILAAN_BIN_DAYS: ${BIN_DAYS:-}
+    MILAAN_MAX_FILE_MB: ${MAX_FILE_MB:-}
+    MILAAN_MAX_PAGES: ${MAX_PAGES:-}
+    MILAAN_READ_BULK: ${READ_AT_ONCE:-}
     OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
   volumes: ["data:/data", "${WEIGHTS:-./releases}:/weights:ro"]      # pictures are shared by api and worker; of /weights they only read weights.json
   networks: [inside]
@@ -46,7 +49,8 @@ services:
 
   api:
     <<: *milaan
-    environment: { <<: *env, MILAAN_ROLE: api, MILAAN_EXECUTOR_ID: api-1, MILAAN_SEAL_FILE: /data/seals-api.jsonl }
+    environment: { <<: *env, MILAAN_ROLE: api, MILAAN_EXECUTOR_ID: api-1, MILAAN_SEAL_FILE: /data/seals-api.jsonl, MILAAN_INBOX: "${INBOX:+/inbox}", MILAAN_INBOX_NAME: "${INBOX:-}", MILAAN_INBOX_CUSTOMER: "${INBOX_OFFICE:-}", MILAAN_INBOX_PACK: "${INBOX_KIND:-}" }
+    volumes: ["data:/data", "${WEIGHTS:-./releases}:/weights:ro", "${INBOX:-inbox}:/inbox"]      # INBOX is a folder of this machine that a scanner or a shared drive writes to
     networks: [inside, models]    # searching the file uses the helpers
     depends_on: { migrate: { condition: service_completed_successfully } }
 
@@ -60,8 +64,9 @@ services:
   web:
     image: milaan-web
     build: { context: .., dockerfile: deploy/Dockerfile, target: web }
-    environment: { MILAAN_SITE: ":8080", MILAAN_API: "api:8000" }
-    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    environment: { MILAAN_SITE: "${WEB_SITE:-:8080}", MILAAN_API: "api:8000", CADDY_TLS: "${WEB_TLS-auto_https off}" }
+    ports: ["${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:${WEB_INSIDE:-8080}"]      # only this machine, until WEB_BIND says otherwise: docs/ADMINISTRATION.md
+    volumes: ["caddy:/data"]      # its certificates
     networks: [inside, door]
     depends_on: { api: { condition: service_healthy } }
     restart: unless-stopped
@@ -72,6 +77,7 @@ services:
     profiles: [gpu]
     image: milaan-patram
     build: { context: ., dockerfile: Dockerfile.patram, additional_contexts: { patram: "${WEIGHTS:-./releases}/patram" } }
+    command: ["--gpu-memory-utilization", "${PATRAM_SHARE:-0.75}", "--max-model-len", "${PATRAM_LENGTH:-16384}", "--max-num-batched-tokens", "${PATRAM_BATCH:-8192}"]      # the rest of the card is for the small models
     volumes: ["${WEIGHTS:-./releases}/patram:/model:ro"]
     networks: [models]
     ipc: host
@@ -82,6 +88,7 @@ services:
     <<: *gpu
     image: milaan-helpers
     build: { context: ../helpers }
+    command: null                 # its own, not the one of Patram above
     volumes: ["${WEIGHTS:-./releases}:/weights:ro"]
     healthcheck: { test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health', timeout=3)"], interval: 15s, start_period: 180s, retries: 6 }
 
@@ -89,4 +96,4 @@ networks:
   inside: { internal: true }      # no way out to the internet
   models: { internal: true }
   door: {}
-volumes: { db: {}, data: {} }
+volumes: { db: {}, data: {}, inbox: {}, caddy: {} }

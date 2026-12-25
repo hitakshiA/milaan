@@ -1,0 +1,802 @@
+{
+ "seed": 20261226,
+ "jobs in the archive": 9154,
+ "left out, seen before": [
+  "000-27-000010",
+  "001-16-000004",
+  "001-19-000035",
+  "001-20-000024",
+  "001-21-000003",
+  "001-21-000015",
+  "001-23-000011",
+  "001-24-000009",
+  "002-13-000061",
+  "002-15-000008",
+  "002-15-000020",
+  "002-17-000012",
+  "002-17-000037",
+  "002-17-000040",
+  "002-19-000003",
+  "002-20-000007",
+  "002-23-000011",
+  "002-24-000012",
+  "002-25-000010",
+  "003-14-000026",
+  "003-14-000049",
+  "003-15-000005",
+  "003-17-000078",
+  "003-19-000057",
+  "003-20-000083",
+  "003-20-000138",
+  "003-23-000004",
+  "003-23-000016",
+  "003-24-000006",
+  "004-15-000085",
+  "004-17-000054",
+  "004-18-000065",
+  "004-19-000008",
+  "004-20-000018",
+  "004-21-000024",
+  "005-12-000077",
+  "005-20-000064",
+  "005-20-000113",
+  "005-21-000020",
+  "006-15-000009",
+  "006-17-000029",
+  "006-19-000007",
+  "006-19-000027",
+  "006-21-000010",
+  "007-11-000068",
+  "007-12-000054",
+  "007-12-000056",
+  "007-12-000072",
+  "007-20-000034",
+  "007-22-000002",
+  "008-14-000006",
+  "008-16-000013",
+  "008-18-000024",
+  "008-18-000027",
+  "008-18-000049",
+  "008-19-000039",
+  "008-19-000137",
+  "008-23-000003",
+  "008-24-000008",
+  "009-14-000035",
+  "009-15-000022",
+  "009-17-000010",
+  "009-18-000058",
+  "009-20-000080",
+  "009-20-000096",
+  "009-22-000005",
+  "009-22-000006",
+  "010-11-000060",
+  "010-12-000006",
+  "010-14-000032",
+  "010-17-000026",
+  "010-18-000039",
+  "011-14-000013",
+  "011-14-000073",
+  "011-18-000067",
+  "011-19-000288",
+  "011-20-000105",
+  "012-18-000033",
+  "012-19-000073",
+  "012-25-000003",
+  "013-13-000143",
+  "013-16-000011",
+  "013-18-000026",
+  "013-25-000006",
+  "014-15-000023",
+  "014-17-000008",
+  "014-17-000037",
+  "014-18-000021",
+  "014-20-000010",
+  "014-20-000096",
+  "014-22-000009",
+  "015-13-000027",
+  "015-15-000012",
+  "015-15-000025",
+  "015-16-000012",
+  "015-16-000029",
+  "015-20-000115",
+  "015-25-000013",
+  "016-13-000013",
+  "016-13-000037",
+  "016-13-000046",
+  "018-16-000021",
+  "018-17-000020",
+  "018-18-000056",
+  "018-19-000018",
+  "019-15-000007",
+  "019-16-000004",
+  "019-16-000029",
+  "019-18-000076",
+  "019-20-000010",
+  "020-13-000035",
+  "020-13-000076",
+  "020-16-000007",
+  "020-16-000024",
+  "021-11-000048",
+  "021-14-000013",
+  "021-15-000016",
+  "021-20-000029",
+  "021-22-000004",
+  "022-12-000042",
+  "022-13-000044",
+  "022-14-000038",
+  "022-20-000001",
+  "022-20-000012",
+  "022-20-000026",
+  "023-11-000061",
+  "023-13-000042",
+  "023-14-000038",
+  "023-19-000011",
+  "024-11-000131",
+  "024-16-000044",
+  "024-18-000016",
+  "024-18-000063",
+  "024-18-000279",
+  "025-13-000020",
+  "025-15-000026",
+  "025-15-000053",
+  "025-18-000016",
+  "025-18-000020",
+  "025-20-000117",
+  "025-20-000233",
+  "025-20-000246",
+  "025-22-000005",
+  "025-22-000018",
+  "025-23-000004",
+  "026-13-000015",
+  "026-14-000014",
+  "026-17-000007",
+  "026-18-000067",
+  "026-18-000069",
+  "026-20-000078",
+  "026-20-000085",
+  "026-21-000036",
+  "026-22-000018",
+  "026-24-000004",
+  "026-24-000013",
+  "027-14-000029",
+  "027-16-000009",
+  "147-17-000088",
+  "148-17-000088"
+ ],
+ "looked at": 14,
+ "practice": [],
+ "test": [
+  {
+   "job": "001-21-000004",
+   "id": "bbmp-vsswb-001-21-000004",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--28834862-mb book(4).pdf",
+     "bytes": 1263249,
+     "sha1": "8f85fd9df79ce174bf4c90b8735a116e2e5b8823",
+     "url": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-MB--28834862-mb%20book%284%29.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-MB--28834862-mb%20book%284%29_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB-L4-ifms221-46451253-4-MB.pdf",
+     "bytes": 39795723,
+     "sha1": "03eccfab7d4dbb25a276ac673a93e161d90bc05b",
+     "url": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-MB-L4-ifms221-46451253-4-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-MB-L4-ifms221-46451253-4-MB_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--67875871-bill copy(12).pdf",
+     "bytes": 1394680,
+     "sha1": "05b85220cb4806939a245e183157b4ae8e1fa9c8",
+     "url": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-Bill--67875871-bill%20copy%2812%29.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-Bill--67875871-bill%20copy%2812%29_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill-L4-ifms221-10982939-4-BILL.pdf",
+     "bytes": 21546546,
+     "sha1": "b86e9e5513ee533119ea148b9f0abf76479939bc",
+     "url": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-Bill-L4-ifms221-10982939-4-BILL.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-21-000004/WB-Bill-L4-ifms221-10982939-4-BILL_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--50218293-sch.pdf",
+     "bytes": 2859543,
+     "sha1": "47f13dfb0049e6d276b9e009a48e329936c23fca",
+     "url": "https://archive.org/download/bbmp-vsswb-001-21-000004/WO-4--50218293-sch.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-21-000004/WO-4--50218293-sch_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "003-20-000108",
+   "id": "bbmp-vsswb-003-20-000108",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--18371270-MB.jpg",
+     "bytes": 432851,
+     "sha1": "caba248028611d11e74a4816822dc8265ed3e36b",
+     "url": "https://archive.org/download/bbmp-vsswb-003-20-000108/WB-MB--18371270-MB.jpg"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB-L4-ifms221-43451933-4-mb.pdf",
+     "bytes": 2759738,
+     "sha1": "f401962db7f59e934c03ba15485a3358e7ed06cf",
+     "url": "https://archive.org/download/bbmp-vsswb-003-20-000108/WB-MB-L4-ifms221-43451933-4-mb.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-003-20-000108/WB-MB-L4-ifms221-43451933-4-mb_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--04937856-bill.jpg",
+     "bytes": 448161,
+     "sha1": "851bfc7b885a2454c4c1ac4b6b2768560b023df3",
+     "url": "https://archive.org/download/bbmp-vsswb-003-20-000108/WB-Bill--04937856-bill.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill-L4-ifms221-66739719-4-bill.pdf",
+     "bytes": 1219067,
+     "sha1": "3210ff3dfedc893f92d4e89786ab0fa012aa35dd",
+     "url": "https://archive.org/download/bbmp-vsswb-003-20-000108/WB-Bill-L4-ifms221-66739719-4-bill.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-003-20-000108/WB-Bill-L4-ifms221-66739719-4-bill_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--94561712-SCH.pdf",
+     "bytes": 2969286,
+     "sha1": "978349044a7afc2efe225d5313f86546bdac1341",
+     "url": "https://archive.org/download/bbmp-vsswb-003-20-000108/WO-4--94561712-SCH.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-003-20-000108/WO-4--94561712-SCH_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "023-14-000001",
+   "id": "bbmp-vsswb-023-14-000001",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--82476469-mb.pdf",
+     "bytes": 267145,
+     "sha1": "108c70230409fec56f430db96b0ce8d27ec13bac",
+     "url": "https://archive.org/download/bbmp-vsswb-023-14-000001/WB-MB--82476469-mb.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-023-14-000001/WB-MB--82476469-mb_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--63333309-bill form.pdf",
+     "bytes": 261291,
+     "sha1": "ca6521705805da3d46350411a7a91a56b6c73fff",
+     "url": "https://archive.org/download/bbmp-vsswb-023-14-000001/WB-Bill--63333309-bill%20form.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-023-14-000001/WB-Bill--63333309-bill%20form_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--62601332-shceb.pdf",
+     "bytes": 73141,
+     "sha1": "af09796e5c655da84a30b844cefb7d8475572573",
+     "url": "https://archive.org/download/bbmp-vsswb-023-14-000001/WO-4--62601332-shceb.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-023-14-000001/WO-4--62601332-shceb_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "024-18-000151",
+   "id": "bbmp-vsswb-024-18-000151",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--20928843-MB.pdf",
+     "bytes": 793999,
+     "sha1": "301c02fcfaae0bc558148f841806e076eefbb09b",
+     "url": "https://archive.org/download/bbmp-vsswb-024-18-000151/WB-MB--20928843-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-024-18-000151/WB-MB--20928843-MB_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--56100397-EMB.pdf",
+     "bytes": 4517963,
+     "sha1": "e30565b4cc685fc460fe1b9015c610ff767b23fb",
+     "url": "https://archive.org/download/bbmp-vsswb-024-18-000151/WB-MB--56100397-EMB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-024-18-000151/WB-MB--56100397-EMB_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--74459506-Bill.pdf",
+     "bytes": 748931,
+     "sha1": "d7401652fec193c5b7108d9d5f55268872ba6b7d",
+     "url": "https://archive.org/download/bbmp-vsswb-024-18-000151/WB-Bill--74459506-Bill.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-024-18-000151/WB-Bill--74459506-Bill_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--31835884-New Doc 2019-02-14 05.43.41_9.jpg",
+     "bytes": 328813,
+     "sha1": "1e21c24fe4a92ed195dbc01b7cc9eec6e8d926ae",
+     "url": "https://archive.org/download/bbmp-vsswb-024-18-000151/WO-4--31835884-New%20Doc%202019-02-14%2005.43.41_9.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--63879219-New Doc 2019-02-14 05.43.41_11.jpg",
+     "bytes": 277454,
+     "sha1": "c78a7afa2e9a8e7f0629ff229174b81054878c85",
+     "url": "https://archive.org/download/bbmp-vsswb-024-18-000151/WO-4--63879219-New%20Doc%202019-02-14%2005.43.41_11.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--74744250-New Doc 2019-02-14 05.43.41_10.jpg",
+     "bytes": 409466,
+     "sha1": "29080a0f87c43d5386dc608a50a6d85a4b9653f7",
+     "url": "https://archive.org/download/bbmp-vsswb-024-18-000151/WO-4--74744250-New%20Doc%202019-02-14%2005.43.41_10.jpg"
+    }
+   ]
+  },
+  {
+   "job": "003-14-000046",
+   "id": "bbmp-vsswb-003-14-000046",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--02025354-3.jpg",
+     "bytes": 183509,
+     "sha1": "96b5e30cf5519f5e16a3406eca97c679a43c4fc8",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-MB--02025354-3.jpg"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--55795570-1.jpg",
+     "bytes": 264370,
+     "sha1": "5b586d2dac9def1181705e6fa5441b92c38e35ed",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-MB--55795570-1.jpg"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--84875260-MB.pdf",
+     "bytes": 275523,
+     "sha1": "5a4377b4d384a013fdb333af89438563b1a40356",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-MB--84875260-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-MB--84875260-MB_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--89695669-2.jpg",
+     "bytes": 172052,
+     "sha1": "d2d0391b9b252d51ce5907f614761a6cf100cb02",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-MB--89695669-2.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--39417500-6.jpg",
+     "bytes": 282736,
+     "sha1": "98cfb9eea0f9fac81fed65d7aba3a23ac472917c",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--39417500-6.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--44994441-4.jpg",
+     "bytes": 274917,
+     "sha1": "ce3cf89b7379e054c222757587bebb591be37797",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--44994441-4.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--45537013-3.jpg",
+     "bytes": 247710,
+     "sha1": "cbe8d17054c7d433ecd29a5676280cbb581d61f8",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--45537013-3.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--46979951-5.jpg",
+     "bytes": 247000,
+     "sha1": "2290d662c6ec5d3f2754cce9a08f101fef7b2264",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--46979951-5.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--53053447-1.jpg",
+     "bytes": 379044,
+     "sha1": "ae50eac4e732406a563c1985c58fdbbf340e7d99",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--53053447-1.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--59664908-2.jpg",
+     "bytes": 271492,
+     "sha1": "5a9a3f0f780203efc3639792925cc3604f87607b",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--59664908-2.jpg"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--81543916-bill.pdf",
+     "bytes": 1605145,
+     "sha1": "38d0cf59d9ddc622c9dd2e2c6b1061b24006e870",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--81543916-bill.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill--81543916-bill_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill-L4-ifms221-86374734-4-bill.pdf",
+     "bytes": 1677022,
+     "sha1": "c9d7c8967c383ded6e281dc0e89f496ccf208a6b",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill-L4-ifms221-86374734-4-bill.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-003-14-000046/WB-Bill-L4-ifms221-86374734-4-bill_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--13221173-10.jpg",
+     "bytes": 286995,
+     "sha1": "2ba5a54838eb3a43cf387ba1ee0944bf976cb4f5",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--13221173-10.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--13233841-7.jpg",
+     "bytes": 318237,
+     "sha1": "e004a2dd97111f169874e66a9ff9b5a5bccc6f4f",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--13233841-7.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--27582042-6.jpg",
+     "bytes": 316498,
+     "sha1": "9119061a9c6e2c5081c988aed169e7b72bce50b5",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--27582042-6.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--31114979-9.jpg",
+     "bytes": 271501,
+     "sha1": "375c3d1556efc9603122549e384e957d5dd79580",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--31114979-9.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--35845002-2.jpg",
+     "bytes": 310551,
+     "sha1": "b6b6b58c2e4999da6fdb38386a33e92a77cd5307",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--35845002-2.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--49474157-5.jpg",
+     "bytes": 281803,
+     "sha1": "596e3abea67d5edb157c4957fa12f1f5fb4a400a",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--49474157-5.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--69364368-4.jpg",
+     "bytes": 318086,
+     "sha1": "08b3e51558d44b8d45b4c5dcd0ffe92702c73fac",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--69364368-4.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--88155296-8.jpg",
+     "bytes": 263318,
+     "sha1": "b4ee7db306a7eee39456b1ac088121bbaf558070",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--88155296-8.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--88543426-1.jpg",
+     "bytes": 266353,
+     "sha1": "cc479e2d52f8b4eb5429ff9ee4aac408416dce55",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--88543426-1.jpg"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--99277815-3.jpg",
+     "bytes": 324873,
+     "sha1": "5241db134bf784d3c5b22422f9d0700e5ec60096",
+     "url": "https://archive.org/download/bbmp-vsswb-003-14-000046/WO-4--99277815-3.jpg"
+    }
+   ]
+  },
+  {
+   "job": "008-14-000057",
+   "id": "bbmp-vsswb-008-14-000057",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--31992493-mb.pdf",
+     "bytes": 7859998,
+     "sha1": "23befeb900cc163be38601593556e153d42acb57",
+     "url": "https://archive.org/download/bbmp-vsswb-008-14-000057/WB-MB--31992493-mb.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-008-14-000057/WB-MB--31992493-mb_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--31992493-BILL copy.pdf",
+     "bytes": 2618164,
+     "sha1": "3668672b80b00f41b9f3ca9b06bcc333547c345d",
+     "url": "https://archive.org/download/bbmp-vsswb-008-14-000057/WB-Bill--31992493-BILL%20copy.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-008-14-000057/WB-Bill--31992493-BILL%20copy_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill-L4-ifms220-03763033-4-245 BIll FOrm0001.pdf",
+     "bytes": 2663141,
+     "sha1": "493aac6d5a539adc7d036219442d1b9280640bf1",
+     "url": "https://archive.org/download/bbmp-vsswb-008-14-000057/WB-Bill-L4-ifms220-03763033-4-245%20BIll%20FOrm0001.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-008-14-000057/WB-Bill-L4-ifms220-03763033-4-245%20BIll%20FOrm0001_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--38474447-approved shedule.pdf",
+     "bytes": 1703439,
+     "sha1": "58e8d87944f3a5782ca49a2466f1cfcfa96741bf",
+     "url": "https://archive.org/download/bbmp-vsswb-008-14-000057/WO-4--38474447-approved%20shedule.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-008-14-000057/WO-4--38474447-approved%20shedule_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "019-17-000044",
+   "id": "bbmp-vsswb-019-17-000044",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--69647388-BR 184 MB.PDF",
+     "bytes": 548746,
+     "sha1": "ef52fe020f4801bbb81f1ffaefdcbf47f51b5257",
+     "url": "https://archive.org/download/bbmp-vsswb-019-17-000044/WB-MB--69647388-BR%20184%20MB.PDF",
+     "ocr": "https://archive.org/download/bbmp-vsswb-019-17-000044/WB-MB--69647388-BR%20184%20MB_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--91116593-BR 184 Bill Form.PDF",
+     "bytes": 800499,
+     "sha1": "0e1d2226a62b1273118cee653438cdc9c962b249",
+     "url": "https://archive.org/download/bbmp-vsswb-019-17-000044/WB-Bill--91116593-BR%20184%20Bill%20Form.PDF",
+     "ocr": "https://archive.org/download/bbmp-vsswb-019-17-000044/WB-Bill--91116593-BR%20184%20Bill%20Form_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--74977819-BR 184 Schedule B.PDF",
+     "bytes": 589521,
+     "sha1": "94a1b03d554f0c962dad5689143cdf0df5862df7",
+     "url": "https://archive.org/download/bbmp-vsswb-019-17-000044/WO-4--74977819-BR%20184%20Schedule%20B.PDF",
+     "ocr": "https://archive.org/download/bbmp-vsswb-019-17-000044/WO-4--74977819-BR%20184%20Schedule%20B_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "001-15-000030",
+   "id": "bbmp-vsswb-001-15-000030",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--90864730-MB.pdf",
+     "bytes": 150783,
+     "sha1": "94672e08dc880ed065f57315855f1dbe1b1550ed",
+     "url": "https://archive.org/download/bbmp-vsswb-001-15-000030/WB-MB--90864730-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-15-000030/WB-MB--90864730-MB_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--14833128-bill.pdf",
+     "bytes": 342825,
+     "sha1": "7d3fdc2e734b7b4a22a98bcc841a0de75c9064b2",
+     "url": "https://archive.org/download/bbmp-vsswb-001-15-000030/WB-Bill--14833128-bill.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-15-000030/WB-Bill--14833128-bill_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--68677498-SC B.pdf",
+     "bytes": 313168,
+     "sha1": "ac80496702d457501f2d996c85ea1185688a1238",
+     "url": "https://archive.org/download/bbmp-vsswb-001-15-000030/WO-4--68677498-SC%20B.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-001-15-000030/WO-4--68677498-SC%20B_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "006-21-000016",
+   "id": "bbmp-vsswb-006-21-000016",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--14656616-MB.pdf",
+     "bytes": 1916358,
+     "sha1": "301c19e94a703d86dbc8ed265bfef5750ff90d18",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--14656616-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--14656616-MB_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--22266539-MB.pdf",
+     "bytes": 1757950,
+     "sha1": "727e36eafbf2aaa2b0b783625fd924bf17c271b5",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--22266539-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--22266539-MB_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--83877505-MB.pdf",
+     "bytes": 2792162,
+     "sha1": "81d44090c6fc825d0934977f72819ac3ae30fcfe",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--83877505-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--83877505-MB_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB--94140088-MB.pdf",
+     "bytes": 6538195,
+     "sha1": "8b6ff6eee1db13f5031884da996f9daa438b7d45",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--94140088-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB--94140088-MB_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB-L4-ifms218-22483890-4-MB alter.pdf",
+     "bytes": 1294964,
+     "sha1": "c2b5e29f944df25a6598dcafd5fd6e7959ef1ca6",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB-L4-ifms218-22483890-4-MB%20alter.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-MB-L4-ifms218-22483890-4-MB%20alter_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--09198236-BILL form_merged.pdf",
+     "bytes": 3191650,
+     "sha1": "352ec34f5072bdcbe82369056a910c0b8a20ef4e",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--09198236-BILL%20form_merged.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--09198236-BILL%20form_merged_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--23000406-BILLFORM.pdf",
+     "bytes": 3662510,
+     "sha1": "49e5c85af10452e5cced44e3aca999f06f1da1b0",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--23000406-BILLFORM.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--23000406-BILLFORM_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--26202629-BILLFORM.pdf",
+     "bytes": 1139545,
+     "sha1": "d2606fc80a55b8a2c60027ee949212fae59be855",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--26202629-BILLFORM.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--26202629-BILLFORM_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--46227204-BILLFORM.pdf",
+     "bytes": 3936030,
+     "sha1": "59b6c1ca2ccbf89d3a7a1964aee9265fcd32f262",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--46227204-BILLFORM.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill--46227204-BILLFORM_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill-L4-ifms218-69708964-4-bill form borewell.pdf",
+     "bytes": 476164,
+     "sha1": "8578d1d3ea18f66b908a16999d1bea09b596f8d1",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill-L4-ifms218-69708964-4-bill%20form%20borewell.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WB-Bill-L4-ifms218-69708964-4-bill%20form%20borewell_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--65238189-SCH B.pdf",
+     "bytes": 3696736,
+     "sha1": "c1dea15fa43303cf90697d0d699082194b001416",
+     "url": "https://archive.org/download/bbmp-vsswb-006-21-000016/WO-4--65238189-SCH%20B.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-006-21-000016/WO-4--65238189-SCH%20B_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "005-19-000027",
+   "id": "bbmp-vsswb-005-19-000027",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--27768151-MB.pdf",
+     "bytes": 5749909,
+     "sha1": "512661c81e31f12f9bf82be764694f44460683ae",
+     "url": "https://archive.org/download/bbmp-vsswb-005-19-000027/WB-MB--27768151-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-005-19-000027/WB-MB--27768151-MB_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--27768151-Billform.pdf",
+     "bytes": 6958211,
+     "sha1": "67c9ae722332d486a2400ed3c1be308b8f695cca",
+     "url": "https://archive.org/download/bbmp-vsswb-005-19-000027/WB-Bill--27768151-Billform.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-005-19-000027/WB-Bill--27768151-Billform_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--65692898-Schedule B.pdf",
+     "bytes": 4294909,
+     "sha1": "c946cbb1e246e186555e304556ae3d018e8e55b9",
+     "url": "https://archive.org/download/bbmp-vsswb-005-19-000027/WO-4--65692898-Schedule%20B.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-005-19-000027/WO-4--65692898-Schedule%20B_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "023-14-000024",
+   "id": "bbmp-vsswb-023-14-000024",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--01639543-MB0001.pdf",
+     "bytes": 927877,
+     "sha1": "d8e875e95707e8296bc85a795cfb4b9048cfa0ac",
+     "url": "https://archive.org/download/bbmp-vsswb-023-14-000024/WB-MB--01639543-MB0001.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-023-14-000024/WB-MB--01639543-MB0001_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--06281766-bill form0001.pdf",
+     "bytes": 810574,
+     "sha1": "742acdba28b75786131ac40657c34e6d57a2e07f",
+     "url": "https://archive.org/download/bbmp-vsswb-023-14-000024/WB-Bill--06281766-bill%20form0001.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-023-14-000024/WB-Bill--06281766-bill%20form0001_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--47563612-scheb0001.pdf",
+     "bytes": 220021,
+     "sha1": "4b0bf32c8126ab6d495565e49f0955098ca91d76",
+     "url": "https://archive.org/download/bbmp-vsswb-023-14-000024/WO-4--47563612-scheb0001.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-023-14-000024/WO-4--47563612-scheb0001_djvu.txt"
+    }
+   ]
+  },
+  {
+   "job": "013-15-000003",
+   "id": "bbmp-vsswb-013-15-000003",
+   "files": [
+    {
+     "kind": "book",
+     "name": "WB-MB--29053202-will uploadeddd.pdf",
+     "bytes": 82801,
+     "sha1": "1eaa3cc970db712db2635c80946c3073521025f5",
+     "url": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-MB--29053202-will%20uploadeddd.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-MB--29053202-will%20uploadeddd_djvu.txt"
+    },
+    {
+     "kind": "book",
+     "name": "WB-MB-L4-ifms030-77059391-4-MB.pdf",
+     "bytes": 813815,
+     "sha1": "4bed7fc5c443bcd5fc5972b9fa17894a5bc4f3d5",
+     "url": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-MB-L4-ifms030-77059391-4-MB.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-MB-L4-ifms030-77059391-4-MB_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill--75775436-BILL.pdf",
+     "bytes": 202338,
+     "sha1": "74de7e04f403becf931659528432c2438d7a3d97",
+     "url": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-Bill--75775436-BILL.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-Bill--75775436-BILL_djvu.txt"
+    },
+    {
+     "kind": "bill",
+     "name": "WB-Bill-L4-ifms030-77059391-4-BILL.pdf",
+     "bytes": 743634,
+     "sha1": "433f91b5694eef2d1a9b33210ae2e5110a65ac85",
+     "url": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-Bill-L4-ifms030-77059391-4-BILL.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-013-15-000003/WB-Bill-L4-ifms030-77059391-4-BILL_djvu.txt"
+    },
+    {
+     "kind": "rates",
+     "name": "WO-4--36424757-sbssssssssss.pdf",
+     "bytes": 991004,
+     "sha1": "df7ade581ece7086c20ce65f06c036b00605fa41",
+     "url": "https://archive.org/download/bbmp-vsswb-013-15-000003/WO-4--36424757-sbssssssssss.pdf",
+     "ocr": "https://archive.org/download/bbmp-vsswb-013-15-000003/WO-4--36424757-sbssssssssss_djvu.txt"
+    }
+   ]
+  }
+ ]
+}

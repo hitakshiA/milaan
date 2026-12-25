@@ -1,0 +1,13 @@
+hindi1   {'pages': 12, 'last figure changed': 1, 'last figure is the hidden one': 0, 'list changed': 3, 'list holds the hidden one': 0}
+hindi2   {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 2, 'list holds the hidden one': 0}
+hindi3   {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 2, 'list holds the hidden one': 0}
+pen1     {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 3, 'list holds the hidden one': 0}
+pen2     {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 3, 'list holds the hidden one': 0}
+pen3     {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 2, 'list holds the hidden one': 0}
+print1   {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 4, 'list holds the hidden one': 0}
+print2   {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 2, 'list holds the hidden one': 0}
+print3   {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 2, 'list holds the hidden one': 0}
+tiny1    {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 3, 'list holds the hidden one': 0}
+tiny2    {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 3, 'list holds the hidden one': 0}
+tiny3    {'pages': 12, 'last figure changed': 0, 'last figure is the hidden one': 0, 'list changed': 2, 'list holds the hidden one': 0}
+all      {'pages': 144, 'last figure changed': 1, 'list changed': 31}

@@ -1,0 +1,12 @@
+plain
+page   284 questions: right 55.6 % (49.8 to 61.3), said not found 3.5 % (1.9 to 6.4), answered wrongly 40.8 % (35.3 to 46.6), 10.18 s in the middle
+text   284 questions: right 41.9 % (36.3 to 47.7), said not found 42.6 % (37.0 to 48.4), answered wrongly 15.5 % (11.7 to 20.2), 7.65 s in the middle
+first  284 questions: right 54.6 % (48.8 to 60.3), said not found 5.3 % (3.2 to 8.5), answered wrongly 40.1 % (34.6 to 45.9), 9.31 s in the middle
+three  284 questions: right 46.8 % (41.1 to 52.6), said not found 10.9 % (7.8 to 15.1), answered wrongly 42.3 % (36.6 to 48.1), 10.64 s in the middle
+gone   284 questions without their page: said not found 78.9 % (73.8 to 83.2), gave an answer all the same 21.1 % (16.8 to 26.2)
+tuned
+page   284 questions: right 55.6 % (49.8 to 61.3), said not found 2.5 % (1.2 to 5.0), answered wrongly 41.9 % (36.3 to 47.7), 14.81 s in the middle
+text   284 questions: right 48.9 % (43.2 to 54.7), said not found 28.5 % (23.6 to 34.0), answered wrongly 22.5 % (18.1 to 27.7), 13.11 s in the middle
+first  284 questions: right 55.3 % (49.5 to 61.0), said not found 3.9 % (2.2 to 6.8), answered wrongly 40.8 % (35.3 to 46.6), 13.71 s in the middle
+three  284 questions: right 46.5 % (40.8 to 52.3), said not found 8.8 % (6.0 to 12.7), answered wrongly 44.7 % (39.0 to 50.5), 14.36 s in the middle
+gone   284 questions without their page: said not found 81.0 % (76.0 to 85.1), gave an answer all the same 19.0 % (14.9 to 24.0)
