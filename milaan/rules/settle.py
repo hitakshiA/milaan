@@ -31,6 +31,11 @@ def settle_line(findings: list[Finding], claimed: Decimal | None, s: Settings) -
         f.result, f.rupees = f.verdict.result, ZERO
     live = [f for f in findings if _real(f)]
     holds = [f for f in live if f.verdict.result == Result.HOLD]
+    if holds and claimed is None:  # money can only be held back from an amount we know
+        for f in holds:
+            f.result = Result.ASK
+            f.steps.append("The amount of this line is not proved yet. Until it is, nothing is held here.")
+        holds = []
     if holds:
         net: dict[int, Decimal] = {}
         taken: dict[str, tuple[Decimal, Finding]] = {}
@@ -108,8 +113,8 @@ def settle_line(findings: list[Finding], claimed: Decimal | None, s: Settings) -
     # Many crumbs make a loaf.
     crumbs = [f for f in findings if f.verdict.result == Result.NOTE and _proved(f) and (f.gross or ZERO) > 0]
     loaf = sum((f.gross for f in crumbs), ZERO)
-    if loaf > s.notes_limit:
-        room = loaf if claimed is None else min(loaf, claimed - sum((f.rupees for f in findings), ZERO))
+    if loaf > s.notes_limit and claimed is not None:
+        room = min(loaf, claimed - sum((f.rupees for f in findings), ZERO))
         extra = Finding("", Verdict(Result.HOLD, Effect(money=loaf), [], [], []), "Many small differences add up",
                         [f"{len(crumbs)} small differences on this line, all in the contractor's favour, add up to {rupees(loaf)}.", f"Together they are above the limit of {rupees(s.notes_limit)} for notes."],
                         papers=sorted({p for f in crumbs for p in f.paper_ids}), gross=loaf, figures=[x for f in crumbs for x in f.figure_ids])
