@@ -45,6 +45,7 @@ def prepare_file(customer: str, project: str, file: str) -> None:
         seq = DBOS.run_step({"name": "file_failed"}, lambda: FLOW.file_failed(customer, project, file)); pages = []
         if seq: start_solve(customer, project, seq)
     if pages: start_reads(customer, project)
+    elif seq := DBOS.run_step({"name": "nothing_to_read"}, lambda: FLOW.ready(customer, file)): start_solve(customer, project, seq)
 
 
 @DBOS.workflow(name="read_page")

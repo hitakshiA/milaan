@@ -12,8 +12,9 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 SCHEMA = Path(__file__).with_name("schema.sql")
-VERSION = "2"
-STEPS = {"1": "alter table answer add column kind text not null default 'answer' check (kind in ('answer','waits','differs'))"}   # from this version to the next
+VERSION = "3"
+STEPS = {"1": "alter table answer add column kind text not null default 'answer' check (kind in ('answer','waits','differs'))",
+         "2": "alter table page drop constraint page_status_check; alter table page add constraint page_status_check check (status in ('waiting','read','failed','aside'))"}   # from this version to the next
 
 
 def plain(x: Any) -> Any:

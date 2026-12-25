@@ -17,8 +17,8 @@ from .engine import CheckOut, PageReads, PersonAnswer
 from .types import Answer, Page, Paper, Question
 
 HERE = Path(__file__).parent
-PICTURE = ("reader/prepare.py", "reader/flat.py", "reader/ink.py", "reader/table.py")      # what changes the page picture
-READING = PICTURE + ("reader/page.py", "reader/look.py", "reader/prompts.py", "reader/finder.py", "reader/mend.py", "reader/point.py", "reader/printed.py", "reader/led.py", "reader/sheet.py", "reader/roles.py", "solve/figures.py")
+PICTURE = tuple(f"reader/{n}.py" for n in ("prepare", "flat", "ink", "table", "leaves", "point", "look", "prompts"))      # what changes the page picture, where a photo is cut, and what is set aside
+READING = tuple(sorted(f"reader/{f.name}" for f in (HERE / "reader").glob("*.py"))) + ("solve/figures.py",)      # all of the reader: a file left out of a list here would bring old readings back
 
 
 def _hash(names) -> str:
@@ -54,6 +54,8 @@ class PatramEngine:
         return prepare(project_id, file_name, data, out_dir, self.patram.with_cache(cache) if cache is not None else self.patram)
 
     def read(self, page: Page, urgent: bool = False, cache=None) -> PageReads:
+        if page.quality == "private":
+            return PageReads(page_id=page.id, release=self.release()["step_ids"]["read"], reads=[])
         import cv2
         from .reader.page import Reading
         im = cv2.imread(page.image_url)
@@ -78,6 +80,6 @@ class PatramEngine:
 
     def release(self) -> dict:
         from .reader import prompts
-        w = json.dumps(self.weights, sort_keys=True); said = hashlib.sha256("|".join((prompts.PAGE, prompts.CELL, prompts.UPSIDE_DOWN, prompts.POINT, prompts.BY_HAND)).encode()).hexdigest()[:20]; tag = lambda *a: hashlib.sha256("|".join(a).encode()).hexdigest()[:20]
+        w = json.dumps(self.weights, sort_keys=True); said = hashlib.sha256("|".join((prompts.PAGE, prompts.CELL, prompts.UPSIDE_DOWN, prompts.POINT, prompts.BY_HAND, prompts.PRIVATE, prompts.FACTS)).encode()).hexdigest()[:20]; tag = lambda *a: hashlib.sha256("|".join(a).encode()).hexdigest()[:20]
         return {"weights": self.weights, "prompts": said, "rules": None, "tables": None, "code": _hash(READING), "server_flags": {"patram": os.environ.get("MILAAN_PATRAM_FLAGS", "vllm 0.30.0, temperature 0")},
                 "step_ids": {"prepare": tag(_hash(PICTURE), w), "read": tag(_hash(READING), w, said, "finder" if self.helpers else "no finder")}, "tests": None}

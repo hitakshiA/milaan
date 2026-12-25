@@ -5,10 +5,12 @@ from decimal import Decimal
 from ..types import Figure, Paper, PaperKind as K, Page, Proof, ProofKind, Row, State
 from ..engine import PersonAnswer
 from ..links import norm_item
+from .aside import aside
 from .prove import Solver, row, two_papers
 from .trace import trace
 from .units import units_seen
 from .alike import alike
+from .facts import facts
 from .rows import Draft, book, clauses, lists, spoken_to_machine
 from . import form, priced
 from .piles import piles
@@ -163,7 +165,7 @@ def _from_file(papers: list[Paper], views: dict[str, View]) -> None:
 
 
 def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers: list[PersonAnswer]) -> list[Paper]:
-    R = {r.page_id: r.reads for r in reads}; A = {a.figure_id: a for a in sorted(answers, key=lambda a: a.at)}; views = piles([view_of(p, R.get(p.id, [])) for p in pages]); out: list[Paper] = []; priced.lead(views); G = group(views); listed = {id(g): lists(g) if g.again is None else ([], {}) for g in G if g.kind != K.MEASUREMENT_BOOK}; known = _items(G, listed); told = {i: a.text for i, a in A.items() if a.text and i.endswith(".item_no")}
+    R = {r.page_id: r.reads for r in reads}; pages, shut = aside(project_id, pages); A = {a.figure_id: a for a in sorted(answers, key=lambda a: a.at)}; views = piles([view_of(p, R.get(p.id, [])) for p in pages]); out: list[Paper] = []; priced.lead(views); G = group(views); listed = {id(g): lists(g) if g.again is None else ([], {}) for g in G if g.kind != K.MEASUREMENT_BOOK}; known = _items(G, listed); told = {i: a.text for i, a in A.items() if a.text and i.endswith(".item_no")}
     for g in G:
         sv = Solver(A); units: dict[str, str] = {}
         if g.kind == K.MEASUREMENT_BOOK:
@@ -187,7 +189,7 @@ def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers
         fields = {k: sv.figure(fid, k, s, units.get(k)) for k, (fid, s) in F.items()}; no = fields.get(NUMBER.get(g.kind, ""))
         number = f"MB {no.text}" if no and g.kind == K.MEASUREMENT_BOOK else no.text if no else g.number
         out.append(Paper(id=pid, project_id=project_id, kind=g.kind, title=g.title, number=number, date=fields["date"].text if "date" in fields else None, party=g.party, page_ids=[v.page.id for v in g.views], page_numbers=g.pages, fields=fields, rows=done))
-    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); return out
+    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); facts(out, R); return out + shut
 
 
 def _nothing_billed(papers: list[Paper]) -> None:

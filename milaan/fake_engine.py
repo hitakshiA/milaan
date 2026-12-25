@@ -7,8 +7,10 @@ from __future__ import annotations
 import hashlib, io, os, time
 from decimal import ROUND_HALF_UP, Decimal as D
 from functools import lru_cache
+from pathlib import Path
 import pypdfium2 as pdfium
 from PIL import Image, ImageDraw, ImageFont
+from .build.aside import aside
 from .engine import CheckOut, PageReads, PersonAnswer
 from .store.blobs import PDF
 from .types import (Answer, BillLine, Box, Candidate, Check, Checklist, ClerkSlip, Figure, Found, Page, Paper, PaperKind as K, Proof, ProofKind as P, Question, Result as R, Row, State)
@@ -126,16 +128,16 @@ class FakeEngine:
         if data[:1024].lstrip()[:5] == b"%PDF-":
             with PDF: doc = pdfium.PdfDocument(data); ims = [doc[i].render(scale=150 / 72).to_pil().convert("RGB") for i in range(len(doc))]; doc.close()
         else: ims = [Image.open(io.BytesIO(data)).convert("RGB")]
-        if len(story().get(slug, [])) != len(ims): slug = "break-read" if slug.startswith("break-read") else "other"
+        if len(story().get(slug, [])) != len(ims): slug = next((s for s in ("break-read", "cheque") if slug.startswith(s)), "other")
         first = hashlib.sha256(f"{project_id}|{hashlib.sha256(data).hexdigest()}|{file_name}".encode()).hexdigest()[:12]; out = []
         for n, im in enumerate(ims):
             pid = f"{first}.{slug}.{n}"; im.save(f"{out_dir}/{pid}.png", compress_level=1); im.save(f"{out_dir}/{pid}.original.jpg", quality=80); marks = []
             for i, r in enumerate(story().get(slug, [[]] * len(ims))[n]):
                 for k in r.get("stamp", {}): marks.append({"kind": "stamp", "box": self._box(pid, place(r, i)[k]).model_dump()})
                 if r.get("struck"): marks.append({"kind": "struck_out", "box": self._box(pid, (50, TOP + i * STEP, W - 50, TOP + i * STEP + STEP)).model_dump()})
-            small = min(im.size) < 400
+            small = min(im.size) < 400; aside = slug == "cheque"
             out.append(Page(id=pid, paper_id=f"{first}.{slug}.paper", number=n + 41 if slug == "mb" else n + 1, image_url=f"{out_dir}/{pid}.png", original_url=f"{out_dir}/{pid}.original.jpg", width=im.width, height=im.height,
-                            quality="retake" if small else "ok", quality_reason="The picture is too small to read." if small else None, marks=marks))
+                            quality="private" if aside else "retake" if small else "ok", quality_reason="It looks like a bank or identity paper, so it was not read." if aside else "The picture is too small to read." if small else None, marks=marks))
         return out
 
     @staticmethod
@@ -144,6 +146,7 @@ class FakeEngine:
     def read(self, page: Page, urgent: bool = False, cache=None) -> PageReads:
         _, slug, n = page.id.split("."); out = []
         if slug == "break-read": raise RuntimeError("secret words from the page 73311")
+        if slug == "cheque" and self.log: Path(self.log).open("a").write(f"{page.id}\n")
         for i, r in enumerate(story().get(slug, {int(n): []})[int(n)]):
             got = cache.get(str(i)) if cache else None
             if got is None:
@@ -159,9 +162,9 @@ class FakeEngine:
     # ---- papers
 
     def assemble(self, project_id: str, pack: str, pages: list[Page], reads: list[PageReads], answers: list[PersonAnswer]) -> list[Paper]:
-        said = {a.figure_id: a for a in answers}; papers: dict[str, Paper] = {}
-        for page, rd in zip(pages, reads):
-            _, slug, n = page.id.split("."); spec = story().get(slug); pid = page.paper_id or page.id
+        said = {a.figure_id: a for a in answers}; papers: dict[str, Paper] = {}; open_, shut = aside(project_id, pages); R = {r.page_id: r for r in reads}
+        for page in open_:
+            rd = R[page.id]; _, slug, n = page.id.split("."); spec = story().get(slug); pid = page.paper_id or page.id
             paper = papers.setdefault(pid, Paper(id=pid, project_id=project_id, kind=next((v for k, v in KIND.items() if slug.startswith(k)), K.OTHER), title=TITLES.get(slug, "Other paper"), number=TITLES.get(slug, " ").split()[-1] if spec else None)); paper.page_ids.append(page.id)
             for i, r in enumerate(spec[int(n)] if spec else []):
                 rid = f"{page.id}.{i}"; words = rd.reads[i]["text"].split(" | ") if i < len(rd.reads) else None; row = Row(id=rid, paper_id=pid, page_id=page.id, order=i, kind=r["kind"], item_no=r["item"], description=r["words"]); spots = place(r, i)
@@ -176,7 +179,7 @@ class FakeEngine:
                 if r["kind"] == "measurement" and not r.get("struck"): self._row(row, r, said)
                 paper.rows.append(row)
         for p in papers.values(): self._page_sums(p)
-        return list(papers.values())
+        return [*papers.values(), *shut]
 
     @staticmethod
     def _row(row: Row, spec: dict, said: dict) -> None:

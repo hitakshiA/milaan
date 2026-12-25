@@ -10,9 +10,10 @@ from .flat import contrast, flatten, region
 from .ink import paper
 from .leaves import WHOLE, leaves
 from .look import Patram
-from .prompts import UPSIDE_DOWN
+from .prompts import PRIVATE, UPSIDE_DOWN
 
 DPI = 200
+ASIDE = -1.5                                                  # bank and identity papers lean to yes: 32 of 32 invented ones lie above -0.8, 1,088 bills, books, receipts and forms below -2.1
 LONG = 3000                                                   # longest side kept; more adds time, not detail
 
 
@@ -67,13 +68,22 @@ def turned(im: np.ndarray, d: int) -> np.ndarray:
     return im if d == 0 else cv2.rotate(im, {90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}[d])
 
 
+def small(im: np.ndarray) -> np.ndarray:
+    k = min(1., 756 / max(im.shape[:2])); return cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+
+
 def upright(im: np.ndarray, patram: Patram) -> tuple[int, float]:
     """Degrees to turn clockwise, and how clear that is. Patram sees the page small, turned all four ways, and says each time whether it is upside down. The turn it doubts least is right.
     443 of 443 pages turned at random (323 real ones, 120 damaged). Reading lines of it both ways up, as we did before, was right on 277 of 301 and took ten times the work. A picture without writing stays as it is."""
-    k = min(1., 756 / max(im.shape[:2])); s = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); D = (0, 90, 180, 270); V = patram.lean([turned(s, d) for d in D], UPSIDE_DOWN, "no", "yes")
+    s = small(im); D = (0, 90, 180, 270); V = patram.lean([turned(s, d) for d in D], UPSIDE_DOWN, "no", "yes")
     if None in V:
         return 0, 0.
     o = sorted(range(4), key=lambda i: -V[i]); clear = V[o[0]] - V[o[1]]; return (D[o[0]] if clear > .3 else 0), clear
+
+
+def private(im: np.ndarray, patram: Patram) -> bool:
+    """A cheque, a passbook or an identity card that got into the pile. It is set aside before anything on it is read."""
+    v = patram.lean([small(im)], PRIVATE, "yes", "no")[0]; return v is not None and v > ASIDE
 
 
 def tidy(im: np.ndarray, H: list[float], V: list[float]) -> np.ndarray:
@@ -108,25 +118,28 @@ def prepare(project_id: str, file_name: str, data: bytes, out_dir: str, patram: 
     os.makedirs(out_dir, exist_ok=True); name = hashlib.sha256(file_name.encode() + b"|" + data).hexdigest()[:10]; pid = re.sub(r"[^A-Za-z0-9_-]", "-", project_id); pdf = data[:5] == b"%PDF-"; P = _pdf(data) if pdf else [(_picture(data), [])]; stem = os.path.join(out_dir, f"{pid}-{name}")
 
     def one(a: tuple[int, tuple[np.ndarray, list]]) -> list[tuple]:
-        """A photo -> its pages, flat and cut to the paper: (photo, turn, part of its width, picture)."""
-        n, (im, words) = a; K = [k for k in known or [] if k.get("of", k["number"]) == n + 1]; d = K[0]["turn"] if K else upright(im, patram)[0] if patram is not None and not words else 0; f = flatten(turned(im, d))
+        """A photo -> its pages, flat and cut to the paper: (photo, turn, part of its width, picture, is it to be set aside)."""
+        n, (im, words) = a; K = [k for k in known or [] if k.get("of", k["number"]) == n + 1]; d = K[0]["turn"] if K else upright(im, patram)[0] if patram is not None and not words else 0; t = turned(im, d)
+        if patram is not None and private(t, patram):
+            return [(n + 1, d, WHOLE, t, True)]
+        f = flatten(t)
         if words:
-            return [(n + 1, d, WHOLE, f.im)]
+            return [(n + 1, d, WHOLE, f.im, False)]
         L = [tuple(k.get("part", WHOLE)) for k in K] or (leaves(f.im, patram) if patram is not None else [WHOLE]); out = []
         for l in L:
             g = f
             if l != WHOLE:                                    # each page has its own bend
                 g = flatten(f.im[:, int(l[0] * f.im.shape[1]):int(l[1] * f.im.shape[1])])
-            out.append((n + 1, d, l, tidy(g.im, g.H, g.V)))
+            out.append((n + 1, d, l, tidy(g.im, g.H, g.V), False))
         return out
 
     def put(a: tuple[int, tuple]) -> Page:
-        n, (of, d, l, out) = a; im, words = P[of - 1]; q, why = quality(out); new, old = f"{stem}-{n}.jpg", f"{stem}-{n}-original.jpg"; cv2.imwrite(new, out, [cv2.IMWRITE_JPEG_QUALITY, 94])
+        n, (of, d, l, out, aside) = a; im, words = P[of - 1]; q, why = ("private", "It looks like a bank or identity paper, so it was not read.") if aside else quality(out); new, old = f"{stem}-{n}.jpg", f"{stem}-{n}-original.jpg"; cv2.imwrite(new, out, [cv2.IMWRITE_JPEG_QUALITY, 94])
         if pdf or data[:3] != b"\xff\xd8\xff":
             cv2.imwrite(old, im, [cv2.IMWRITE_JPEG_QUALITY, 94])
         else:
             open(old, "wb").write(data)
         return Page(id=f"{pid}-{name}-{n}", paper_id=None, file_name=file_name, number=n, image_url=new, original_url=old, width=out.shape[1], height=out.shape[0], quality=q, quality_reason=why,
-                    marks=([{"kind": "turned", "by": d}] if d else []) + ([{"kind": "part", "of": of, "x": [round(v, 4) for v in l]}] if l != WHOLE or of != n else []) + ([{"kind": "pdf_text", "words": words}] if words else []))
+                    marks=([{"kind": "turned", "by": d}] if d else []) + ([{"kind": "part", "of": of, "x": [round(v, 4) for v in l]}] if l != WHOLE or of != n else []) + ([{"kind": "pdf_text", "words": words}] if words and not aside else []))
     with ThreadPoolExecutor(min(6, len(P))) as ex:
         return list(ex.map(put, enumerate((x for L in ex.map(one, enumerate(P)) for x in L), 1)))

@@ -59,6 +59,8 @@ def region(im: np.ndarray) -> tuple[np.ndarray, float] | None:
     i = 1 + int(st[1:, 4].argmax()); x, y, ww, hh, a = st[i]; q = lab == i; outside = v[~q]
     if a < .25 * m.size or a < .7 * ww * hh or outside.size < .02 * m.size or np.median(v[q]) - np.median(outside) < 25:
         return None
+    if (_contrast(s) > .15)[cv2.erode(q.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0].mean() < .01:      # an empty white sheet under a scan of a coloured book page is brighter than the page; of 287 pages the ones written on have 2.5 % or more
+        return None
     g = np.log(cv2.cvtColor(s, cv2.COLOR_BGR2GRAY).astype(np.float32) + 8); hp = g - cv2.GaussianBlur(g, (0, 0), 2.5); tex = cv2.GaussianBlur(np.abs(hp), (0, 0), 2.5); inner = cv2.erode(q.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
     calm = float(np.percentile(tex[inner], 40)) if inner.any() else .01; lo = cv2.GaussianBlur(np.exp(g), (0, 0), 4); shade = float(np.median(lo[inner])) / lo if inner.any() else np.ones_like(lo); out = q.astype(np.uint8)
     for most in (2.6, 1.8, 1.):                                 # the camera's own noise looks like grain in deep shade, so more is allowed there; less when that would swallow the whole picture
@@ -150,7 +152,7 @@ def fit(C: list[Curve], along: float, across: float, min_len: float) -> tuple[Be
             for i in range(len(C)):                           # place of every line, also the dropped ones: they may come back
                 t = v[i]; b = A[i][1]; q = pw[i][:, :na]
                 for _ in range(3):
-                    t = float(np.median(b - q @ (K @ t ** j)))
+                    t = float(np.clip(np.median(b - q @ (K @ t ** j)), -4., 4.))      # a line that does not belong runs away with the powers
                 v[i] = t; res[i] = np.median(np.abs(q @ (K @ t ** j) + t - b)) * s
         lim = (12, 7, 4, 3, 2.5, 2.5)[stage]; good = [i for i in range(len(C)) if res[i] < max(lim, 1.5 * np.median(res[idx]))]; idx = good if len(good) >= max(2, .5 * len(idx)) else idx
     a = np.concatenate([A[i][0] for i in idx]); b = Bend(coef, na, nv, mid, s, (float(a.min()), float(a.max()), min(v[i] for i in idx), max(v[i] for i in idx)))

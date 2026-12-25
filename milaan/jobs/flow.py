@@ -61,6 +61,11 @@ class View:
 def single(figure_id: str) -> str: return f"figure:{figure_id}"
 
 
+def read_after_all(body: str) -> Page:
+    """A page on its way to the reader. One that was set aside gets here only when a person asked for it."""
+    p = Page(**json.loads(body)); return p.model_copy(update={"quality": "ok", "quality_reason": None}) if p.quality == "private" else p
+
+
 class Flow:
     def __init__(self, s: Settings, store: Store, records: Records, blobs: Blobs, engine, release: dict):
         self.s, self.store, self.records, self.blobs, self.engine, self.release = s, store, records, blobs, engine, release
@@ -171,15 +176,33 @@ class Flow:
                             made.append({"page": p, "sha": sha(up.read_bytes()), "image": self.blobs.put(customer, up.read_bytes(), up.suffix.lower()), "original": self.blobs.put(customer, orig.read_bytes(), orig.suffix.lower())})
                     if not made: raise ValueError("no pages")
                     raw = self.store.save(customer, "prepare", key, project=pid, release=self.rid, input={"file": f["sha"], "name": f["name"], "step": step}, output=dumps(made), seconds=time.time() - t, trace=project["trace_id"])
-            made = json.loads(raw)
-            with self.store.tx(customer) as c:
-                c.execute("select 1 from project where id = %s for update", (pid,))
+            made = json.loads(raw); shut = 0
+            with self.records.tx(customer) as b:
+                c = b.c; c.execute("select 1 from project where id = %s for update", (pid,))
                 self._refs(c, customer, pid, "page", [m["page"]["id"] for m in made])
                 for m in made:
-                    c.execute("insert into page (customer_id, id, project_id, file_id, number, body, image_sha, image_blob, original_blob, lane) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict do nothing",
-                              (customer, m["page"]["id"], pid, fid, m["page"]["number"], dumps(m["page"]), m["sha"], m["image"], m["original"], f["lane"]))
+                    aside = m["page"].get("quality") == "private"
+                    new = c.execute("insert into page (customer_id, id, project_id, file_id, number, body, image_sha, image_blob, original_blob, lane, status) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict do nothing",
+                                    (customer, m["page"]["id"], pid, fid, m["page"]["number"], dumps(m["page"]), m["sha"], m["image"], m["original"], f["lane"], "aside" if aside else "waiting")).rowcount
+                    if aside and new: shut += 1; b.write(pid, "milaan", "set_aside", f"page {m['page']['id']}", self.rid, project["trace_id"])
+                if shut: c.execute("update project set input_seq = input_seq + 1 where id = %s", (pid,))
                 c.execute("update file set status = 'ready', pages = %s where id = %s", (len(made), fid)); notice(c, customer, pid, "progress", self._progress(c, pid))
         with self.store.tx(customer) as c: return [r["id"] for r in c.execute("select id from page where file_id = %s and status = 'waiting' order by number", (fid,))]
+
+    def ready(self, customer: str, fid: str) -> int | None:
+        """After a file whose pages were all set aside: the point to solve, when nothing else of this upload is left."""
+        with self.store.tx(customer) as c: f = c.execute("select project_id, job_id from file where id = %s", (fid,)).fetchone(); return self._ready(c, f["project_id"], f["job_id"])
+
+    def open_page(self, who: dict, page_id: str) -> str:
+        """A person says that a page set aside may be read after all. It is written down who said so."""
+        cu = who["customer_id"]
+        with self.records.tx(cu) as b:
+            c = b.c; g = c.execute("select * from page where id = %s", (page_id,)).fetchone()
+            if g is None: raise Problem(404, "not_found", "There is no such page.")
+            pid = g["project_id"]; p = c.execute("select * from project where id = %s for update", (pid,)).fetchone()
+            if c.execute("update page set status = 'waiting', tries = tries + 1 where id = %s and status = 'aside'", (page_id,)).rowcount == 0: raise Problem(409, "not_set_aside", "This page is not set aside.")
+            b.write(pid, who["login"], "read_anyway", f"page {page_id}", self.rid, p["trace_id"]); notice(c, cu, pid, "progress", self._progress(c, pid))
+        return pid
 
     @staticmethod
     def _inside(folder: Path, name: str) -> Path:
@@ -202,7 +225,7 @@ class Flow:
         with span("read", project["trace_id"], customer=customer, project=pid, page=page_id, lane=g["lane"], release=self.rid) as sp:
             have = self.store.saved(customer, "read", key); sp.set_attribute("milaan.saved", have is not None)
             if have is None:
-                page = Page(**{**json.loads(g["body"]), "image_url": str(self.blobs.path(g["image_blob"])), "original_url": str(self.blobs.path(g["original_blob"]))}); t = time.time()
+                page = read_after_all(g["body"]).model_copy(update={"image_url": str(self.blobs.path(g["image_blob"])), "original_url": str(self.blobs.path(g["original_blob"]))}); t = time.time()
                 more = {"cache": CallCache(self, customer, pid, key, project["trace_id"])} if self.takes_cache else {}
                 got = self.engine.read(page, g["lane"] == "urgent", **more); seconds = time.time() - t
                 tokens = sum(int(r.get("tokens") or 0) for r in got.reads); sp.set_attribute("milaan.seconds", round(seconds, 3)); sp.set_attribute("milaan.tokens", tokens)
@@ -265,7 +288,7 @@ class Flow:
         p = self.project(customer, pid); s = self._out(customer, "snapshot", snap)
         def work():
             with self.store.tx(customer) as c: rows = {r["id"]: r["body"] for r in c.execute("select id, body from page where project_id = %s", (pid,))}
-            pages = [Page(**json.loads(rows[i])) for i, _, _ in s["pages"]]
+            pages = [read_after_all(rows[i]) if k else Page(**json.loads(rows[i])) for i, k, _ in s["pages"]]
             reads = [self.reads(customer, i, k) for i, k, _ in s["pages"]]
             return self.engine.assemble(pid, s["pack"], pages, reads, [PersonAnswer(**a) for a in s["answers"]])
         return self._run(customer, p, "assemble", {"project": pid, "pack": s["pack"], "pages": s["pages"], "answers": s["answers"]}, work)
@@ -340,6 +363,9 @@ class Flow:
         failed = [r["t"] for r in c.execute("select problem t from file where project_id = %(p)s and status = 'failed' union all select problem from page where project_id = %(p)s and status = 'failed'", {"p": p["id"]})]
         checks = list(solved.out.checks)
         if failed: checks.insert(0, Check(id=f"{p['id']}.page_not_read", rule="page_not_read", stage="running_bill", result=Result.CANNOT_CHECK, title="Some pages could not be read", steps=[*failed[:20], "Nothing on this bill is paid by itself until they are read."]))
+        shut = c.execute("select f.name, g.number from page g join file f on f.id = g.file_id where g.project_id = %s and g.status = 'aside' order by f.at, f.id, g.number", (p["id"],)).fetchall()
+        if shut: checks.append(Check(id=f"{p['id']}.set_aside", rule="set_aside", stage="running_bill", result=Result.NOTE, title="1 page was set aside unread" if len(shut) == 1 else f"{len(shut)} pages were set aside unread",
+                                     steps=[*(f"{g['name']}, page {g['number']}" for g in shut[:20]), "They look like bank or identity papers. Nothing on them was read. Open the page to read it after all."]))
         prog = self._progress(c, p["id"]); left = c.execute("select (select count(*) from page where project_id = %(p)s and status = 'waiting') + (select count(*) from file where project_id = %(p)s and status = 'waiting') n", {"p": p["id"]}).fetchone()["n"]
         done = {r["figure_id"] for r in c.execute("select figure_id from answer where project_id = %s and seq > %s and kind = 'answer'", (p["id"], st["input_seq"] if st else 0))}
         said = {r["question_id"]: r for r in c.execute("select distinct on (question_id) question_id, kind, who from answer where project_id = %s order by question_id, seq desc", (p["id"],))}
