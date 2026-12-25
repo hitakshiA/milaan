@@ -183,6 +183,28 @@ def text_tilt(d: np.ndarray) -> float:
     return best[1]
 
 
+def lean(im: np.ndarray, most: float = 7., clear: float = 1.35) -> tuple[float, float]:
+    """A page photographed at a slant: degrees to turn it so that its lines run level or upright (-45 to 45), and how much sharper its rows of ink then are than at the best angle near level.
+    0 for a page that is level to within `most` degrees; `flatten` undoes that much by itself. Level and upright count the same here, because the quarter turns are settled afterwards."""
+    k = 600 / max(im.shape[:2]); s = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else im; d = np.minimum(_contrast(s), .35); R = region(s)
+    if R is not None:                                         # the edge of the paper and the table around it are no writing
+        m = cv2.resize(R[0].astype(np.uint8), (d.shape[1], d.shape[0]), interpolation=cv2.INTER_NEAREST); d = d * cv2.erode(np.pad(m, 1), np.ones((15, 15), np.uint8))[1:-1, 1:-1]
+    h, w = d.shape; n = int(np.hypot(h, w)) + 2
+
+    def sharp(a: float) -> float:
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), a, 1); M[:, 2] += ((n - w) / 2, (n - h) / 2); r = cv2.warpAffine(d, M, (n, n)); return max(float((np.diff(r.sum(i)) ** 2).sum()) for i in (0, 1))
+    A = np.arange(-45, 45, 1.); q = np.array([sharp(a) for a in A]); i = int(q.argmax()); far = np.abs(A) > most; more = float(q[i] / max(q[~far].max(), 1e-6))
+    if not far[i] or more < clear:
+        return 0., more
+    F = A[i] + np.arange(-.8, .81, .2); return float(F[int(np.argmax([sharp(a) for a in F]))]), more
+
+
+def levelled(im: np.ndarray, a: float) -> np.ndarray:
+    """The whole picture turned by `a` degrees, nothing cut off; the new corners get the colour of the paper."""
+    h, w = im.shape[:2]; c, s = abs(np.cos(np.radians(a))), abs(np.sin(np.radians(a))); W, H = int(w * c + h * s) + 1, int(h * c + w * s) + 1; M = cv2.getRotationMatrix2D((w / 2, h / 2), a, 1); M[:, 2] += ((W - w) / 2, (H - h) / 2)
+    return cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=[float(v) for v in np.percentile(im[::8, ::8].reshape(-1, im.shape[2]), 70, 0)])
+
+
 def flatten(im: np.ndarray, work: int = 1500) -> Flat:
     """im: colour picture, upright to within a few degrees."""
     h, w = im.shape[:2]; k = work / max(h, w); s = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); d = contrast(s); sh, sw = d.shape

@@ -6,10 +6,10 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE). It
 Models (downloaded by deploy/fetch.py, not part of this repository)
 - "Milaan reader r4" is fine-tuned from BharatGen Patram 1.5 7B (bharatgenai/Patram1.5-7B, Apache License 2.0). What was changed: LoRA
   layers were trained and merged into the weights. They were trained on made-up pages and on scanned weather books of UoS Data Rescue (Singh and
-  Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546). The made-up pages use pen strokes from NIST Special Database 19
-  (public domain), the UCI Pen-Based Recognition of Handwritten Digits data set (CC BY 4.0) and the UCI Devanagari Handwritten Character data
-  set (CC BY 4.0, S. Acharya and P. Gyawali), sentences from Mozilla Common Voice (CC0), 262 printed pages of DocLayNet (CDLA-Permissive 1.0), and fonts under the SIL Open Font
-  License. The smaller copies (8 and 4 bits) are the same model with its weights rounded.
+  Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546), and on 262 printed pages of DocLayNet (CDLA-Permissive 1.0). The made-up
+  pages use pen strokes from NIST Special Database 19 (public domain), the UCI Pen-Based Recognition of Handwritten Digits data set (CC BY 4.0,
+  E. Alpaydin and F. Alimoglu) and the UCI Devanagari Handwritten Character data set (CC BY 4.0, S. Acharya and P. Gyawali), sentences from
+  Mozilla Common Voice (CC0), and fonts under the SIL Open Font License. The smaller copies (8 and 4 bits) are the same model with its weights rounded.
   BharatGen does not endorse this product.
 - "Milaan finder f1" is fine-tuned from RF-DETR Small by Roboflow (Apache License 2.0). What was changed: trained on made-up pages for
   16 kinds of marks on a page.
@@ -19,12 +19,21 @@ Models (downloaded by deploy/fetch.py, not part of this repository)
 Sample papers
 - demo/papers is invented. Its pen strokes come from NIST Special Database 19 (public domain) and the UCI Pen-Based Recognition of
   Handwritten Digits data set (CC BY 4.0, E. Alpaydin and F. Alimoglu).
-- The papers of the school in Koramangala belong to the Bruhat Bengaluru Mahanagara Palike. They are public on its server and are not part of this
-  repository; samples/fetch.py gets them from there. The readings in samples/readings hold no names of people.
+- The papers of the school in Koramangala belong to the Bruhat Bengaluru Mahanagara Palike (job 147-17-000088, bill 142606). They are public on its
+  server, which states no open licence. The original scans are not part of this repository; samples/fetch.py gets them from the city. The repository
+  does hold pictures made from some of these pages, for the website (web/src/assets/story) and the paper (docs/paper), with names, signatures,
+  telephone numbers and addresses covered. The readings in samples/readings hold no names of people.
+- results/city/saved holds what Milaan read on other public bills of the same city. Every word that could name a person, a firm or a street was
+  replaced (results/city/mask.py), and no page pictures are included.
 
 Measured on
-- 41 pages of UoS Data Rescue that were kept out of training (Singh and Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546), CORD v2 (CC BY 4.0, Clova AI), OHR-Bench v2 (OpenDataLab), Sarvam Indic OCR Bench (Apache License 2.0) and the Hindi business papers of Hyperbots (CC BY 4.0).
-  None of their pictures is part of this repository.
+- 41 pages of UoS Data Rescue that were kept out of training (Singh and Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546), CORD v2
+  (CC BY 4.0, Clova AI), OHR-Bench v2 (OpenDataLab, CC BY 4.0 on Hugging Face, limited to research on its GitHub page), Sarvam Indic OCR Bench
+  (Apache License 2.0), the Hindi business papers of Hyperbots (CC BY 4.0), Belebele (Meta, CC BY-SA 4.0) and 42 pages of a measurement book that
+  the Nashik Municipal Corporation publishes on its website for non-commercial use with credit. None of their pictures is part of this repository.
+  results/raw holds what the models read on these sets, together with the sets' own answer texts where scoring needs them.
+- results/bench/sarvam_metrics.py is the scorer of Sarvam Indic OCR Bench (Sarvam AI, Apache License 2.0), unchanged but for two comment lines.
+- docs/DATA.md lists every source with what was taken from it and which pages were kept out of training.
 
 Interface parts
 - See web/src/kit/NOTICE.md. Two of the libraries there may be used in a product but not sold as components.

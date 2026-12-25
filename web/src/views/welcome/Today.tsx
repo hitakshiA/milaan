@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { cn } from "../../kit/cn";
+
 import { held, Move, Passing, Pin, useOwn } from "./clock";
 import { Head, Rise, useWide } from "./parts";
 import { picture, story, type At } from "./story";
 
 const READS = ["Contractor bills", "Handwritten measurement books", "Price lists", "Work orders", "Earlier bills", "Supplier invoices", "Lab test reports", "Lorry receipts", "Freight bills", "Rate contracts"];
-/** The kinds of paper it reads pass by with the scroll, after Motion Prompt #094. */
+/** The kinds of paper it reads pass by with the scroll, after Motion Prompt #094. Where nothing may move, all of them stand there in rows. */
 export function Tape() {
-  const at = useRef<HTMLElement>(null), p = useOwn(at, 1, 0), x = useTransform(p, (v) => `${(-3 - v * 31).toFixed(3)}%`);
-  return <section ref={at} className="tape ticker" aria-label="Papers it reads"><motion.ul className="py-[18px]" style={{ x }}>{[0, 1].flatMap((n) => READS.map((w) => <li key={`${n}${w}`} aria-hidden={n === 1} className="shrink-0 pr-14 text-[20px] font-medium tracking-[-0.02em]">{w}</li>))}</motion.ul></section>;
+  const at = useRef<HTMLElement>(null), still = useReducedMotion(), p = useOwn(at, 1, 0), x = useTransform(p, (v) => `${(-3 - v * 31).toFixed(3)}%`);
+  return <section ref={at} className="tape ticker" aria-label="Papers it reads"><motion.ul className={cn("bg-[var(--pine)] py-[18px] max-[900px]:py-3", still && "room !w-auto flex-wrap gap-y-1.5")} style={{ x: still ? 0 : x }}>{(still ? [0] : [0, 1]).flatMap((n) => READS.map((w) => <li key={`${n}${w}`} aria-hidden={n === 1} className="shrink-0 pr-14 text-[20px] font-medium tracking-[-0.02em]">{w}</li>))}</motion.ul></section>;
 }
 
 const PAPERS = [
@@ -31,7 +33,7 @@ function Wall({ lit, step, from }: { lit?: MotionValue<number>[]; step: number; 
 }
 const Words = () => <><Head id="today-h" lines={["One bill, a pile", "of papers"]} className="!text-[clamp(41px,min(5.6vw,10svh),100px)]" /><Rise i={1}><p className="lead mt-[min(28px,3.4svh)] max-w-[23em] font-medium">Before a contractor is paid, somebody has to compare all of this by hand, line after line.</p></Rise></>;
 const Kind = ({ p, on, now, go }: { p: (typeof PAPERS)[number]; on?: MotionValue<number>; now?: boolean; go?: () => void }) => {
-  const body = <><motion.span aria-hidden="true" className="absolute inset-0 bg-[var(--sun)]" style={{ opacity: on ?? 0 }} /><span className="relative block text-[22px]/[1.25] font-semibold tracking-[-0.03em]">{p.name}</span><span className="relative mt-0.5 block">{p.text}</span></>, look = "relative block w-full px-4 py-[clamp(8px,1.3svh,15px)] text-left";
+  const body = <><motion.span aria-hidden="true" className="absolute inset-0 bg-[var(--sun)]" style={{ opacity: on ?? 0 }} /><span className="relative block text-[22px]/[1.25] font-semibold tracking-[-0.03em] max-[640px]:text-[19px]/[1.25]">{p.name}</span><span className="relative mt-0.5 block">{p.text}</span></>, look = "relative block w-full px-4 py-[clamp(8px,1.3svh,15px)] text-left";
   return <li>{go ? <button type="button" aria-pressed={now} onClick={go} className={look}>{body}</button> : <div className={look}>{body}</div>}</li>;
 };
 
@@ -47,5 +49,5 @@ const useLit = (on: MotionValue<number>, all: MotionValue<number>) => useTransfo
 export function Today() {
   const wide = useWide(1001);
   if (wide) return <Pin screens={FIRST + PAPERS.length * EACH} label="today-h">{(s, to) => <Scene s={s} to={to} />}</Pin>;
-  return <section aria-labelledby="today-h" className="room grid gap-12 py-[clamp(64px,9svh,120px)]"><div><Words /></div><Passing from={0.95} to={0.3}><Wall step={0.7 / N} from={0} /></Passing><ul className="-mx-4 grid gap-1">{PAPERS.map((p) => <Kind key={p.name} p={p} />)}</ul></section>;
+  return <section aria-labelledby="today-h" className="room grid gap-12 py-[clamp(64px,9svh,120px)] max-[900px]:gap-7 max-[900px]:py-11"><div><Words /></div><Passing from={0.95} to={0.3}><Wall step={0.7 / N} from={0} /></Passing><ul className="-mx-4 grid gap-1 max-[640px]:grid-cols-2 max-[640px]:gap-x-0 max-[640px]:text-[16px]/[1.4]">{PAPERS.map((p) => <Kind key={p.name} p={p} />)}</ul></section>;
 }

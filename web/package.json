@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:mock": "VITE_MOCK=1 vite",
-    "build:site": "tsc --noEmit && VITE_REPLAY=1 vite build",
+    "build:site": "test -d replay/public/replay || { echo 'No recording in replay/public. samples/record.py makes one, see web/README.md'; exit 1; }; tsc --noEmit && VITE_REPLAY=1 vite build",
     "types": "python3 scripts/gen_types.py",
     "fixtures": "node scripts/make-fixtures.mjs",
     "check": "tsc --noEmit",

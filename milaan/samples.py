@@ -47,5 +47,5 @@ def veil(page, boxes: list[list[float]]) -> None:
                 im[b:d, a:c] = cv2.GaussianBlur(cv2.resize(cv2.resize(q, (max(2, q.shape[1] // 60), max(1, q.shape[0] // 60)), interpolation=cv2.INTER_AREA), (q.shape[1], q.shape[0]), interpolation=cv2.INTER_LINEAR), (0, 0), 6)
         return im
     new = blur(cv2.imread(page.image_url)); cv2.imwrite(page.image_url, new, [cv2.IMWRITE_JPEG_QUALITY, 94]); old = cv2.imread(page.original_url); old = cv2.rotate(old, T[turn]) if turn else old
-    same = not any(m.get("kind") == "part" for m in page.marks) and abs(old.shape[1] / old.shape[0] - new.shape[1] / new.shape[0]) < .01 * new.shape[1] / new.shape[0]
+    same = not any(m.get("kind") in ("part", "levelled") for m in page.marks) and abs(old.shape[1] / old.shape[0] - new.shape[1] / new.shape[0]) < .01 * new.shape[1] / new.shape[0]
     cv2.imwrite(page.original_url, cv2.rotate(blur(old, .006), T[360 - turn]) if same and turn else blur(old, .006) if same else new, [cv2.IMWRITE_JPEG_QUALITY, 92])      # another shape: the places do not fit, so the straight page stands in

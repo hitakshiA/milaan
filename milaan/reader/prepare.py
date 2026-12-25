@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 from ..types import Page
-from .flat import contrast, flatten, region
+from .flat import contrast, flatten, lean, levelled, region
 from .ink import paper
 from .leaves import WHOLE, leaves
 from .look import Patram
@@ -115,11 +115,11 @@ def quality(im: np.ndarray) -> tuple[str, str | None]:
 
 def prepare(project_id: str, file_name: str, data: bytes, out_dir: str, patram: Patram | None = None, known: list[dict] | None = None) -> list[Page]:
     """`known`: what was found out about the pages of this file before ({number, turn, of, part}), for a machine that can't ask Patram."""
-    os.makedirs(out_dir, exist_ok=True); name = hashlib.sha256(file_name.encode() + b"|" + data).hexdigest()[:10]; pid = re.sub(r"[^A-Za-z0-9_-]", "-", project_id); pdf = data[:5] == b"%PDF-"; P = _pdf(data) if pdf else [(_picture(data), [])]; stem = os.path.join(out_dir, f"{pid}-{name}")
+    os.makedirs(out_dir, exist_ok=True); name = hashlib.sha256(file_name.encode() + b"|" + data).hexdigest()[:10]; pid = re.sub(r"[^A-Za-z0-9_-]", "-", project_id); pdf = data[:5] == b"%PDF-"; P = _pdf(data) if pdf else [(_picture(data), [])]; stem = os.path.join(out_dir, f"{pid}-{name}"); slant: dict[int, float] = {}
 
     def one(a: tuple[int, tuple[np.ndarray, list]]) -> list[tuple]:
         """A photo -> its pages, flat and cut to the paper: (photo, turn, part of its width, picture, is it to be set aside)."""
-        n, (im, words) = a; K = [k for k in known or [] if k.get("of", k["number"]) == n + 1]; d = K[0]["turn"] if K else upright(im, patram)[0] if patram is not None and not words else 0; t = turned(im, d)
+        n, (im, words) = a; K = [k for k in known or [] if k.get("of", k["number"]) == n + 1]; tilt = slant[n + 1] = 0. if words else lean(im)[0]; im = levelled(im, tilt) if tilt else im; d = K[0]["turn"] if K else upright(im, patram)[0] if patram is not None and not words else 0; t = turned(im, d)
         if patram is not None and private(t, patram):
             return [(n + 1, d, WHOLE, t, True)]
         f = flatten(t)
@@ -140,6 +140,6 @@ def prepare(project_id: str, file_name: str, data: bytes, out_dir: str, patram: 
         else:
             open(old, "wb").write(data)
         return Page(id=f"{pid}-{name}-{n}", paper_id=None, file_name=file_name, number=n, image_url=new, original_url=old, width=out.shape[1], height=out.shape[0], quality=q, quality_reason=why,
-                    marks=([{"kind": "turned", "by": d}] if d else []) + ([{"kind": "part", "of": of, "x": [round(v, 4) for v in l]}] if l != WHOLE or of != n else []) + ([{"kind": "pdf_text", "words": words}] if words and not aside else []))
+                    marks=([{"kind": "levelled", "by": round(slant[of], 1)}] if slant[of] else []) + ([{"kind": "turned", "by": d}] if d else []) + ([{"kind": "part", "of": of, "x": [round(v, 4) for v in l]}] if l != WHOLE or of != n else []) + ([{"kind": "pdf_text", "words": words}] if words and not aside else []))
     with ThreadPoolExecutor(min(6, len(P))) as ex:
         return list(ex.map(put, enumerate((x for L in ex.map(one, enumerate(P)) for x in L), 1)))

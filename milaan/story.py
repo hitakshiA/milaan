@@ -26,8 +26,8 @@ def story(page: Page, reads: PageReads, papers: list[Paper], release: str = "") 
         B = boxes if boxes is not None else list(dict.fromkeys(tuple(round(r["box"][k], 4) for k in ("x0", "y0", "x1", "y1")) for r in L if r.get("box")))
         S.append(Stage(id=id, title=title, text=text, looks=len(L), tokens=sum(r.get("tokens", 0) for r in L), seconds=round(max((r.get("seconds", 0) for r in L), default=0), 2), boxes=[list(b) for b in B]))
 
-    turn = next((m["by"] for m in page.marks if m.get("kind") == "turned"), 0); mended = lay.get("mended")
-    add("picture", "Picture", "; ".join(x for x in (f"turned by {turn}°, the one way Patram does not call upside down" if turn else "upright already", "cut at the fold, because the photo also shows the page beside it" if any(m.get("kind") == "part" and tuple(m["x"]) != (0., 1.) for m in page.marks) else "", "flattened", f"{mended} for finding the lines, because they were weak" if mended else "", page.quality_reason or "") if x).capitalize())
+    turn = next((m["by"] for m in page.marks if m.get("kind") == "turned"), 0); mended = lay.get("mended"); slant = next((abs(m["by"]) for m in page.marks if m.get("kind") == "levelled"), 0)
+    add("picture", "Picture", "; ".join(x for x in (f"photographed at a slant of {slant:.0f}°, turned level" if slant else "", f"turned by {turn}°, the one way Patram does not call upside down" if turn else "upright already", "cut at the fold, because the photo also shows the page beside it" if any(m.get("kind") == "part" and tuple(m["x"]) != (0., 1.) for m in page.marks) else "", "flattened", f"{mended} for finding the lines, because they were weak" if mended else "", page.quality_reason or "") if x).capitalize())
     if lay:
         n = Counter(m["kind"] for m in lay.get("marks", [])); found = [MANY(len(G), "table"), MANY(sum(len(g["rows"]) - g.get("head", 0) for g in G), "row")] if G else ["no table"]
         add("layout", "The table and the marks", ", ".join(found + [MANY(n[k], w, s) for k, w, s in (("stamp", "stamp", None), ("signature", "signature", None), ("tick", "tick", None), ("struck_out", "struck row", None)) if n[k]]))
