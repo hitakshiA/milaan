@@ -6,7 +6,8 @@ Rules that keep the model honest:
 usage: gen.py outdir n_strips seed split(train|val) [workers]"""
 import sys, json, os, time, glob, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-D = '/opt/dlami/nvme/nist/'; FD = '/opt/dlami/nvme/fonts/'; SS = 2
+SETS = os.environ.get('DRAW_SETS', 'sets').rstrip('/') + '/'      # folder with the open digit sets and fonts: nist/, pen/, fonts/, deva/
+D = SETS + 'nist/'; FD = SETS + 'fonts/'; SS = 2
 HAND = ['Kalam-Regular', 'Kalam-Light', 'PatrickHand-Regular', 'GochiHand-Regular', 'IndieFlower-Regular', 'ReenieBeanie', 'NothingYouCouldDo', 'Cedarville-Cursive', 'LaBelleAurore', 'CoveredByYourGrace', 'ShadowsIntoLight', 'NanumPenScript-Regular', 'ArchitectsDaughter-Regular', 'Zeyada']
 PRINT = ['Poppins-Regular', 'Poppins-Medium', 'Mukta-Regular', 'Tinos-Regular']
 PAGE = 'Extract all text from this page.'
@@ -22,7 +23,7 @@ class Bank:
         z = np.load(D + 'glyphs.npz'); s.G = np.load(D + 'glyphs.npy', mmap_mode='r'); s.w = z['w']; s.c = np.where(np.load(D + 'good.npy'), z['c'], 1); d = (s.c >= 48) & (s.c <= 57); cnt = np.zeros((s.w.max() + 1, 10), int); np.add.at(cnt, (s.w[d], s.c[d] - 48), 1)
         full = np.nonzero((cnt >= 5).all(1))[0]; r = np.random.RandomState(7).permutation(full); k = len(r) // 20; s.writers = r[:k] if split == 'val' else r[k:]
         o = np.lexsort((s.c, s.w)); s.o = o; s.key = s.w[o].astype(np.int64) * 256 + s.c[o]
-        p = np.load('/opt/dlami/nvme/pen/pen.npz'); s.N = len(s.w); s.G2 = p['G']; pw = p['w']; u = np.unique(pw); hold = u[::9]; s.penw = [w for w in u if (w in hold) == (split == 'val')]; s.pi = {(w, d): s.N + np.nonzero((pw == w) & (p['c'] == 48 + d))[0] for w in u for d in range(10)}
+        p = np.load(SETS + 'pen/pen.npz'); s.N = len(s.w); s.G2 = p['G']; pw = p['w']; u = np.unique(pw); hold = u[::9]; s.penw = [w for w in u if (w in hold) == (split == 'val')]; s.pi = {(w, d): s.N + np.nonzero((pw == w) & (p['c'] == 48 + d))[0] for w in u for d in range(10)}
         L = np.nonzero((s.c >= 65) & (s.c <= 122))[0]; s.let = {c: L[s.c[L] == c] for c in np.unique(s.c[L])}
     def idx(s, w, c):
         if w >= 100000: return s.pi.get((w, c - 48), np.zeros(0, int))

@@ -1,0 +1,80 @@
+% The two-page paper. Build: tectonic milaan.tex     Every number comes from docs/RESULTS.md; curves.tex is written by figures.py from results/quality.json
+\documentclass[9pt,twocolumn,a4paper]{extarticle}
+\usepackage[a4paper,left=1.55cm,right=1.55cm,top=1.25cm,bottom=1.2cm,columnsep=.62cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,bm,microtype,booktabs,tabularx,array,graphicx,xcolor,enumitem,titlesec,caption,pgfplots,colortbl}
+\usepackage{fontspec}
+\newfontfamily\sans{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,Scale=.94]
+\usepackage[colorlinks,allcolors=link]{hyperref}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric,shapes.misc,decorations.pathreplacing}
+\pgfplotsset{compat=1.18}
+\definecolor{tie}{HTML}{2F9770}\definecolor{wait}{HTML}{E59A18}\definecolor{hold}{HTML}{DF4A2A}\definecolor{ink}{HTML}{1B1D1C}\definecolor{soft}{HTML}{6B706D}\definecolor{line}{HTML}{C9CDCB}\definecolor{field}{HTML}{F3F5F4}\definecolor{link}{HTML}{1F6B50}
+\color{ink}\pagestyle{empty}
+\setlength{\parindent}{.9em}\setlength{\parskip}{0pt}\setlength{\textfloatsep}{7pt plus 1pt minus 2pt}\setlength{\floatsep}{6pt plus 1pt minus 2pt}\setlength{\dbltextfloatsep}{7pt plus 1pt minus 2pt}\setlength{\intextsep}{6pt}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}
+\titleformat{\section}{\normalfont\bfseries\fontsize{10.4}{12}\selectfont}{\thesection}{.55em}{}\titlespacing*{\section}{0pt}{6pt plus 1pt minus 1pt}{2pt}
+\newcommand{\para}[1]{\par\vspace{1.6pt plus 1.2pt}\noindent\textbf{#1}\hspace{.45em}}
+\captionsetup{font={footnotesize},labelfont={bf},labelsep=period,skip=3.5pt}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\ci}[1]{{\color{soft}\scriptsize\,(#1)}}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\begin{document}
+\makeatletter\renewcommand{\normalsize}{\@setfontsize\normalsize{8.7}{10.3}\abovedisplayskip=2.5pt \belowdisplayskip=2.5pt \abovedisplayshortskip=1pt \belowdisplayshortskip=2.5pt \let\@listi\@listI}\makeatother\normalsize
+\twocolumn[{%
+\begin{center}
+{\fontsize{16.5}{19}\selectfont\bfseries Milaan: Verifying Construction Bills with Patram and Arithmetic Proof\par}\vspace{4pt}
+{\small The Milaan project\quad$\cdot$\quad BharatGen Patram Innovision, Track 4, December 2026\par}\vspace{1.5pt}
+{\footnotesize\sans Demo \href{https://milanpatram.vercel.app}{milanpatram.vercel.app}\qquad Models \href{https://huggingface.co/hitakshiA}{huggingface.co/hitakshiA}\qquad Reproduce all tables without a GPU \texttt{results/reproduce.sh}\par}\vspace{5pt}
+\end{center}
+\input{figure1.tex}
+\vspace{6pt}
+}]
+\noindent\textbf{Abstract.}
+Before paying a public-works contractor, an accountant has to check every line of the bill against a handwritten measurement book and the signed agreement. Vision--language models can now transcribe these pages well, but they give no reliable way to tell which figures they misread, and one wrong figure can release or withhold payment. We built Milaan, a self-hosted system around Patram~1.5 (7.8B) that accepts a handwritten figure only when the documents prove it. Milaan reads each figure from several crops and infers values jointly over the row products, page totals, and carried sums it belongs to. Anything left unproved goes to a reviewer. In a blind test on 40 public bills, 26 of 854 accepted figures were wrong (3.0\,\%). After repairs, a second blind test on 12 new bills found 1 wrong figure among 314 (0.3\,\%), with 78.2\,\% of all figures read right and 45.8\,\% accepted. With 4-bit weights, the whole system runs on one 24\,GB GPU. Coverage remains the main limit: in both tests, less than 1\,\% of the claimed money clears without review.
+
+\section{Problem}
+A running account bill claims payment for quantities of work at agreed rates. Each quantity comes from a \emph{measurement book}, where a site engineer writes number, length, breadth, and depth by hand. A complete file runs to 10 to 100 pages of scans and photographs. State rules require checking the bill against this book before payment, though in practice only a sample is checked again; in Maharashtra, the accounts branch re-checks 5\,\% of the measurements on a final bill~\cite{gr}. In Karnataka, the national auditor found Rs\,1.05~crore paid for unexecuted work in 6 of the 30 packages it examined~\cite{cag}.
+
+Open models now transcribe pages like these well~\cite{mineru,olmocr,docling}, so the hard part is knowing which transcribed figures are safe to use without human review. Verbalised confidence and self-consistency~\cite{sc} miss errors that a model makes over and over, and on invoices they accept almost no fields at a 10\,\% error budget~\cite{plv}. Earlier systems use arithmetic as an extra check on transactional documents~\cite{neuro,karnataka,trace}. In Milaan, a handwritten figure is accepted only when a proof supports it, and the inference model accounts for mistakes by the clerk alongside errors by the reader. We test the system blind on randomly drawn public files.
+
+\section{Approach}
+\para{Localisation and reading.} A separate layout stage decides where to read. Each page is rotated, rectified, and split along its ruled lines together with detections from an RF-DETR Small model~\cite{rfdetr} that we trained on synthetic pages with 16 classes. Patram then reads every figure on its own, inside its row, and within the full page, taking about 130 requests per page. Reading at all three scales helps because nearby entries bias the model, so a 9 sitting below an 8 may be read as 8. Every request uses one of seven fixed prompts and decodes numbers under a grammar, which limits the effect of instructions hidden on a page~\cite{inject}.
+
+\para{Reading errors.} Multiple readings of one image are not independent, because a 7 written like a 1 will be misread every time. We model this with a latent appearance $s$ between a digit $d$ and its readings $r_1,\dots,r_K$:
+\begin{equation}
+P(r_{1:K}\mid d)=\textstyle\sum_{s}S_{ds}\prod_{k}R_{s r_k}.
+\end{equation}
+The confusion matrix $S$ is shared across all readings, while $R$ captures the extra error of a single reading; both are fitted by EM on development pages. Shared appearance means ten identical readings carry hardly more weight than two.
+
+\para{Joint inference.} The layout of a measurement book links all figures of an item together. Each row obeys $n_i\,l_i\,b_i\,d_i=q_i$, each page obeys $c+\sum_i q_i=t$, and $t$ carries forward as the next page's $c$ (Fig.~\ref{fig:one}c). Clerks make arithmetic mistakes too, and in our development files 6 of 277 products and 6 of 42 totals were wrong on paper. Each constraint $g$ therefore has a latent state $z_g$, such as \emph{correct}, \emph{dimension omitted}, or \emph{digit error}, giving the item's figures $x$ the posterior
+\begin{equation}
+P(x,z\mid I)\propto\textstyle\prod_f P(I_f\mid x_f)\prod_g P(z_g)\,\bigl[\,g(x;z_g)=0\,\bigr],
+\end{equation}
+where $I_f$ holds the readings of figure $f$. We compute this posterior exactly by evaluating each page total as an integer convolution over its rows with an FFT and passing messages across successive pages through $c$ and $t$. Thirty uncertain rows take less than a second.
+
+\para{Acceptance.} A figure is accepted by proof only if (i)~its posterior stays at least .995 even when clerks are assumed to err four times more or less often than observed; (ii)~an isolated crop of that figure was read as this value, and the same holds for every other factor of its product; (iii)~a named proof covers it, namely a product, page sum, carried total, or second document; (iv)~every digit that could change without violating a constraint is certain from the image; and (v)~the same ink is not assigned to another column. In this way arithmetic confirms observed readings, and clerical mistakes are reported as written. Handwritten figures always require this proof. Printed figures outside any sum may qualify through a second tier requiring three agreeing readings and a confidence threshold~\cite{selective} calibrated by Learn-then-Test~\cite{ltt}.
+
+\para{Decision, review and retrieval.} Thirty-two rules compare figures across the agreement, measurement book, bill, and supporting documents. Payment is \emph{held} only when every figure behind an objection is proved, and any unproved figure becomes a question ranked by the amount at stake. Reviewers are shown the image with the model's reading hidden, keeping their answer independent. Users can also search a file in 14 languages; BM25, two embedding models including BharatGen's Param2~\cite{param2}, and a reranker return a page location or ``not found''.
+
+\para{Model.} Patram~\cite{patram} pairs SigLIP\,2~\cite{siglip} with Olmo\,3~\cite{olmo}. We fine-tuned both backbones and the adapter between them with LoRA~\cite{lora} (rank 32, 85.1\,M parameters, 3,000 steps, 10,237 images, one hour on one GPU) on synthetic tables, openly licensed handwriting~\cite{uos}, and print, using no real bills. vLLM~\cite{vllm} serves it in BF16, FP8~\cite{fp8} or 4 bits.
+
+\para{Documented limits of Patram.} Patram focuses on English; adding Param2 to the retriever lifts the share of Kannada questions whose English passage ranks first from 28 to 84\,\%. Reading pages separately and linking them by item and invoice numbers keeps the 32,768-token context window from bounding file length. At full precision Patram is specified for GPUs with more than 20\,GB; its 4-bit weights take 5.6\,GiB, and the whole system uses 18.3\,GB.
+
+\section{Results}
+\input{table1.tex}
+\para{Blind evaluation.} Out of 9,119 Bengaluru public works, we drew 40 bills using a fixed hash, transcribed 2,263 figures across 75 pages before looking at any output, froze the code, and scored once. We set the passing bar beforehand to at most 1\,\% errors among accepted figures and no hold unsupported by the documents. The first run missed both, with 3.0\,\% errors and 15 of 16 examined holds unfounded. After repairs, the error rate on 12 new bills with 685 figures was 0.3\,\%, with one justified hold and one unfounded objection that held back no money. Because figures in the same bill are correlated~\cite{gurram}, resampling whole bills widens the 95\,\% intervals on these error rates to 0.6--6.6\,\% and 0.0--1.6\,\%.
+\input{figure2.tex}
+\para{Proof versus confidence.} On 1,755 figures from held-out CORD receipts~\cite{cord}, confidence alone accepts 44.6\,\% with 0.64\,\% errors, while agreement between readings accepts 93.4\,\% with 1.95\,\% errors (Fig.~\ref{fig:risk}a). Arithmetic proof accepts 52.1\,\% with a single error, and adding the second tier raises acceptance to \best{81.7\,\%} at \best{0.28\,\%} errors (4 of 1,433).
+\para{Fine-tuning and precision.} Fine-tuning raises accuracy on isolated handwritten numbers~\cite{uos} from 70.4 to 93.4\,\%, and neither FP8 nor 4-bit weights reduce it. On the mostly printed city bills, the published model stays slightly ahead inside the full system (75.8 against 73.5\,\%), so both are offered; Table~\ref{tab:cost} shows speed and cost.
+\input{table2.tex}
+\input{figure3.tex}
+\para{Output format for retrieval.} On OHR-Bench~\cite{ohr}, how Patram formats a page matters nearly as much as which reader is used (Fig.~\ref{fig:search}). Markdown comes within 1.4 points of perfect text, while JSON drops 17 points below Markdown. Across all 8,561 pages, embeddings alone (74.6\,\%) beat BM25 (61.6\,\%) and their fusion (66.5\,\%). If the correct page is removed, the system declines 81\,\% of questions in the small collection and 34\,\% in the large one.
+\para{Robustness.} No wrong figure was accepted in 21 settings of blur, stains, folds, and fading or on 144 images with hidden instructions.
+
+\section{Failures and limitations}
+Very little money clears on its own, amounting to 0.4\,\% of the claimed total on the 40 bills, 0.1\,\% on the 12 new ones, and 22\,\% on the development school file. One unproved figure keeps an entire line open, and 32 and 73\,\% of the claimed amount in the two tests waits on documents missing from the files. With the median bill still raising about 30 and 41 questions respectively, Milaan helps direct a reviewer's attention, though manual review remains necessary. On the school file, 4-bit weights on the 24\,GB GPU led to six wrong accepted figures, against none in BF16. Reading is weakest on amounts at the foot of measurement-book pages (16\,\% correct), loose, poorly written sheets (38\,\%), and Odia and Telugu print. The evidence has limits of its own, since all test bills come from one city and the reference values were transcribed from the images by an AI model. No user has been timed.
+
+\section{Next steps}
+Next, we plan to time clerks and contractors on ten bills with and without Milaan. We will also work on reading page-foot amounts, which leave the most lines open, and add bill forms from two further states; freight bills already run as a second domain.
+
+\input{refs.tex}
+\end{document}

@@ -6,365 +6,551 @@
   "credit": "Bruhat Bengaluru Mahanagara Palike, job 147-17-000088, bill 142606",
   "source": "https://accounts.bbmp.gov.in/vssWB/"
  },
- "item": "26",
- "what": "Providing and fixing Special make glazed Vitrified tiles (Granomite finish) of approved make, quality and colour of size 600x600x10mm thick fixed on existing flooring with a special rofe adhesive for flooring and skirting etc., complete including providing spars at required interval and removing stains etc., complete",
- "unit": "Sqm",
- "book": {
-  "image": "book.jpg",
-  "w": 1600,
-  "h": 993,
-  "title": "Measurement book",
-  "rows": [
-   {
-    "id": "r1",
-    "name": "Class Room - 1",
-    "sizes": [
-     {
-      "text": "3.70",
-      "at": [
-       59.29,
-       18.05,
-       5.86,
-       3.29
-      ]
-     },
-     {
-      "text": "4.40",
-      "at": [
-       70.34,
-       17.68,
-       7.0,
-       2.5
-      ]
-     }
-    ],
-    "quantity": "16.28",
-    "at": [
-     90.35,
-     16.1,
-     8.89,
-     4.51
-    ]
-   },
-   {
-    "id": "r2",
-    "name": "Class Room - 2",
-    "sizes": [
-     {
-      "text": "5.20",
-      "at": [
-       59.1,
-       22.8,
-       6.32,
-       3.47
-      ]
-     },
-     {
-      "text": "4.40",
-      "at": [
-       69.31,
-       23.6,
-       7.19,
-       2.93
-      ]
-     }
-    ],
-    "quantity": "22.88",
-    "at": [
-     90.54,
-     21.77,
-     9.19,
-     4.02
-    ]
-   },
-   {
-    "id": "r3",
-    "name": "Class Room - 3",
-    "sizes": [
-     {
-      "text": "5.20",
-      "at": [
-       58.27,
-       28.66,
-       6.36,
-       2.99
-      ]
-     },
-     {
-      "text": "4.40",
-      "at": [
-       69.73,
-       27.62,
-       7.42,
-       3.72
-      ]
-     }
-    ],
-    "quantity": "22.88",
-    "at": [
-     90.69,
-     27.32,
-     8.59,
-     3.66
-    ]
-   },
-   {
-    "id": "r4",
-    "name": "Class Room - 4",
-    "sizes": [
-     {
-      "text": "5.20",
-      "at": [
-       58.34,
-       34.88,
-       5.6,
-       3.17
-      ]
-     },
-     {
-      "text": "4.40",
-      "at": [
-       69.58,
-       33.6,
-       6.62,
-       3.23
-      ]
-     }
-    ],
-    "quantity": "22.88",
-    "at": [
-     89.71,
-     32.01,
-     10.03,
-     5.12
-    ]
-   },
-   {
-    "id": "r5",
-    "name": "Small room",
-    "sizes": [
-     {
-      "text": "1.35",
-      "at": [
-       59.33,
-       41.89,
-       6.51,
-       3.17
-      ]
-     },
-     {
-      "text": "4.40",
-      "at": [
-       69.35,
-       39.15,
-       6.77,
-       3.66
-      ]
-     }
-    ],
-    "quantity": "5.94",
-    "at": [
-     90.12,
-     38.29,
-     9.61,
-     4.45
-    ]
-   },
-   {
-    "id": "r6",
-    "name": "Corridor",
-    "sizes": [
-     {
-      "text": "22.30",
-      "at": [
-       59.1,
-       46.46,
-       7.64,
-       3.96
-      ]
-     },
-     {
-      "text": "1.60",
-      "at": [
-       70.19,
-       45.49,
-       5.52,
-       3.41
-      ]
-     }
-    ],
-    "quantity": "35.68",
-    "at": [
-     88.91,
-     44.88,
-     10.82,
-     3.54
-    ]
-   }
-  ],
-  "before": "117.46",
-  "total": {
-   "text": "244.00",
-   "at": [
-    88.46,
-    52.01,
-    10.67,
-    4.09
-   ]
+ "names": {
+  "9": "Pointing of stone masonry",
+  "19": "Blackboards on the walls",
+  "20": "Rain water pipes",
+  "22": "Steel glazed windows"
+ },
+ "checks": [
+  {
+   "asks": "Does each row multiply out?",
+   "stage": "measurement"
   },
-  "open": [
-   {
-    "name": "Quantity limited to",
-    "at": [
-     88.08,
-     57.74,
-     10.78,
-     3.96
-    ]
-   },
-   {
-    "name": "Rate",
-    "at": [
-     65.69,
-     63.08,
-     16.7,
-     4.95
-    ]
-   }
-  ],
-  "grid": {
-   "x": [
-    3.56,
-    9.42,
-    45.78,
-    57.77,
-    67.85,
-    77.84,
-    87.4,
-    100.0
-   ],
-   "y": [
-    [
-     0.98,
-     16.66
-    ],
-    [
-     16.17,
-     22.29
-    ],
-    [
-     22.29,
-     27.68
-    ],
-    [
-     27.68,
-     33.7
-    ],
-    [
-     33.7,
-     40.21
-    ],
-    [
-     40.21,
-     45.95
-    ],
-    [
-     45.95,
-     51.2
-    ],
-    [
-     51.2,
-     57.11
-    ],
-    [
-     57.11,
-     63.47
-    ]
-   ],
-   "head": 1
+  {
+   "asks": "Do the rows add up to the total written on the page?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Was the total carried to the next page without a change?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Is anything measured twice?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Does the bill claim the quantity in the book?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Is one item billed on two lines for the same measurements?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Does every measurement belong to an item in the bill?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Do the rows carry the quantity the book passes to the bill?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Are the measurements themselves in the file?",
+   "stage": "measurement"
+  },
+  {
+   "asks": "Is this item in the agreement?",
+   "stage": "agreement"
+  },
+  {
+   "asks": "Is the rate in the bill the agreed rate?",
+   "stage": "agreement"
+  },
+  {
+   "asks": "Is the unit in the bill the agreed unit?",
+   "stage": "agreement"
+  },
+  {
+   "asks": "Is the quantity up to date inside the agreed quantity?",
+   "stage": "agreement"
+  },
+  {
+   "asks": "Is \"up to last bill\" really what the last bill says?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Is up to date minus last bill = this bill?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Is quantity x rate = amount?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Do the lines add up to the total of the bill?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Did Milaan read every row of the papers?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Is the amount already billed what the last bill says?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Is total up to date minus last bill = this bill, in rupees?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Is the net amount the total less the deductions shown?",
+   "stage": "running_bill"
+  },
+  {
+   "asks": "Do all bills together give the up to date quantity?",
+   "stage": "final_bill"
+  },
+  {
+   "asks": "Is the advance being taken back?",
+   "stage": "final_bill"
+  },
+  {
+   "asks": "Is the security deposit held back?",
+   "stage": "final_bill"
+  },
+  {
+   "asks": "Did the supplier sell as much as was measured?",
+   "stage": "materials"
+  },
+  {
+   "asks": "Is each measured pipe on a supplier's list?",
+   "stage": "materials"
+  },
+  {
+   "asks": "Was an invoice already used for an earlier bill?",
+   "stage": "materials"
+  },
+  {
+   "asks": "Is there a test report for each batch and each concreting date?",
+   "stage": "materials"
+  },
+  {
+   "asks": "Is the lorry receipt for this trip in the file?",
+   "stage": "freight"
+  },
+  {
+   "asks": "Is the billed weight the weight on the receipt?",
+   "stage": "freight"
+  },
+  {
+   "asks": "Is the rate the contract rate for the route on the receipt?",
+   "stage": "freight"
+  },
+  {
+   "asks": "Is one lorry receipt billed twice?",
+   "stage": "freight"
   }
- },
- "first": {
-  "id": "r1",
-  "text": "66.28",
-  "sure": 0.9116
- },
- "agreed": {
-  "image": "agreed.jpg",
-  "w": 1024,
-  "h": 31,
-  "title": "Agreement with rate list",
-  "figures": [
+ ],
+ "wall": {
+  "image": "wall.webp",
+  "w": 2728,
+  "h": 1000,
+  "pages": [
    {
-    "text": "243.80",
+    "kind": "running_bill",
     "at": [
-     59.57,
-     38.24,
-     3.22,
-     29.41
+     0.0,
+     0.0,
+     4.8021,
+     20.0
     ]
    },
    {
-    "text": "1261.40",
+    "kind": "running_bill",
     "at": [
-     64.65,
-     38.24,
-     3.71,
-     29.41
-    ]
-   }
-  ]
- },
- "billed": {
-  "image": "billed.jpg",
-  "w": 2400,
-  "h": 70,
-  "title": "1st & Final Bill",
-  "figures": [
-   {
-    "text": "243.80",
-    "at": [
-     66.82,
-     39.98,
-     3.24,
-     26.19
+     4.8021,
+     0.0,
+     9.8974,
+     20.0
     ]
    },
    {
-    "text": "1261.40",
+    "kind": "running_bill",
     "at": [
-     72.29,
-     39.98,
-     3.53,
-     26.19
+     14.6994,
+     0.0,
+     9.4575,
+     20.0
     ]
    },
    {
-    "text": "307529.00",
+    "kind": "running_bill",
     "at": [
-     78.82,
-     39.98,
-     4.67,
-     26.19
+     24.1569,
+     0.0,
+     9.824,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     33.9809,
+     0.0,
+     11.9868,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     45.9677,
+     0.0,
+     9.824,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     55.7918,
+     0.0,
+     9.7874,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     65.5792,
+     0.0,
+     9.7507,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     75.3299,
+     0.0,
+     11.6569,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     0.0,
+     20.0,
+     11.327,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     11.327,
+     20.0,
+     11.7669,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     23.0938,
+     20.0,
+     11.1437,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     34.2375,
+     20.0,
+     11.5469,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     45.7845,
+     20.0,
+     11.0704,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     56.8548,
+     20.0,
+     11.327,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     68.1818,
+     20.0,
+     11.1437,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     79.3255,
+     20.0,
+     9.7874,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     89.1129,
+     20.0,
+     10.8138,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     0.0,
+     40.0,
+     11.5469,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     11.5469,
+     40.0,
+     9.8607,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     21.4076,
+     40.0,
+     11.8035,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     33.2111,
+     40.0,
+     10.8871,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     44.0982,
+     40.0,
+     11.8035,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     55.9018,
+     40.0,
+     10.7771,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     66.6789,
+     40.0,
+     11.6935,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     78.3724,
+     40.0,
+     10.8871,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     89.2595,
+     40.0,
+     10.7405,
+     20.0
+    ]
+   },
+   {
+    "kind": "measurement_book",
+    "at": [
+     0.0,
+     60.0,
+     9.7507,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     9.7507,
+     60.0,
+     10.4472,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     20.1979,
+     60.0,
+     10.4472,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     30.6452,
+     60.0,
+     10.3372,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     40.9824,
+     60.0,
+     10.3006,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     51.283,
+     60.0,
+     10.4472,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     61.7302,
+     60.0,
+     10.3739,
+     20.0
+    ]
+   },
+   {
+    "kind": "agreement",
+    "at": [
+     72.1041,
+     60.0,
+     5.132,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     77.2361,
+     60.0,
+     5.0587,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     0.0,
+     80.0,
+     4.8387,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     4.8387,
+     80.0,
+     5.022,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     9.8607,
+     80.0,
+     4.9853,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     14.846,
+     80.0,
+     4.6921,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     19.5381,
+     80.0,
+     5.022,
+     20.0
+    ]
+   },
+   {
+    "kind": "test_report",
+    "at": [
+     24.5601,
+     80.0,
+     4.912,
+     20.0
+    ]
+   },
+   {
+    "kind": "other",
+    "at": [
+     29.4721,
+     80.0,
+     5.022,
+     20.0
     ]
    }
   ]
  },
  "asked": [
   {
-   "q": "What rate was agreed for the vitrified tiles?",
+   "q": "What is the rate for the tile floor?",
    "lang": "en",
    "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
    "none": false,
    "picture": {
-    "image": "answer1.jpg",
-    "w": 222,
-    "h": 53,
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
     "at": [
-     55.27,
-     41.38,
-     17.09,
-     17.24
+     64.65,
+     64.76,
+     3.71,
+     1.25
     ]
    }
   },
@@ -374,40 +560,220 @@
    "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
    "none": false,
    "picture": {
-    "image": "answer1.jpg",
-    "w": 222,
-    "h": 53,
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
     "at": [
-     55.27,
-     41.38,
-     17.09,
-     17.24
+     64.65,
+     64.76,
+     3.71,
+     1.25
     ]
    }
   },
   {
-   "q": "विट्रीफाइड टाइल्सचा दर काय आहे?",
+   "q": "টাইলস মেঝের দর কত?",
+   "lang": "bn",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "टाइल फरशीचा दर काय आहे?",
    "lang": "mr",
    "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
    "none": false,
    "picture": {
-    "image": "answer1.jpg",
-    "w": 222,
-    "h": 53,
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
     "at": [
-     55.27,
-     41.38,
-     17.09,
-     17.24
+     64.65,
+     64.76,
+     3.71,
+     1.25
     ]
    }
   },
   {
-   "q": "What is the total amount of the bill?",
-   "lang": "en",
-   "text": "Rs 19,01,288.00, from 36 lines, every figure proven. The bill writes the same total.",
+   "q": "టైల్స్ ఫ్లోరింగ్ రేటు ఎంత?",
+   "lang": "te",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
    "none": false,
-   "picture": null
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "டைல்ஸ் தரையின் விலை என்ன?",
+   "lang": "ta",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "ટાઇલ્સ ફ્લોરિંગનો દર શું છે?",
+   "lang": "gu",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "ٹائلز کے فرش کا ریٹ کیا ہے؟",
+   "lang": "ur",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "ಟೈಲ್ಸ್ ನೆಲಹಾಸಿನ ದರ ಎಷ್ಟು?",
+   "lang": "kn",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "ଟାଇଲ୍ ଚଟାଣର ଦର କେତେ?",
+   "lang": "or",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "ടൈൽസ് തറയുടെ നിരക്ക് എത്രയാണ്?",
+   "lang": "ml",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "ਟਾਈਲਾਂ ਦੇ ਫਰਸ਼ ਦਾ ਰੇਟ ਕੀ ਹੈ?",
+   "lang": "pa",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "টাইলছ মজিয়াৰ দৰ কিমান?",
+   "lang": "as",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
+  },
+  {
+   "q": "टाइल भुइँको दर कति हो?",
+   "lang": "ne",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "page_d192_1.webp",
+    "w": 1024,
+    "h": 718,
+    "at": [
+     64.65,
+     64.76,
+     3.71,
+     1.25
+    ]
+   }
   },
   {
    "q": "Who made the lift?",
@@ -416,5 +782,1029 @@
    "none": true,
    "picture": null
   }
- ]
+ ],
+ "lines": [
+  {
+   "item_no": "1",
+   "description": "Dismantling size stone masonry in clay mortar and stacking the size stone within a radius of 50m and removing the debris to distance upto 200m.",
+   "unit": "cum",
+   "claimed_qty": "23.63",
+   "claimed_rate": "182.32",
+   "agreed_rate": "182.32",
+   "claimed_amount": "4308",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "4308"
+  },
+  {
+   "item_no": "2",
+   "description": "Dismantling burnt brick masonry in clay mortar/lime mortar/cement mortar and stacking the bricks within a radius of 50m and removing the debris to a distance upto 200m",
+   "unit": "sqm",
+   "claimed_qty": "9.00",
+   "claimed_rate": "165.36",
+   "agreed_rate": "165.36",
+   "claimed_amount": "1488",
+   "result": "hold",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "3",
+   "description": "Earthwork excavation for foundation of buildings, water supply, sanitary lines and electrical conduits either in pits or trenches 1.5m and above in width, in ordinary soil not exceeding 1.5 m. in depth including dressing the bottom and sides of pits and trenches, stacking the excavated soil clear from edges of excavation with lead upto 50 m. after breaking of clods complete as per specifications.",
+   "unit": "cum",
+   "claimed_qty": "92.45",
+   "claimed_rate": "200.34",
+   "agreed_rate": "200.34",
+   "claimed_amount": "18521",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "18521"
+  },
+  {
+   "item_no": "4",
+   "description": "Loading and unloading of stone boulder/stone aggregates/sand/kanker/moorum. KSR RB M100-1:Placing tipper at loading point, loading with front end loader, dumping, turning for return trip, excluding time for haulage and return trip complete as per specification MORTH Chapter 1",
+   "unit": "cum",
+   "claimed_qty": "92.45",
+   "claimed_rate": "116.00",
+   "agreed_rate": "116.00",
+   "claimed_amount": "10724",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "10724"
+  },
+  {
+   "item_no": "5",
+   "description": "Filling available excavated earth (excluding rock) in sides of foundation upto plinth in layers not exceeding 20 cms in depth compacting each deposited layer by ramming after wetting with lead upto 50m and lift upto 1.5m including cost of all labour complete as per specification",
+   "unit": "cum",
+   "claimed_qty": "18.00",
+   "claimed_rate": "134.62",
+   "agreed_rate": "134.62",
+   "claimed_amount": "2423",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "2423"
+  },
+  {
+   "item_no": "6",
+   "description": "Providing and laying in position plain cement concrete of mix 1:4:8 with OPC cement @ 180kgs, with 40mm and down size graded granite metal coarse aggregate @0.85 cum and fine aggregates @0.57 cum machine mixed, concrete laid in layers not exceeding 15 cms, thick well compacted, in foundation, including cost of all materials, labour, HOM of machinery, curing etc. complete as per specifications. Specification No. KBS 4.1, 4.2",
+   "unit": "cum",
+   "claimed_qty": "27.11",
+   "claimed_rate": "4976.70",
+   "agreed_rate": "4976.70",
+   "claimed_amount": "134918",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "134918"
+  },
+  {
+   "item_no": "7",
+   "description": "Providing and constructing granite / trap / basalt size stone masonry in basement cement mortar 1:6 stone chistle dressed in courses not less than 15 cms high, bond stones at two m, apart in each course including cost of materials, labour, curing etc. complete as per specifications. Using available stones",
+   "unit": "cum",
+   "claimed_qty": "14.18",
+   "claimed_rate": "3080.00",
+   "agreed_rate": "3080.00",
+   "claimed_amount": "43674",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "43674"
+  },
+  {
+   "item_no": "8",
+   "description": "Providing and constructing granite / trap / basalt size stone masonry in basement cement mortar 1:6 stone chistle dressed in courses not less than 15 cms high, bond stones at two m, apart in each course including cost of materials, labour, curing etc. complete as per specifications.",
+   "unit": "cum",
+   "claimed_qty": "6.33",
+   "claimed_rate": "5305.30",
+   "agreed_rate": "5305.30",
+   "claimed_amount": "33583",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "33583"
+  },
+  {
+   "item_no": "9",
+   "description": "Providing ruled pointing of coursed stone masonry with Cement mortar 1:3 20mm deep, after raking joints to depth of 20mm neatly lining, including cost of materials, about, HOM of machineries curing etc., complete as per specification and direction of the Engineer-in-charge",
+   "unit": "sqm",
+   "claimed_qty": "15.60",
+   "claimed_rate": "103.88",
+   "agreed_rate": "103.88",
+   "claimed_amount": "1621",
+   "result": "hold",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "10",
+   "description": "Providing and fixing M.S.Grill over existing compound wall as per Chief Architect drawing No. 12686, using 16mm x 16mm M.S.Square rod at 150mm c/c spacing and 6mm x 40mm M.S. flats at horizontal and 6mm x 12mm M.S. flat for ornamentation design and providing shop edge design at the vertex of every vertical rods, including welding, grinding wherever necessary. All the steel surface should be thoroughly cleaned free of rust and painted with anti corrosive paint (shop paint) etc., complete. The work includes cost of all materials, labour charges for all items of work, hire charges for welding, cutting and grinding equipment, and electricity charges, etc., complete as per specification.",
+   "unit": "sqm",
+   "claimed_qty": "55.98",
+   "claimed_rate": "3110.04",
+   "agreed_rate": "3110.04",
+   "claimed_amount": "174100",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "174100"
+  },
+  {
+   "item_no": "11",
+   "description": "Providing and laying in position reinforced cement concrete of design mix M20 with OPC cement @ 320kgs, with 20mm and down size graded granite metal coarse aggregates @0.69cum and fine aggregates @ 0.46cum, with superplastiser @31.6 kg/cum confirming to IS9103-1999 Reaffirmed-2008, machine mixed, concrete laid in layers not exceeding 15 cm thick, vibrated fully all works in ground floor level for roof slabs, staircase, lintels, and beams retaining walls, return walls, walls (any thickness including attached plasters, columns, pillars, posts, struts, buttresses, string or lacing courses, parapets, coping, bed blocks, anchor blocks, plain window jacks, fillets etc., including cost of all materials, labour, HOM of machinery, curing, complete including cost of reinforcement as per specifications",
+   "unit": "cum",
+   "claimed_qty": "8.20",
+   "claimed_rate": "6527.48",
+   "agreed_rate": "6527.48",
+   "claimed_amount": "53525",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "53525"
+  },
+  {
+   "item_no": "12",
+   "description": "Providing and removing centering, shuttering, strutting, propping etc., and removal of form work for sides and soffits of beam beam haunchings, cantilever girders, bressumers and lintels not exceeding 1m in depth including cost of all materials, labour complete as per specifications. Specification No. KBS 4.6.2",
+   "unit": "sqm",
+   "claimed_qty": "21.69",
+   "claimed_rate": "271.36",
+   "agreed_rate": "271.36",
+   "claimed_amount": "5886",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "5886"
+  },
+  {
+   "item_no": "13",
+   "description": "Providing and removing centering, shuttering, strutting, propping etc., and removal of form work for suspended floor landings, balconies and likes, thickness upto 200 mm including cost of all materials, labour complete as per specifications for heights more than 3.50m from ground level - 0 to 5 mtrs. Specification No. KBS 4.6.2",
+   "unit": "sqm",
+   "claimed_qty": "45.00",
+   "claimed_rate": "583.00",
+   "agreed_rate": "583.00",
+   "claimed_amount": "26235",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "26235"
+  },
+  {
+   "item_no": "14",
+   "description": "Providing T.M.T steel reinforcement for RCC work including straightening, cutting, bending, hooking, placing in position lapping and / or welding wherever required, tying with binding wire and anchoring to the adjoining members wherever necessary complete as per design (laps, hooks and wastage shall not be measured and paid) cost of materials, labour, HOM of machinery complete as per specifications. Specification No. KBS 4.6.3 - TMT bars Fe 500",
+   "unit": "mt",
+   "claimed_qty": "0.82",
+   "claimed_rate": "59413.00",
+   "agreed_rate": "59413.00",
+   "claimed_amount": "48719",
+   "result": "cannot_check",
+   "payable_amount": null,
+   "waiting_amount": "48719"
+  },
+  {
+   "item_no": "15",
+   "description": "Providing and constructing load bearing wall with solid concrete blocks having block density not less than 1800 kg/m 3 having a minimum average compressive strength of 5.00 N/mm 2 confirming to IS 2185 (Part-1):2005 and constructed with CM 1.4 per IS 2572:2005 including cost of all materials labour charges, scaffolding, curing, hire charges of machineries etc complete as per specification. KBS No.5.4 - do - Solid concrete blocks of size 400 x 200 x 200mm",
+   "unit": "sqm",
+   "claimed_qty": "250.49",
+   "claimed_rate": "993.22",
+   "agreed_rate": "993.22",
+   "claimed_amount": "248792",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "248792"
+  },
+  {
+   "item_no": "16",
+   "description": "Providing 12mm thick cement plaster in single coat with cement mortar 1:4, to ceiling including rounding off corners wherever required smooth rendering. : Providing and removing scaffolding, including cost of materials, labour, curing complete as per specifications.",
+   "unit": "sqm",
+   "claimed_qty": "263.50",
+   "claimed_rate": "188.68",
+   "agreed_rate": "188.68",
+   "claimed_amount": "49717",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "49717"
+  },
+  {
+   "item_no": "17",
+   "description": "Providing 18mm thick cement plaster in single coat with cement mortar 1:6, to brick masonry including rounding off corners wherever required smooth rendering. : Providing and removing scaffolding, including cost of materials, labour, curing complete as per specifications.",
+   "unit": "sqm",
+   "claimed_qty": "462.63",
+   "claimed_rate": "234.26",
+   "agreed_rate": "234.26",
+   "claimed_amount": "108376",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "108376"
+  },
+  {
+   "item_no": "18",
+   "description": "Providing 20mm thick cement plaster in single coat with cement mortar 1:3, to stone masonry & concrete surface including rounding off corners wherever required smooth rendering. : Providing and removing scaffolding, including cost of materials, labour, curing complete as per specifications.",
+   "unit": "sqm",
+   "claimed_qty": "282.80",
+   "claimed_rate": "274.54",
+   "agreed_rate": "274.54",
+   "claimed_amount": "77640",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "77640"
+  },
+  {
+   "item_no": "19",
+   "description": "Providing wall black boards in CM 1:3 with two coats of black paint including finishing etc., complete",
+   "unit": "sqm",
+   "claimed_qty": "12.50",
+   "claimed_rate": "974.14",
+   "agreed_rate": "974.14",
+   "claimed_amount": "12177",
+   "result": "pass",
+   "payable_amount": "12177",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "20",
+   "description": "Providing and fixing on wall surface 4.0 kg / sqm HD.P.E. rain down water pipes 110 mm outer dia. approved make brand with necessary specials like shoes, bends and offsets fixed with iron clamps, wall plugs, screws, including cost of materials, labour, complete as per specifications.",
+   "unit": "m",
+   "claimed_qty": "24.00",
+   "claimed_rate": "602.08",
+   "agreed_rate": "602.08",
+   "claimed_amount": "14450",
+   "result": "note",
+   "payable_amount": "14450",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "21",
+   "description": "Cement concrete pavement: Construction of un-reinforced plain cement concrete pavement, thickness as per design, over prepared sub base with OPC cement or any other type as per clause 1051.2.2 with 25mm and down size graded granite metal coarse aggregates and fine aggregates , with superplasticiser @3lts conforming to IS 9103-1999 Reaffirmed-2008 , mixed in concrete mixer of not less than 0.6 cum capacity and appropriate wet batcher as per approved mix design, laid in approved fixed side form work (steel channel, laying and fixing of 12.5 micron joint polythene film, wedges, steel plates including levelling the form work as per drawing). Spreading the concrete with shovels, rakers compacted using needle, screed and vibrator and finished in a continuous operation including provision of contraction, expansion, construction and longitudinal joints including groove cutting charges, joint filler, separation membrane, selenat primer, joint sealant, admixtures as approved curing compound, finishing to lines and grades as per drawing complete as per specifications. - M20 (at 300kg per cum concrete aggregate @ 0.69kgm 3 and fine aggregate @ 0.42cum)",
+   "unit": "cum",
+   "claimed_qty": "16.92",
+   "claimed_rate": "5508.82",
+   "agreed_rate": "5508.82",
+   "claimed_amount": "93209",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "93209"
+  },
+  {
+   "item_no": "22",
+   "description": "Providing and fixing in position in cement concrete 13:6 steel glazed windows and ventilators side hung/top hung openable 13 fixed as per approved drawings using Z angles of 25x33x3mm, weighing 1.419 kg/m 2 both for outer and inner frames and central mullion section of size 25x46x3mm, weighing 2.28kg/m 2 all duly providing T section 19x19x3mm weighing 0.859 kg/m for glazing of windows, not more than 34 cms. c to c including providing and fixing 4mm. thick reeded glass with peak down beading of required size, all steel sections should conform to IS 7452:1990, 4nos. of longdfasts of approved steel section should be cut to length welded and grinded electrically subdividing frames of unit shall be tenoned and revetted etc. the frames electrically. All the steel surface shall be thoroughly cleaned free of rust and painted with one coat of anti-corrosive paint and finishing two coats of ready mix paint of approved colour and make including cost of materials, fixtures, labour charges and HOM of machinery complete as per specifications.",
+   "unit": "sqm",
+   "claimed_qty": "24.48",
+   "claimed_rate": "3153.50",
+   "agreed_rate": "3153.50",
+   "claimed_amount": "77198",
+   "result": "note",
+   "payable_amount": "77198",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "23",
+   "description": "Providing Horne wood frames of doors, windows, clerestory windows, ventilators and other frames, wrought, framed assembled including making plaster grooves ( excluding cost of cement concrete and side clamps ), but including cost of materials, labour. HOM of machineries complete as per specifications. Specification No. KBS 9.33",
+   "unit": "cum",
+   "claimed_qty": "0.37",
+   "claimed_rate": "109026.00",
+   "agreed_rate": "109026.30",
+   "claimed_amount": "40340",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "40340"
+  },
+  {
+   "item_no": "24",
+   "description": "Providing and fixing in position fully panelled Horne wood shutters for doors, styles and rails of 25mm, thick with bottom and lock rails 180mm wide top rail and styles 100mm wide as per drawing and panels of 25mm thick including cost of materials, labour, HOM of machineries complete as per specifications. (excluding cost of fixtures) Specification No. KBS 9.34",
+   "unit": "sqm",
+   "claimed_qty": "12.20",
+   "claimed_rate": "4389.46",
+   "agreed_rate": "4389.46",
+   "claimed_amount": "53551",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "53551"
+  },
+  {
+   "item_no": "25",
+   "description": "WATER PROOFING TO CONCRETE SURFACES Using Membrane Technology For raft & retaining wall Providing & applying waterproofing to concrete surfaces using high quality polymer-modified bituminous compounds (confirming to ASTM D 5147) reinforced with non woven polyester fabric, weighing 180gm/sqm granular finish 4mm thick by torch on application method confirming to the properties indicated below. It shall be provided after priming the surface using bitumen primer at 0.2 ltr/sqm detailed specification & Methodology 1. Membrane thickness 4mm (+ or - 5%) 2. Tensile strength – Longitudinal 790 N/Scm Transverse 730 N/Scm 3. Elongation of Membrane - Longitudinal 65% Transverse 69% 4. Tear Resistance - Longitudinal 180 N Transverse 190 N 5. Lap joint strength - Longitudinal 750 N/Scm Transverse 550 N/Scm 6. Puncture Resistance - Static 1.4 Dynamic 1.3 7. Water absorption - < 0.15% 8. Water permeability - Nil 9. Chemical resistance - Chloride, sulphate and Nitrate The area to be water proofed shall be free from loose aggregate, dust free and in dry condition. Primer must be applied to the surface and allowed to dry prior to application of membrane. The membrane shall be applied within 6 hours after application of primer. The membrane comes in a roll form shall be unrolled and placed in the correct position where it has to be torched. Each layer must over lap the next layer by min 10cm at the adjacent and 15cm at the ends. The heat application through propane gas torch shall be applied on membrane the causing melting and subsequent adhesion in the surface. The membrane should be properly placed and torched on in staggered position.",
+   "unit": "sqm",
+   "claimed_qty": "145.00",
+   "claimed_rate": "508.80",
+   "agreed_rate": "508.80",
+   "claimed_amount": "73776",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "73776"
+  },
+  {
+   "item_no": "26",
+   "description": "Providing and fixing Special make glazed Vitrified tiles (Granomite finish) of approved make, quality and colour of size 600x600x10mm thick fixed on existing flooring with a special rofe adhesive for flooring and skirting etc., complete including providing spars at required interval and removing stains etc., complete",
+   "unit": "sqm",
+   "claimed_qty": "243.80",
+   "claimed_rate": "1261.40",
+   "agreed_rate": "1261.40",
+   "claimed_amount": "307529",
+   "result": "pass",
+   "payable_amount": "307529",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "27",
+   "description": "Providing skirting, dado, rises of steps with white glazed tiles 6mm thick on 10mm thick cement plaster 1:3 and jointed with white cement slurry over rough plaster surface ( excluding cost of rough plastered surface which should be measured and paid separately) using glazed tiles of approved make and size including cost of materials, labour, complete as per specifications",
+   "unit": "sqm",
+   "claimed_qty": "183.33",
+   "claimed_rate": "1008.06",
+   "agreed_rate": "1008.06",
+   "claimed_amount": "184808",
+   "result": "ask",
+   "payable_amount": null,
+   "waiting_amount": "184808"
+  },
+  {
+   "item_no": "28",
+   "description": "Supplying to site RCC pipes NP3 900mm dia including collars includes cost of all materials labour charges transportation loading and unloading",
+   "unit": "m",
+   "claimed_qty": "0.00",
+   "claimed_rate": "4650.00",
+   "agreed_rate": "4650.00",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "29",
+   "description": "Providing and fixing M.S.Grill work for windows and ventilators weighing 21Kg/sqm using M.S.Flats or M.S.Square rods in combination of M.S.Flats and square rods as per approved design, drawing including cutting steel sections and welding the same to required pattern with a coat of red lead primer, cost of materials, fixtures, labour and HOM of machinery complete as per specifications.",
+   "unit": "kg",
+   "claimed_qty": "0.00",
+   "claimed_rate": "82.68",
+   "agreed_rate": "82.68",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "30",
+   "description": "Providing, laying, placing and hand packing the 100mm nominal size stone aggregate",
+   "unit": "cum",
+   "claimed_qty": "0.00",
+   "claimed_rate": "750.00",
+   "agreed_rate": "750.00",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "31",
+   "description": "Providing, laying, placing and hand packing the 40mm nominal size stone aggregate",
+   "unit": "cum",
+   "claimed_qty": "0.00",
+   "claimed_rate": "900.00",
+   "agreed_rate": "900.00",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "32",
+   "description": "Providing, laying, placing and hand packing the 20mm nominal size stone aggregate",
+   "unit": "cum",
+   "claimed_qty": "0.00",
+   "claimed_rate": "1100.00",
+   "agreed_rate": "1100.00",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "33",
+   "description": "Providing, laying, placing and hand packing the Sand/ Crushed sand",
+   "unit": "cum",
+   "claimed_qty": "0.00",
+   "claimed_rate": "1700.00",
+   "agreed_rate": "1700.00",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "34",
+   "description": "Providing granite slabs of selected quality roughly dressed and fixed in cement mortar (1:6) including fixing curing etc. complete. 10cms thick",
+   "unit": "sqm",
+   "claimed_qty": "0.00",
+   "claimed_rate": "825.74",
+   "agreed_rate": "825.74",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "35",
+   "description": "Providing one line dressing to granite stone slab/ granite stone masonry as per specification",
+   "unit": "sqm",
+   "claimed_qty": "0.00",
+   "claimed_rate": "577.70",
+   "agreed_rate": "577.70",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  {
+   "item_no": "36",
+   "description": "Providing machine cutting to edges of stones for smooth finishing as per the directions of the Engineer-in-charge",
+   "unit": "m",
+   "claimed_qty": "0.00",
+   "claimed_rate": "60.00",
+   "agreed_rate": "60.00",
+   "claimed_amount": "0",
+   "result": "pass",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  }
+ ],
+ "money": {
+  "claimed": "1901288",
+  "payable": "411354",
+  "held": "3109",
+  "waiting": "1486825"
+ },
+ "read": [
+  {
+   "text": "2.30",
+   "at": [
+    57.5,
+    16.07,
+    6.22,
+    3.25
+   ]
+  },
+  {
+   "text": "0.12",
+   "at": [
+    68.17,
+    16.73,
+    4.11,
+    2.23
+   ]
+  },
+  {
+   "text": "1.80",
+   "at": [
+    49.02,
+    16.79,
+    4.41,
+    2.38
+   ]
+  },
+  {
+   "text": "1",
+   "at": [
+    41.06,
+    16.73,
+    0.38,
+    2.38
+   ]
+  },
+  {
+   "text": "0.50",
+   "at": [
+    77.68,
+    13.03,
+    8.86,
+    5.53
+   ]
+  },
+  {
+   "text": "1.70",
+   "at": [
+    58.45,
+    20.49,
+    5.13,
+    2.64
+   ]
+  },
+  {
+   "text": "0.12",
+   "at": [
+    66.14,
+    20.69,
+    5.2,
+    2.28
+   ]
+  },
+  {
+   "text": "3.00",
+   "at": [
+    48.79,
+    20.18,
+    4.94,
+    2.48
+   ]
+  },
+  {
+   "text": "1",
+   "at": [
+    41.06,
+    21.04,
+    3.17,
+    2.48
+   ]
+  },
+  {
+   "text": "16.92",
+   "at": [
+    75.04,
+    23.53,
+    9.88,
+    3.5
+   ]
+  },
+  {
+   "text": "93209",
+   "at": [
+    90.84,
+    28.8,
+    7.31,
+    4.01
+   ]
+  },
+  {
+   "text": "5508.82",
+   "at": [
+    49.25,
+    29.74,
+    19.28,
+    3.76
+   ]
+  },
+  {
+   "text": "22",
+   "at": [
+    0.0,
+    33.93,
+    98.38,
+    5.1
+   ]
+  },
+  {
+   "text": "1.20",
+   "at": [
+    67.61,
+    55.07,
+    4.64,
+    2.69
+   ]
+  },
+  {
+   "text": "1.20",
+   "at": [
+    48.57,
+    55.53,
+    5.5,
+    2.43
+   ]
+  },
+  {
+   "text": "14",
+   "at": [
+    40.08,
+    55.73,
+    2.38,
+    2.79
+   ]
+  },
+  {
+   "text": "20.16",
+   "at": [
+    77.11,
+    54.77,
+    7.13,
+    3.09
+   ]
+  },
+  {
+   "text": "1.20",
+   "at": [
+    66.55,
+    59.53,
+    4.49,
+    2.54
+   ]
+  },
+  {
+   "text": "1.80",
+   "at": [
+    48.23,
+    59.74,
+    5.09,
+    2.79
+   ]
+  },
+  {
+   "text": "2",
+   "at": [
+    40.5,
+    59.74,
+    1.77,
+    2.64
+   ]
+  },
+  {
+   "text": "4.32",
+   "at": [
+    76.24,
+    58.11,
+    9.77,
+    3.19
+   ]
+  },
+  {
+   "text": "24.48",
+   "at": [
+    76.85,
+    63.44,
+    9.09,
+    2.99
+   ]
+  },
+  {
+   "text": "77198.00",
+   "at": [
+    89.48,
+    69.17,
+    9.65,
+    3.91
+   ]
+  },
+  {
+   "text": "3153.50",
+   "at": [
+    42.91,
+    67.04,
+    18.7,
+    5.37
+   ]
+  },
+  {
+   "text": "23",
+   "at": [
+    0.0,
+    74.16,
+    98.38,
+    5.1
+   ]
+  }
+ ],
+ "agree": {
+  "line": {
+   "item_no": "22",
+   "description": "Providing and fixing in position in cement concrete 13:6 steel glazed windows and ventilators side hung/top hung openable 13 fixed as per approved drawings using Z angles of 25x33x3mm, weighing 1.419 kg/m 2 both for outer and inner frames and central mullion section of size 25x46x3mm, weighing 2.28kg/m 2 all duly providing T section 19x19x3mm weighing 0.859 kg/m for glazing of windows, not more than 34 cms. c to c including providing and fixing 4mm. thick reeded glass with peak down beading of required size, all steel sections should conform to IS 7452:1990, 4nos. of longdfasts of approved steel section should be cut to length welded and grinded electrically subdividing frames of unit shall be tenoned and revetted etc. the frames electrically. All the steel surface shall be thoroughly cleaned free of rust and painted with one coat of anti-corrosive paint and finishing two coats of ready mix paint of approved colour and make including cost of materials, fixtures, labour charges and HOM of machinery complete as per specifications.",
+   "unit": "sqm",
+   "claimed_qty": "24.48",
+   "claimed_rate": "3153.50",
+   "agreed_rate": "3153.50",
+   "claimed_amount": "77198",
+   "result": "note",
+   "payable_amount": "77198",
+   "waiting_amount": "0"
+  },
+  "book": {
+   "image": "page_21f1_9.webp",
+   "w": 1600,
+   "h": 1190,
+   "title": "Measurement book",
+   "figures": [
+    {
+     "key": "depth",
+     "text": "1.20",
+     "at": [
+      67.61,
+      55.07,
+      4.64,
+      2.69
+     ]
+    },
+    {
+     "key": "length",
+     "text": "1.20",
+     "at": [
+      48.57,
+      55.53,
+      5.5,
+      2.43
+     ]
+    },
+    {
+     "key": "number",
+     "text": "14",
+     "at": [
+      40.08,
+      55.73,
+      2.38,
+      2.79
+     ]
+    },
+    {
+     "key": "quantity",
+     "text": "20.16",
+     "at": [
+      77.11,
+      54.77,
+      7.13,
+      3.09
+     ]
+    },
+    {
+     "key": "depth",
+     "text": "1.20",
+     "at": [
+      66.55,
+      59.53,
+      4.49,
+      2.54
+     ]
+    },
+    {
+     "key": "length",
+     "text": "1.80",
+     "at": [
+      48.23,
+      59.74,
+      5.09,
+      2.79
+     ]
+    },
+    {
+     "key": "number",
+     "text": "2",
+     "at": [
+      40.5,
+      59.74,
+      1.77,
+      2.64
+     ]
+    },
+    {
+     "key": "quantity",
+     "text": "4.32",
+     "at": [
+      76.24,
+      58.11,
+      9.77,
+      3.19
+     ]
+    },
+    {
+     "key": "total",
+     "text": "24.48",
+     "at": [
+      76.85,
+      63.44,
+      9.09,
+      2.99
+     ]
+    },
+    {
+     "key": "amount",
+     "text": "77198.00",
+     "at": [
+      89.48,
+      69.17,
+      9.65,
+      3.91
+     ]
+    },
+    {
+     "key": "rate",
+     "text": "3153.50",
+     "at": [
+      42.91,
+      67.04,
+      18.7,
+      5.37
+     ]
+    }
+   ]
+  },
+  "bill": {
+   "image": "page_e38f_3.webp",
+   "w": 1600,
+   "h": 1243,
+   "title": "1st & Final Bill",
+   "figures": [
+    {
+     "key": "amount",
+     "text": "77198.00",
+     "at": [
+      78.8,
+      55.28,
+      4.53,
+      1.03
+     ]
+    },
+    {
+     "key": "qty_this_bill",
+     "text": "24.48",
+     "at": [
+      65.67,
+      55.36,
+      2.77,
+      0.99
+     ]
+    },
+    {
+     "key": "qty_upto_date",
+     "text": "24.48",
+     "at": [
+      84.57,
+      55.36,
+      2.8,
+      0.99
+     ]
+    },
+    {
+     "key": "rate",
+     "text": "3153.50",
+     "at": [
+      70.97,
+      55.32,
+      4.0,
+      0.99
+     ]
+    },
+    {
+     "key": "upto_amount",
+     "text": "77198.00",
+     "at": [
+      90.73,
+      55.41,
+      4.53,
+      1.12
+     ]
+    }
+   ]
+  },
+  "agreement": {
+   "image": "page_290e_1.webp",
+   "w": 1024,
+   "h": 730,
+   "title": "Agreement with rate list",
+   "figures": [
+    {
+     "key": "amount",
+     "text": "108984.96",
+     "at": [
+      90.72,
+      55.62,
+      4.98,
+      1.23
+     ]
+    },
+    {
+     "key": "quantity",
+     "text": "34.56",
+     "at": [
+      60.06,
+      55.48,
+      2.54,
+      1.37
+     ]
+    },
+    {
+     "key": "rate",
+     "text": "3153.50",
+     "at": [
+      64.65,
+      55.48,
+      3.81,
+      1.37
+     ]
+    }
+   ]
+  },
+  "limit": "34.56"
+ },
+ "clash": {
+  "line": {
+   "item_no": "9",
+   "description": "Providing ruled pointing of coursed stone masonry with Cement mortar 1:3 20mm deep, after raking joints to depth of 20mm neatly lining, including cost of materials, about, HOM of machineries curing etc., complete as per specification and direction of the Engineer-in-charge",
+   "unit": "sqm",
+   "claimed_qty": "15.60",
+   "claimed_rate": "103.88",
+   "agreed_rate": "103.88",
+   "claimed_amount": "1621",
+   "result": "hold",
+   "payable_amount": "0",
+   "waiting_amount": "0"
+  },
+  "held": "Rs 1,621.00",
+  "why": "Billed in a different unit than agreed. The agreed price is per cubic metre. The bill uses it per square metre. A price for one unit can't be used for another, so none of this amount is supported until that is settled.",
+  "ends": "Please send a corrected bill, or the paper that shows the figure is right, for each line above."
+ },
+ "tries": [
+  {
+   "item_no": "19",
+   "description": "Providing wall black boards in CM 1:3 with two coats of black paint including finishing etc., complete",
+   "unit": "sqm",
+   "claimed_qty": "12.50",
+   "claimed_rate": "974.14",
+   "agreed_rate": "974.14",
+   "claimed_amount": "12177",
+   "result": "pass",
+   "payable_amount": "12177",
+   "waiting_amount": "0",
+   "measured": "12.50",
+   "limit": "12.50"
+  },
+  {
+   "item_no": "20",
+   "description": "Providing and fixing on wall surface 4.0 kg / sqm HD.P.E. rain down water pipes 110 mm outer dia. approved make brand with necessary specials like shoes, bends and offsets fixed with iron clamps, wall plugs, screws, including cost of materials, labour, complete as per specifications.",
+   "unit": "m",
+   "claimed_qty": "24.00",
+   "claimed_rate": "602.08",
+   "agreed_rate": "602.08",
+   "claimed_amount": "14450",
+   "result": "note",
+   "payable_amount": "14450",
+   "waiting_amount": "0",
+   "measured": "24.00",
+   "limit": "24.00"
+  },
+  {
+   "item_no": "22",
+   "description": "Providing and fixing in position in cement concrete 13:6 steel glazed windows and ventilators side hung/top hung openable 13 fixed as per approved drawings using Z angles of 25x33x3mm, weighing 1.419 kg/m 2 both for outer and inner frames and central mullion section of size 25x46x3mm, weighing 2.28kg/m 2 all duly providing T section 19x19x3mm weighing 0.859 kg/m for glazing of windows, not more than 34 cms. c to c including providing and fixing 4mm. thick reeded glass with peak down beading of required size, all steel sections should conform to IS 7452:1990, 4nos. of longdfasts of approved steel section should be cut to length welded and grinded electrically subdividing frames of unit shall be tenoned and revetted etc. the frames electrically. All the steel surface shall be thoroughly cleaned free of rust and painted with one coat of anti-corrosive paint and finishing two coats of ready mix paint of approved colour and make including cost of materials, fixtures, labour charges and HOM of machinery complete as per specifications.",
+   "unit": "sqm",
+   "claimed_qty": "24.48",
+   "claimed_rate": "3153.50",
+   "agreed_rate": "3153.50",
+   "claimed_amount": "77198",
+   "result": "note",
+   "payable_amount": "77198",
+   "waiting_amount": "0",
+   "measured": "24.48",
+   "limit": "34.56"
+  }
+ ],
+ "wanted": {
+  "image": "page_21f1_16.webp",
+  "w": 1600,
+  "h": 1016,
+  "at": [
+   66.0,
+   79.29,
+   10.41,
+   3.7
+  ],
+  "text": "What total is written in the ring?",
+  "where": "Measurement book, sheet 9, row 1",
+  "rupees": "248792.00",
+  "said": "250.49",
+  "by": [
+   "Clerk"
+  ],
+  "open": 100,
+  "settled": [
+   "prj_2c4af84f036e131b-21f1e34bed-16.t0r11.qty.total"
+  ],
+  "left": 99,
+  "before": {
+   "claimed": "1901288",
+   "payable": "411354",
+   "held": "3109",
+   "waiting": "1486825"
+  },
+  "after": {
+   "claimed": "1901288",
+   "payable": "411354",
+   "held": "3109",
+   "waiting": "1486825"
+  },
+  "line": {
+   "id": "prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+   "item_no": "26",
+   "description": "Providing and fixing Special make glazed Vitrified tiles (Granomite finish) of approved make, quality and colour of size 600x600x10mm thick fixed on existing flooring with a special rofe adhesive for flooring and skirting etc., complete including providing spars at required interval and removing stains etc., complete",
+   "unit": "sqm",
+   "claimed_qty": "243.80",
+   "measured_qty": "243.8",
+   "claimed_rate": "1261.40",
+   "agreed_rate": "1261.40",
+   "claimed_amount": "307529",
+   "read_amount": null,
+   "payable_amount": "307529",
+   "waiting_amount": "0",
+   "waits_for": null,
+   "result": "pass",
+   "reason": "All papers agree",
+   "check_ids": [
+    "row_product:prj_2c4af84f036e131b-e38f074fd1-4.t0r1:prj_2c4af84f036e131b-21f1e34bed-7:ok",
+    "row_product:prj_2c4af84f036e131b-e38f074fd1-4.t0r1:prj_2c4af84f036e131b-21f1e34bed-5:ok",
+    "measured_twice:prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+    "measured_vs_billed:prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+    "book_abstract:prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+    "rate_vs_agreement:prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+    "unit_vs_agreement:prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+    "quantity_limit:prj_2c4af84f036e131b-e38f074fd1-4.t0r1",
+    "amount_vs_quantity_rate:prj_2c4af84f036e131b-e38f074fd1-4.t0r1"
+   ],
+   "decided_by": null,
+   "decision": null,
+   "decision_reason": null,
+   "version": "9ec60ae1bbcab87b"
+  }
+ }
 }

@@ -1,4 +1,5 @@
 #!/bin/bash
+# DRAW_SETS on that machine names the folder with the digit sets and fonts.
 # vm.sh up | run '<command>' | down : the Linux machine that holds the digit samples and fonts. MACHINE is its ssh address, for example MACHINE=me@drawing-box
 D=$(cd "$(dirname "$0")/.." && pwd); H=${MACHINE:?set MACHINE to the ssh address of the Linux machine}
 case $1 in

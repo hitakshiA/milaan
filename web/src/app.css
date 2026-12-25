@@ -52,6 +52,9 @@
   * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 }
 
+/* The working screens stand still in the window. Only lists inside them scroll. */
+html.locked, html.locked body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
 @utility num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11", "ss03"; white-space: nowrap; }
 @utility title { font-size: 21px; line-height: 28px; font-weight: 600; letter-spacing: -0.018em; }
 @utility field { height: 36px; border-radius: 9px; padding-inline: 12px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); outline-offset: 0; &::placeholder { color: var(--ink-3); } &[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--hold-line); } }
@@ -106,6 +109,3 @@
 @keyframes trace { from { opacity: 0; } }
 
 /* A figure on the pictures of the first page. */
-.ink-spot { position: absolute; border-radius: 5px; box-shadow: 0 0 0 1.5px var(--m); background: color-mix(in srgb, var(--m) 8%, transparent); transition: background 200ms, box-shadow 200ms; }
-.ink-spot.good { --m: #14805a; } .ink-spot.bad { --m: #d63a1a; } .ink-spot.wait { --m: #b87308; } .ink-spot.on, button.ink-spot:hover { background: color-mix(in srgb, var(--m) 20%, transparent); box-shadow: 0 0 0 2.5px var(--m); }
-.ink-tag { position: absolute; display: flex; align-items: center; gap: 8px; height: 4.8%; min-height: 24px; padding-inline: 12px 10px; border-radius: 7px; background: #e3f1ea; color: #0f6146; font-size: 14px; font-weight: 500; } .ink-tag > svg { margin-left: auto; } .ink-tag.strong { background: #0f6146; color: #fff; } .ink-tag.strong > svg { margin-left: 0; }

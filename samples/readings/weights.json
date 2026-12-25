@@ -1,0 +1,23 @@
+{
+ "patram": {
+  "sha256": "01b0ca6ad7fd2dcd41da9e4c2326b4783acf193b96c5bca81392448a1e747496",
+  "files": 28,
+  "bytes": 15531624458,
+  "tuned": "Patram 1.5 7B with the Milaan change, 285 layers changed"
+ },
+ "finder": {
+  "sha256": "a18148db83b64769b58d97b1f35b7e65d2dff07e8b0ae0966418d5e2f35ce899",
+  "files": 1,
+  "bytes": 135123455
+ },
+ "search/Nemotron-3.5-Embed-1B-BF16": {
+  "sha256": "983294872143ddade0d30bb982c4767852325aa20498191acdbb6710a337d4e2",
+  "files": 11,
+  "bytes": 3131058991
+ },
+ "search/Nemotron-3.5-Rerank-1B-BF16": {
+  "sha256": "674112f75153a4dd234486abb551db3d64007cbce11d011790aaf4e119b2377a",
+  "files": 14,
+  "bytes": 3126632545
+ }
+}

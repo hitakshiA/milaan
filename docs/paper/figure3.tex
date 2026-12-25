@@ -1,0 +1,11 @@
+\begin{figure}[t]
+\sans\fontsize{6.6}{7.6}\selectfont
+\begin{tikzpicture}
+\begin{axis}[width=.985\linewidth,height=3.45cm,xmin=55,xmax=96,ymin=.4,ymax=6.6,axis lines=left,axis line style={draw=none},x axis line style={draw=line},xmajorgrids,grid style={line!45,very thin},tick style={draw=none},xtick={60,70,80,90},xticklabel={\pgfmathprintnumber{\tick}\,\%},ytick={6,5,4,3,2,1},yticklabels={perfect text,Markdown,HTML,plain text,JSON,\color{soft}Tesseract},yticklabel style={text width=1.35cm,align=right},clip=false]
+\newcommand{\dumb}[4]{\draw[#4!45,line width=1.6pt] (axis cs:#2,#1) -- (axis cs:#3,#1); \fill[white,draw=#4,line width=.9pt] (axis cs:#2,#1) circle (1.9pt); \fill[#4] (axis cs:#3,#1) circle (2.1pt); \node[anchor=east,inner sep=3.4pt] at (axis cs:#2,#1) {#2}; \node[anchor=west,inner sep=3.4pt] at (axis cs:#3,#1) {#3};}
+\dumb{6}{84.5}{92.6}{soft}\dumb{5}{76.4}{91.2}{tie}\dumb{4}{67.6}{89.4}{tie}\dumb{3}{78.5}{88.7}{tie}\dumb{2}{62.3}{74.6}{hold}\dumb{1}{58.1}{70.1}{soft}
+\node[anchor=south,inner sep=2pt] at (axis cs:91.2,6.35) {\textbf{210 pages}}; \node[anchor=south,inner sep=2pt] at (axis cs:81,6.35) {all 8,561 pages};
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Effect of output format on retrieval.} Share of 284 OHR-Bench questions~\cite{ohr} that rank the right page first under the same reader and retriever; the bottom row replaces Patram with Tesseract.}\label{fig:search}
+\end{figure}

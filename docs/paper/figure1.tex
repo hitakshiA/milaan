@@ -1,0 +1,110 @@
+% Figure 1. Every reading, certainty and sum is from the saved run on the school file (samples/readings), sheet 5 of its second book.
+{\centering
+\sans\fontsize{6.7}{7.9}\selectfont
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=3.6pt,width=3.2pt]},
+  head/.style={anchor=base west,inner sep=0pt,font=\sans\bfseries\fontsize{7.6}{9}\selectfont},
+  var/.style={circle,draw=ink!70,fill=white,line width=.55pt,minimum size=.54cm,inner sep=0pt},
+  small/.style={circle,draw=ink!55,fill=white,line width=.45pt,minimum size=.25cm,inner sep=0pt},
+  fac/.style={rectangle,fill=ink,text=white,minimum size=.36cm,inner sep=0pt,rounded corners=1pt,font=\fontsize{8}{8}\selectfont},
+  wire/.style={draw=ink!55,line width=.5pt},
+  box/.style={rounded corners=2.2pt,fill=field,minimum height=.66cm,align=center,inner xsep=4pt,inner ysep=0pt},
+  tag/.style={text=soft,inner sep=1pt}]
+% ---- a
+\node[head] at (0,5.02) {a\quad Rectified page};
+\begin{scope}\clip (0,1.70) rectangle (5.55,4.82); \node[anchor=north west,inner sep=0pt] (P) at (0,4.82) {\includegraphics[width=5.55cm]{page.jpg}};\end{scope}
+\begin{scope}[shift={(P.north west)},x=5.55cm,y=-3.444cm]
+  \fill[tie,opacity=.13] (.13,.158) rectangle (1,.215);
+  \draw[tie,line width=1.1pt,rounded corners=2pt] (.893,.148) rectangle (.998,.219);
+  \draw[wait,line width=1.1pt,rounded corners=2pt] (.51,.632) rectangle (.827,.698);
+  \coordinate (R) at (.998,.18);
+\end{scope}
+\draw[tie,line width=1pt,rounded corners=1.4pt] (0,1.36) rectangle ++(.26,.14); \node[tag,anchor=west] at (.30,1.43) {traced in b and c}; \draw[wait,line width=1pt,rounded corners=1.4pt] (2.62,1.36) rectangle ++(.26,.14); \node[tag,anchor=west] at (2.92,1.43) {unproved, referred};
+% ---- b
+\begin{scope}[shift={(6.15,0)}]
+\node[head] at (0,5.02) {b\quad Six readings, one figure};
+\node[anchor=north west,inner sep=0pt,draw=tie,line width=.9pt] (I) at (0,4.80) {\includegraphics[height=.72cm]{ink.jpg}};
+\node[tag,anchor=west,align=left] at ($(I.east)+(.12,0)$) {the crop\\Patram sees};
+\draw[tie,line width=.6pt] (R) -- (I.west);
+\newcommand{\lookrow}[5]{\node[anchor=base east,inner sep=0pt,text=#4,font=\sans\fontsize{7.4}{8}\selectfont\bfseries] at (.78,#1) {#2}; \fill[#4!85] (.92,#1-.02) rectangle ++({1.75*#3},.17); \fill[line!55] ({.92+1.75*#3},#1-.02) rectangle (2.67,#1+.15); \node[anchor=base west,inner sep=0pt,text=soft] at (2.77,#1) {#5};}
+\lookrow{3.70}{66.28}{.668}{hold}{67\,\%}
+\lookrow{3.36}{6.28}{1}{hold}{100\,\%\textsuperscript{*}}
+\lookrow{3.02}{6.28}{1}{hold}{100\,\%\textsuperscript{*}}
+\lookrow{2.68}{66.28}{.592}{hold}{59\,\%}
+\lookrow{2.34}{16.28}{.572}{tie}{57\,\%}
+\lookrow{2.00}{66.28}{.613}{hold}{61\,\%}
+\node[anchor=base west,inner sep=0pt] at (0,1.60) {Majority: \textcolor{hold}{\bfseries 66.28}.\enspace Most confident: \textcolor{hold}{\bfseries 6.28}.};
+\node[anchor=base west,inner sep=0pt,text=soft] at (0,1.27) {* the crop cut off the leading 1};
+\end{scope}
+% ---- c
+\begin{scope}[shift={(9.98,0)}]
+\node[head] at (0,5.02) {c\quad Arithmetic proof};
+\node[var] (n) at (.28,4.36) {1}; \node[var] (l) at (.28,3.68) {3.70}; \node[var] (b) at (.28,3.00) {4.40};
+\node[fac] (x) at (1.12,3.68) {$\times$};
+\node[circle,draw=tie,fill=tie!14,line width=1.2pt,minimum size=.72cm,inner sep=0pt,font=\sans\fontsize{7.6}{8}\selectfont\bfseries] (q) at (2.02,3.68) {16.28};
+\foreach \y/\t [count=\i] in {3.02/22.88,2.70/22.88,2.38/22.88,2.06/5.94,1.74/35.68} {\node[small] (q\i) at (2.02,\y) {}; \node[tag,anchor=east] at (1.86,\y) {\t};}
+\node[fac] (s) at (3.12,3.02) {$\Sigma$}; \node[var] (c) at (3.12,4.36) {}; \node[tag,anchor=west,align=left,text=ink] at (3.40,4.36) {117.46\\[-1pt]\textcolor{soft}{carried fwd.}};
+\node[var,minimum size=.74cm] (t) at (4.02,3.02) {244.00};
+\foreach \a in {n,l,b} \draw[wire] (\a) -- (x); \draw[wire] (x) -- (q); \draw[wire] (q) -- (s); \foreach \i in {1,...,5} \draw[wire] (q\i) -- (s); \draw[wire] (c) -- (s); \draw[wire] (s) -- (t);
+\node[rectangle,draw=ink!55,fill=white,line width=.45pt,minimum size=.2cm,inner sep=0pt,rotate=45] (z1) at (1.12,4.28) {}; \draw[wire,densely dotted] (z1) -- (x); \node[tag,anchor=west] at (1.24,4.32) {error?};
+\node[rectangle,draw=ink!55,fill=white,line width=.45pt,minimum size=.2cm,inner sep=0pt,rotate=45] (z2) at (3.12,2.36) {}; \draw[wire,densely dotted] (z2) -- (s); \node[tag,anchor=west] at (3.26,2.32) {error?};
+\node[anchor=base west,inner sep=0pt] at (0,1.27) {};
+\node[anchor=north west,align=left,inner sep=0pt,text=soft] at (2.62,1.95) {links to next sheet,\\[-.5pt]bill and agreement};
+\end{scope}
+% ---- d
+\begin{scope}[shift={(14.86,0)}]
+\node[head] at (0,5.02) {d\quad Three outcomes};
+\newcommand{\outcome}[5]{\fill[#2!11,rounded corners=2.5pt] (0,#1) rectangle (3.04,#1+#5); \fill[#2] (.17,#1+#5-.21) circle (.062); \node[anchor=base west,inner sep=0pt,font=\sans\fontsize{7.4}{8.4}\selectfont\bfseries] at (.31,#1+#5-.265) {#3}; \node[anchor=north west,align=left,inner sep=0pt,text width=2.84cm] at (.11,#1+#5-.38) {#4};}
+\outcome{3.72}{tie}{Accepted}{16.28 fits the row product and the page total}{1.10}
+\outcome{2.52}{wait}{Referred for review}{blotted rate; reviewer sees only the image}{1.10}
+\outcome{1.32}{hold}{Payment held}{Rs\,1,621 on item 9; agreed per m³, billed per m²}{1.10}
+\end{scope}
+% ---- e  the system
+\begin{scope}[shift={(0,-1.72)}]
+\node[head] at (0,2.50) {e\quad System overview};
+\node[anchor=base west,inner sep=0pt,text=soft] at (2.95,2.50) {runs on one GPU};
+\tikzset{stage/.style={rounded corners=2.6pt,fill=field},word/.style={anchor=north,align=center,inner sep=0pt,text=ink!80,font=\sans\fontsize{6.2}{7.1}\selectfont},ttl/.style={anchor=base,inner sep=0pt,font=\sans\bfseries\fontsize{7.2}{8}\selectfont},go/.style={->,ink!75,line width=.6pt},back/.style={->,draw=soft,line width=.5pt,rounded corners=2pt},chip/.style={rounded corners=1.6pt,draw=ink!45,fill=white,line width=.4pt,inner xsep=2.6pt,inner ysep=0pt,minimum height=.34cm,font=\sans\fontsize{6.2}{7}\selectfont}}
+% boxes: x, width
+\fill[stage] (0,-.08) rectangle (2.35,2.0); \fill[stage] (2.70,-.08) rectangle (5.05,2.0); \fill[tie!13,rounded corners=2.6pt] (5.40,-.08) rectangle (10.40,2.0);
+\fill[stage] (10.75,-.08) rectangle (13.15,2.0); \fill[stage] (13.50,-.08) rectangle (15.55,2.0); \fill[stage] (15.90,-.08) rectangle (17.90,2.0);
+\foreach \a/\b in {2.35/2.70,5.05/5.40,10.40/10.75,13.15/13.50,15.55/15.90} \draw[go] (\a+.02,1.12) -- (\b-.01,1.12);
+\node[ttl] at (1.175,1.74) {Prepare}; \node[ttl] at (3.875,1.74) {Locate}; \node[ttl] at (7.90,1.74) {Read: Patram 1.5 7B, tuned}; \node[ttl] at (11.95,1.74) {Prove}; \node[ttl] at (14.525,1.74) {Check}; \node[ttl] at (16.90,1.74) {Decide};
+% prepare: a tilted sheet becomes a flat one
+\begin{scope}[shift={(.68,1.12)},rotate=14] \draw[ink!60,fill=white,line width=.45pt] (-.24,-.33) rectangle (.24,.33); \foreach \y in {-.17,-.02,.13} \draw[ink!35,line width=.4pt] (-.16,\y) -- (.16,\y); \end{scope}
+\draw[->,soft,line width=.5pt] (1.04,1.12) -- (1.32,1.12);
+\begin{scope}[shift={(1.66,1.12)}] \draw[ink!60,fill=white,line width=.45pt] (-.24,-.33) rectangle (.24,.33); \foreach \y in {-.17,-.02,.13} \draw[ink!35,line width=.4pt] (-.16,\y) -- (.16,\y); \end{scope}
+\node[word] at (1.175,.67) {rotate and rectify;\\cheques and identity\\cards are not read};
+% locate: ruled lines and marks
+\begin{scope}[shift={(3.10,.80)}] \draw[ink!60,fill=white,line width=.45pt] (0,0) rectangle (1.55,.66); \foreach \y in {.165,.33,.495} \draw[ink!30,line width=.4pt] (0,\y) -- (1.55,\y); \foreach \x in {.62,.93,1.24} \draw[ink!30,line width=.4pt] (\x,0) -- (\x,.66);
+ \foreach \y in {.02,.185,.35} {\draw[tie,line width=.6pt] (1.27,\y) rectangle ++(.25,.125); \draw[ink!45,line width=.7pt] (.08,\y+.06) -- (.5,\y+.06);} \draw[wait,line width=.6pt] (.65,.02) rectangle ++(.56,.125); \end{scope}
+\node[word] at (3.875,.67) {ruled lines and\\RF-DETR Small,\\16 classes};
+% read: three widths of look, then the model
+\begin{scope}[shift={(5.58,0)}]
+ \draw[tie,fill=white,line width=.6pt] (.12,1.36) rectangle (.44,1.52); \draw[tie,fill=white,line width=.6pt] (0,1.08) rectangle (.56,1.24); \draw[ink!40,line width=.4pt] (.19,1.08) -- (.19,1.24) (.37,1.08) -- (.37,1.24); \draw[tie,fill=white,line width=.6pt] (.08,.68) rectangle (.48,.97); \foreach \y in {.76,.83,.90} \draw[ink!35,line width=.35pt] (.13,\y) -- (.43,\y);
+ \node[tag,anchor=west] at (.60,1.44) {figure}; \node[tag,anchor=west] at (.60,1.16) {row}; \node[tag,anchor=west] at (.60,.83) {page};
+\end{scope}
+\node[chip] (v) at (7.32,1.12) {SigLIP\,2}; \node[chip] (a) at (8.28,1.12) {adapter}; \node[chip] (o) at (9.22,1.12) {Olmo\,3}; \node[chip,draw=none,fill=none,inner xsep=0pt] (g) at (10.05,1.12) {16.28}; \draw[go] (6.60,1.12) -- (v); \draw[go] (v) -- (a); \draw[go] (a) -- (o); \draw[go] (o) -- (g);
+\draw[decorate,decoration={brace,mirror,amplitude=2.4pt},tie,line width=.6pt] (6.92,.90) -- (9.55,.90); \node[anchor=north,inner sep=0pt,text=tie!85!black,font=\sans\bfseries\fontsize{6.2}{7}\selectfont] at (8.235,.78) {LoRA $r{=}32$, 85\,M parameters};
+\node[word] at (7.90,.47) {seven fixed prompts, grammar-constrained answers,\\130 requests per page, BF16, FP8 or 4 bits};
+% prove: sheets joined by the carried total
+\foreach \x [count=\i] in {11.08,11.80,12.52} {\draw[ink!60,fill=white,line width=.45pt] (\x-.02,.80) rectangle ++(.44,.68); \foreach \y in {1.36,1.26,1.16} {\fill[ink!30] (\x+.05,\y) rectangle ++(.13,.035); \draw[ink!55,line width=.35pt] (\x+.31,\y+.015) circle (.032);} \node[fill=ink,text=white,inner sep=0pt,minimum size=.17cm,font=\fontsize{4.6}{4.6}\selectfont] (S\i) at (\x+.31,.94) {$\Sigma$};}
+\draw[->,tie,line width=.7pt] (S1.east) to[out=0,in=180] (11.80+.02,1.39); \draw[->,tie,line width=.7pt] (S2.east) to[out=0,in=180] (12.52+.02,1.39);
+\node[word] at (11.95,.67) {exact inference\\over linked sheets,\\every proof is named};
+% check: three papers against each other
+\foreach \p/\x/\y/\t in {A/14.525/1.46/agreement,B/13.96/.90/book,C/15.09/.90/bill} \node[chip,minimum height=.29cm] (\p) at (\x,\y) {\t}; \draw[tie,line width=.7pt] (A) -- (B) (A) -- (C) (B) -- (C);
+\node[word] at (14.525,.67) {32 rules across\\documents, holds on\\proved figures only};
+% decide
+\foreach \y/\c/\t in {1.42/tie/supported,1.16/wait/ask,.90/hold/hold} {\fill[\c] (16.42,\y) circle (.07); \node[anchor=west,inner sep=0pt,font=\sans\bfseries\fontsize{6.6}{7}\selectfont] at (16.58,\y) {\t};}
+\node[word] at (16.90,.67) {review desk, Excel,\\letter to contractor,\\sealed record};
+% loops
+\draw[back] (9.75,2.02) -- (9.75,2.24) -- (6.0,2.24) -- (6.0,2.03); \node[fill=white,inner xsep=2pt,inner ysep=0pt,text=soft,font=\sans\fontsize{6.2}{7}\selectfont] at (7.88,2.24) {readings differ: new crops};
+\draw[back] (16.90,2.02) -- (16.90,2.24) -- (11.95,2.24) -- (11.95,2.03); \node[fill=white,inner xsep=2pt,inner ysep=0pt,text=soft,font=\sans\fontsize{6.2}{7}\selectfont] at (14.42,2.24) {a reviewer's answer is new evidence};
+% search lane
+\node[chip] (m) at (6.40,-.44) {page as Markdown}; \node[chip] (e1) at (9.75,-.44) {BM25 + two embeddings, 14 languages}; \node[chip] (e2) at (12.62,-.44) {reranker}; \node[chip] (e3) at (15.55,-.44) {location on the page, or ``not found''};
+\draw[go] (6.40,-.09) -- (m); \draw[go] (m) -- (e1); \draw[go] (e1) -- (e2); \draw[go] (e2) -- (e3);
+\node[anchor=west,align=left,inner sep=0pt,text=soft,font=\sans\fontsize{6.2}{7.1}\selectfont] at (0,-.44) {Postgres stores jobs, answers and audit record;\\model weights are pinned by hash};
+\end{scope}
+\end{tikzpicture}
+\par}
+\vspace{3pt}
+\refstepcounter{figure}\label{fig:one}
+{\footnotesize\noindent\textbf{Figure 1. Verifying one figure in Milaan.} \textbf{(a)}~Measurement-book sheet from the school file. \textbf{(b)}~Five of six readings of the boxed figure are wrong, and the two most confident come from a crop missing the leading digit, so majority voting and confidence both fail. \textbf{(c)}~The row product and page total allow only 16.28; diamonds mark possible clerical errors competing with misreadings. \textbf{(d)}~Outcomes. \textbf{(e)}~System pipeline. Page: Bruhat Bengaluru Mahanagara Palike, job 147-17-000088.\par}

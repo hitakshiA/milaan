@@ -55,7 +55,7 @@ if sys.argv[1] == 'key':
 # ---------------------------------------------------------------- drawing
 import numpy as np, cv2; sys.path.insert(0, str(R0 / 'make/page_maker')); import ink, lens, hand, printed, gen_dev as V
 from ink import G, SS, words, tick, scribble
-DV = '/opt/dlami/nvme/deva/fonts/'; X_ = {'d': 'Mukta-Regular', 'D': 'Mukta-Medium', 's': 'TiroDevanagariMarathi-Regular'}; _f = printed.font
+DV = G.SETS + 'deva/fonts/'; X_ = {'d': 'Mukta-Regular', 'D': 'Mukta-Medium', 's': 'TiroDevanagariMarathi-Regular'}; _f = printed.font
 printed.font = lambda n, z: printed.F.setdefault((n, z), G.ImageFont.truetype(DV + X_[n] + '.ttf', z)) if n in X_ else _f(n, z)
 class Clerk(ink.Clerk):
     """Real Devanagari digits (UCI set, its test half, never used in training) and an open Devanagari hand font for words."""

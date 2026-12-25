@@ -6,7 +6,7 @@ import glob, io, json, os, re, sys, time, zipfile
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import gen as G, gen_free as F
-V = '/opt/dlami/nvme/deva/'; FONTS = V + 'fonts/'; UP = str.maketrans('0123456789', '०१२३४५६७८९'); NIST_FD = G.FD
+V = G.SETS + 'deva/'; FONTS = V + 'fonts/'; UP = str.maketrans('0123456789', '०१२३४५६७८९'); NIST_FD = G.FD
 HANDS = ['Kalam-Regular', 'Kalam-Light', 'PlaypenSansDeva', 'Kalam-Regular', 'Tillana-Regular', 'Gotu-Regular']      # Dekko is left out: it does not join letters
 HELD = 'Amita-Regular'
 # Hind is left out: it draws १२ as 12

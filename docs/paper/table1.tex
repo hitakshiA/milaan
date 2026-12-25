@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{\textbf{Reading accuracy and acceptance.} Accepted figures skip human review; parentheses give 95\,\% Wilson intervals. $\dagger$\,Scored once with code and reference locked. $\ddagger$\,Development set.}\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+Documents & Figures & Correct \% & Accepted \% & Errors\\\midrule
+40 city bills, first test$^\dagger$ & 2,263 & 58.5\ci{56.5--60.5} & 37.7 & 26\,/\,854\\
+\rowcolor{tie!13} 12 new bills, second test$^\dagger$ & 685 & \best{78.2}\ci{75.0--81.2} & \best{45.8} & \best{1\,/\,314}\\
+14 loose book sheets$^\dagger$ & 398 & 37.9\ci{33.3--42.8} & 22.6 & 0\,/\,90\\
+200 CORD receipts$^\dagger$ & 1,755 & 96.5\ci{95.6--97.3} & 81.7 & 4\,/\,1,433\\
+School file, 43 pages$^\ddagger$ & 567 & 92.4\ci{89.9--94.3} & 80.1 & 0\,/\,454\\\midrule
+\multicolumn{5}{@{}l}{\itshape The 40 bills with the final code (no longer blind), by reader}\\
+Milaan Reader, BF16 & 2,263 & 73.5\ci{71.6--75.3} & 47.6 & 3\,/\,1,078\\
+Milaan Reader, FP8 & 2,263 & 73.1\ci{71.3--74.9} & 46.9 & 2\,/\,1,062\\
+Patram 1.5, published & 2,263 & \best{75.8}\ci{74.0--77.5} & \best{52.4} & 3\,/\,1,186\\\bottomrule
+\end{tabularx}
+\end{table}
