@@ -93,7 +93,8 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
             hit = q is not None and prod is not None and _round(prod, P.dp, m.cut) == abs(q)
             near = lambda x, y, n: abs(float(x) - float(y)) * 10 ** P.dp <= float(room(x, n, P.dp)); num = value(v["number"]) if m.kept and not hit and "number" in v and len(fac) > 1 else None      # kept places: see rows.Mode
             exact = hit or q is not None and prod is not None and bool(num) and near(prod, abs(q), num); real = [n for n in fac if value(v[n]) != 1]; copyrow = len(real) <= 1      # quantity only repeats the length: the same hand and the same look twice, so no proof by itself
-            rowproof = exact and pok >= cut and not copyrow; words = " x ".join(v[n] for n in fac) + f" = {v.get('quantity')}" if fac else ""
+            bare = P.sizes and P.dp == 0 and prod is not None and abs(prod - prod.to_integral_value()) > Decimal(".005")      # 30.00 x 1.65 = 49.50 and only 49 was read: the places after the point were outside the box, or the clerk left them out. The sum can't say which
+            rowproof = exact and pok >= cut and not copyrow and not bare; words = " x ".join(v[n] for n in fac) + f" = {v.get('quantity')}" if fac else ""
             if exact and num:
                 words += f", with places of {v['number']} that are not printed"
             for n, f in F.items():
@@ -115,6 +116,8 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
                     block = "the sums call for a figure nobody read here"
                 elif p < cut:
                     o = [x for x in r.p[n] if x != t][:1]; block = f"it may be {t} or {o[0]}" if o else "the reading is not sure enough"
+                elif not proof and bare:
+                    block = "the places after the point may be missing"
                 elif not proof:
                     block = "no sum covers it" if P.total is None else "the page total does not settle it"
                 elif loose > (1 - cut) * 2:

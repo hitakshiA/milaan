@@ -2,7 +2,7 @@
 
   1. what is asked for: a number or code, a bill or item by its number, a kind of paper, a kind of value (rate, date, weight ...)
   2. a number must match exactly. If it is nowhere in the file, or not on the kind of paper asked for, the answer says so
-  3. word search (English, Hindi, Marathi, also typed in English letters) and search by meaning each bring their best pieces
+  3. word search (the trade's words in fourteen languages, Hindi and Marathi also typed in English letters) and search by meaning each bring their best pieces
   4. a second model reads the question with each of these pieces and says how well it answers. Too little for all of them: not found
   5. the answer is put together from what stands on the paper, never made up by a model
 A question for a total, a count or a comparison goes another way: worked.py
@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from ..engine import PageReads
 from ..links import norm_item, norm_unit
 from ..types import Answer, Found, Paper, PaperKind as K, Step
+from .. import tongues
 from . import words as W, worked
 from .passages import Passage, name_of, passages, shown, sure
 
@@ -28,7 +29,8 @@ ORDER = {w: i for i, L in enumerate(("first 1st पहला पहले पह
 NAMED = re.compile(r"(?i)\b(?:sri|shri|smt|mr|mrs|ms|m/s|messrs|dr|er)\b\.?|\b(?:name|by|agency|contractor|laborator\w+|labs?|suppliers?|traders|enterprises|constructions?)\b|श्री")
 WHO = {"who", "whom", "whose", "किसने", "कौन", "किसका", "कोण", "कोणी", "कोणाचा", "kisne", "kaun", "kon", "koni"}
 PER = re.compile(r"\bper\s+(?:square|cubic|running)?\s*(?:sq\.?\s?m|cum|cu\.?\s?m|cft|sft|rmt|rm|metre|meter|kg|quintal|tonne|ton|mt|nos?|each|bag|litre|piece|unit|day|trip|km)\b|प्रति\s"); MEASURED = re.compile(r"\bmeasured\b|\bmapa\b|मापा|नापा|मोजल|मोजमाप")
-ENOUGH, OTHER, IN_SCOPE, FIRST = 1.55, 1.2, .6, 24           # what the second model must give: a question in English, in Hindi or Marathi, about a number that is on the paper. How many pieces each search brings
+NEAR = .5                                                     # how much the first step's nearness counts beside the second model's mark: that one knows Marathi and the languages of the south less well
+ENOUGH, OTHER, IN_SCOPE, FIRST = 1.55, 1.2, .6, 24           # what the second model must give: a question in English, in another language, about a number that is on the paper. How many pieces each search brings
 FORM = set("number quantity amount total date rate weight length breadth depth paid work site certified signed carried last limit deducted page item book lorry test report contractor supplier".split())   # words that ask, not things
 
 
@@ -44,14 +46,14 @@ class Asked:
     want: list[str]
     rest: list[str] = field(default_factory=list)             # what is left when the numbers and the words for "where" are gone
     figure: bool = False                                      # asks for a number, so a piece without one is no answer
-    plain: str = ""                                           # the same in plain English words, for questions in Hindi or Marathi
+    plain: str = ""                                           # the same in plain English words, for questions in another language
     who: bool = False                                         # asks for a person or a firm
     bare: str = ""                                            # the question without its numbers: they choose the paper, the rest asks something of it
     steps: list[Step] = field(default_factory=list)           # what was done, for the person who asked
 
     @classmethod
     def of(cls, q: str) -> "Asked":
-        t = q.translate(W.DEVANAGARI).lower(); w = W.content(q); Q = Counter(w); I = W.ids(q); m = re.search(r"(?:item|बाब|मद|\bbab|\bmad)\s*(?:no\.?|number|क्र\.?|नंबर)?\s*(\d{1,2})\b", t); b = re.search(r"(?:bill|बिल|देयक)\w*\s*(?:no\.?|number|क्र\.?|नंबर)?\s*(\d{1,2})\b(?![/.\-]\d)", t)
+        t = (tongues.plain(q) if tongues.other(q) else q.translate(W.DIGITS)).lower(); w = W.content(q); Q = Counter(w); I = W.ids(q); m = re.search(r"(?:item|बाब|मद|\bbab|\bmad)\s*(?:no\.?|number|क्र\.?|नंबर)?\s*(\d{1,2})\b", t); b = re.search(r"(?:bill|बिल|देयक)\w*\s*(?:no\.?|number|क्र\.?|नंबर)?\s*(\d{1,2})\b(?![/.\-]\d)", t)
         o = next((ORDER[x] for x in re.findall(r"[^\W_]+(?:[\u0900-\u097f]+)*", t) if x in ORDER), None) if "bill" in Q else None; flat = {re.sub(r"[^\w]", "", x) for x in I}; kinds = set().union(*(KINDS[x] for x in Q if x in KINDS), set()); want = list(dict.fromkeys(n for x in Q if x in VALUES for n in VALUES[x])); low = set(re.findall(r"[^\W_]+(?:[\u0900-\u097f]+)*", t))
         if "number" in Q and kinds:                           # "the invoice number"
             want = [NUMBER[k] for k in NUMBER if k in kinds] + want
@@ -71,7 +73,12 @@ class Asked:
                 if x in {re.sub(r"[^\w]", "", a).lower() for a in (y, *W.ids(y))}:
                     bare = " ".join(a for a in bare.split() if a != y)
         return cls(q, Q, I, norm_item(m[1]) if m else None, int(b[1]) if b else o, kinds, want, [x for x in w if x not in flat and x not in KINDS and x not in PLACE and x not in ("pipe", "item", "number") and not re.search(r"\d", x)],
-                   bool(want or low & {"many", "much", "percent", "percentage", "numbers", "number", "long", "thick", "when", "कितना", "कितनी", "कितने", "किती", "प्रतिशत", "टक्के", "kitna", "kitni", "kitne", "kiti"}), " ".join(x for x in w if len(I) != 1 or not re.search(r"\d", x)) if not q.isascii() or low & set(W.ONE) - set(W.SAME) else "", bool(low & WHO), bare)
+                   bool(want or low & {"many", "much", "percent", "percentage", "numbers", "number", "long", "thick", "when", "कितना", "कितनी", "कितने", "किती", "प्रतिशत", "टक्के", "kitna", "kitni", "kitne", "kiti"}), _english([x for x in w if len(I) != 1 or not re.search(r"\d", x)]) if not q.isascii() or low & set(W.ONE) - set(W.SAME) else "", bool(low & WHO), bare)
+
+
+def _english(w: list[str]) -> str:
+    """The known words of a question as a question a model that thinks in English can read: tile floor rate -> What is the rate of tile floor?"""
+    v = next((x for x in w if x in VALUES), None); rest = " ".join(x for x in w if x != v); return f"What is the {v} of {rest}?" if v and rest else " ".join(w)
 
 
 class Index:
@@ -163,7 +170,7 @@ class Search:
         w = {i: X.score(i, A.words) + 6 * sum(x in X.ids[i] for x in A.ids) for i in on}; best = sorted((i for i in on if w[i] > 0), key=lambda i: (-w[i], i))[:FIRST]
         if self.meaning:
             try:
-                near = self.meaning.near(X, A.text); best = list(dict.fromkeys(best + sorted(on, key=lambda i: -near[i])[:FIRST]))
+                near = self.meaning.near(X, A.text); near = (near + self.meaning.near(X, A.plain)) / 2 if A.plain else near; best = list(dict.fromkeys(best + sorted(on, key=lambda i: -near[i])[:FIRST]))
             except OSError:                                   # the helper is away: words alone still work
                 near = None
         held = sum(v > 0 for v in w.values()); A.steps.append(Step(name="Same words", text=f"{held} of {len(on)} pieces share words with the question, the best {min(held, FIRST)} go on"))
@@ -171,7 +178,7 @@ class Search:
             A.steps.append(Step(name="Same meaning", text=f"{len(best) - min(held, FIRST)} more pieces mean something alike, in any language"))
         fits = [4 * X.cover(i, A.words) for i in best]
         if near is not None:
-            fits = [5 * float(near[i]) for i in best]
+            fits = [float(near[i]) for i in best]
             if self.second:
                 T = [X.P[i].told() for i in best]; fits = self.meaning.rerank(A.bare if A.rest else A.text, T)
                 if A.plain:                                   # the trade's own words in English, as a second way to ask
@@ -182,7 +189,7 @@ class Search:
         for i, z in zip(best, fits):
             p = X.P[i]; h = Hit(i, z, z, next((n for n in A.want if n in p.figures and p.figures[n].text and not ("amount" in A.words and n == "total" and _counted(p.figures[n]))), None), [x for x in A.ids if x in X.ids[i]])
             k = p.paper.kind if p.paper else None
-            h.score += .5 * (h.value is not None or bool(p.labels) and bool(asked_of(X, p, A))) + .6 * (A.want[:1] == ["limited"] and h.value in ("limited", "total")) - .8 * bool(re.search(r"\.{4,}|_{4,}", p.text)) + (.5 * bool(NAMED.search(p.text)) - .8 * bool(p.labels and not re.search(r"[A-Za-z\u0900-\u097f]{3}", p.labels[-1][1]))) * A.who + 1. * ("number" in A.words and h.value in NUMBER.values()) + (.5 * len(h.has) if not A.rest else 0) + (.3 if re.search(r"\d", p.text) else -.7) * A.figure + .4 * ("rate" in A.words and not A.kinds and k in (K.AGREEMENT, K.RATE_CONTRACT)) - .4 * (k == K.LAST_BILL and A.bill is None and "last" not in A.words) + .4 * bool(p.paper and p.paper.kind in A.kinds) + .8 * bool(A.item and p.row and norm_item(p.row.item_no) == A.item) - 1.5 * bool(p.row is not None and p.row.kind == "struck_out") + .02 * w[i] - .3 * (p.kind == "beside"); out.append(h)
+            h.score += .5 * (h.value is not None or bool(p.labels) and bool(asked_of(X, p, A))) + .6 * (A.want[:1] == ["limited"] and h.value in ("limited", "total")) - .8 * bool(re.search(r"\.{4,}|_{4,}", p.text)) + (.5 * bool(NAMED.search(p.text)) - .8 * bool(p.labels and not re.search(r"[A-Za-z\u0900-\u097f]{3}", p.labels[-1][1]))) * A.who + 1. * ("number" in A.words and h.value in NUMBER.values()) + (.5 * len(h.has) if not A.rest else 0) + (.3 if re.search(r"\d", p.text) else -.7) * A.figure + .4 * ("rate" in A.words and not A.kinds and k in (K.AGREEMENT, K.RATE_CONTRACT)) - .4 * (k == K.LAST_BILL and A.bill is None and "last" not in A.words) + .4 * bool(p.paper and p.paper.kind in A.kinds) + .8 * bool(A.item and p.row and norm_item(p.row.item_no) == A.item) - 1.5 * bool(p.row is not None and p.row.kind == "struck_out") + .02 * w[i] - .3 * (p.kind == "beside") + (NEAR * float(near[i]) if near is not None else 0.); out.append(h)
         return sorted(out, key=lambda h: (-h.score, h.i))
 
     def ask(self, papers: list[Paper], reads: list[PageReads], question: str) -> Answer:
@@ -195,7 +202,7 @@ class Search:
             A.steps.append(Step(name="Same words", text=f"None of the {len(X.P)} pieces of these papers has a word for {lost[0]}, in any language")); return no(f"No paper in this file speaks of {lost[0]}.")
         if A.bill and X.bills and A.bill not in X.bills:
             A.steps.append(Step(name="Same paper", text=f"Bill {A.bill} is not among the {len(X.bills)} bills of this file")); return no(f"There is no bill {A.bill} in this file. It has " + " and ".join(f"bill {b}" for b in sorted(X.bills)) + ".")
-        P = worked.plan(question, papers); a = worked.carry_out(P, papers, question) if P else None
+        P = worked.plan(tongues.plain(question) if tongues.other(question) else question, papers); a = worked.carry_out(P, papers, question) if P else None
         if a is not None:                                     # the answer stands on no page: it is worked out from the checked figures
             return a
         R = self.rank(X, A)

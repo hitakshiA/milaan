@@ -394,8 +394,9 @@ def lead(views: list[View]) -> None:
             o = [t for t in o if _priced(t)]
             if not p and not o:
                 continue
-            a, b = sum(t.good for t in o), sum(t.good for t in p); rows = lambda L: sum(sum(bool(number(t.get(i, "rate"))) for i in range(len(t.rows))) for t in L if "rate" in t.roles)
-            T += o if o and a >= b and (a or rows(o) >= rows(p)) and rows(o) >= .8 * rows(p) and sum(len(t.rows) for t in o) <= 1.6 * max(1, sum(len(t.rows) for t in p)) or not p else p
+            a, b = sum(t.good for t in o), sum(t.good for t in p); whole = not b and a > max(3, 2 * sum(t.bad for t in o))      # the page as written out broke off after a line or two, and our own cutting has rows that multiply out
+            rows = lambda L: sum(sum(bool(number(t.get(i, "rate"))) for i in range(len(t.rows))) for t in L if "rate" in t.roles)
+            T += o if o and a >= b and (a or rows(o) >= rows(p)) and rows(o) >= .8 * rows(p) and (sum(len(t.rows) for t in o) <= 1.6 * max(1, sum(len(t.rows) for t in p)) or whole) or not p else p
         if any(_priced(t) for t in T):
             done.append((V, T))
     agreed = _agreed([t for _, T in done for t in T if _priced(t)])

@@ -1,9 +1,9 @@
 """The small models beside Patram, one service on the GPU machine. None of them reads the page.
   POST /find     a picture -> where rows, figures, totals, ticks, stamps, signatures and strike-outs are (RF-DETR Small, trained by us on made-up pages)
-  POST /embed    {"texts": [...], "query": false} -> one vector per text (search by meaning)
+  POST /embed    {"texts": [...], "query": false} -> one vector per text (search by meaning). "by": "param2" asks BharatGen's model, which knows all the languages of India
   POST /rerank   {"question": "...", "texts": [...]} -> how well each text answers the question (0 = not at all, about 4 = fully)
 Start: python helpers/server.py [--finder weights.pth] [--search folder] [--port 8100]
-The search folder holds Nemotron-3.5-Embed-1B-BF16 and Nemotron-3.5-Rerank-1B-BF16 (NVIDIA, OpenMDW-1.1). They see only text that Patram has read."""
+The search folder holds Nemotron-3.5-Embed-1B-BF16 and Nemotron-3.5-Rerank-1B-BF16 (NVIDIA, OpenMDW-1.1) and Param2-Embedding-1.4B (BharatGen, Apache-2.0; may be missing). They see only text that Patram has read."""
 import argparse, base64, io, threading, time
 from pathlib import Path
 
@@ -21,6 +21,7 @@ app = FastAPI(); M: dict = {}; finding, thinking = threading.Lock(), threading.L
 class Texts(BaseModel):
     texts: list[str] = Field(max_length=4096)
     query: bool = False
+    by: str = "embed"
 
 
 class Pairs(BaseModel):
@@ -60,11 +61,11 @@ async def find(r: Request, least: float = .3):
 
 @app.post("/embed")
 async def embed(q: Texts):
-    model = need("embed")
+    model = need("param2" if q.by == "param2" else "embed")
 
     def run():
         with thinking:
-            v = fitting(lambda n: (model.encode_query if q.query else model.encode_document)([t[:4000] or " " for t in q.texts], batch_size=n, normalize_embeddings=True, show_progress_bar=False))
+            v = fitting(lambda n: model(q.texts, q.query, n), (32, 8, 2, 1)) if q.by == "param2" else fitting(lambda n: (model.encode_query if q.query else model.encode_document)([t[:4000] or " " for t in q.texts], batch_size=n, normalize_embeddings=True, show_progress_bar=False))
         v = np.asarray(v, np.float16); return {"n": len(v), "size": v.shape[1] if len(v) else 0, "vectors": base64.b64encode(v.tobytes()).decode()}
     return await anyio.to_thread.run_sync(run)
 
@@ -82,7 +83,19 @@ async def rerank(q: Pairs):
 
 @app.get("/health")
 def health():
-    return {k: k in M for k in ("finder", "embed", "rerank")}
+    return {k: k in M for k in ("finder", "embed", "rerank", "param2")}
+
+
+def param2(folder: Path):
+    """BharatGen's search model. Its own code stands beside the weights."""
+    import torch
+    from transformers import AutoModel, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(folder, trust_remote_code=True); model = AutoModel.from_pretrained(folder, trust_remote_code=True, dtype=torch.bfloat16).to("cuda").eval()
+
+    def encode(texts: list[str], query: bool, n: int):
+        ask = {"instruction": "Retrieve text based on user query."} if query else {}; T = [t[:4000] or " " for t in texts]; v = np.concatenate([torch.as_tensor(model.encode(T[i:i + n], tok, **ask)).float().cpu().numpy() for i in range(0, len(T), n)]) if T else np.zeros((0, 1))
+        return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+    return encode
 
 
 if __name__ == "__main__":
@@ -94,4 +107,6 @@ if __name__ == "__main__":
     if a.search:
         from sentence_transformers import CrossEncoder, SentenceTransformer
         D = Path(a.search); M["embed"] = SentenceTransformer(str(D / "Nemotron-3.5-Embed-1B-BF16"), device="cuda", model_kwargs=MODEL); M["rerank"] = CrossEncoder(str(D / "Nemotron-3.5-Rerank-1B-BF16"), device="cuda", model_kwargs=MODEL, trust_remote_code=True, max_length=2048)
+        if (D / "Param2-Embedding-1.4B" / "config.json").exists():
+            M["param2"] = param2(D / "Param2-Embedding-1.4B")
     uvicorn.run(app, host="0.0.0.0", port=a.port, log_level="warning")

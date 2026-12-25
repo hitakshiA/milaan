@@ -69,7 +69,7 @@ EMPTY = set("quantity amount total rate number item bill book agreement measured
 
 def plan(q: str, papers: list[Paper]) -> Plan | None:
     """What is to be worked out, or nothing when the question asks for something that stands on a page."""
-    t = W.days(q.translate(W.DEVANAGARI)).lower(); has = lambda p: re.search(p, t) is not None; have = {k for k, v in KINDS.items() if any(p.kind in v for p in papers)}
+    t = W.days(q.translate(W.DIGITS)).lower(); has = lambda p: re.search(p, t) is not None; have = {k for k, v in KINDS.items() if any(p.kind in v for p in papers)}
     if has(r"\b(?:which|what|on) pages?\b|\bwhere (?:is|does|can)\b|किस (?:पन्ने|पृष्ठ)|कोणत्या पान|\bkis panne\b") and not has(_OVER):      # asks for a place, not for a sum
         return None
     items = [m[1] for m in re.finditer(r"(?:items?|बाब|मद|\bbab|\bmad)\s*(?:no\.?s?|numbers?|क्र\.?|नंबर)?\s*(\d{1,3}(?:\s*(?:,|and|to|-|&|से|ते|और|व|आणि)\s*\d{1,3})*)\b", t)]
@@ -77,7 +77,7 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
     for x in items:
         n = [int(y) for y in re.findall(r"\d+", x)]; many += [str(i) for i in range(n[0], n[1] + 1)] if len(n) == 2 and re.search(r"to|-|से|ते", x) and n[0] < n[1] < n[0] + 60 else [str(i) for i in n]
     size = next((k for k, p in SIZE.items() if has(p)), None); money = has(r"\bamounts?\b|\bmoney\b|\brupees?\b|\brs\b|₹|\bcosts?\b|\bvalue\b|\bexpensive\b|\bcostliest\b|\bcheapest\b|\bspen[td]\b|राशि|रक्कम|रकम|रुपय[ऀ-ॿ]*|रुपए|पैसे|\brakk?am\b|\brashi\b|\brupaye\b|\bpaise?\b|\bpaisa\b|महंग|महाग|\bmehng"); rate = has(r"\brates?\b|\bprices?\b|भाव|दर\b|रेट|\bbhav\b|\bdar\b"); strong = has(r"\bstrength\b|ताकद|मजबूती"); weight = has(r"\bweights?\b|वजन|भार\b|\bvajan\b|\bwajan\b")
-    qty = has(r"\bquantit\w*|\bqty\b|\bmeasured\b|मात्रा|परिमाण|\bmatra\b|\bpariman\b"); unit = next((k for k, p in UNIT.items() if has(p)), None); over, under, diff = has(_OVER), has(_UNDER), has(_DIFF)
+    qty = has(r"\bquantit\w*|\bqty\b|\bmeasured\b|मात्रा|परिमाण|माप[ाी]|नाप[ाी]|मोजल|\bmatra\b|\bpariman\b"); unit = next((k for k, p in UNIT.items() if has(p)), None); over, under, diff = has(_OVER), has(_UNDER), has(_DIFF)
     said = [k for k, p in (("invoice", r"invoice|बीजक|इनवॉइस|\bbijak\b"), ("test", r"\btests?\b|\bcubes?\b|चाचणी|परीक्षण|जांच|क्यूब"), ("receipt", r"\breceipts?\b|\blr\b|पावती|बिल्टी|रसीद"), ("agreement", _AGREED), ("book", _MEASURED), ("bill", _BILLED)) if has(p)]; named = said; said = [k for k in said if k in have or k in ("bill", "book", "agreement")]
     n = re.search(rf"(?:{_OVER}|{_UNDER})\s*(?:rs\.?|₹|rupees)?\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(?:rs\.?|₹|rupees|रुपय[ऀ-ॿ]*|रुपए|\w{{0,6}})?\s*(?:{_OVER}|{_UNDER})", t); limit = (("above" if over else "below"), Decimal((n[1] or n[2]).replace(",", ""))) if n and (over or under) else None
     what = "strength" if strong else "rate" if rate else "amount" if money else size if size and not (qty and not has(_HIGH) and not has(_LOW)) else "weight" if weight and "receipt" in said + list(have) else "quantity"
@@ -97,10 +97,12 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
         m = re.search(_MANY, t); after = t[m.end():m.end() + 40]; order = sorted((x.start(), k) for k, p in COUNTED.items() if (x := re.search(p, after))); thing = order[0][1] if order and order[0][0] < 22 else None
         if has(_OPEN) and re.search(r"figure|row|line|question|entr", t):
             return Plan("count", "open", on)
-    op = "highest" if has(_HIGH) else "lowest" if has(_LOW) else "average" if has(_MEAN) else "count" if thing else "sum" if has(_ALL) or many_ and (unit or qty or money) or re.search(r"\bhow much\b|कितना|\bkitna\b", t) and (qty or money or unit or size) else "list" if has(_WHICH) and limit else None
+    op = "highest" if has(_HIGH) else "lowest" if has(_LOW) else "average" if has(_MEAN) else "count" if thing else "sum" if has(_ALL) or many_ and (unit or qty or money) or re.search(r"\bhow much\b|कितन[ाी]|किती|\bkitn[ai]\b|\bkiti\b", t) and (qty or money or unit or size) else "list" if has(_WHICH) and limit else None
+    if op is None and many and qty and what == "quantity" and not {"invoice", "test", "receipt"} & set(said):
+        op = "sum"                                            # "the quantity of item 26" is its total, not one of its rows
     if op is None:
         return None
-    rest = re.sub("|".join(f"(?:{p})" for p in (_ALL, _MANY, _HIGH, _LOW, _MEAN, _OVER, _UNDER, _DIFF, _WHICH, _MEASURED, _AGREED, _BILLED, *COUNTED.values(), *UNIT.values(), *SIZE.values())), " ", q.translate(W.DEVANAGARI).lower())
+    rest = re.sub("|".join(f"(?:{p})" for p in (_ALL, _MANY, _HIGH, _LOW, _MEAN, _OVER, _UNDER, _DIFF, _WHICH, _MEASURED, _AGREED, _BILLED, *COUNTED.values(), *UNIT.values(), *SIZE.values())), " ", q.translate(W.DIGITS).lower())
     left = [w for w in dict.fromkeys(W.content(rest)) if w not in EMPTY and len(w) > 2 and not re.search(r"\d", w) and w not in W.SAME.get("total", "").split()]
     if op == "count":
         if thing == "papers":

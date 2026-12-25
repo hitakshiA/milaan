@@ -38,7 +38,9 @@ def _cut(im: np.ndarray, x0: float, y0: float, x1: float, y1: float) -> np.ndarr
 
 
 def _size(a: np.ndarray, height: float, most: int = 1900, edge: int = 30) -> np.ndarray:
-    k = min(height / a.shape[0], most / a.shape[1]); a = cv2.resize(a, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA); return cv2.copyMakeBorder(a, edge, edge, edge, edge, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+    if not a.size:                                            # a place off the edge of the page: nothing is there
+        a = np.full((8, 8, 3), 255, np.uint8)
+    k = min(height / a.shape[0], most / a.shape[1]); a = cv2.resize(a, None, fx=max(k, 1.01 / a.shape[1]), fy=max(k, 1.01 / a.shape[0]), interpolation=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA); return cv2.copyMakeBorder(a, edge, edge, edge, edge, cv2.BORDER_CONSTANT, value=(255, 255, 255))
 
 
 def box_picture(im: np.ndarray, g: Grid, r: int, c: int, p: Piece | None, wide: float = 1.12) -> np.ndarray:
@@ -507,6 +509,13 @@ class Reading:
             if v is not None:
                 self.reads.append({"by": "patram", "kind": "typed", "box": b, "text": "", "candidates": [], "sure": 0., "finish": "stop", "lean": v})
 
+    def pens(self) -> None:
+        """What a checker wrote beside the typed figures with a coloured pen. The typed ones are known from the step before."""
+        from .pens import beside
+        T = [(b["x0"] * self.w, b["y0"] * self.h, b["x1"] * self.w, b["y1"] * self.h) for r in self.reads if r["kind"] == "typed" and r["lean"] < -1.5 for b in (r["box"],)]; L = beside(self.im, T)[:90]
+        for (b, _), l in zip(L, self.look([Job(_size(a, BOX), CELL, 24) for _, a in L]) if L else []):
+            self.put("pen", l, b)
+
     def run(self) -> list[dict]:
         from .sheet import doubtful
         t = time.time()
@@ -514,7 +523,7 @@ class Reading:
             page = ex.submit(self.whole); self.layout(lambda: page.result().text if page.result().finish != "error" else None); l = page.result()
         self.put("page", l, (0, 0, self.w, self.h))
         for name, step in (("boxes", self.first), ("strips", self.second), ("sums", self.sums), ("pointing", self.pointed), ("lines across", self.across), ("narrow boxes", self.closer), ("printed lists", self.printed), ("printed lists again", lambda: self.printed(True)),
-                           ("units", self.units), ("closer looks", lambda: self.third(doubtful(self.reads, self.roles))), ("sheets", self.fit), ("typed or by hand", self.typed), ("details", self.facts)):
+                           ("units", self.units), ("closer looks", lambda: self.third(doubtful(self.reads, self.roles))), ("sheets", self.fit), ("typed or by hand", self.typed), ("pens", self.pens), ("details", self.facts)):
             try:
                 step()
             except (IndexError, KeyError, TypeError, ValueError, AttributeError, ZeroDivisionError, cv2.error) as e:      # a paper nobody thought of must not cost the whole page: this step is left out, its figures stay open, and the fault is on record

@@ -4,7 +4,7 @@ Used wherever words are compared: search, the matching of items between papers, 
 """
 import re
 
-DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")          # what is written stays in the read itself; this is for comparing
+DIGITS = str.maketrans({chr(zero + i): str(i) for zero in (0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0x660, 0x6f0) for i in range(10)})      # every Indian script and Urdu. What is written stays in the read itself; this is for comparing
 UNITS = {"घमी": "cum", "घनमी": "cum", "घनमीटर": "cum", "चौमी": "sqm", "चौरसमीटर": "sqm", "वर्गमीटर": "sqm", "वमी": "sqm", "मी": "m", "मीटर": "m", "रमी": "m", "किलो": "kg", "किग्रा": "kg", "टन": "mt", "मेटन": "mt", "नग": "nos", "संख्या": "nos", "गोणी": "bag", "गोण्या": "bag", "बोरी": "bag", "पोती": "bag", "फेरी": "trip"}
 
 SAME: dict[str, str] = {                                      # one plain English word: all the ways people say it
@@ -16,11 +16,11 @@ SAME: dict[str, str] = {                                      # one plain Englis
     "test": "tests tested testing चाचणी परीक्षण जांच chachni parikshan", "report": "certificate अहवाल रिपोर्ट प्रमाणपत्र ahwal", "book": "mb मोजमाप पुस्तक पुस्तिका mojmap", "page": "sheet पान पृष्ठ pan", "item": "बाब मद bab mad", "contractor": "ठेकेदार कंत्राटदार thekedar", "supplier": "seller vendor पुरवठादार विक्रेता", "lorry": "truck vehicle गाडी गाड़ी ट्रक वाहन gadi",
     "freight": "transport transporter carriage भाडे भाड़ा वाहतूक किराया bhada bhade", "strength": "ताकद मजबूती सामर्थ्य", "cube": "cubes क्यूब घन", "paid": "payable pay देय भुगतान payment", "deposit": "ठेव जमा", "tax": "gst cgst sgst कर", "deducted": "deduct less deduction वजा कटौती kapat", "work": "काम kaam kam", "site": "जागा साइट", "certified": "प्रमाणित",
     "signed": "signature सही हस्ताक्षर", "carried": "forward पुढे", "last": "previous मागील पिछला पिछले pichla magil", "slump": "", "yield": "", "tensile": "", "elongation": "", "bricks": "brick विटा ईंट", "kerb": "curb", "paver": "pavers", "stones": "stone दगड पत्थर", "limit": "most maximum कमाल अधिकतम",
-    "tile": "tiles टाइल टाईल लादी", "paint": "painting रंग रंगकाम पेंट rang", "plaster": "प्लास्टर गिलावा", "bitumen": "asphalt tar डांबर डामर damar", "glass": "काच काँच", "door": "doors दरवाजा दरवाज़ा दरवाजे दरवाज़े दरवाज darwaja darwaza darvaja", "window": "windows खिड़की खिड़कियाँ खिडकी खिडक्या khidki", "name": "नाम नाव naam nav", "roof": "छत छप्पर chhat", "floor": "flooring फर्श फरशी जमीन farsh farshi", "sample": "नमूना", "aggregate": "aggregates खडी गिट्टी khadi gitti", "wood": "timber लाकूड लकड़ी lakdi", "masonry": "brickwork चिनाई बांधकाम", "insurance": "insured insurer विमा बीमा vima bima", "penalty": "fine दंड जुर्माना dand jurmana", "driver": "चालक ड्रायव्हर ड्राइवर chalak",
+    "tile": "tiles टाइल टाईल टाइल्स टाईल्स टाइलें टाइलों लादी", "paint": "painting रंग रंगकाम पेंट rang", "plaster": "प्लास्टर गिलावा", "bitumen": "asphalt tar डांबर डामर damar", "glass": "काच काँच", "door": "doors दरवाजा दरवाज़ा दरवाजे दरवाज़े दरवाज darwaja darwaza darvaja", "window": "windows खिड़की खिड़कियाँ खिडकी खिडक्या khidki", "name": "नाम नाव naam nav", "roof": "छत छप्पर chhat", "floor": "flooring फर्श फरशी जमीन farsh farshi", "sample": "नमूना", "aggregate": "aggregates खडी गिट्टी khadi gitti", "wood": "timber लाकूड लकड़ी lakdi", "masonry": "brickwork चिनाई बांधकाम", "insurance": "insured insurer विमा बीमा vima bima", "penalty": "fine दंड जुर्माना dand jurmana", "driver": "चालक ड्रायव्हर ड्राइवर chalak",
     "phone": "mobile telephone फोन मोबाईल मोबाइल", "diesel": "fuel petrol डिझेल डीज़ल", "bags": "bag बोरी गोणी गोण्या पोती bori goni", "pressure": "दाब दबाव dab dabav", "percent": "percentage % टक्के टक्का प्रतिशत takke pratishat", "months": "month महिने महिन्यांत महीने mahine",
 }
 ONE = {w: k for k, v in SAME.items() for w in v.split()} | {k: k for k in SAME}
-SUFFIX = re.compile(r"(च्या|मध्ये|साठी|वरील|पासून|पर्यंत|ची|चा|चे|ला|ने|वर|ांची|ांचा|ांचे|ों)$")
+SUFFIX = re.compile(r"(च्या|मध्ये|साठी|वरील|पासून|पर्यंत|ची|चा|चे|ला|ने|वर|को|का|की|के|मा|लाई|हरू|ांची|ांचा|ांचे|ों)$")
 
 
 def english(w: str) -> str | None:

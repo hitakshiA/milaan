@@ -11,6 +11,7 @@ from .trace import trace
 from .units import units_seen
 from .alike import alike
 from .facts import facts
+from .pens import pens
 from .rows import Draft, book, clauses, lists, spoken_to_machine
 from . import form, priced
 from .piles import piles
@@ -189,7 +190,7 @@ def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers
         fields = {k: sv.figure(fid, k, s, units.get(k)) for k, (fid, s) in F.items()}; no = fields.get(NUMBER.get(g.kind, ""))
         number = f"MB {no.text}" if no and g.kind == K.MEASUREMENT_BOOK else no.text if no else g.number
         out.append(Paper(id=pid, project_id=project_id, kind=g.kind, title=g.title, number=number, date=fields["date"].text if "date" in fields else None, party=g.party, page_ids=[v.page.id for v in g.views], page_numbers=g.pages, fields=fields, rows=done))
-    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); facts(out, R); return out + shut
+    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); facts(out, R); pens(out, R); return out + shut
 
 
 def _nothing_billed(papers: list[Paper]) -> None:

@@ -107,7 +107,7 @@ class Solver:
                 for d in s.rows:
                     R.append(RowIn(d.id, {n: f for n in ("number", "length", "breadth", "depth", "quantity") if n in d.figs and ((f := (_repoint if n in lost else lambda x: x)(self.field(f"{d.id}.{n}", d.figs[n]))).cands or f.seen and not f.blank)}, d.sign)); names |= {(d.id, n): f"{d.id}.{n}" for n in d.figs}
                 one = lambda d, k: None if d is None else self.field(f"{d.id}.{k}", d.figs[k]); foot = "" if s.total is None else "total" if "total" in s.total.figs else s.total.kind
-                pages.append(Page(s.id, R, one(s.bf, "brought_forward"), one(s.total, foot), dp, s.linked and bool(pages)))
+                pages.append(Page(s.id, R, one(s.bf, "brought_forward"), one(s.total, foot), dp, s.linked and bool(pages), sizes=True))
                 if s.bf:
                     names[s.id, "bf"] = f"{s.bf.id}.brought_forward"
                 if s.total:

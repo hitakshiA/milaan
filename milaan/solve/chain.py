@@ -27,6 +27,7 @@ class Page:
     dp: int = 2
     linked: bool = False                                      # the brought-forward figure should equal the total of the page before
     typed: bool = False                                       # made with a machine: quantities may have more places than are printed
+    sizes: bool = False                                       # a page of measurements. Money may be rounded to whole rupees, a measured quantity may not
 
 
 @dataclass
