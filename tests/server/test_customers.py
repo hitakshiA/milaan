@@ -73,3 +73,19 @@ def test_picture_address_works_without_a_header_but_only_to_look(server, clerk, 
     page = clerk.get(f"/projects/{ward}")["papers"][0]["page_ids"][0]; base = server.base + "/api"
     assert httpx.get(f"{base}/pages/{page}/image?w=100&person=clerk@demo").status_code == 200 and httpx.get(f"{base}/pages/{page}/image", cookies={"milaan_person": "clerk@demo"}).status_code == 200
     assert httpx.get(f"{base}/pages/{page}/image").status_code == 401 and httpx.post(f"{base}/projects?person=clerk@demo", json={"name": "x"}).status_code == 401 and httpx.get(f"{base}/pages/{page}/image?person=clerk@other").status_code == 404
+
+
+def test_a_second_office_is_made_on_the_command_line(pg, tmp_path, monkeypatch, capsys):
+    """The person can sign in with what the command prints, has to choose an own password, and sees nothing of the first office."""
+    from fastapi.testclient import TestClient
+    from conftest import people
+    from milaan.api import create_app, main
+    from milaan.settings import Settings
+    admin, app_url = pg.database("milaan_second"); people(admin, "demo")
+    for k, v in {"MILAAN_DB_URL": app_url, "MILAAN_ADMIN_URL": admin, "MILAAN_ENGINE": "fake", "MILAAN_AUTH": "token", "MILAAN_DATA_DIR": str(tmp_path), "MILAAN_SEAL_FILE": str(tmp_path / "s"), "MILAAN_RELEASE_DIR": str(tmp_path)}.items(): monkeypatch.setenv(k, v)
+    main(["customer", "ward-14", "--name", "Ward 14"]); capsys.readouterr(); main(["person", "asha", "--customer", "ward-14", "--name", "Asha Rao", "--role", "engineer", "--admin"]); first = capsys.readouterr().out.strip()
+    with pytest.raises(SystemExit, match="no office 'ward-15'"): main(["person", "ravi", "--customer", "ward-15", "--name", "Ravi", "--role", "clerk"])
+    with pytest.raises(SystemExit, match="already signs in as asha"): main(["person", "asha", "--customer", "demo", "--name", "Asha", "--role", "clerk"])
+    app = create_app(Settings(db_url=app_url, engine="fake", auth="token", data_dir=tmp_path, seal_file=tmp_path / "s", release_dir=tmp_path)); c = TestClient(app)
+    got = c.post("/api/sign-in", json={"login": "asha", "password": first}); assert got.status_code == 200 and got.json()["must_change"] and got.json()["is_admin"]
+    app.state.flow.store.close()

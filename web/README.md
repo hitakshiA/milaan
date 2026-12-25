@@ -1,48 +1,40 @@
 # Milaan screens
 
-React, TypeScript and Vite. The only runtime packages are React and two bundled fonts; nothing is loaded from the internet.
+React, TypeScript and Vite, built into plain files that Milaan's web server hands out. Nothing is loaded from the internet: fonts and icons are part of the build.
 
-## Sample mode (no server)
+There are three builds of the same code:
 
-    npm install
-    npm run dev:mock        # http://localhost:5173
-
-It follows `demo/STORY.md`. All pages are drawn by `scripts/make-fixtures.mjs`, none is a real document. The top bar says "Sample data". Changes last until the page is reloaded.
-
-To see other states, put one of these before the `#` in the address:
-`?mockfail=bill` (calls to that route fail), `?mockslow=1` (loading), `?mockempty=1` (no projects).
-
-## Real mode
-
-    # in milaan/: a server with a stand-in reader, or `milaan serve` for the real one
-    .venv/bin/milaan demo --port 8000
-
-    # in milaan/web/
-    MILAAN_API=http://127.0.0.1:8000 npm run dev
-
-Or let the server give out the screens: `npm run build`, then `milaan serve --web web/dist`.
-The real build holds no sample data. With `MILAAN_AUTH=token` the screens ask for an access code. Otherwise you pick a person in the top bar.
-
-## Keys
-
-| Where | Keys |
+| Command | What it is |
 |---|---|
-| Bill | up, down, Enter opens the proof, `/` search, Esc clears |
-| Proof | `[` `]` line before and after, `j` `k` next and last check, `P` `H` `A` pay, hold, accept (engineer), Esc back |
-| Questions | `1` `2` pick, type a number and Enter, `?` can't read |
-| Page | `[` `]` turn the page, Esc back |
+| `npm run build` | what an installation gets. It has no pages that advertise Milaan and opens at the setup or the sign-in |
+| `npm run build:site` | the website: the same screens over saved results, with a page in front that explains Milaan. No server and no graphics card behind it |
+| `npm run dev:mock` | for working on the screens without a server: a drawn sample file at http://localhost:5173, changes last until the page is loaded again |
+
+## Work on the screens
+
+    npm ci
+    npm run dev:mock                                        # without a server
+    MILAAN_API=http://127.0.0.1:8000 npm run dev            # against a server, for example `./milaan.sh try 8000`
+
+Other states of the sample file: put one of these before the `#` in the address. `?mockfail=bill` makes calls to that route fail, `?mockslow=1` shows loading, `?mockempty=1` has no bills, `?mockodd=questions` sends something no screen understands.
+
+| Folder | What is in it |
+|---|---|
+| `src/views` | one file for each screen, `welcome/` for the page of the website |
+| `src/ui` | parts used by several screens: the shell, the page viewer, the command list |
+| `src/kit` | parts adapted from open libraries, each with its source and licence in [NOTICE.md](src/kit/NOTICE.md) |
+| `src/lib` | the calls to the server, live updates, money and dates |
+| `src/mock` | the drawn sample file, never part of an installation |
+
+`src/types.ts` is written from `milaan/types.py` by `npm run types`; don't edit it. The routes are in [docs/API.md](../docs/API.md).
 
 ## Checks
 
-    npm run check                       # types
-    npx playwright test                 # the walk, in sample mode, uses the installed Chrome
-    npm run shots                       # pictures into shots/
-    AXE=/path/to/axe.min.js npx playwright test tests/axe.spec.ts
+    npm run check                                           # types
+    npx playwright test                                     # a walk through every screen, and axe for accessibility, in light and dark
+    npm run build && tests/real/office.sh                   # a new installation against a real server, from the first account to the bin
+    npm run shots                                           # pictures of every screen into shots/
 
-Against a running server (`milaan demo-files FOLDER` makes the files):
+The tests use the Chrome on your machine. `BROWSER_CHANNEL=chromium` takes the one of Playwright (`npx playwright install chromium`).
 
-    DEMO_FILES=FOLDER/construction MILAAN_API=http://127.0.0.1:8000 npx playwright test -c playwright.real.config.ts server
-    SIGNIN_CODE=... MILAAN_API=... npx playwright test -c playwright.real.config.ts signin     # server with MILAAN_AUTH=token
-
-`npm run types` writes `src/types.ts` from `milaan/types.py`. `npm run fixtures` draws the sample pages again.
-The routes are in `docs/API.md`.
+Keys for each screen stand under **Settings, Keyboard**, or press `?`.

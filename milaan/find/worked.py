@@ -230,6 +230,19 @@ def money(v: Decimal, what: str) -> str:
     q = v.quantize(Decimal(".01"), ROUND_HALF_UP); s, d = f"{abs(q):.2f}".split("."); head, tail = s[:-3], s[-3:]; head = re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", head); return ("-" if q < 0 else "") + (f"Rs {head + ',' if head else ''}{tail}.{d}" if what == "amount" else f"{q:f}")
 
 
+COINS = {"US$": r"US\s?\$|\bUSD\b", "EUR": r"€|\bEUR\b", "GBP": r"£|\bGBP\b", "AED": r"\bAED\b"}
+RUPEES = re.compile(r"₹|\bRs\b|\bINR\b|rupee|रुपय|रुपए|रु\.", re.I)
+
+
+def other_money(a: Answer, words: str) -> Answer:
+    """The same answer in the money its papers name: an export invoice in dollars is not answered in rupees. A paper that names rupees as well stays in rupees."""
+    coin = None if RUPEES.search(words) else next((c for c, p in COINS.items() if re.search(p, words)), None)
+    if not coin:
+        return a
+    say = lambda t: re.sub(r"\bRs ([\d,]+\.\d\d)", lambda m: f"{coin} {Decimal(m[1].replace(',', '')):,}", t); w = a.worked
+    return a.model_copy(update={"text": say(a.text), "worked": w and w.model_copy(update={"unit": coin if w.unit == "Rs" else w.unit, "shown": say(w.shown)})})
+
+
 def _name(u: str) -> str:
     return {"cum": "cubic metres", "sqm": "square metres", "m": "metres", "mt": "tonnes", "kg": "kg", "nos": "pieces"}.get(norm_unit(u) or "", u)
 

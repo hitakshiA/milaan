@@ -625,7 +625,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("verify", help="is every paper still there and unchanged, and is the history whole?")
     p = sub.add_parser("first", help="make the first office and its administrator; prints the first password once"); p.add_argument("login"); p.add_argument("--office", required=True); p.add_argument("--name", required=True)
     p = sub.add_parser("new-password", help="for somebody who can't sign in any more; prints a first password once"); p.add_argument("login")
-    p = sub.add_parser("person", help="add a person; prints the token once"); p.add_argument("login"); p.add_argument("--customer", required=True); p.add_argument("--name", required=True); p.add_argument("--role", choices=["clerk", "engineer"], required=True)
+    p = sub.add_parser("person", help="add a person; prints the first password once"); p.add_argument("login"); p.add_argument("--customer", required=True); p.add_argument("--name", required=True); p.add_argument("--role", choices=["clerk", "engineer"], required=True); p.add_argument("--admin", action="store_true")
     p = sub.add_parser("release", help="number the running code, rules and weights"); p.add_argument("--note", default="")
     sub.add_parser("queue", help="how many jobs are waiting or running (used to stop the GPU machine when idle)")
     p = sub.add_parser("demo-files", help="write the invented papers of the fake engine to a folder"); p.add_argument("folder", type=Path)
@@ -642,19 +642,20 @@ def main(argv: list[str] | None = None) -> None:
         return serve(s, o.host, o.port, o.web)
     if o.do == "migrate": migrate(s.admin_url, s.app_password); return print("The database is ready.")
     if o.do == "release": return releases.main(["--note", o.note])
-    if o.do == "person":
-        token = secrets.token_urlsafe(32); add_person(s.admin_url, o.customer, o.login, o.name, o.role, token); return print(token)
     if o.do == "check":
         from .check import main as look
         raise SystemExit(look(s, o.json))
     if o.do == "verify":
         from .verify import main as verify
         raise SystemExit(verify(s))
-    if o.do in ("first", "new-password"):
+    if o.do in ("first", "new-password", "person"):
         store = Store(s.db_url, 2); acc = Accounts(store, Records(store, Outside(s.seal_file)), "command")
         try:
             if o.do == "first":
                 word = os.environ.get("MILAAN_FIRST_PASSWORD") or "-".join(secrets.token_hex(2) for _ in range(4)); acc.setup(o.office, o.name, o.login, word); return print(word)
+            if o.do == "person":
+                if o.customer not in store.customers(): raise SystemExit(f"There is no office '{o.customer}'. There is: {', '.join(store.customers()) or 'none yet'}.")
+                return print(acc.add({"customer_id": o.customer, "login": "command line"}, o.login, o.name, o.role, o.admin)["first_password"])
             w = store.whoami(login=o.login.strip().lower())
             if w is None: raise SystemExit(f"Nobody signs in as {o.login}.")
             return print(acc.change({**w, "login": "command line"}, w["login"], new_password=True)["first_password"])

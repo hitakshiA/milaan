@@ -5,13 +5,16 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE). It
 
 Models (downloaded by deploy/fetch.py, not part of this repository)
 - "Milaan reader r4" is fine-tuned from BharatGen Patram 1.5 7B (bharatgenai/Patram1.5-7B, Apache License 2.0). What was changed: LoRA
-  layers trained on made-up pages were added and merged into the weights. The made-up pages use pen strokes from NIST Special Database 19
+  layers were trained and merged into the weights. They were trained on made-up pages and on scanned weather books of UoS Data Rescue (Singh and
+  Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546). The made-up pages use pen strokes from NIST Special Database 19
   (public domain), the UCI Pen-Based Recognition of Handwritten Digits data set (CC BY 4.0) and the UCI Devanagari Handwritten Character data
-  set (CC BY 4.0, S. Acharya and P. Gyawali), sentences from Mozilla Common Voice (CC0), and fonts under the SIL Open Font License.
+  set (CC BY 4.0, S. Acharya and P. Gyawali), sentences from Mozilla Common Voice (CC0), 262 printed pages of DocLayNet (CDLA-Permissive 1.0), and fonts under the SIL Open Font
+  License. The smaller copies (8 and 4 bits) are the same model with its weights rounded.
   BharatGen does not endorse this product.
 - "Milaan finder f1" is fine-tuned from RF-DETR Small by Roboflow (Apache License 2.0). What was changed: trained on made-up pages for
   16 kinds of marks on a page.
 - Nemotron-3.5-Embed-1B and Nemotron-3.5-Rerank-1B by NVIDIA (OpenMDW License 1.1), unchanged.
+- Param2-Embedding-1.4B by BharatGen (Apache License 2.0), unchanged and optional. Its terms are accepted on Hugging Face by whoever fetches it.
 
 Sample papers
 - demo/papers is invented. Its pen strokes come from NIST Special Database 19 (public domain) and the UCI Pen-Based Recognition of
@@ -20,7 +23,7 @@ Sample papers
   repository; samples/fetch.py gets them from there. The readings in samples/readings hold no names of people.
 
 Measured on
-- CORD v2 (CC BY 4.0, Clova AI), OHR-Bench v2 (OpenDataLab), Sarvam Indic OCR Bench (Apache License 2.0) and the Hindi business papers of Hyperbots (CC BY 4.0).
+- 41 pages of UoS Data Rescue that were kept out of training (Singh and Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546), CORD v2 (CC BY 4.0, Clova AI), OHR-Bench v2 (OpenDataLab), Sarvam Indic OCR Bench (Apache License 2.0) and the Hindi business papers of Hyperbots (CC BY 4.0).
   None of their pictures is part of this repository.
 
 Interface parts

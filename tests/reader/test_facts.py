@@ -1,8 +1,8 @@
 """The labelled details of a paper: what is compared, and when one may be accepted."""
 import json
-from milaan.build.facts import fact
+from milaan.build.facts import fact, facts
 from milaan.reader.facts import details, follows, has, lines_of, words
-from milaan.types import State
+from milaan.types import Paper, PaperKind, State
 
 FORM = '{"document": "TEST REPORT", "details": [{"label": "Date of Testing", "value": "26/12/2017"}, {"label": "Amount", "value": "Rs. 19,01,288.00"}, {"label": "Remarks", "value": ""}, {"label": "Officer", "value": "unclear"}, {"label": "Half", "val'
 
@@ -48,3 +48,14 @@ def test_a_value_belongs_to_its_label():
     assert follows("No. of cubes tested", "3", page["text"]) and not follows("Grade", "3", page["text"])
     assert fact("p", "No. of cubes tested", "3", [page, label, note, lean(.9, -6.)]).blocker == "it is not clear that this belongs to the label"
     f = fact("p", "No. of cubes tested", "3", [page, label, note, look("line", "3"), lean(.1, -6.), lean(.9, -6.)]); assert f.state == State.ACCEPT and f.box.y0 == .1
+
+
+def test_an_empty_page_is_called_what_it_is():
+    """What the 4-bit reader wrote about a blank sheet and about a photo of no paper."""
+    def title(*reads):
+        p = Paper(id="x", project_id="y", kind=PaperKind.OTHER, title="Paper", page_ids=["p"]); facts([p], {"p": list(reads)}); return p.title, p.fields
+    form = '{"document": "unclear", "details": [{"label": "unclear", "value": "unclear"}]}'; blank = '<img alt="A blank white page."/>A completely blank white page with no visible content, text, or markings.'
+    assert title(look("page", blank), look("facts", '{"document": "", "details": []}')) == ("No writing on this page", {})
+    assert title(look("page", blank), look("line", "<img/>"), look("facts", form)) == ("No writing on this page", {})
+    assert title(look("page", "Circular No. 4 of 2026"), look("facts", form))[0] == "Paper"
+    assert title(look("page", '<img alt="A stamp."/>A round stamp.'), look("line", "Received 4/2/26"))[0] == "Paper"      # a stamp has writing on it

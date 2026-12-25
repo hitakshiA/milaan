@@ -213,6 +213,8 @@ class Search:
 
     def ask(self, papers: list[Paper], reads: list[PageReads], question: str) -> Answer:
         X = self.index(papers, reads); A = Asked.of(question); best = needed = None; no = lambda t, F=(): Answer(question=question, found=list(F), not_found=True, text=t, steps=A.steps, best=best, needed=needed)
+        if not X.P:
+            return no("Nothing could be read on the papers of this file yet, so there is nothing to search.")
         lost = [x for x in W.names(question) if not X.knows(x)] or [x for x in A.ids if x not in X.all and x not in X.own] or [x for x in W.codes(question) if not any(x in t for t in X.tf)]
         if lost:
             near = self._near(X, lost[0]); A.steps.append(Step(name="Same number" if re.search(r"\d", lost[0]) else "Same name", text=f"{self._said(question, lost[0])} stands on none of the {len(X.P)} pieces of these papers, so nothing else was searched")); return no(f"{self._said(question, lost[0])} is not on any paper in this file." + (f" The closest is {near[0]}." if near else ""))
@@ -223,7 +225,7 @@ class Search:
             A.steps.append(Step(name="Same paper", text=f"Bill {A.bill} is not among the {len(X.bills)} bills of this file")); return no(f"There is no bill {A.bill} in this file. It has " + " and ".join(f"bill {b}" for b in sorted(X.bills)) + ".")
         P = worked.plan(tongues.plain(question) if tongues.other(question) else question, papers); a = worked.carry_out(P, papers, question) if P else None
         if a is not None:                                     # the answer stands on no page: it is worked out from the checked figures
-            return a
+            on = {f.page_id for f in a.found}; return worked.other_money(a, " ".join(str(d.get("text") or "") for r in reads if r.page_id in on for d in r.reads if d.get("kind") == "page"))
         R = self.rank(X, A)
         if A.ids and A.kinds and R:                           # the number is here, but not on the kind of paper asked for
             on = {X.P[i].paper.kind for i in range(len(X.P)) if X.P[i].paper and all(x in X.ids[i] or X.P[i].paper.id in X.own.get(x, ()) for x in A.ids)}

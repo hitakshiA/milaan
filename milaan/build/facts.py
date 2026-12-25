@@ -35,17 +35,30 @@ def fact(page_id: str, label: str, said: str, reads: list[dict]) -> Figure:
     f.blocker = "the looks at it differ" if not (has(said, page) > .99 and line) else "it is not clear that this belongs to the label" if not (whole and tied) else "written by hand, and no sum covers it" if hand else "the look at the line is not certain enough"; return f
 
 
+UNREAD = re.compile(r"\bunclear\b|<[^>]*>|!\[[^\]]*\]\([^)]*\)", re.I)                    # what the reader writes when there is nothing to write
+
+
+def _writing(reads: list[dict]) -> bool:
+    """Is there any writing on this page? Of an empty page or a photo of something else Patram gives a picture and a description of it, in words that stand nowhere on the paper."""
+    said = lambda r: UNREAD.sub(" ", str(r.get("text") or "")); page = [r for r in reads if r["kind"] == "page"]
+    if any(re.search(r"\w{2}", said(r)) for r in reads if r["kind"] in LINES + ("strip",)): return True
+    if any(re.search(r"\w{2}", UNREAD.sub(" ", t)) for r in reads if r["kind"] == "facts" for n, D in [details(r["text"])] for t in (n or "", *(v for _, v in D))): return True
+    return not page or any(re.search(r"\w{2}", said(r)) and not str(r["text"]).lstrip().startswith("<img") for r in page)
+
+
 def facts(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
     for p in papers:
         if p.kind in (K.MEASUREMENT_BOOK, K.LORRY_RECEIPT):
             continue
+        if p.kind == K.OTHER and not any(_writing(reads.get(i, [])) for i in p.page_ids):
+            p.title = "No writing on this page" if len(p.page_ids) == 1 else "No writing on these pages"; continue
         have = {t for f in p.fields.values() if len(t := " ".join(words(f.text or ""))) > 5}      # what a stage before this one found needs no second line
         for page in p.page_ids:
             r = next((r for r in reads.get(page, []) if r["kind"] == "facts"), None)
             if r is None:
                 continue
             name, D = details(r["text"])
-            if p.kind == K.OTHER and page == p.page_ids[0] and name and len(name) < 70 and re.fullmatch(r"(?i)other|paper|document|page.*|", p.title or ""):
+            if p.kind == K.OTHER and page == p.page_ids[0] and name and not UNCLEAR.match(name) and len(name) < 70 and re.fullmatch(r"(?i)other|paper|document|page.*|", p.title or ""):
                 p.title = name[:1].upper() + name[1:].lower() if name.isupper() else name
             for label, said in D:
                 k = slug(label); t = " ".join(words(said))

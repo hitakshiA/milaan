@@ -58,3 +58,14 @@ def test_an_item_that_stands_elsewhere():
 
 def test_missing_kind_of_paper():
     a = ask("How many invoices are there?"); assert a.worked.value == 0 and "no invoice" in a.text
+
+
+def test_papers_in_dollars_are_not_answered_in_rupees():
+    a = ask("What is the total amount of the bill?"); b = worked.other_money(a, "Price (USD) Total US$ 1,500.00")
+    assert "US$ 1,500.00" in b.text and "Rs" not in b.text and b.worked.unit == "US$" and b.worked.shown == "US$ 1,500.00" and b.worked.value == a.worked.value
+    assert worked.other_money(a, "US$ 18.05 at Rs 83.10").text == a.text and worked.other_money(a, "Total 1,500.00").text == a.text      # rupees are named too, or no money at all
+
+
+def test_a_file_on_which_nothing_can_be_read_is_answered_and_does_not_fail():
+    from milaan.find.ask import Search
+    a = Search(None).ask([], [], "What does it say?"); assert a.not_found and "Nothing could be read" in a.text
