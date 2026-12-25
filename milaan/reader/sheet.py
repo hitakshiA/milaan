@@ -99,6 +99,7 @@ class TableSheet:
     boxes: list[list[Box]]
     led: list | None = None                                   # a form people write across: its rows as the whole page gives them (led.py)
     flow: bool = False                                        # its columns were settled over all pages of the paper (build/priced.py)
+    grid: int | None = None                                   # which of the ruled tables of the page this is; None: a list without rulings, found in the reading of the page (printed.py)
 
 
 def headings(reads: list[dict], t: int, n: int) -> tuple[list[str], list[str | None]]:
@@ -143,7 +144,7 @@ def sheets(reads: list[dict], roles: list[list[str | None]] | None = None) -> li
                 for k, cells in match_rows(T, have(r["rows"])).items():
                     for c, s in cells.items():
                         B[r["rows"][k]][c].looks.append({"view": "strip", "text": s, "candidates": [], "sure": 0.})
-        out.append(TableSheet(g["x"], [tuple(x) for x in g["rows"]], g["head"], H, roles[t] if roles else R, B))
+        out.append(TableSheet(g["x"], [tuple(x) for x in g["rows"]], g["head"], H, roles[t] if roles else R, B, grid=t))
         if g.get("form"):
             out[-1].roles = form_roles(out[-1].roles)
         if g.get("form") and "quantity" in out[-1].roles and len({"number", "length", "breadth", "depth"} & set(out[-1].roles)) > 2:
@@ -203,8 +204,9 @@ def form_roles(roles: list[str | None]) -> list[str | None]:
 def doubtful(reads: list[dict], roles: list[list[str | None]], most: int = 90) -> list[tuple[int, int, int]]:
     """Boxes worth more looks: every sum, every box where two looks differ, every box where only the strip saw something, and the least sure ones."""
     W = []
-    for t, s in enumerate(sheets(reads, roles)):
-        if s.led is not None:
+    for s in sheets(reads, roles):
+        t = s.grid
+        if s.led is not None or t is None:                    # the figures of a list without rulings had their own looks (page.py: printed)
             continue
         for r in range(s.head, len(s.rows)):
             words = " ".join(b.best() for b, k in zip(s.boxes[r], s.roles) if k not in NUMBERS); sums = row_kind(words) is not None

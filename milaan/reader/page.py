@@ -8,10 +8,11 @@ The place of everything is a piece of ink found by our own cutting; Patram says 
   5. figures only the first reading told of: Patram points at each, and the writing it points at is read alone (point.py)
   6. in priced lists: is this figure typed or written by hand?
   7. more looks at every total and every figure carried over, and at every box where 3 and 4 differ
+  8. on letters, orders, reports and receipts: the labelled details asked for as a form, each one then looked for on the paper (facts.py)
 The result is a flat list of what was seen, with places. Nothing is decided here.
 """
 from __future__ import annotations
-import re, time
+import logging, re, time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -24,6 +25,8 @@ from .look import CELL, LATIN, LINE, PAGE, RATE, Job, Look, Patram, other_script
 from .roles import NUMBERS
 from .sheet import form_roles, headings
 from .table import rulings, tables
+
+log = logging.getLogger(__name__)
 
 ROW = 66                                                      # height of one row in a strip, in dots: the size Patram was tuned at
 BOX = 216                                                     # height of a single box
@@ -403,6 +406,36 @@ class Reading:
             if r["kind"] == "found" and whole.get((r["said"], r["box"]["x0"], r["box"]["y0"])) and any(cut_off(r["said"], t) for t, _ in amounts(r["text"])):
                 r["kind"] = "cut"
 
+    def facts(self) -> None:
+        """The labelled details of a page that is no list and no book: asked for as a form, then each looked for on the paper. One that no line shows is pointed at and read there. Typed or by hand is asked too."""
+        from .facts import UNCLEAR, beside, details, lines_of, words
+        from .point import points
+        from .prompts import BY_HAND, FACTS, POINT
+        page = next((r["text"] for r in self.reads if r["kind"] == "page"), "")
+        if any({"length", "breadth", "depth"} & {x for x in R if x} for R in self.roles) or len(words(re.sub(r"<table.*?</table>", " ", page, flags=re.S))) < 12 and len(words(page)) > 60:
+            return                                            # a book, or a page that is nothing but a list
+        k = min(1., 1900 / max(self.h, self.w)); small = cv2.resize(self.im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); l = self.patram.many([Job(small, FACTS, 1400, False)])[0]
+        if l.finish == "error":
+            return
+        self.put("facts", l, (0, 0, self.w, self.h)); D = [d for d in details(l.text)[1] if not UNCLEAR.match(d[1])]; L = [r for r in self.reads if r["kind"] in ("line", "cell", "print") and r["finish"] != "error"]
+        own = lambda k, v: any(beside(k, r["box"], L) for r in lines_of(v, L, k)); lost = [d for d in D if not own(*d)][:24]          # a "3" at the start of a note is not the number of cubes
+        if lost:
+            P, _ = self.runs(); J, put = [], []; A = [Job(small, POINT.format(v if len(words(v)) > 2 else f"{v}, the {k}"), 40, False) for k, v in lost]
+            for (_, v), a in zip(lost, self.patram.many(A[:1]) + self.patram.many(A[1:])):
+                if (S := points(a.text)):
+                    for b in self.around(P, S[0][0] * self.w, S[0][1] * self.h, len(v))[:2]:
+                        z = max(b[3] - b[1], 12.); J.append(Job(_size(_cut(self.im, b[0] - .6 * z, b[1] - .5 * z, b[2] + .6 * z, b[3] + .5 * z), 110, 1700, 60), PAGE, 160, tag={"line": True})); put.append((v, b))
+            for (v, b), a in zip(put, self.look(J)):
+                self.put("fact", a, b, said=v)
+        L = [r for r in self.reads if r["kind"] in ("line", "cell", "print", "fact") and r["finish"] != "error"]; B = {(round(b["x0"], 3), round(b["y0"], 3)): b for k, v in D for r in lines_of(v, [r for r in L if r.get("said", v) == v], k) for b in (r["box"],) if b["y1"] - b["y0"] < .06}; J, put = [], []
+        for b in list(B.values())[:80]:
+            x0, y0, x1, y1 = b["x0"] * self.w, b["y0"] * self.h, b["x1"] * self.w, b["y1"] * self.h; z = y1 - y0; q = _cut(self.im, x0 - .3 * z, y0 - .3 * z, x1 + .3 * z, y1 + .3 * z)
+            if min(q.shape[:2]) > 4:
+                f = min(160 / q.shape[0], 1500 / q.shape[1]); J.append(cv2.resize(q, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)); put.append(b)
+        for b, v in zip(put, self.patram.lean(J, BY_HAND.replace("number", "text"), "yes", "no") if J else []):
+            if v is not None:
+                self.reads.append({"by": "patram", "kind": "written", "box": b, "text": "", "candidates": [], "sure": 0., "finish": "stop", "lean": v})
+
     def runs(self) -> tuple[list[Piece], float]:
         """The writing of the whole page as runs of ink, not cut at any column, and its usual height. Rulings our cutting did not take out hold neighbours together; they are taken out here."""
         if self._runs is None:
@@ -479,4 +512,11 @@ class Reading:
         t = time.time()
         with ThreadPoolExecutor(1) as ex:                     # Patram reads the page while our own lines are being found
             page = ex.submit(self.whole); self.layout(lambda: page.result().text if page.result().finish != "error" else None); l = page.result()
-        self.put("page", l, (0, 0, self.w, self.h)); self.first(); self.second(); self.sums(); self.pointed(); self.across(); self.closer(); self.printed(); self.printed(True); self.units(); self.third(doubtful(self.reads, self.roles)); self.fit(); self.typed(); self.reads.append({"by": "clock", "kind": "time", "seconds": round(time.time() - t, 2)}); return self.reads
+        self.put("page", l, (0, 0, self.w, self.h))
+        for name, step in (("boxes", self.first), ("strips", self.second), ("sums", self.sums), ("pointing", self.pointed), ("lines across", self.across), ("narrow boxes", self.closer), ("printed lists", self.printed), ("printed lists again", lambda: self.printed(True)),
+                           ("units", self.units), ("closer looks", lambda: self.third(doubtful(self.reads, self.roles))), ("sheets", self.fit), ("typed or by hand", self.typed), ("details", self.facts)):
+            try:
+                step()
+            except (IndexError, KeyError, TypeError, ValueError, AttributeError, ZeroDivisionError, cv2.error) as e:      # a paper nobody thought of must not cost the whole page: this step is left out, its figures stay open, and the fault is on record
+                log.exception("step %r failed on page %s", name, self.id); self.reads.append({"by": "milaan", "kind": "fault", "step": name, "error": repr(e)[:200]})
+        self.reads.append({"by": "clock", "kind": "time", "seconds": round(time.time() - t, 2)}); return self.reads
