@@ -49,7 +49,7 @@ class Client:
     def __init__(self, base: str, login: str): self.http = httpx.Client(base_url=base + "/api", headers={"X-Person": login}, timeout=60); self.login = login
 
     def get(self, path, status=200, **k): r = self.http.get(path, **k); assert r.status_code == status, (r.status_code, r.text[:400]); return r.json() if "json" in r.headers["content-type"] else r
-    def post(self, path, body=None, status=200, **k): r = self.http.post(path, json=body, **k) if body is not None else self.http.post(path, **k); assert r.status_code == status, (r.status_code, r.text[:400]); return r.json()
+    def post(self, path, body=None, status=200, **k): r = self.http.post(path, json=body, **k) if body is not None else self.http.post(path, **k); assert r.status_code == status or status is None and r.is_success, (r.status_code, r.text[:400]); return r.json()
     def project(self, pack="construction", name="Ward 12 drain") -> str: return self.post("/projects", {"name": name, "pack": pack}, 201)["id"]
     def add(self, pid, files, lane="bulk", status=202): return self.post(f"/projects/{pid}/files?lane={lane}", files=[("files", (n, d)) for n, d in files], status=status)
     def done(self, pid, seconds=40): return until(lambda: (p := self.get(f"/projects/{pid}"))["progress"]["stage"] == "done" and p["progress"]["total"] and p, seconds)

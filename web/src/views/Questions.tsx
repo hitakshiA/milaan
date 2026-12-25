@@ -1,37 +1,38 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { BillLine, Project, Result } from "../types";
 import { cn } from "../kit/cn";
-import { TransitionPanel } from "../kit/motion-primitives/transition-panel";
 import { api, type Bill, type QuestionPlus } from "../lib/api";
 import { count, rs } from "../lib/format";
 import { href } from "../lib/router";
-import { peek, refresh, type Loaded } from "../lib/store";
+import { peek, refresh, useLoad, type Loaded } from "../lib/store";
+import { brief, why } from "../lib/words";
 import { Button, Empty, Failed, Key, Loading, Problem, ResultMark } from "../ui/bits";
 import { itemWord, whereOf, whereShort } from "../ui/file";
 import { ArrowRight, Users } from "../ui/icons";
-import { Around, Ink } from "../ui/Ink";
+import { OnPage } from "../ui/Ink";
+import { whole as money } from "../ui/Money";
 import { difference } from "./BillView";
 
 /** The answer to a page question when its rows are not alike. The server then asks about each row by itself. */
 const DIFFERS = "not all the same";
-interface Outcome { n: number; where: string; wrote: string | null; settled: number; second: boolean; pending: boolean; lines: { now: BillLine; was?: Result }[] }
+interface Outcome { n: number; where: string; wrote: string | null; settled: number; second: boolean; pending: boolean; said?: string; lines: { now: BillLine; was?: Result }[] }
 
 export function Questions({ project, person, load }: { project: Project; person: string; load: Loaded<QuestionPlus[]> }) {
   const [later, setLater] = useState<string[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [last, setLast] = useState<Outcome | null>(null), [done, setDone] = useState(0);
-  const input = useRef<HTMLInputElement>(null), step = useRef({ id: "", n: 0 }), all = load.data ?? [], mine = all.filter((q) => !(q.second_person && q.first_answer_by === person)), others = all.length - mine.length;
+  const bill = useLoad(`bill:${project.id}`, () => api.bill(project.id)).data?.lines, about = useMemo(() => { const by = new Map(bill?.map((l) => [l.item_no, l])); return new Map(project.papers.flatMap((p) => p.rows.flatMap((r) => { const l = r.item_no ? by.get(r.item_no) : undefined; return l ? Object.values(r.figures).map((f) => [f.id, l] as const) : []; }))); }, [project, bill]);
+  const input = useRef<HTMLInputElement>(null), all = load.data ?? [], mine = all.filter((q) => !(q.second_person && q.first_answer_by === person)), others = all.length - mine.length;
   const line = [...mine.filter((q) => !later.includes(q.id)), ...later.flatMap((id) => mine.filter((q) => q.id === id))], q = line[0];
-  if (q && step.current.id !== q.id) step.current = { id: q.id, n: step.current.n + 1 };
   useEffect(() => { setText(""); setError(""); input.current?.focus(); }, [q?.id]);
 
   const save = async (body: { text: string } | { cannot_read: true }) => {
     if (!q || busy) return;
-    if ("text" in body && !body.text.trim()) { setError("Write what you see, or press ? if you can't read it."); return input.current?.focus(); }
+    if ("text" in body && !body.text.trim()) { setError("Type what you see, or press “I can't read it”."); return input.current?.focus(); }
     setBusy(true); setError("");
     const before = peek<Bill>(`bill:${project.id}`)?.lines ?? (await api.bill(project.id).catch(() => null))?.lines;
     try {
       const r = await api.answer(q.id, "text" in body ? { text: body.text.trim() } : body);
-      setLast((was) => ({ n: (was?.n ?? 0) + 1, where: whereOf(project, q), wrote: "text" in body ? body.text.trim() : null, settled: r.settled.length, second: !!r.second_person, pending: !!r.pending, lines: r.changed_lines.map((now) => ({ now, was: before?.find((l) => l.id === now.id)?.result })) }));
+      setLast((was) => ({ n: (was?.n ?? 0) + 1, where: whereOf(project, q), wrote: "text" in body ? body.text.trim() : null, settled: r.settled.length, second: !!r.second_person, pending: !!r.pending, said: r.said, lines: r.changed_lines.map((now) => ({ now, was: before?.find((l) => l.id === now.id)?.result })) }));
       setDone((n) => n + (r.second_person || ("text" in body && body.text === DIFFERS) ? 0 : 1)); setLater((x) => x.filter((id) => id !== q.id));
       refresh(`questions:${project.id}`, `bill:${project.id}`, `project:${project.id}`, "line:", "rows:", "projects", `record:${project.id}`, `note:${project.id}`);
     } catch (e) { setError((e as Error).message); }
@@ -40,7 +41,7 @@ export function Questions({ project, person, load }: { project: Project; person:
   const cant = () => void save({ cannot_read: true });
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
-      if (!q || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("[role=dialog]")) return;
+      if (!q || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("[role=dialog],[role=menu]")) return;
       if (e.key === "?") { e.preventDefault(); cant(); return; }
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName), option = q.options[Number(e.key) - 1];
       if (option && !typing) { e.preventDefault(); void save({ text: option }); }
@@ -53,36 +54,35 @@ export function Questions({ project, person, load }: { project: Project; person:
   if (!load.data) return <Loading what="questions" rows={5} />;
   const outcome = <div className="min-h-0" aria-live="polite">{last && <Result key={last.n} last={last} project={project} />}</div>;
   if (!q) return (
-    <div className="grid min-h-full place-items-center px-7 py-10"><div className="w-full max-w-[560px]"><Empty title={others ? "You have answered your part" : "No figure is waiting for an answer"}><p>{others ? `${count(others, "figure")} must be read by a second person, because the first answer did not match the ink.` : project.papers.length ? "Every figure that matters is proved or has been seen by a person." : "Questions appear here after papers are added and read."}</p><Button variant="primary" href={href("p", project.id, project.papers.length ? "bill" : "file")}>{project.papers.length ? "Go to the bill" : "Add papers"}</Button></Empty>{outcome}</div></div>
+    <div className="absolute inset-0 grid place-items-center overflow-auto px-7 py-10"><div className="w-full max-w-[560px]"><Empty title={others ? "You have read your part" : "Nothing is unclear any more"}><p>{others ? `${count(others, "number")} must be read by a second person. Change who you are at the bottom left to go on.` : project.papers.length ? "Every number that matters is proved by a sum or was read by a person." : "Questions appear here after papers are added and read."}</p><Button variant="primary" href={href("p", project.id, project.papers.length ? "bill" : "file")}>{project.papers.length ? "See the result" : "Add papers"}</Button></Empty>{outcome}</div></div>
   );
-  const whole = q.crop_url === q.context_url;      // no place on the page is known, so the page itself is shown
-  const total = done + line.length, panels: React.ReactNode[] = [];
-  panels[step.current.n] = (
-    <div className="flex w-full flex-col items-center">
-      <h1 className="text-center text-[24px]/[32px] font-semibold tracking-[-0.02em]">{q.text}</h1>
-      {q.second_person && <p className="mt-2 flex items-center gap-2 font-medium text-wait"><Users size={17} weight="fill" />The first answer did not match the ink. Please read it fresh.</p>}
-      <div className="mt-7 grid min-h-[178px] w-full place-items-center rounded-[18px] bg-white p-6 shadow-card"><Ink url={q.crop_url} alt="The cut-out ink" className={cn("crop max-w-full min-w-24 object-contain", whole ? "h-[max(320px,calc(100vh-470px))]" : "h-[132px]")} /></div>
-    </div>
-  );
+  const total = done + line.length, item = about.get(q.figure_id), next = line.slice(1, 40);
   return (
-    <div className="grid min-h-full grid-cols-[minmax(0,1fr)_340px] gap-10 px-7 max-[1180px]:grid-cols-1">
-      <div className="mx-auto flex w-full max-w-[720px] flex-col justify-center py-10">
-        <TransitionPanel activeIndex={step.current.n} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} variants={{ enter: { opacity: 0, x: 90, filter: "blur(5px)" }, center: { opacity: 1, x: 0, filter: "blur(0px)" }, exit: { opacity: 0, x: -90, filter: "blur(5px)" } }}>{panels}</TransitionPanel>
-        <form className="mt-6 flex w-full flex-col items-center gap-3" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!q.options.length) void save({ text }); }}>
-          {q.options.length ? <div className="flex flex-wrap justify-center gap-3" role="group" aria-label="What the ink says">{q.options.map((o, i) => <Button key={o} size="lg" className="min-w-[132px]" face="num text-[18px] font-semibold" disabled={busy} onClick={() => void save({ text: o })}>{o}<Key>{i + 1}</Key></Button>)}{q.applies_to.length > 1 && <Button size="lg" disabled={busy} onClick={() => void save({ text: DIFFERS })}>Not all the same</Button>}</div>
-            : <div className="flex w-full max-w-[520px] items-center gap-2 rounded-[16px] bg-hover p-1.5 pl-5 transition-shadow focus-within:shadow-[0_0_0_2px_var(--tie-line)]"><label className="flex-1"><span className="sr-only">What you see in the ink</span><input ref={input} autoFocus autoComplete="off" spellCheck={false} value={text} readOnly={busy} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Write what you see" aria-invalid={!!error} aria-describedby="answer-error" className="num h-11 w-full bg-transparent text-[20px] font-medium outline-none placeholder:font-normal placeholder:text-ink-3" /></label><Button variant="primary" size="lg" type="submit" disabled={busy}>Save and next<Key on>↵</Key></Button></div>}
-          <div className="flex gap-2"><Button variant="quiet" disabled={busy} onClick={cant}>Can't read<Key>?</Key></Button>{line.length > 1 && <Button variant="quiet" onClick={() => setLater((x) => [...x.filter((id) => id !== q.id), q.id])}>Later</Button>}</div>
-          <Problem id="answer-error">{error}</Problem>
-        </form>
-        {whole ? <a className="mt-5 self-center text-[14px] text-ink-2 underline decoration-line-2 underline-offset-3 hover:text-ink" href={href("p", project.id, "page", q.crop_url.split("/")[3]!)}>{whereOf(project, q)}</a> : <div className="mt-3"><Around key={q.id} url={q.context_url} where={whereOf(project, q)} /></div>}
-      </div>
-      <aside aria-label="About these questions" className="flex flex-col gap-7 border-l border-line py-6 pl-7 max-[1180px]:border-l-0 max-[1180px]:pl-0">
-        {outcome}
-        <section aria-labelledby="queue"><div className="flex items-baseline justify-between"><h2 id="queue" className="text-[15px] font-semibold">What settles most first</h2><p className="num text-[13.5px] text-ink-3">{done + 1} of {total}</p></div>
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-hover"><motion.i className="block h-full rounded-full bg-tie-line" initial={false} animate={{ width: `${(done / total) * 100}%` }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} /></div>
-          <ol className="queue mt-3"><AnimatePresence initial={false}>{line.slice(0, 14).map((x) => <motion.li layout key={x.id} exit={{ opacity: 0, x: -24 }} transition={{ type: "spring", bounce: 0, duration: 0.35 }} aria-current={x.id === q.id ? "true" : undefined} className={cn("-mx-3 flex justify-between gap-4 rounded-[10px] px-3 py-2.5 text-[14px]", x.id === q.id ? "bg-hover font-medium" : "text-ink-2")}><span className="line-clamp-2">{whereShort(project, x)}</span><span className="num">{rs(x.rupees).replace(/\.\d\d$/, "")}</span></motion.li>)}</AnimatePresence></ol>
-          {line.length > 14 && <p className="pt-2 text-[13.5px] text-ink-3">and {count(line.length - 14, "more")}</p>}
-          {others > 0 && <p className="pt-3 text-[13.5px] text-ink-3">{count(others, "more figure")} must be read by a second person.</p>}</section>
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_410px] border-t border-line max-[1000px]:grid-cols-[minmax(0,1fr)_350px]">
+      <OnPage key={q.id} figure={q.figure_id} url={q.crop_url} where={whereOf(project, q)} className="h-full" />
+      <aside aria-label="The question" className="flex min-h-0 flex-col border-l border-line">
+        <div className="shrink-0 px-6 pt-5 pb-5">
+          <div className="flex items-center gap-3 text-[13.5px] text-ink-3"><p className="num">Question {done + 1} of {total}</p><div className="h-1 flex-1 overflow-hidden rounded-full bg-hover"><motion.i className="block h-full rounded-full bg-tie-line" initial={false} animate={{ width: `${(done / total) * 100}%` }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} /></div></div>
+          <h1 data-tour="question" className="mt-4 text-[23px]/[30px] font-semibold tracking-[-0.022em]">{q.text}</h1>
+          <p className="mt-1.5 text-[14.5px]/[21px] text-ink-2">{item?.claimed_amount ? <>It belongs to {itemWord(project).toLowerCase()} {item.item_no}, {brief(item.description).toLowerCase()}. The bill asks for Rs {money(item.claimed_amount)} for it.</> : <>Rs {money(q.rupees)} of the bill waits for it.</>}</p>
+          {q.second_person && <p className="mt-2.5 flex items-start gap-2 text-[14px]/[20px] font-medium text-wait"><Users size={17} weight="fill" className="mt-px shrink-0" />A second person has to read this one, without knowing what the first one wrote.</p>}
+          <form className="mt-4 flex flex-col gap-2.5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!q.options.length || q.labels.length) void save({ text }); }}>
+            {q.labels.length ? <><ul className="flex max-h-[38vh] flex-col gap-1.5 overflow-auto" aria-label="Items of the bill">{q.options.map((o, i) => <li key={o}><button type="button" disabled={busy} onClick={() => void save({ text: o })} className="flex w-full items-baseline gap-3 rounded-[10px] bg-hover px-3.5 py-2.5 text-left text-[14px]/[19px] transition-colors hover:bg-press disabled:opacity-50"><b className="num shrink-0 font-semibold">{o}</b><span className="line-clamp-2 text-ink-2">{q.labels[i]}</span>{i < 9 && <span className="ml-auto"><Key>{i + 1}</Key></span>}</button></li>)}</ul>
+              <div className="flex items-center gap-2"><label className="min-w-0 flex-1"><span className="sr-only">Another item number</span><input ref={input} autoComplete="off" spellCheck={false} value={text} readOnly={busy} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Another item number" aria-invalid={!!error} aria-describedby="answer-error" className="field num h-9 text-[15px]" /></label><Button type="submit" disabled={busy || !text.trim()}>Save</Button></div></>
+              : q.options.length ? <div className="flex flex-wrap gap-2.5" role="group" aria-label="What is written">{q.options.map((o, i) => <Button key={o} size="lg" className="min-w-[110px]" face="num text-[18px] font-semibold" disabled={busy} onClick={() => void save({ text: o })}>{o}<Key>{i + 1}</Key></Button>)}{q.applies_to.length > 1 && <Button size="lg" disabled={busy} onClick={() => void save({ text: DIFFERS })}>Not all the same</Button>}</div>
+              : <div data-tour="type" className="flex w-full items-center gap-2 rounded-[14px] bg-hover p-1.5 pl-4 transition-shadow focus-within:shadow-[0_0_0_2px_var(--tie-line)]"><label className="min-w-0 flex-1"><span className="sr-only">What you see in the ring</span><input ref={input} autoFocus autoComplete="off" spellCheck={false} value={text} readOnly={busy} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Type what you see" aria-invalid={!!error} aria-describedby="answer-error" className="num h-10 w-full bg-transparent text-[19px] font-medium outline-none placeholder:text-[16px] placeholder:font-normal placeholder:text-ink-3" /></label><Button variant="primary" size="lg" type="submit" disabled={busy}>Save<Key on>↵</Key></Button></div>}
+            <Problem id="answer-error">{error}</Problem>
+            <div className="-mt-1 flex gap-2"><Button disabled={busy} onClick={cant}>I can't read it</Button>{line.length > 1 && <Button variant="quiet" onClick={() => setLater((x) => [...x.filter((id) => id !== q.id), q.id])}>Skip</Button>}</div>
+          </form>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto overscroll-contain border-t border-line px-6 pt-4 pb-6" data-testid="queue">
+          {outcome}
+          {!last && <p className="text-[14px]/[21px] text-ink-2">Patram read this number several times, and no sum could settle it. Milaan never guesses, so it asks you. What you type counts as proof, with your name beside it.</p>}
+          {!!next.length && <section aria-labelledby="queue" className="mt-6"><h2 id="queue" className="text-[14px] font-semibold">Coming up</h2>
+            <ol className="queue mt-1.5"><AnimatePresence initial={false}>{next.map((x) => { const l = about.get(x.figure_id); return <motion.li layout key={x.id} exit={{ opacity: 0, x: -24 }} transition={{ type: "spring", bounce: 0, duration: 0.35 }} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-line py-2 text-[13.5px]/[19px] first:border-t-0"><span className="truncate">{l ? brief(l.description) : "The final amount"}</span><span className="num text-ink-3">Rs {money(l?.claimed_amount ?? x.rupees)}</span><span className="col-span-2 truncate text-ink-3">{whereShort(project, x)}</span></motion.li>; })}</AnimatePresence></ol>
+            {line.length > next.length + 1 && <p className="pt-2 text-[13.5px] text-ink-3">and {count(line.length - next.length - 1, "more")}</p>}
+            {others > 0 && <p className="pt-3 text-[13.5px] text-ink-3">{count(others, "more number")} must be read by a second person.</p>}</section>}
+        </div>
       </aside>
     </div>
   );
@@ -92,9 +92,9 @@ export function Questions({ project, person, load }: { project: Project; person:
 function Result({ last, project }: { last: Outcome; project: Project }) {
   return (
     <motion.section initial={{ opacity: 0, y: -14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} className={cn("outcome rounded-[14px] p-4", last.second || last.wrote === null ? "bg-wait-soft" : "bg-tie-soft")} data-testid="outcome">
-      <h2 className="text-[15px] font-semibold">{last.wrote === DIFFERS ? "Each row will be asked by itself" : last.second ? "A second person will be asked" : last.wrote === null ? "Marked as can't read" : <>Saved: <span className="num">{last.wrote}</span></>}</h2>
-      <p className="mt-0.5 text-[14px] text-ink-2">{last.second ? `You wrote ${last.wrote}. It does not match what the ink looks like, so nothing has changed yet.` : last.wrote === null ? "It is not counted as agreed. The money stays open." : last.wrote === DIFFERS ? "Nothing has changed yet." : last.pending ? "The bill is being checked again." : `This settled ${count(last.settled, "figure")}.`}</p>
-      {last.lines.map(({ now, was }) => <a key={now.id} href={href("p", project.id, "bill", now.id)} className="mt-3 block rounded-[10px] bg-raised p-3 shadow-card transition-transform hover:-translate-y-0.5"><span className="line-clamp-2 text-[14px] font-medium">{itemWord(project)} {now.item_no}, {now.description}</span><span className="change mt-1.5 flex items-center gap-2 text-[14px]">{was && was !== now.result && <><ResultMark result={was} /><ArrowRight size={14} className="text-ink-3" /></>}<ResultMark result={now.result} /></span><small className="mt-1 block text-[13px] text-ink-3">{now.reason}{difference(now) && now.result === "hold" ? `. Difference ${rs(difference(now))}` : ""}</small></a>)}
+      <h2 className="text-[15px] font-semibold">{last.wrote === DIFFERS ? "Each row will be asked by itself" : last.second ? "A second person will be asked too" : last.wrote === null ? "Noted: nobody can read it so far" : <>Saved: <span className="num">{last.wrote}</span></>}</h2>
+      <p className="mt-0.5 text-[14px] text-ink-2">{last.said ?? (last.second ? `You wrote ${last.wrote}. A lot of money hangs on it, or it does not look like the handwriting, so somebody else has to read the same.` : last.wrote === null ? "The money stays on hold until somebody can." : last.wrote === DIFFERS ? "Nothing has changed yet." : last.pending ? "The bill is being checked again." : last.settled > 1 ? `With it, the sums prove ${count(last.settled - 1, "more number")}.` : "It counts as proof now.")}</p>
+      {last.lines.map(({ now, was }) => <a key={now.id} href={href("p", project.id, "bill", now.id)} className="mt-3 block rounded-[10px] bg-raised p-3 shadow-card transition-transform hover:-translate-y-0.5"><span className="line-clamp-2 text-[14px] font-medium">{brief(now.description)}, Rs {money(now.claimed_amount)}</span><span className="change mt-1.5 flex items-center gap-2 text-[14px]">{was && was !== now.result && <><ResultMark result={was} /><ArrowRight size={14} className="text-ink-3" /></>}<ResultMark result={now.result} /></span><small className="mt-1 block text-[13px] text-ink-3">{why(now.reason)}{difference(now) && now.result === "hold" ? `. Difference ${rs(difference(now))}` : ""}</small></a>)}
     </motion.section>
   );
 }

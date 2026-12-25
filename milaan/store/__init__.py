@@ -12,9 +12,10 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
 SCHEMA = Path(__file__).with_name("schema.sql")
-VERSION = "3"
+BASE, VERSION = "3", "4"          # what schema.sql makes, and what this code needs. A new database takes the same steps as an old one
 STEPS = {"1": "alter table answer add column kind text not null default 'answer' check (kind in ('answer','waits','differs'))",
-         "2": "alter table page drop constraint page_status_check; alter table page add constraint page_status_check check (status in ('waiting','read','failed','aside'))"}   # from this version to the next
+         "2": "alter table page drop constraint page_status_check; alter table page add constraint page_status_check check (status in ('waiting','read','failed','aside'))",
+         "3": SCHEMA.with_name("4.sql").read_text()}   # from this version to the next
 
 
 def plain(x: Any) -> Any:
@@ -104,15 +105,13 @@ def migrate(admin_url: str, app_password: str = "") -> None:
             h = c.pgconn.encrypt_password(app_password.encode(), b"milaan_app", b"scram-sha-256").decode()
             c.execute(sql.SQL("alter role milaan_app password {}").format(sql.Literal(h)))
         now = c.execute("select obj_description(to_regnamespace('milaan')::oid)").fetchone()[0]
-        if now is None:
-            c.execute("create schema milaan authorization milaan_owner"); c.execute("set local role milaan_owner"); c.execute("set local search_path = milaan")
-            c.execute(SCHEMA.read_text()); c.execute(sql.SQL("comment on schema milaan is {}").format(sql.Literal(VERSION))); c.execute("reset role")
-        else:
-            c.execute("set local role milaan_owner"); c.execute("set local search_path = milaan")
-            while now != VERSION:
-                if now not in STEPS: raise SystemExit(f"The database is at version {now}, this code needs {VERSION}, and there is no step between them.")
-                c.execute(STEPS[now]); now = str(int(now) + 1)
-            c.execute(sql.SQL("comment on schema milaan is {}").format(sql.Literal(VERSION))); c.execute("reset role")
+        if now is None: c.execute("create schema milaan authorization milaan_owner")
+        c.execute("set local role milaan_owner"); c.execute("set local search_path = milaan")
+        if now is None: c.execute(SCHEMA.read_text()); now = BASE
+        while now != VERSION:
+            if now not in STEPS: raise SystemExit(f"The database is at version {now}, this code needs {VERSION}, and there is no step between them.")
+            c.execute(STEPS[now]); now = str(int(now) + 1)
+        c.execute(sql.SQL("comment on schema milaan is {}").format(sql.Literal(VERSION))); c.execute("reset role")
     from dbos import DBOS
     DBOS.migrate(alchemy(admin_url), schema="dbos", application_role="milaan_app")
 
@@ -124,8 +123,9 @@ def add_customer(admin_url: str, customer: str, name: str, mode: str, auto_cap: 
             c.execute("insert into customer_setting (customer_id, mode, auto_cap, auto_accept, why, who) values (%s,%s,%s,true,'first settings','milaan')", (customer, mode, auto_cap))
 
 
-def add_person(admin_url: str, customer: str, login: str, name: str, role: str, token: str | None = None) -> None:
+def add_person(admin_url: str, customer: str, login: str, name: str, role: str, token: str | None = None, admin: bool | None = None, password: str | None = None) -> None:
     with psycopg.connect(admin_url, options="-c search_path=milaan") as c:
         c.execute("select set_config('milaan.customer', %s, true)", (customer,))
-        c.execute("insert into person (customer_id, login, name, role, token_sha) values (%s,%s,%s,%s,%s) on conflict (login) do update set name = excluded.name, role = excluded.role, token_sha = coalesce(excluded.token_sha, person.token_sha) where person.customer_id = excluded.customer_id",
-                  (customer, login, name, role, token and hashlib.sha256(token.encode()).digest()))
+        c.execute("insert into person (customer_id, login, name, role, token_sha, is_admin, password) values (%(c)s,%(l)s,%(n)s,%(r)s,%(t)s,coalesce(%(a)s, %(r)s = 'engineer'),%(p)s) on conflict (login) do update set name = excluded.name, role = excluded.role, token_sha = coalesce(excluded.token_sha, person.token_sha), "
+                  "is_admin = coalesce(%(a)s, person.is_admin), password = coalesce(excluded.password, person.password), active = true where person.customer_id = excluded.customer_id",
+                  {"c": customer, "l": login, "n": name, "r": role, "t": token and hashlib.sha256(token.encode()).digest(), "a": admin, "p": password})

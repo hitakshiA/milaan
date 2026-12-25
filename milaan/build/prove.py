@@ -27,6 +27,7 @@ class Settled:
     findings: list[Finding] = field(default_factory=list)
 
 
+SIZED = {"number", "length", "breadth", "breadth_1", "breadth_2", "depth", "quantity"}
 _DONE: OrderedDict[str, bytes] = OrderedDict()                # sums already solved: after one answer only the sums that hold this figure are solved again
 _LOCK = threading.Lock()
 
@@ -113,6 +114,18 @@ class Solver:
                 if s.total:
                     names[s.id, "total"] = f"{s.total.id}.{foot}"
             self.run(pages, names)
+            for d in (d for s in C for d in s.rows if {"breadth_1", "breadth_2", "breadth"} <= set(d.figs)):
+                self._mean(d)
+
+    def _mean(self, d: Draft) -> None:
+        """A trench is measured at both ends, and the book multiplies with the mean: 10.20 and 8.40 give 9.30. Once the mean is proved, the two ends are too."""
+        ok = [x for x in self.of[f"{d.id}.breadth"].decisions if x.state == "accept" and x.text] if f"{d.id}.breadth" in self.of else []; E = [self.field(f"{d.id}.{n}", d.figs[n]) for n in ("breadth_1", "breadth_2")]
+        if not ok or any(f.best is None or l["view"] == "page" and len(d.figs[n].looks) == 1 for f, n in zip(E, ("breadth_1", "breadth_2")) for l in d.figs[n].looks[:1]):
+            return
+        a, b = (f.best for f in E); m = (a.value + b.value) / 2
+        if abs(m - value(ok[0].text)) <= Decimal("0.0051") and math.exp(a.lp) > .5 and math.exp(b.lp) > .5:
+            for n, f in (("breadth_1", a), ("breadth_2", b)):
+                self.of[f"{d.id}.{n}"].decisions.append(Decision(d.id, n, f.text, .999, "accept", [("row_product", f"the mean of {a.text} and {b.text} is {ok[0].text}, the width this row was multiplied with")]))
 
     def amounts(self, rows: list[Draft], qty: str, total: tuple[str, Spot] | None, amount: str = "amount", rate: str = "rate") -> None:
         """quantity x rate = amount on every line, and the amounts add up to the total."""
@@ -181,6 +194,8 @@ class Solver:
             if state == State.ACCEPT:
                 for x in yes:
                     proofs += [Proof(kind=KIND[k], text=w) for k, w in x.proof if (KIND[k], w) not in {(q.kind, q.text) for q in proofs}]
+                if {q.kind for q in proofs} == {ProofKind.ROW_PRODUCT} and name in SIZED and all(l["view"] == "page" for l in s.looks):      # a reading that slips a line writes 0.79 for 0.80, and 2.30 x 2.30 x 0.15 comes to 0.79 as well
+                    state = State.REVIEW; proofs = []; block = "it multiplies out, but only the reading of the whole page shows it: nothing was read at its own place"
             elif clash:
                 block = "two sums on this paper call for different figures"
         raw = written(s, t); fg = Figure(id=fid, field=name, text=raw, value=value(t) if t else None, unit=unit, state=state, proofs=proofs, blocker=None if state == State.ACCEPT else block, candidates=C, box=s.box)
@@ -195,7 +210,7 @@ class Solver:
     def item(self, d: Draft) -> Figure:
         """The item number of a heading. Open until the words beside it, or the total below it, name the same item."""
         s, why = d.figs["item_no"], d.why.get("item_no"); T = [l["text"] for l in s.looks]; share = {t: T.count(t) / len(T) for t in dict.fromkeys(T)}; share = dict(sorted(share.items(), key=lambda x: x[0] != d.item)); one = len(share) == 1
-        return self._person(Figure(id=f"{d.id}.item_no", field="item_no", text=d.item, value=value(clean(d.item or "")), state=State.ACCEPT if why else State.REVIEW, proofs=[Proof(kind=ProofKind.SECOND_PAPER, text=why)] if why else [], blocker=None if why else "nothing else on paper names the item" if one else "the looks at this item number differ",
+        return self._person(Figure(id=f"{d.id}.item_no", field="item_no", text=d.item, value=value(clean(d.item or "")), state=State.ACCEPT if why else State.REVIEW, proofs=[Proof(kind=ProofKind.SECOND_PAPER, text=why)] if why else [], blocker=None if why else "no item number of this bill stands over these rows" if not T else "nothing else on paper names the item" if one else "the looks at this item number differ",
                                    candidates=[Candidate(text=t, p=round(.95 if one else .9 * p + .02, 3)) for t, p in share.items()], box=s.box), self.answers.get(f"{d.id}.item_no"))
 
     @staticmethod
@@ -305,7 +320,17 @@ def _item(t: str | None) -> str:
     return norm_item(t)
 
 
+def _the_total(m: Paper, item: str, q: Figure | None, last: Figure | None) -> Figure | None:
+    """The total of the item in the book. Where one number has several, "Up to 125 %" and "Above 125 %", the one with the quantity of the line."""
+    from ..links import STEPS
+    T = [r for r in m.rows if r.kind in ("total", "part_total") and r.item_no and _item(r.item_no) == item]
+    if q is None or last is None or _same(last, q) or len(T) < 2 or any(r.basis in STEPS for r in T):
+        return last
+    return next((f for r in T if (f := r.figures.get("total")) is not None and f.value is not None and _same(f, q)), last)
+
+
 def two_papers(papers: list[Paper]) -> None:
+    from ..links import by_price
     of = lambda *k: [p for p in papers if p.kind in k]; lines = lambda p, *k: [r for r in p.rows if r.kind in k]; by_item = lambda p, *k: {_item(r.item_no): r for r in lines(p, *k) if r.item_no}
     # the number of a paper, written on the paper itself and on another one
     for name in ("agreement_no", "invoice_no", "contract_no", "report_no", "lr_no"):
@@ -340,7 +365,13 @@ def two_papers(papers: list[Paper]) -> None:
         for b in of(K.RUNNING_BILL, K.LAST_BILL):
             for i, r in by_item(b, "bill_line").items():
                 if i in T:
-                    agree(T[i], r.figures.get("qty_this_bill") or r.figures.get("quantity"), m, b, f"for item {i}")
+                    q = r.figures.get("qty_this_bill") or r.figures.get("quantity"); agree(_the_total(m, i, q, T[i]), q, m, b, f"for item {i}")
+            for id, (k, same) in by_price([r for r in lines(b, "bill_line")], [m]).items():      # the line has no number the book knows, but its price and quantity stand there together
+                r = next(r for r in b.rows if r.id == id); P = [x.figures.get("rate") for x in lines(m, "book_rate") if _item(x.item_no) == k]
+                if same and k in T:
+                    q = r.figures.get("qty_this_bill") or r.figures.get("quantity"); agree(_the_total(m, k, q, T[k]), q, m, b, f"for item {k}")
+                    for x in P:
+                        agree(x, r.figures.get("rate"), m, b, f"for item {k}")
         for R in W.values():                                  # 01 = 01 no: the count and what it comes to are two figures in two boxes, and the bill confirms the second
             for r in R:
                 S = [f for n, f in r.figures.items() if n in ("number", "length", "breadth", "depth") and f.value is not None]; q = r.figures.get("quantity")

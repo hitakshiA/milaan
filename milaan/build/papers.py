@@ -10,8 +10,11 @@ from .prove import Solver, row, two_papers
 from .trace import trace
 from .units import units_seen
 from .alike import alike
+from .by_hand import by_hand
+from .closing import closing
 from .facts import facts
 from .pens import pens
+from .rings import rings
 from .rows import Draft, book, clauses, lists, spoken_to_machine
 from . import form, priced
 from .piles import piles
@@ -172,9 +175,9 @@ def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers
         if g.kind == K.MEASUREMENT_BOOK:
             F = _fields(g, {})
             if form.is_form(g.views):
-                g.views = form.in_order(g.views, known, _rates(G, listed)); g.pages = leaves(g.views); rows, segs, B = form.book(g.views, known, _rates(G, listed)); sv.book(segs); _across(sv, B)
+                mine, price = _numbers_of(g, G, listed, known); g.views = form.in_order(g.views, mine, price); g.pages = leaves(g.views); rows, segs, B = form.book(g.views, mine, price); by_hand(rows, segs, told); sv.book(segs); _across(sv, B)
             else:
-                rows, segs = book(g, known, told); sv.book(segs)
+                rows, segs = book(g, known, told); by_hand(rows, segs, told); sv.book(segs)
         else:
             rows, sums = listed[id(g)]; F = _fields(g, sums)
             if g.kind in (K.RUNNING_BILL, K.LAST_BILL, K.AGREEMENT):
@@ -190,7 +193,7 @@ def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers
         fields = {k: sv.figure(fid, k, s, units.get(k)) for k, (fid, s) in F.items()}; no = fields.get(NUMBER.get(g.kind, ""))
         number = f"MB {no.text}" if no and g.kind == K.MEASUREMENT_BOOK else no.text if no else g.number
         out.append(Paper(id=pid, project_id=project_id, kind=g.kind, title=g.title, number=number, date=fields["date"].text if "date" in fields else None, party=g.party, page_ids=[v.page.id for v in g.views], page_numbers=g.pages, fields=fields, rows=done))
-    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); facts(out, R); pens(out, R); return out + shut
+    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); facts(out, R); pens(out, R); closing(out); rings(out); return out + shut
 
 
 def _nothing_billed(papers: list[Paper]) -> None:
@@ -208,9 +211,21 @@ def _nothing_billed(papers: list[Paper]) -> None:
                     f.state = State.ACCEPT; f.blocker = None; f.proofs.append(Proof(kind=ProofKind.PAGE_SUM if n in ("amount", "upto_amount") else ProofKind.ROW_PRODUCT, text=f"the other {len(done)} lines already make the whole total of {total.text}, so nothing is billed here"))
 
 
-def _rates(G: list[Group], listed: dict) -> dict:
+def _numbers_of(g: Group, G: list[Group], listed: dict, known: dict[str, list[str]]) -> tuple[dict[str, list[str]], dict]:
+    """Bill and agreement can number the same work differently: item 59 of the bill is item 60 of the agreement. The book follows one of them, and its own headings, number and words together, say which."""
+    rates = _rates(G, listed); bills = [x for x in G if x.kind == K.RUNNING_BILL]
+    if not bills or not any(x.kind == K.AGREEMENT for x in G):
+        return known, rates
+    theirs = _items(bills, listed); both = [i for i in theirs if i in known]; apart = [i for i in both if max((form._like(a, b) for a in theirs[i] for b in known[i]), default=0.) < .3]
+    if len(apart) < 2 or len(apart) < .1 * len(both):
+        return known, rates
+    prices = _rates(G, listed, K.RUNNING_BILL); a, b = form.fit(g.views, known, rates), form.fit(g.views, theirs, prices)
+    return (theirs, prices) if b > a + .5 else (known, rates)
+
+
+def _rates(G: list[Group], listed: dict, kind: K = K.AGREEMENT) -> dict:
     """Item number -> agreed rate. Only used to tell which figure of the book is the rate, never to change one."""
-    return {norm_item(d.item): x for g in G if g.kind == K.AGREEMENT for d in listed[id(g)][0] if d.item and "rate" in d.figs and (x := value(clean(d.figs["rate"].text))) is not None}
+    return {norm_item(d.item): x for g in G if g.kind == kind for d in listed[id(g)][0] if d.item and "rate" in d.figs and (x := value(clean(d.figs["rate"].text))) is not None}
 
 
 def _across(sv: Solver, B: list) -> None:

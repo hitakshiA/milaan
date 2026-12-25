@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { BillLine, Check, Figure, Project, Row } from "../types";
+import type { BillLine, Check, Figure, Project, Result, Row } from "../types";
 import { cn } from "../kit/cn";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../kit/affectui/resizable";
-import { api, type LineProof, type Session } from "../lib/api";
-import { amount, cmp, count, minus, qty, rs } from "../lib/format";
+import { api, getPeople, REPLAY, setPerson, signedIn, type ApiError, type LineProof, type Session } from "../lib/api";
+import { amount, cmp, count, qty, rs } from "../lib/format";
 import { go, href } from "../lib/router";
 import { peek, refresh, useLoad } from "../lib/store";
-import { DECISION, fieldName, PROOF, SLIP } from "../lib/words";
+import { brief, clash, DECISION, fieldName, PROOF, SLIP, unit, why } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
 import { Button, Empty, Failed, Glyph, IconButton, Key, Loading, Problem, ResultMark, say, StateMark, useKeys } from "../ui/bits";
 import { freight, itemWord, pageShort, pageTitle, reading, rowBox } from "../ui/file";
 import { ArrowLeft, ArrowRight, CaretDown, CaretUp, LockSimple } from "../ui/icons";
+import { whole as money } from "../ui/Money";
+import { Notes } from "../ui/Notes";
 import { Tally } from "../ui/Tally";
 import { Thread } from "../ui/Thread";
 import { Viewer, type Mark, type Tone } from "../ui/Viewer";
@@ -19,7 +21,7 @@ import { difference, ORDER } from "./BillView";
 
 const quiet = (c: Check) => c.result === "pass";
 
-export function Proof({ project, lineId, checkId, person }: { project: Project; lineId: string; checkId?: string; person: Session }) {
+export function Proof({ project, lineId, checkId, person, onPerson }: { project: Project; lineId: string; checkId?: string; person: Session; onPerson: () => void }) {
   const whole = lineId === "whole", room = useRef<HTMLDivElement>(null);
   const bill = useLoad(`bill:${project.id}`, () => api.bill(project.id));
   const proof = useLoad<LineProof>(whole ? (bill.data ? `line:whole:${checkId}` : null) : `line:${lineId}`, async () => (whole ? api.check(checkId!) : api.line(lineId)));
@@ -27,7 +29,9 @@ export function Proof({ project, lineId, checkId, person }: { project: Project; 
   const rows = useLoad<Row[]>(ids ? `rows:${ids}` : null, async () => (await Promise.all(ids.split(",").map((id) => api.page(id)))).flatMap((p) => p.rows));
   const checks = useMemo(() => [...(data?.checks ?? [])].sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result) || cmp(b.rupees, a.rupees)), [data]);
   const [picked, setPicked] = useState<string | null>(null), [figure, setFigure] = useState<string | null>(null), [agreed, setAgreed] = useState(false);
-  const check = checks.find((c) => c.id === picked) ?? checks[0];
+  // A line that can be paid opens on the check that ties the most papers together, not on a side remark.
+  const reach = (c: Check) => new Set(c.figures.flatMap((id) => data?.figures[id]?.box?.page_id ?? [])).size, fine = data?.line && (data.line.result === "pass" || data.line.result === "note");
+  const check = checks.find((c) => c.id === picked) ?? (fine ? [...checks].sort((a, b) => reach(b) - reach(a))[0] : checks[0]);
   const choose = (id: string) => { setPicked(id); setFigure(null); };
 
   const lines = bill.data?.lines ?? [], at = lines.findIndex((l) => l.id === lineId);
@@ -51,22 +55,22 @@ export function Proof({ project, lineId, checkId, person }: { project: Project; 
   // Where the paper itself has a wrong row, its figures lead and the rest stay in the background.
   const wrong = new Set(slips.flatMap((r) => Object.values(r.figures).map((f) => f.id)));
   const tone = (f: Figure): Tone => (f.state !== "accept" ? "open" : check.result === "hold" ? (wrong.size && used.length > 2 && !wrong.has(f.id) ? "plain" : "bad") : check.result === "pass" ? "good" : "plain");
-  const mark = (f: Figure): Mark => ({ id: f.id, box: f.box!, tone: tone(f), label: `${fieldName(f.field)}: ${reading(f) ?? "open"}` });
+  const mark = (f: Figure): Mark => ({ id: f.id, box: f.box!, tone: tone(f), label: `${fieldName(f.field)}: ${reading(f) ?? "not clear yet"}` });
   const missing = check.result === "cannot_check", { line } = data, tied = wrong.size && !slips.some((r) => r.slip === "copied_wrong") ? used.filter((f) => wrong.has(f.id)).map((f) => f.id) : used.map((f) => f.id);
 
   const detail = (
     <section className="px-5 pb-5" aria-label={`Proof: ${check.title}`} data-testid="proof-detail">
       <div data-knot={used.length ? "" : undefined}><Tally check={check} figures={used} pages={data.pages} rows={rows.data ?? []} project={project} pick={setFigure} active={figure} /></div>
       <ol className="mt-4 flex flex-col gap-1.5 text-[14.5px]/[21px]">{check.steps.map((s, i) => <li key={i} className={i === check.steps.length - 1 && check.steps.length > 1 ? "font-medium" : "text-ink-2"}>{s}</li>)}</ol>
-      {slips.map((r) => <div className="mt-4 rounded-[10px] bg-hold-soft px-4 py-3" key={r.id}><h2 className="font-semibold text-hold">{SLIP[r.slip]} on the paper</h2><p>{r.slip_text}</p><p className="mt-1 text-[13.5px] text-ink-2">The written figure stays as it is. Milaan never changes it.</p></div>)}
-      {!!used.length && <table className="mt-5 w-full border-separate border-spacing-0 text-[13.5px]/[19px]"><caption className="pb-1.5 text-left font-medium text-ink-3">Why each figure can be trusted</caption><tbody>{used.map((f) => (
+      {slips.map((r) => <div className="mt-4 rounded-[10px] bg-hold-soft px-4 py-3" key={r.id}><h2 className="font-semibold text-hold">{SLIP[r.slip]} on the paper</h2><p>{r.slip_text}</p><p className="mt-1 text-[13.5px] text-ink-2">Milaan shows the mistake. It never changes what is written.</p></div>)}
+      {!!used.length && <details className="group mt-4" open={!!figure || undefined}><summary className="-mx-2 inline-flex list-none items-center gap-1.5 rounded-lg px-2 py-1 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink">How Milaan knows each number<CaretDown size={13} className="transition-transform group-open:rotate-180" /></summary><table className="mt-1.5 w-full border-separate border-spacing-0 text-[13.5px]/[19px]"><caption className="sr-only">How Milaan knows each number</caption><tbody>{used.map((f) => (
         <tr key={f.id} data-on={f.id === figure} className={cn("relative", f.id === figure ? "bg-hover" : "hover:bg-hover")}>
           <th scope="row" className="border-t border-line py-2 pr-3 text-left align-top font-medium"><button type="button" className="cover text-left" onClick={() => setFigure(f.id === figure ? null : f.id)}>{fieldName(f.field)}</button><small className="block text-[12.5px] font-normal text-ink-3">{pageShort(project, f.box ? data.pages[f.box.page_id] : undefined)}</small></th>
-          <td className="num border-t border-line py-2 pr-4 text-right align-top font-semibold">{reading(f) ?? "open"}</td>
+          <td className="num border-t border-line py-2 pr-4 text-right align-top font-semibold">{reading(f) ?? "not clear yet"}</td>
           <td className="border-t border-line py-2 align-top text-ink-2">{f.state === "accept" ? <><b className="font-medium text-ink">{f.proofs[0] ? PROOF[f.proofs[0].kind] : "Accepted"}.</b> {f.proofs.map((p) => p.text).join(". ")}</> : <><StateMark state={f.state} /> {f.blocker}</>}</td>
         </tr>
-      ))}</tbody></table>}
-      {check.result === "ask" && <Button variant="primary" className="mt-5" href={href("p", project.id, "questions")}>Answer the question<ArrowRight size={15} weight="bold" /></Button>}
+      ))}</tbody></table></details>}
+      {check.result === "ask" && <Button variant="primary" className="mt-5" href={href("p", project.id, "questions")}>Read the unclear number<ArrowRight size={15} weight="bold" /></Button>}
     </section>
   );
   const item = (c: Check) => { const on = c.id === check.id; return (
@@ -88,15 +92,17 @@ export function Proof({ project, lineId, checkId, person }: { project: Project; 
         <ResizablePanel defaultSize={shown.length === 2 ? 32 : 34} minSize={27}>
           <div className="flex h-full min-w-0 flex-col">
             <div className="min-h-0 flex-1 overflow-auto">
-              <div className="flex h-11 items-center justify-between pr-2 pl-3"><a href={href("p", project.id, "bill")} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink"><ArrowLeft size={16} />Bill</a>
+              <div className="flex h-11 items-center justify-between pr-2 pl-3"><a href={href("p", project.id, "bill")} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink"><ArrowLeft size={16} />Result</a>
                 {!whole && at >= 0 && <span className="flex items-center text-[13.5px] text-ink-3"><span className="num mr-1">{at + 1} of {lines.length}</span><IconButton label="Line before" shortcut="[" disabled={at === 0} onClick={() => jump(-1)}><CaretUp size={16} /></IconButton><IconButton label="Next line" shortcut="]" disabled={at === lines.length - 1} onClick={() => jump(1)}><CaretDown size={16} /></IconButton></span>}</div>
-              {line ? <Summary line={line} project={project} /> : <h1 className="title px-5 pt-2 pb-5">Check on the whole bill</h1>}
-              <div className="divide-y divide-line border-y border-line bg-sunk">{loud.map(item)}
+              {line ? <Summary line={line} project={project} units={clash(checks.find((c) => c.result === "hold" && clash(c)))} /> : <h1 className="title px-5 pt-2 pb-5">The bill as a whole</h1>}
+              <h2 className="px-5 pb-2 text-[13px] font-medium text-ink-3">What Milaan compared</h2>
+              <div data-tour="checks" className="divide-y divide-line border-y border-line bg-sunk">{loud.map(item)}
                 {!!calm.length && <button type="button" aria-expanded={openCalm} onClick={() => setAgreed(!openCalm)} className="flex w-full items-center gap-2.5 px-5 py-3 text-left text-[14.5px] text-ink-2 hover:bg-hover hover:text-ink"><Glyph result="pass" />{count(calm.length, "check")} {calm.length === 1 ? "agrees" : "agree"}<CaretDown size={15} className={cn("ml-auto transition-transform", openCalm && "rotate-180")} /></button>}
                 {openCalm && calm.map(item)}</div>
               {pageIds.length > 2 && <div className="flex flex-wrap items-center gap-2 px-5 py-4 text-[13.5px] text-ink-3">Also used{pageIds.filter((id) => !shown.includes(id)).map((id) => <Button key={id} size="sm" onClick={() => setFigure(used.find((f) => f.box?.page_id === id)!.id)}>{pageShort(project, data.pages[id])}</Button>)}</div>}
             </div>
-            {line && <Decide line={line} project={project} person={person} />}
+            {line && !REPLAY && <details className="group shrink-0 border-t border-line"><summary className="flex h-10 list-none items-center gap-1.5 px-5 text-[14px] font-medium text-ink-2 hover:text-ink">Notes<CaretDown size={13} className="transition-transform group-open:rotate-180" /></summary><Notes project={project.id} line={line.id} title="Notes on this line" className="max-h-[34vh] overflow-auto px-5 pb-4 [&>h2]:sr-only" /></details>}
+            {line && <Decide line={line} project={project} person={person} onPerson={onPerson} />}
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
@@ -105,53 +111,53 @@ export function Proof({ project, lineId, checkId, person }: { project: Project; 
   );
 }
 
-/** What the item is. City items run to half a page, so four lines show and the rest opens. */
-function Work({ no, text }: { no: string; text: string }) {
-  const [all, setAll] = useState(false), long = text.length > 170;
-  return <><h1 className={cn("text-[18px]/[25px] font-semibold tracking-[-0.016em]", long && !all && "line-clamp-4")}><span className="mr-2 text-ink-3">{no}</span>{text}</h1>{long && <button type="button" className="mt-1 text-[13.5px] font-medium text-ink-2 underline decoration-line-2 underline-offset-3 hover:text-ink" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show less" : "Show all of it"}</button>}</>;
-}
-
-function Summary({ line, project }: { line: BillLine; project: Project }) {
-  const d = difference(line), f = freight(project), waits = line.waiting_amount ?? "0", off = (a: string | null, b: string | null) => a !== null && b !== null && cmp(a, b) !== 0, open = line.measured_qty === null || line.result === "ask", n = "num py-1.5 pl-4 text-right";
+const VERDICT: Record<Result, [string, (l: BillLine) => string]> = {
+  hold: ["bg-hold-soft", (l) => `Hold back Rs ${money(difference(l))}`], pass: ["bg-tie-soft", (l) => (cmp(l.claimed_amount ?? "0", "0") ? `The papers back Rs ${money(l.claimed_amount)}` : "Nothing is asked for this")], note: ["bg-tie-soft", (l) => `The papers back Rs ${money(l.claimed_amount)}`],
+  ask: ["bg-wait-soft", (l) => `Rs ${money(l.claimed_amount)} waits for a person`], cannot_check: ["bg-hover", (l) => `Rs ${money(l.claimed_amount)} waits for a missing page`],
+};
+/** The answer for this line first, then who says what. City texts run to half a page, so the full one opens on request. */
+function Summary({ line, project, units }: { line: BillLine; project: Project; units: [string, string] | null }) {
+  const f = freight(project), [all, setAll] = useState(false), off = (a: string | null, b: string | null) => a !== null && b !== null && cmp(a, b) !== 0, open = line.measured_qty === null || line.result === "ask", n = "num py-2 pl-4 text-right", [tone, say] = VERDICT[line.result], unclear = <span className="text-wait">not clear yet</span>;
   return (
-    <div className="px-5 pt-1 pb-5">
-      <Work no={line.item_no} text={line.description} />
-      <table className="against mt-4 w-full text-[14px]"><thead className="text-[13px] text-ink-3"><tr><th className="text-left font-medium"><ResultMark result={line.result} className="text-[14px]" /></th><th className="pl-4 text-right font-medium">{line.unit === "tonne" ? "Weight" : "Quantity"}, {line.unit}</th><th className="pl-4 text-right font-medium">Rate Rs</th><th className="pl-4 text-right font-medium">Amount Rs</th></tr></thead><tbody>
-        <tr><th scope="row" className="text-left font-normal text-ink-2">This bill</th><td className={n}>{qty(line.claimed_qty)}</td><td className={n}>{amount(line.claimed_rate)}</td><td className={n}>{amount(line.claimed_amount)}</td></tr>
-        <tr><th scope="row" className="text-left font-normal text-ink-2">{f ? "Receipt, contract" : "Other papers"}</th><td className={cn(n, open ? "text-wait" : off(line.claimed_qty, line.measured_qty) && "font-semibold text-hold")}>{open ? "open" : qty(line.measured_qty)}</td><td className={cn(n, off(line.claimed_rate, line.agreed_rate) && "font-semibold text-hold")}>{amount(line.agreed_rate)}</td><td className={n}>{line.payable_amount === null ? <span className="text-wait">open</span> : ""}</td></tr>
-        <tr className="font-semibold"><th scope="row" colSpan={3} className="border-t border-line py-2 text-left">Can be paid</th><td className={cn(n, "border-t border-line")}>{line.payable_amount === null ? "open" : amount(minus(line.payable_amount, waits))}</td></tr>
-        {cmp(waits, "0") !== 0 && line.payable_amount !== null && <tr><th scope="row" colSpan={3} className="text-left font-normal text-wait">{line.waits_for === "paper" ? "Needs a paper that is not in the file" : "Needs a figure read by a person"}</th><td className={n}>{amount(waits)}</td></tr>}
-        {d && cmp(d, "0") !== 0 && <tr className="text-hold"><th scope="row" colSpan={3} className="text-left font-normal">Difference</th><td className={cn(n, "font-semibold")}>{amount(d)}</td></tr>}
+    <div className="px-5 pt-1 pb-6">
+      <h1 className="text-[19px]/[25px] font-semibold tracking-[-0.018em]">{brief(line.description)}</h1>
+      <p className={cn("mt-1 text-[13.5px]/[19px] text-ink-3", !all && "line-clamp-2")}>{itemWord(project)} {line.item_no}. {line.description}</p>{line.description.length > 110 && <button type="button" className="mt-0.5 text-[13.5px] font-medium text-ink-2 underline decoration-line-2 underline-offset-3 hover:text-ink" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show less" : "Show the full text"}</button>}
+      <div data-tour="verdict" className={cn("mt-4 rounded-[14px] px-4 py-3.5", tone)}><p className="flex items-center gap-2 text-[17px]/[24px] font-semibold tracking-[-0.014em]"><Glyph result={line.result} size={19} />{say(line)}</p><p className="mt-1 text-[14px]/[20px] text-ink-2">{units ? `The agreed price is per ${units[0]}. The bill uses it per ${units[1]}.` : line.result === "note" ? `The papers agree. A remark: ${why(line.reason)}.` : `${why(line.reason)}.`}</p></div>
+      <table className="against mt-4 w-full text-[14px]"><thead className="text-[13px] text-ink-3"><tr><th className="text-left font-medium">Who says what</th><th className="pl-4 text-right font-medium">{line.unit === "tonne" ? "Weight" : "Quantity"}, {unit(line.unit)}</th><th className="pl-4 text-right font-medium">Price, Rs</th></tr></thead><tbody>
+        <tr><th scope="row" className="border-t border-line text-left font-normal text-ink-2">The bill</th><td className={cn(n, "border-t border-line")}>{qty(line.claimed_qty)}</td><td className={cn(n, "border-t border-line")}>{amount(line.claimed_rate)}{units && <span className="block text-[12.5px] font-semibold text-hold">per {units[1]}</span>}</td></tr>
+        <tr><th scope="row" className="border-t border-line text-left font-normal text-ink-2">{f ? "The lorry receipt" : "The measurement book"}</th><td className={cn(n, "border-t border-line", !open && off(line.claimed_qty, line.measured_qty) && "font-semibold text-hold")}>{open ? unclear : qty(line.measured_qty)}</td><td className={cn(n, "border-t border-line")} /></tr>
+        <tr><th scope="row" className="border-t border-line text-left font-normal text-ink-2">{f ? "The contract" : "The agreement"}</th><td className={cn(n, "border-t border-line")} /><td className={cn(n, "border-t border-line", off(line.claimed_rate, line.agreed_rate) && "font-semibold text-hold")}>{amount(line.agreed_rate)}{units && <span className="block text-[12.5px] font-semibold text-hold">per {units[0]}</span>}</td></tr>
       </tbody></table>
     </div>
   );
 }
 
-function Decide({ line, project, person }: { line: BillLine; project: Project; person: Session }) {
+function Decide({ line, project, person, onPerson }: { line: BillLine; project: Project; person: Session; onPerson: () => void }) {
   const [asking, setAsking] = useState<"held" | "accepted_with_reason" | null>(null), [reason, setReason] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [again, setAgain] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null), engineer = person.role === "engineer", clean = line.result === "pass" || line.result === "note", open = engineer && (!line.decision || again), d = difference(line);
+  const all = () => refresh(`bill:${project.id}`, `project:${project.id}`, "line:", "projects", `record:${project.id}`, `note:${project.id}`);
   const save = async (decision: "paid" | "held" | "accepted_with_reason", why = "") => {
     if (decision === "accepted_with_reason" && !why.trim()) { setError("Write a reason. It goes into the record with your name."); box.current?.focus(); return; }
     setBusy(true); setError("");
-    try { await api.decide(line.id, decision, why.trim()); say(`${itemWord(project)} ${line.item_no} ${DECISION[decision]!.toLowerCase()}`); setAsking(null); setReason(""); setAgain(false); refresh(`bill:${project.id}`, `project:${project.id}`, "line:", "projects", `record:${project.id}`, `note:${project.id}`); } catch (e) { setError((e as Error).message); }
+    try { await api.decide(line.id, decision, why.trim(), line.version); say(`${itemWord(project)} ${line.item_no} ${DECISION[decision]!.toLowerCase()}`); setAsking(null); setReason(""); setAgain(false); all(); } catch (e) { setError((e as Error).message); if ((e as ApiError).code === "line_changed") all(); }
     setBusy(false);
   };
   const ask = (x: "held" | "accepted_with_reason") => { setAsking(x); setError(""); };
   useKeys(open && !asking ? { p: () => { if (clean) void save("paid"); }, h: () => (clean ? ask("held") : void save("held")), a: (e) => { if (!clean) { e.preventDefault(); ask("accepted_with_reason"); } } } : {});
   useEffect(() => { if (asking) box.current?.focus(); }, [asking]);
-  const waiting = peek<unknown[]>(`questions:${project.id}`)?.length;
+  const waiting = peek<unknown[]>(`questions:${project.id}`)?.length, chief = getPeople().find((p) => p.role === "engineer");
   return (
     <motion.section layout="size" className="decide shrink-0 border-t border-line bg-panel px-5 py-4" aria-label="Decision">
       {line.decision && !again ? <div className="flex items-center gap-3"><Avatar name={line.decided_by ?? ""} size={26} /><p className="min-w-0"><b className="font-semibold">{DECISION[line.decision] ?? line.decision}</b> by {line.decided_by}{line.decision_reason && <>. Reason: {line.decision_reason}</>}</p>{engineer && <Button className="ml-auto" onClick={() => setAgain(true)}>Change</Button>}</div>
-        : !engineer ? <p className="flex items-center gap-2 text-ink-2"><LockSimple size={16} />An engineer decides money.{line.result === "ask" && waiting ? " You can answer the open question." : ""}</p>
+        : !engineer ? <div className="flex items-center gap-3 text-ink-2"><LockSimple size={16} className="shrink-0" /><p className="min-w-0 flex-1">Only an engineer can decide about the money.{line.result === "ask" && waiting ? " You can read the unclear number." : ""}</p>{chief && !signedIn() && <Button onClick={() => { setPerson(chief.login); onPerson(); }}>Act as the engineer</Button>}</div>
         : asking ? (
           <form className="flex flex-col gap-2.5" onSubmit={(e) => { e.preventDefault(); void save(asking, reason); }} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setAsking(null); setError(""); } }}>
-            <label htmlFor="reason" className="font-medium">{asking === "held" ? "Why hold a line that agrees? You may leave this empty." : `Reason for accepting the full ${rs(line.claimed_amount)}`}</label>
+            <label htmlFor="reason" className="font-medium">{asking === "held" ? "Why hold a line that agrees? You may leave this empty." : `Why should the full ${rs(line.claimed_amount)} be paid?`}</label>
             <textarea id="reason" ref={box} rows={2} className="field h-auto resize-none py-2" value={reason} onChange={(e) => { setReason(e.target.value); setError(""); }} aria-invalid={!!error} aria-describedby="reason-error" />
-            <div className="flex gap-2.5"><Button variant="primary" type="submit" disabled={busy}>{asking === "held" ? "Hold the line" : "Accept with this reason"}</Button><Button onClick={() => setAsking(null)}>Cancel</Button></div>
+            <div className="flex gap-2.5"><Button variant="primary" type="submit" disabled={busy}>{asking === "held" ? "Hold it" : "Approve with this reason"}</Button><Button onClick={() => setAsking(null)}>Cancel</Button></div>
           </form>
-        ) : <div className="flex flex-wrap gap-2.5">{clean ? <><Button variant="primary" size="lg" disabled={busy} onClick={() => void save("paid")}>Pay {rs(line.claimed_amount)}<Key on>P</Key></Button><Button size="lg" onClick={() => ask("held")}>Hold<Key>H</Key></Button></>
-          : <><Button variant="danger" size="lg" disabled={busy} onClick={() => void save("held")}>{line.result === "hold" && d ? `Hold ${rs(d)}` : "Hold for now"}<Key on>H</Key></Button><Button size="lg" onClick={() => ask("accepted_with_reason")}>Accept with a reason<Key>A</Key></Button></>}</div>}
+        ) : <div className="flex flex-wrap gap-2.5">{clean ? <><Button variant="primary" size="lg" disabled={busy} onClick={() => void save("paid")}>Approve {rs(line.claimed_amount)}<Key on>P</Key></Button><Button size="lg" onClick={() => ask("held")}>Hold<Key>H</Key></Button></>
+          : <><Button variant="danger" size="lg" disabled={busy} onClick={() => void save("held")}>{line.result === "hold" && d ? `Hold ${rs(d)}` : "Hold for now"}<Key on>H</Key></Button><Button size="lg" onClick={() => ask("accepted_with_reason")}>Approve it anyway<Key>A</Key></Button></>}</div>}
       {error && <div className="mt-2"><Problem id="reason-error">{error}</Problem></div>}
     </motion.section>
   );

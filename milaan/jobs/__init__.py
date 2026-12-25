@@ -5,6 +5,7 @@ New code: a job keeps the version it was started with. When no live process of t
 """
 from __future__ import annotations
 import threading, time
+from datetime import datetime, timezone
 import psycopg
 from dbos import DBOS, SetWorkflowID
 from dbos._error import DBOSMaxStepRetriesExceeded
@@ -117,6 +118,14 @@ def reading_now(customer: str, pages: list[dict]) -> set[str]:
     with FLOW.store.pool.connection() as c: return {ids[r["i"]] for r in c.execute("select workflow_uuid i from dbos.workflow_status where status = 'PENDING' and workflow_uuid = any(%s)", (list(ids),))}
 
 
+def reading() -> dict:
+    """Can papers be read right now? Processes that read, how long the oldest page has waited, and when the last one was finished. Each reading process holds one connection under its name, so a dead one is gone from here at once."""
+    with FLOW.store.pool.connection() as c:
+        r = c.execute("select (select count(*) from pg_stat_activity where datname = current_database() and (application_name like 'milaan:worker:%%' or application_name like 'milaan:all:%%')) readers, "
+                      "(select min(created_at) from dbos.workflow_status where name = 'read_page' and status in ('ENQUEUED','PENDING','DELAYED')) oldest, (select max(updated_at) from dbos.workflow_status where name = 'read_page' and status = 'SUCCESS') latest").fetchone()
+    return {"readers": r["readers"], "waiting_seconds": r["oldest"] and max(0, round(time.time() - r["oldest"] / 1000)), "last_read": r["latest"] and datetime.fromtimestamp(r["latest"] / 1000, timezone.utc).isoformat()}
+
+
 def queue_length() -> dict[str, int]:
     out = {q: 0 for q in QUEUES}
     with FLOW.store.pool.connection() as c:
@@ -128,14 +137,14 @@ def queue_length() -> dict[str, int]:
 
 class Alive:
     """A lock in Postgres for this process and its version. It goes away by itself when the process dies."""
-    def __init__(self, url: str, executor: str): self.url, self.executor, self.c = url, executor, None
+    def __init__(self, url: str, executor: str, role: str = "all"): self.url, self.executor, self.role, self.c = url, executor, role, None
 
     @staticmethod
     def _key(kind: str, name: str) -> int: return int(sha(f"milaan/{kind}/{name}")[:15], 16)
 
     def hold(self, version: str, wait: float = 30.0) -> None:
         end = time.time() + wait
-        c = psycopg.connect(self.url, autocommit=True, keepalives_idle=10)
+        c = psycopg.connect(self.url, autocommit=True, keepalives_idle=10, application_name=f"milaan:{self.role}:{self.executor}"[:60])
         while not c.execute("select pg_try_advisory_lock(%s)", (self._key("executor", self.executor),)).fetchone()[0]:
             if time.time() > end: c.close(); raise SystemExit(f"Another running process already has the name '{self.executor}'. Give each one its own MILAAN_EXECUTOR_ID.")
             time.sleep(0.3)
@@ -179,7 +188,7 @@ def sweep(alive: Alive) -> None:
 class Runner:
     def __init__(self, flow: Flow):
         global FLOW
-        FLOW = flow; s = flow.s; self.stop_event = threading.Event(); self.alive = Alive(s.db_url, s.executor_id)
+        FLOW = flow; s = flow.s; self.stop_event = threading.Event(); self.alive = Alive(s.db_url, s.executor_id, s.role)
         cfg = {"name": "milaan", "system_database_url": alchemy(s.db_url), "executor_id": s.executor_id, "run_migrations": False, "log_level": "ERROR", "enable_otlp": False, "sys_db_pool_size": 12}
         if s.jobs_version: cfg["application_version"] = s.jobs_version
         DBOS(config=cfg)

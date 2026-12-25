@@ -44,9 +44,11 @@ class Group:
 
 def kind_of(v: View) -> tuple[K, float]:
     """The kind whose words weigh most. The top of the page counts double: that is where a paper says what it is."""
+    if v.page.said_kind:
+        return v.page.said_kind, 99.
     head = " \n ".join(v.title()).lower(); top = tidy(v.whole)[:260].lower(); text = v.text.lower(); W = {k: sum(w * ((2 if re.search(p, head) or re.search(p, top) else 1) if re.search(p, text) else 0) for p, w in S) for k, S in SIGNS.items()}; roles = {r for t in v.sheets for r in t.roles}
     if {"length", "quantity"} <= roles and roles & {"breadth", "depth", "number"}:
-        W[K.MEASUREMENT_BOOK] += 6
+        W[K.MEASUREMENT_BOOK] += 6 if roles & {"rate", "amount"} else 20      # sizes and no price: a sheet of measurements, even where "1st & Final Bill" is printed over it
     if {"lr_no", "rate", "amount"} <= roles:
         W[K.FREIGHT_BILL] += 6
     if {"qty_this_bill", "rate"} <= roles:
@@ -329,6 +331,19 @@ def works(out: list[Group], bill: Group | None, others: list[Group]) -> list[Gro
     return out + extra
 
 
+def typed_apart(out: list[Group]) -> list[Group]:
+    """A works department keeps the measurements twice: by hand in the ruled book, and typed out for the computer. The typed sheets come as a file of their own, and they are a table, not a ruled form: each is read by its own rules."""
+    more: list[Group] = []
+    for g in [g for g in out if g.kind == K.MEASUREMENT_BOOK]:
+        by: dict[str, list[View]] = {}
+        for v in g.views:
+            by.setdefault(v.sheaf, []).append(v)
+        ruled = {f for f, V in by.items() if any(t.led is not None for v in V for t in v.sheets)}; typed = [f for f, V in by.items() if f not in ruled and 2 * sum(any({"length", "quantity"} <= set(t.roles) for t in v.sheets) for v in V) > len([v for v in V if v.sheets] or [0])]
+        if ruled and typed:
+            h = Group(K.MEASUREMENT_BOOK, [v for f in typed for v in by[f]]); h.title = "Measurement sheets, typed"; more.append(h); g.views = [v for v in g.views if v.sheaf not in typed]
+    return out + more
+
+
 def lines_of(g: Group) -> int:
     """Priced lines of a bill."""
     return sum(any(clean(b.best()) for b in [r[t.roles.index("rate")]]) for v in g.views for t in v.sheets if "rate" in t.roles for r in t.boxes[t.head:])
@@ -339,11 +354,11 @@ def group(views: list[View]) -> list[Group]:
     out: list[Group] = []; last: dict[str, Group] = {}
     for v in views:
         k, w = kind_of(v); f = v.sheaf; g = last.get(f); F = _name(v, k); no = F[NUMBER[k]][1].text if k in NUMBER and NUMBER[k] in F else None
-        if g is not None and v.follows and g.kind in (*LISTS, K.OTHER) and k != K.MEASUREMENT_BOOK:
+        if g is not None and v.follows and g.kind in (*LISTS, K.OTHER) and k != K.MEASUREMENT_BOOK and not v.page.said_kind:
             k, F, no = g.kind if g.kind != K.OTHER else k, {n: x for n, x in F.items() if n != NUMBER.get(k)}, None; g.kind = k      # the next sheet of the same list
         elif g is None and k == K.MEASUREMENT_BOOK:
             g = next((o for o in out if o.kind == k and (no is None or o.number is None or norm(o.number) == norm(no))), None)
-        elif g is not None and k not in (g.kind, K.OTHER):
+        elif g is not None and (k not in (g.kind, K.OTHER) or v.page.said_kind and k != g.kind):
             g = None
         elif g is not None and k == g.kind and no and g.number and norm(no) != norm(g.number) and k != K.TEST_REPORT:
             g = None
@@ -355,11 +370,14 @@ def group(views: list[View]) -> list[Group]:
         for n, (label, spot) in F.items():
             if n not in g.fields and spot.text:
                 g.fields[n] = spot; g.labels[n] = label; g.where[n] = v
-    out = twice(whole_books(loose_sheets(out, views))); bills = [g for g in out if g.kind == K.RUNNING_BILL]; no = lambda g: _count(g.number) or 0; new = max(bills, key=lambda g: (no(g) if lines_of(g) else 0, lines_of(g)), default=None)      # the newest is the one being checked; between equals the one with the most lines
+    out = twice(whole_books(loose_sheets(out, views))); bills = [g for g in out if g.kind == K.RUNNING_BILL]; no = lambda g: _count(g.number) or 0; own = {v.sheaf for v in views if any(t.led is not None or {"length", "quantity"} <= set(t.roles) for t in v.sheets)}; apart = lambda g: not all(v.sheaf in own for v in g.views) or not any(v.sheaf not in own and lines_of(h) for h in bills for v in h.views); new = max(bills, key=lambda g: (any(v.page.said_kind == K.RUNNING_BILL for v in g.views), no(g) if lines_of(g) else 0, bool(lines_of(g)) and apart(g), lines_of(g)), default=None)      # the newest is the one being checked; between equals one that does not lie among the measurements (there it is the abstract of the book), then the one with the most lines
     for g in bills:
         if g is not new:
             g.kind = K.LAST_BILL if no(g) < no(new) else K.OTHER
-    out = works(out, new, [g for g in bills if g.kind == K.OTHER])
+    inside = [g for g in bills if new is not None and g is not new and apart(new) and not apart(g)]; out = works(out, new, [g for g in bills if g.kind == K.OTHER and g not in inside])
+    for g in inside:                                          # priced lines between the measurements: the book adds up its own items there. That is no other bill
+        g.kind = K.OTHER; g.title = "Abstract in the measurement book"
+    out = typed_apart(out)
     for g in out:
         T = [t for v in g.views for t in v.sheets if t.led is not None]
         if g.kind == K.MEASUREMENT_BOOK and T and not written_across([t.led for t in T]):
@@ -379,7 +397,8 @@ def group(views: list[View]) -> list[Group]:
             g.views.sort(key=lambda v: (P[id(v)], at[id(v)])); g.pages = [str(P[id(v)]) if isinstance(P[id(v)], int) else None for v in g.views]
         g.party = party_of(g)
     for g in out:
-        g.title = g.title or f"{TITLES[g.kind]} {g.number}" if g.number and g.kind in (K.MEASUREMENT_BOOK, K.LORRY_RECEIPT) else g.number if g.number and g.kind in (K.LAST_BILL, K.RUNNING_BILL) else TITLES[g.kind]
+        if not g.title or g.number and g.kind != K.OTHER:
+            g.title = f"{TITLES[g.kind]} {g.number}" if g.number and g.kind in (K.MEASUREMENT_BOOK, K.LORRY_RECEIPT) else g.number if g.number and g.kind in (K.LAST_BILL, K.RUNNING_BILL) else TITLES[g.kind]
         if g.kind == K.OTHER and any(g is b for b in bills):
             g.title = f"Another bill{f' from {g.party}' if g.party else ''}"
         if g.again is not None:

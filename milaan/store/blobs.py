@@ -33,6 +33,11 @@ class Blobs:
             self.s3.put_object(Bucket=self.bucket, Key=self._key(blob), Body=data, ContentType=TYPES.get(ext, "application/octet-stream"), **extra)
         return blob
 
+    def remove(self, blob: str) -> None:
+        """For good, after nothing points at it any more."""
+        self._path(blob).unlink(missing_ok=True)
+        if self.bucket: self.s3.delete_object(Bucket=self.bucket, Key=self._key(blob))
+
     def path(self, blob: str) -> Path:
         """A real file on this machine."""
         p = self._path(blob)

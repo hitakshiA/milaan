@@ -17,8 +17,8 @@ from .types import Result, State
 FOOT = "This checks the papers, not the work at site."
 BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 HEAD = PatternFill("solid", fgColor="E8E4DA"); BLUE = Font(color="1F3FA0"); LINK = Font(color="1F3FA0", underline="single")
-SAID = {"pass": "pay", "hold": "hold", "ask": "ask", "cannot_check": "cannot check", "note": "pay, with a note"}
-DID = {"paid": "paid", "held": "held", "accepted_with_reason": "accepted with a reason"}
+SAID = {"pass": "papers agree", "hold": "hold", "ask": "ask", "cannot_check": "cannot check", "note": "papers agree, with a remark"}      # what the papers say. Whether it is paid is for a person
+DID = {"paid": "approved", "held": "held", "accepted_with_reason": "approved with a reason"}
 rupees = lambda x: f"Rs {indian(x)}"
 
 
@@ -68,7 +68,7 @@ def workbook(v: View, base: str) -> bytes:
         for i, pid in enumerate(p.page_ids, 1): pages[pid] = f"{p.title}, sheet {i}"
     checks = {c.id: c for c in v.checks}
 
-    head(B, ["Item", "Description", "Unit", "Quantity billed", "Quantity measured", "Rate billed", "Rate agreed", "Amount billed", "Quantity x rate", "Supported by the papers", "Our answer", "Why", "Decision", "Decided by", "Reason given", "To pay", "Held", "Waiting", "Proof", "Money still open"],
+    head(B, ["Item", "Description", "Unit", "Quantity billed", "Quantity measured", "Rate billed", "Rate agreed", "Amount billed", "Quantity x rate", "Most the papers allow", "What the papers say", "Why", "Decision", "Decided by", "Reason given", "Backed by the papers", "Held", "Waiting", "Proof", "Money still open"],
          [8, 34, 8, 12, 12, 11, 11, 14, 14, 14, 14, 36, 20, 18, 30, 14, 14, 14, 34, 14])
     for r, x in enumerate(v.lines, 2):
         words(B, r, 1, x.item_no); words(B, r, 2, x.description); words(B, r, 3, x.unit)
@@ -108,11 +108,19 @@ def workbook(v: View, base: str) -> bytes:
 
     S.column_dimensions["A"].width = 34; S.column_dimensions["B"].width = 60; words(S, 1, 1, v.project["name"], True).font = Font(bold=True, size=14)
     whole = f'SUMIFS(Checks!F2:F{cend},Checks!A2:A{cend},"whole bill",Checks!C2:C{cend},"hold")'; cut = f"MIN(MAX(SUM(Bill!P2:P{end}),0),{whole})"
-    for r, (name, f) in enumerate((("Billed", f"ROUND(SUM(Bill!H2:H{end}),2)"), ("To pay", f"ROUND(SUM(Bill!P2:P{end})-{cut},2)"), ("Held", f"ROUND(SUM(Bill!Q2:Q{end})+{cut},2)"), ("Waiting for an answer or a paper", f"ROUND(SUM(Bill!R2:R{end}),2)")), 3):
+    for r, (name, f) in enumerate((("Billed", f"ROUND(SUM(Bill!H2:H{end}),2)"), ("Backed by the papers", f"ROUND(SUM(Bill!P2:P{end})-{cut},2)"), ("Held", f"ROUND(SUM(Bill!Q2:Q{end})+{cut},2)"), ("Waiting for an answer or a paper", f"ROUND(SUM(Bill!R2:R{end}),2)")), 3):
         words(S, r, 1, name, True); formula(S, r, 2, f).alignment = Alignment(horizontal="left")
+    words(S, 2, 1, state_of(v), True); words(S, 7, 1, "Of this, approved by an engineer", True); formula(S, 7, 2, f'ROUND(SUMIFS(Bill!P2:P{end},Bill!M2:M{end},"approved*"),2)').alignment = Alignment(horizontal="left")
     for r, (a, b) in enumerate((("Release", v.project["release"]), ("Result number", v.project["state_no"]), ("Trace", v.project["trace_id"]), ("Papers missing", ", ".join(x.kind.replace("_", " ") for x in v.solved.out.checklist if x.state == "paper_missing") or "none"),
                                 ("Pages not read", "; ".join(v.failed) or "none"), ("Blue numbers", "read from the papers; everything black is worked out by a formula in this file"), ("", FOOT)), 8): words(S, r, 1, a); words(S, r, 2, b)
     wb.calculation.fullCalcOnLoad = True; out = io.BytesIO(); wb.save(out); return out.getvalue()
+
+
+def state_of(v: View) -> str:
+    """Draft or decided. Stands at the top of everything that goes out."""
+    n, done = len(v.lines), sum(1 for x in v.lines if x.decision)
+    if n and done == n: return f"Decided. An engineer has decided all {n} lines."
+    return f"DRAFT. An engineer has decided {done or 'none'} of {n} line{'s' if n != 1 else ''}."
 
 
 def say(c) -> str:
@@ -122,20 +130,19 @@ def say(c) -> str:
 
 def note(v: View) -> dict[str, str]:
     """One page to the contractor: each held line and why. Built from checked facts only; page text is escaped."""
-    by = {c.id: c for c in v.checks}; rows = []; draft = False
+    by = {c.id: c for c in v.checks}; rows = []
     for x in v.lines:
         _, held, _ = money(x)
         if held <= 0: continue
         why = [by[i] for i in x.check_ids if i in by and by[i].result == Result.HOLD]
-        if x.decision is None and x.result == Result.HOLD: draft = True
         facts = [say(c) for c in why] or [x.reason + "."]
         if x.decision == "held" and x.decision_reason: facts.append(f"The engineer says: {x.decision_reason}")
         rows.append((f"Item {x.item_no}, {x.description}", held, facts))
     for c in v.checks:
         if c.line_id is None and c.result == Result.HOLD: rows.append(("Whole bill", c.rupees, [say(c)]))
     t = totals(v.lines, v.checks); waiting = sum(1 for x in v.lines if money(x)[2] > 0); title = f"Note on the bill: {v.project['name']}"
-    top = [f"Billed {rupees(t['claimed'])}. To pay {rupees(t['payable'])}. Held {rupees(t['held'])}." + (f" Still being checked {rupees(t['waiting'])} ({waiting} line{'s' if waiting != 1 else ''})" + (f", of which {rupees(t['waiting_paper'])} waits for a paper that is not in the file." if t["waiting_paper"] else ".") if waiting else "")]
-    if draft: top.insert(0, "DRAFT. The engineer has not decided on every held line yet.")
+    top = [f"Billed {rupees(t['claimed'])}. Backed by the papers {rupees(t['payable'])}. Held {rupees(t['held'])}." + (f" Still being checked {rupees(t['waiting'])} ({waiting} line{'s' if waiting != 1 else ''})" + (f", of which {rupees(t['waiting_paper'])} waits for a paper that is not in the file." if t["waiting_paper"] else ".") if waiting else "")]
+    if any(x.decision is None for x in v.lines): top.insert(0, state_of(v))
     if not rows: top.append("No line is held.")
     ask = "Please send a corrected bill, or the paper that shows the figure is right, for each line above." if rows else ""
     text = "\n".join([title, "", *top, "", *(line for i, (n, h, f) in enumerate(rows, 1) for line in (f"{i}. {n}: {rupees(h)} held", *("   " + x for x in f), "")), *([ask, ""] if ask else []), FOOT])

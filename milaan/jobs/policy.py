@@ -31,12 +31,16 @@ def totals(lines: list[BillLine], checks: list[Check]) -> dict[str, Decimal]:
     pay = held = wait = paper = ZERO
     for x in lines: p, h, w = money(x); pay += p; held += h; wait += w; paper += w if x.waits_for == "paper" else ZERO
     whole = min(max(pay, ZERO), sum((c.rupees for c in checks if c.line_id is None and c.result == Result.HOLD), ZERO))   # an advance not recovered, for example
-    return {"claimed": pay + held + wait, "payable": pay - whole, "held": held + whole, "waiting": wait, "waiting_paper": paper}
+    unsure = [x.read_amount for x in lines if x.claimed_amount is None and x.read_amount and x.read_amount > 0]
+    return {"claimed": pay + held + wait, "payable": pay - whole, "held": held + whole, "waiting": wait, "waiting_paper": paper, "unsure": sum(unsure, ZERO), "unsure_lines": len(unsure)}
 
 
 def line_hash(x: BillLine) -> str:
     """What the engineer saw when deciding. If any of it changes, the decision no longer counts."""
     return sha(dumps([x.id, x.item_no, x.unit, x.claimed_qty, x.measured_qty, x.claimed_rate, x.agreed_rate, x.claimed_amount, x.payable_amount, x.waiting_amount, x.result, x.reason]))
+
+
+def version(x: BillLine) -> str: return line_hash(x)[:16]
 
 
 def decide(line: BillLine, wish: str, reason: str | None, role: str) -> tuple[str, str | None]:

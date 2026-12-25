@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Page, Box, Result, State } from "../types";
 import { cn } from "../kit/cn";
@@ -13,12 +13,12 @@ export { Tooltip };
 
 /** Shape and word first, colour last. */
 const LOOK: Record<Result, [typeof Info, string]> = { pass: [CheckCircle, "text-tie"], hold: [PauseCircle, "text-hold"], ask: [Question, "text-wait"], cannot_check: [MinusCircle, "text-ink-3"], note: [Info, "text-tie"] };
-const CHECK: Partial<Record<Result, string>> = { pass: "Agrees", note: "Note" };
+const CHECK: Partial<Record<Result, string>> = { pass: "Agrees", note: "A remark", hold: "Disagrees", ask: "Not clear yet", cannot_check: "Can't be compared" };
 export const Glyph = ({ result, size = 16 }: { result: Result; size?: number }) => { const [Icon, tone] = LOOK[result]; return <Icon className={cn("shrink-0", tone)} size={size} weight="fill" aria-hidden="true" />; };
 export const ResultMark = ({ result, word = true, check = false, className }: { result: Result; word?: boolean; check?: boolean; className?: string }) => (
   <span className={cn("result inline-flex items-center gap-1.5 font-medium whitespace-nowrap", LOOK[result][1], className)} title={RESULT_HELP[result]}><Glyph result={result} /><span className={word ? undefined : "sr-only"}>{(check && CHECK[result]) || RESULT[result]}</span></span>
 );
-const STATE: Record<State, [string, Result]> = { accept: ["Proved", "pass"], review: ["Open", "ask"], cannot_read: ["Can't read", "cannot_check"], blank: ["Blank on the paper", "cannot_check"], paper_missing: ["Paper missing", "cannot_check"] };
+const STATE: Record<State, [string, Result]> = { accept: ["Proved", "pass"], review: ["Not clear yet", "ask"], cannot_read: ["Can't read", "cannot_check"], blank: ["Blank on the paper", "cannot_check"], paper_missing: ["Paper missing", "cannot_check"] };
 export const StateMark = ({ state }: { state: State }) => <span className={cn("inline-flex items-center gap-1 font-medium", LOOK[STATE[state][1]][1])}><Glyph result={STATE[state][1]} size={14} />{STATE[state][0]}</span>;
 
 export const Key = ({ children, on = false }: { children: ReactNode; on?: boolean }) => <kbd className={cn("inline-grid h-[18px] min-w-[18px] place-items-center rounded-[5px] px-1 font-sans text-[11px] font-medium", on ? "bg-white/18 text-white" : "bg-press text-ink-2")}>{children}</kbd>;
@@ -50,9 +50,9 @@ export function Cut({ page, box, height = 46, maxWidth = 190, label, className }
 }
 
 /** A whole page, small. */
-export function Thumb({ url, className, alt = "", width = 320 }: { url?: string; className?: string; alt?: string; width?: number }) {
+export function Thumb({ url, className, alt = "", width = 320, style }: { url?: string; className?: string; alt?: string; width?: number; style?: CSSProperties }) {
   const { src, failed } = usePicture(url && !/[?]/.test(url) && url.startsWith("/api") ? `${url}?w=${width}` : url);
-  return src ? <img src={src} alt={alt} draggable={false} className={cn("block bg-white object-cover object-top", className)} /> : <span className={cn("block", failed ? "bg-press" : "skeleton", className)} />;
+  return src ? <img src={src} alt={alt} draggable={false} style={style} className={cn("block bg-white object-cover object-top", className)} /> : <span style={style} className={cn("block", failed ? "bg-press" : "skeleton", className)} />;
 }
 
 /** Keyboard shortcuts for a view. Quiet while typing, or when a modifier is held. */
@@ -62,7 +62,7 @@ export function useKeys(keys: Record<string, (e: KeyboardEvent) => void>) {
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("[role=dialog]") || (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && e.key !== "Escape")) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("[role=dialog],[role=menu]") || (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && e.key !== "Escape")) return;
       const run = now.current[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (run) run(e);
     };

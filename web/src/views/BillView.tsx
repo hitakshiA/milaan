@@ -2,71 +2,83 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { BillLine, Project, Result, Row } from "../types";
 import { cn } from "../kit/cn";
-import { SegmentedControl } from "../kit/affectui/segmented-control";
 import { api } from "../lib/api";
-import { add, amount, cmp, count, minus, qty, rs } from "../lib/format";
+import { cmp, count, isZero, minus, qty, share } from "../lib/format";
 import { href } from "../lib/router";
 import { useLoad } from "../lib/store";
-import { DECISION } from "../lib/words";
+import { brief, clash, DECISION, RESULT, RESULT_HELP, unit, why } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
-import { Button, Empty, Failed, Key, Loading, ResultMark, useKeys } from "../ui/bits";
-import { BILL, freight, itemWord } from "../ui/file";
-import { MagnifyingGlass } from "../ui/icons";
-import { Head } from "../ui/Shell";
+import { Button, Empty, Failed, Glyph, Loading, ResultMark, useKeys } from "../ui/bits";
+import { BILL, freight, itemWord, pageShort } from "../ui/file";
+import { CaretDown, CaretRight, MagnifyingGlass } from "../ui/icons";
+import { parts, Rolling, TONE, whole as money } from "../ui/Money";
+import { Leaves } from "../ui/Ink";
 import { Tally } from "../ui/Tally";
 
 export const ORDER: Result[] = ["hold", "ask", "cannot_check", "note", "pass"];
 export const difference = (l: BillLine) => (l.claimed_amount !== null && l.payable_amount !== null ? minus(l.claimed_amount, l.payable_amount) : null);
-const differ = (a: string | null, b: string | null) => a !== null && b !== null && cmp(a, b) !== 0;
 const byItem = (a: BillLine, b: BillLine) => a.item_no.localeCompare(b.item_no, "en", { numeric: true });
-const HEADING: Record<Result, string> = { hold: "The papers do not agree", ask: "A person has to read a figure", cannot_check: "A paper is missing", note: "Agrees, with a note", pass: "Every paper agrees" };
+const same = (r: Result): Result => (r === "note" ? "pass" : r);
+/** What each part of the money means, and what follows from it. */
+const NEXT: Record<string, (p: Project, n: number) => [string, string, string] | null> = {
+  ask: (p, n) => (n ? ["Read the handwriting", p.id, "questions"] : null), cannot_check: (p) => ["Add the missing page", p.id, "file"], hold: () => null, pass: () => null,
+};
+const EMPTY = "none";
 
-export function BillView({ project }: { project: Project }) {
-  const load = useLoad(`bill:${project.id}`, () => api.bill(project.id)), [text, setText] = useState(""), [order, setOrder] = useState<"result" | "bill">("result"), [peeked, setPeeked] = useState<string | null>(null);
-  const find = useRef<HTMLInputElement>(null), body = useRef<HTMLTableElement>(null), wait = useRef(0), lines = load.data?.lines, f = freight(project);
-  const whole = (load.data?.checks ?? []).filter((c) => !c.line_id).sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result));
-  const groups = useMemo<[Result | null, BillLine[]][]>(() => {
-    const q = text.trim().toLowerCase(), hit = (lines ?? []).filter((l) => !q || `${l.item_no} ${l.description} ${l.reason}`.toLowerCase().includes(q)).sort(byItem);
-    return order === "bill" ? [[null, hit]] : ORDER.map((r): [Result, BillLine[]] => [r, hit.filter((l) => l.result === r).sort((a, b) => cmp(difference(b) ?? "0", difference(a) ?? "0") || byItem(a, b))]).filter(([, ls]) => ls.length);
-  }, [lines, text, order]);
-  const shown = groups.flatMap(([, ls]) => ls);
+/** The answer: how much to pay, how much not, and why. Then every line of the bill under the same four words. */
+export function BillView({ project, questions = 0 }: { project: Project; questions?: number }) {
+  const load = useLoad(`bill:${project.id}`, () => api.bill(project.id)), [text, setText] = useState(""), [peeked, setPeeked] = useState<string | null>(null), [open, setOpen] = useState<Record<string, boolean>>({});
+  const find = useRef<HTMLInputElement>(null), body = useRef<HTMLDivElement>(null), wait = useRef(0), lines = load.data?.lines, f = freight(project);
+  const whole = load.data?.checks.filter((c) => !c.line_id) ?? [];
+  const groups = useMemo(() => {
+    const q = text.trim().toLowerCase(), hit = (lines ?? []).filter((l) => !q || `${l.item_no} ${l.description} ${l.reason}`.toLowerCase().includes(q)), used = hit.filter((l) => !isZero(l.claimed_amount));
+    const by = (["hold", "ask", "cannot_check", "pass"] as Result[]).map((r): [string, BillLine[]] => [r, used.filter((l) => same(l.result) === r).sort((a, b) => cmp(b.claimed_amount ?? "0", a.claimed_amount ?? "0") || byItem(a, b))]);
+    return [...by, [EMPTY, hit.filter((l) => isZero(l.claimed_amount)).sort(byItem)] as [string, BillLine[]]].filter(([, ls]) => ls.length);
+  }, [lines, text]);
+  const isOpen = (k: string) => open[k] ?? (k !== EMPTY || !!text), shown = groups.flatMap(([k, ls]) => (isOpen(k) ? ls : []));
 
-  const links = () => [...(body.current?.querySelectorAll<HTMLAnchorElement>("a.cover") ?? [])];
+  const links = () => [...(body.current?.querySelectorAll<HTMLAnchorElement>("a.cover[data-line]") ?? [])];
   const step = (by: number) => (e: KeyboardEvent) => { const all = links(), i = all.indexOf(document.activeElement as HTMLAnchorElement); e.preventDefault(); (all[i < 0 ? (by > 0 ? 0 : all.length - 1) : Math.max(0, Math.min(all.length - 1, i + by))])?.focus(); };
   useKeys({ ArrowDown: step(1), ArrowUp: step(-1), "/": (e) => { e.preventDefault(); find.current?.focus(); }, Escape: () => { setText(""); (document.activeElement as HTMLElement)?.blur(); } });
   // Coming back from a proof puts the keyboard on the same line.
   const ready = !!lines;
-  useEffect(() => { const last = sessionStorage.getItem("milaan.line"); if (ready && last) links().find((a) => a.dataset.line === last)?.focus(); }, [ready]);
+  useEffect(() => { const last = sessionStorage.getItem("milaan.line"); if (ready && last) { sessionStorage.removeItem("milaan.line"); links().find((a) => a.dataset.line === last)?.focus(); } }, [ready]);
   const look = (id: string, now = false) => { clearTimeout(wait.current); wait.current = window.setTimeout(() => setPeeked(id), now ? 0 : 130); };
 
   if (load.error && !lines) return <Failed load={load} what="The bill" />;
   if (!lines) return <Loading what="bill" rows={11} />;
   const bill = project.checklist.find((c) => BILL.includes(c.kind));
   if (!lines.length) return bill?.state === "paper_missing"
-    ? <Empty missing title="The bill to check is not in this file"><p>Add this bill, and Milaan compares every line with the other papers.</p><Button variant="primary" href={href("p", project.id, "file")}>Add papers</Button></Empty>
-    : <Empty title="No bill lines yet"><p>Lines appear here when the papers have been read.</p><Button href={href("p", project.id, "file")}>See the reading</Button></Empty>;
-  const at = shown.find((l) => l.id === peeked) ?? shown[0];
+    ? <Empty missing title="There is no bill in this pile yet"><p>Add the bill, and Milaan compares every line of it with the other papers.</p><Button variant="primary" href={href("p", project.id, "file")}>Add papers</Button></Empty>
+    : <Empty title="No result yet"><p>The result appears here when the papers have been read.</p><Button href={href("p", project.id, "file")}>Watch the reading</Button></Empty>;
+  const at = shown.find((l) => l.id === peeked) ?? shown[0], sums = parts(project).filter(([, , v]) => !isZero(v)), jump = (r: string) => { setOpen((o) => ({ ...o, [r]: true })); requestAnimationFrame(() => document.getElementById(`g-${r}`)?.scrollIntoView({ block: "start", behavior: "smooth" })); };
   return (
     <>
-      <Head title={f ? "Freight bill" : "This bill"}>
-        <label className="relative flex items-center"><span className="sr-only">Find a line</span><MagnifyingGlass size={16} className="absolute left-3 text-ink-3" /><input ref={find} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a line" className="field h-[34px] w-[210px] pr-8 pl-9 [&::-webkit-search-cancel-button]:hidden" /><span className="absolute right-2"><Key>/</Key></span></label>
-        <SegmentedControl aria-label="Order of the lines" value={order} onChange={setOrder} options={[{ value: "result", label: "By result" }, { value: "bill", label: "As on the bill" }]} />
-      </Head>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 px-7 pb-12 min-[1360px]:grid-cols-[minmax(0,1fr)_372px]">
+      <section aria-labelledby="answer" className="px-7 pt-6 pb-8">
+        <p className="text-[14.5px] text-ink-2">{project.name}</p>
+        <h1 id="answer" data-tour="answer" className="mt-1 w-fit text-[34px]/[42px] font-semibold tracking-[-0.03em]">{isZero(project.payable) ? "Nothing is proved yet" : <>The papers back Rs <Rolling>{money(project.payable)}</Rolling></>}</h1>
+        <p className="mt-1 max-w-[760px] text-[15px]/[23px] text-ink-2">The {f ? "transporter" : "contractor"} asks for Rs {money(project.claimed)}. Milaan compared every line with the other papers. An engineer decides what is paid.{project.unsure_lines ? ` The amounts on ${count(project.unsure_lines, "more line")}, about Rs ${money(project.unsure ?? "0")}, are read but not confirmed, so they are not in this sum yet.` : ""}</p>
+        <div data-tour="parts" className="mt-6">
+          <div className="flex h-[14px] w-full gap-[3px]" aria-hidden="true">{sums.map(([r, , v]) => <motion.i key={r} layout transition={{ type: "spring", bounce: 0, duration: 0.7 }} className={cn("block h-full min-w-[6px] rounded-[4px]", TONE[r])} style={{ width: `${share(v, project.claimed)}%` }} />)}</div>
+          <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-6">{sums.map(([r, word, v]) => { const next = NEXT[r]?.(project, questions); return (
+            <li key={r} data-part={r} className="flex flex-col items-start"><button type="button" onClick={() => jump(r)} className="group/p text-left"><span className="flex items-center gap-1.5 text-[14.5px] font-medium"><Glyph result={r} />{word}<CaretDown size={13} className="text-ink-3 opacity-0 transition-opacity group-hover/p:opacity-100" /></span><span className="num mt-1 block text-[23px]/[30px] font-semibold tracking-[-0.025em]">Rs <Rolling>{money(v)}</Rolling></span></button>
+              <p className="mt-0.5 max-w-[30ch] text-[14px]/[20px] text-ink-2">{RESULT_HELP[r]}</p>{next && <Button className="mt-3" variant={r === "ask" ? "primary" : "secondary"} href={href("p", next[1], next[2])}>{next[0]}</Button>}</li>); })}</ul>
+        </div>
+      </section>
+      <div ref={body} className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 border-t border-line px-7 pt-5 pb-14 min-[1360px]:grid-cols-[minmax(0,1fr)_384px]">
         <div className="min-w-0">
-          <table ref={body} className="w-full border-separate border-spacing-0 text-[14px]">
-            <thead className="sticky top-0 z-10 bg-panel text-left text-[13px] text-ink-3 [&_th]:border-b [&_th]:border-line [&_th]:pb-2.5 [&_th]:font-medium [&_th]:whitespace-nowrap"><tr><th className="w-[74px] pl-3">{itemWord(project)}</th><th>Work</th><th className="pl-5 text-right">{f ? "Weight" : "Quantity"}</th><th className="pl-5 text-right">Rate Rs</th><th className="pl-5 text-right">Claimed Rs</th><th className="pr-3 pl-5 text-right">Difference Rs</th></tr></thead>
-            {groups.map(([r, ls]) => (
-              <tbody key={r ?? "all"}>
-                {r && <tr><th scope="rowgroup" colSpan={4} className="pt-7 pb-2.5 pl-3 text-left text-[14px] font-semibold"><span className="flex items-center gap-2"><ResultMark result={r} word={false} />{HEADING[r]}<span className="font-normal text-ink-3">{count(ls.length, "line")}</span></span></th><td className="num pt-7 pb-2.5 pl-5 text-right text-ink-3">{amount(add(...ls.map((l) => l.claimed_amount)))}</td><td className={cn("num pt-7 pr-3 pb-2.5 pl-5 text-right font-semibold", r === "hold" && "text-hold")}>{r === "hold" ? amount(add(...ls.map(difference))) : ""}</td></tr>}
-                {ls.map((l) => <Line key={l.id} l={l} project={project} on={l.id === at?.id} mark={!r} look={look} />)}
-              </tbody>
-            ))}
-          </table>
-          {!shown.length && <Empty title={`No line has "${text}" in it`}><Button onClick={() => setText("")}>Show all {count(lines.length, "line")}</Button></Empty>}
-          {!!whole.length && (
-            <section className="mt-12" aria-labelledby="whole"><h2 id="whole" className="mb-3 pl-3 text-[15px] font-semibold">Checks on the whole bill</h2>
-              <ul>{whole.map((c) => <li key={c.id} className="relative flex items-center gap-3 rounded-[10px] px-3 py-3 hover:bg-hover"><ResultMark result={c.result} check word={false} /><a className="cover font-medium" href={href("p", project.id, "bill", "whole", c.id)}>{c.title}</a><span className="truncate text-ink-3">{c.steps.at(-1)}</span><span className="num ml-auto">{cmp(c.rupees, "0") ? rs(c.rupees) : ""}</span></li>)}</ul>
+          <div className="mb-2 flex items-center justify-between gap-6"><h2 className="text-[17px]/[24px] font-semibold tracking-[-0.014em]">Every line of the bill</h2>
+            <label className="relative flex items-center"><span className="sr-only">Find a line</span><MagnifyingGlass size={16} className="absolute left-3 text-ink-3" /><input ref={find} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a line" className="field h-[34px] w-[200px] pl-9" /></label></div>
+          {groups.map(([k, ls]) => { const r = k === EMPTY ? null : (k as Result), on = isOpen(k); return (
+            <section key={k} id={`g-${k}`} className="scroll-mt-3 pt-3" aria-label={r ? RESULT[r] : "Not used in this bill"}>
+              <button type="button" aria-expanded={on} onClick={() => setOpen((o) => ({ ...o, [k]: !on }))} className="-mx-3 flex w-[calc(100%+24px)] items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[14.5px] hover:bg-hover">
+                {r ? <Glyph result={r} size={17} /> : <i className="size-2 rounded-full bg-line-2" />}<b className="font-semibold">{r ? RESULT[r] : "Not used in this bill"}</b><span className="truncate text-ink-3">{r ? RESULT_HELP[r] : "Agreed, but the contractor asks nothing for them."}</span><span className="num ml-auto pl-4 text-ink-3">{count(ls.length, "line")}</span><CaretDown size={14} className={cn("shrink-0 text-ink-3 transition-transform", !on && "-rotate-90")} /></button>
+              {on && <ul>{ls.map((l) => <Line key={l.id} l={l} project={project} on={l.id === at?.id} look={look} />)}</ul>}
+            </section>); })}
+          {!shown.length && !!text && <Empty title={`No line has "${text}" in it`}><Button onClick={() => setText("")}>Show all {count(lines.length, "line")}</Button></Empty>}
+          {!!whole.length && !text && (
+            <section className="mt-9" aria-labelledby="whole"><h2 id="whole" className="mb-1.5 text-[17px]/[24px] font-semibold tracking-[-0.014em]">The bill as a whole</h2>
+              <ul>{whole.map((c) => <li key={c.id} className="relative -mx-3 grid grid-cols-[17px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[10px] px-3 py-2.5 hover:bg-hover"><Glyph result={c.result} size={17} /><span className="min-w-0"><a className="cover font-medium" href={href("p", project.id, "bill", "whole", c.id)}>{c.title}</a><span className="block truncate text-[13.5px] text-ink-3">{c.steps.at(-1)}</span></span><CaretRight size={14} className="text-ink-3" /></li>)}</ul>
             </section>
           )}
         </div>
@@ -76,38 +88,32 @@ export function BillView({ project }: { project: Project }) {
   );
 }
 
-/** One figure when the papers agree. Two when they do not: the bill's, and under it what the other paper says. */
-function Pair({ mine, theirs, word, open, off }: { mine: string; theirs: string; word: string; open?: boolean; off: boolean }) {
-  return <>{mine}{open ? <small className="block text-[13px] text-wait">{word} open</small> : off ? <small className="block text-[13px] font-medium text-hold" data-differs="true">{word} {theirs}</small> : null}</>;
-}
-
-function Line({ l, project, on, mark, look }: { l: BillLine; project: Project; on: boolean; mark: boolean; look: (id: string, now?: boolean) => void }) {
-  const d = difference(l), f = freight(project), open = l.measured_qty === null || l.result === "ask", cell = cn("num py-3 pl-5 text-right align-top transition-colors", on ? "bg-hover" : "group-hover:bg-hover");
+function Line({ l, project, on, look }: { l: BillLine; project: Project; on: boolean; look: (id: string, now?: boolean) => void }) {
+  const d = difference(l), hold = l.result === "hold" && d && !isZero(d);
   return (
-    <tr data-line={l.id} className="group relative" onPointerEnter={() => look(l.id)}>
-      <td className={cn("num rounded-l-[10px] py-3 pl-3 align-top text-ink-2 transition-colors", on ? "bg-hover" : "group-hover:bg-hover")}><span className="flex items-center gap-2">{mark ? <ResultMark result={l.result} word={false} /> : <span className="result sr-only">{{ pass: "Pay", hold: "Hold", ask: "Ask", cannot_check: "Can't check", note: "Pay, with note" }[l.result]}</span>}{l.item_no}</span></td>
-      <th scope="row" className={cn("py-3 text-left align-top font-normal transition-colors", on ? "bg-hover" : "group-hover:bg-hover")}><a className="cover line-clamp-2 font-medium" data-line={l.id} href={href("p", project.id, "bill", l.id)} onFocus={() => look(l.id, true)}>{l.description}</a>
-        {(l.result !== "pass" || l.decision) && <span className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-ink-3">{l.decision ? <><Avatar name={l.decided_by ?? ""} size={15} />{DECISION[l.decision] ?? l.decision}. {l.reason}</> : l.reason}</span>}</th>
-      <td className={cell}><Pair mine={`${qty(l.claimed_qty)} ${l.unit}`} theirs={qty(l.measured_qty)} word={f ? "receipt" : "book"} open={open} off={differ(l.claimed_qty, l.measured_qty)} /></td>
-      <td className={cell}><Pair mine={amount(l.claimed_rate)} theirs={amount(l.agreed_rate)} word="agreed" off={differ(l.claimed_rate, l.agreed_rate)} /></td>
-      <td className={cell}>{amount(l.claimed_amount)}</td>
-      <td className={cn(cell, "rounded-r-[10px] pr-3", d && cmp(d, "0") !== 0 && "font-semibold text-hold")}>{d === null ? <span className="text-ink-3">{l.result === "cannot_check" ? "not known" : "open"}</span> : cmp(d, "0") === 0 ? <span className="text-ink-3">0.00</span> : amount(d)}</td>
-    </tr>
+    <li data-line={l.id} className={cn("relative -mx-3 grid grid-cols-[34px_minmax(0,1fr)_auto_14px] items-center gap-x-3 rounded-[10px] px-3 py-2.5 transition-colors", on ? "bg-hover" : "hover:bg-hover")} onPointerEnter={() => look(l.id)}>
+      <span className="num self-start pt-px text-right text-[13.5px]/[20px] text-ink-3">{l.item_no}</span>
+      <span className="min-w-0"><a className="cover block truncate font-medium" data-line={l.id} title={l.description} href={href("p", project.id, "bill", l.id)} onFocus={() => look(l.id, true)}>{brief(l.description)}</a>
+        <span className="flex items-center gap-1.5 truncate text-[13.5px] text-ink-3">{l.decision ? <><Avatar name={l.decided_by ?? ""} size={15} />{DECISION[l.decision] ?? l.decision} by {l.decided_by}</> : why(l.reason)}</span></span>
+      <span className="num text-right"><span className={cn("block font-semibold", hold && "text-hold")}>{hold ? `Hold ${money(d)}` : money(l.claimed_amount)}</span><span className="block text-[13.5px] text-ink-3">{qty(l.claimed_qty)} {unit(l.unit)}</span></span>
+      <CaretRight size={14} className="text-ink-3" />
+    </li>
   );
 }
 
-/** The ink behind the line under the pointer, so most lines never need opening. */
+/** The pages behind the line under the pointer, so most lines never need opening. */
 function Peek({ line, project }: { line: BillLine; project: Project }) {
   const load = useLoad(`line:${line.id}`, () => api.line(line.id)), ids = load.data ? Object.keys(load.data.pages).sort().join() : "", rows = useLoad<Row[]>(ids ? `rows:${ids}` : null, async () => (await Promise.all(ids.split(",").map((id) => api.page(id)))).flatMap((p) => p.rows));
-  const check = [...(load.data?.checks ?? [])].sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result) || cmp(b.rupees, a.rupees))[0], d = difference(line);
+  const check = [...(load.data?.checks ?? [])].sort((a, b) => ORDER.indexOf(a.result) - ORDER.indexOf(b.result) || cmp(b.rupees, a.rupees))[0];
   return (
-    <aside className="sticky top-1 hidden overflow-hidden rounded-[16px] bg-sunk min-[1360px]:block" aria-label={`${itemWord(project)} ${line.item_no} at a glance`}>
+    <aside data-tour="peek" className="sticky top-4 hidden overflow-hidden rounded-[16px] bg-sunk min-[1360px]:block" aria-label={`${itemWord(project)} ${line.item_no} at a glance`}>
       <AnimatePresence mode="popLayout" initial={false}><motion.div key={line.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} className="flex min-h-[330px] flex-col p-5">
-        <p className="text-[13.5px] text-ink-3">{itemWord(project)} {line.item_no}</p>
-        <h2 className="mt-0.5 text-[16px]/[22px] font-semibold tracking-[-0.012em]">{check?.title ?? line.reason}</h2>
-        {check && load.data ? <><div className="mt-5"><Tally check={check} figures={check.figures.flatMap((id) => load.data!.figures[id] ?? [])} pages={load.data.pages} rows={rows.data ?? []} project={project} /></div>
-          <ul className="mt-4 flex flex-col gap-1.5 text-[14px] text-ink-2">{check.steps.slice(0, 3).map((s, i) => <li key={i}>{s}</li>)}</ul></> : <div className="mt-5 flex flex-col gap-3"><span className="skeleton h-[52px] w-3/4" /><span className="skeleton h-5" /><span className="skeleton h-5 w-2/3" /></div>}
-        <div className="mt-auto flex items-center justify-between pt-5"><p className="num text-[15px] font-semibold">{d && cmp(d, "0") ? <span className="text-hold">{rs(d)} too much</span> : rs(line.claimed_amount)}</p><Button href={href("p", project.id, "bill", line.id)} tabIndex={-1}>Open the proof</Button></div>
+        <ResultMark result={line.result} className="text-[14px]" />
+        <h2 className="mt-1.5 text-[17px]/[23px] font-semibold tracking-[-0.014em]">{brief(line.description)}</h2>
+        <p className="mt-1 text-[14px]/[20px] text-ink-2">{clash(check) ? check!.steps[0] : check?.title ?? why(line.reason)}</p>
+        {check && load.data ? <><div className="mt-4"><Tally check={check} figures={check.figures.flatMap((id) => load.data!.figures[id] ?? [])} pages={load.data.pages} rows={rows.data ?? []} project={project} /></div>
+          <Leaves figures={check.figures.flatMap((id) => load.data!.figures[id] ?? [])} pages={load.data.pages} bad={check.result === "hold"} name={(p) => pageShort(project, p)} /></> : <div className="mt-5 flex flex-col gap-3"><span className="skeleton h-[52px] w-3/4" /><span className="skeleton h-5" /><span className="skeleton h-5 w-2/3" /></div>}
+        <Button className="mt-5 self-start" href={href("p", project.id, "bill", line.id)} tabIndex={-1}>See why</Button>
       </motion.div></AnimatePresence>
     </aside>
   );

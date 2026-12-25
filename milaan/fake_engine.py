@@ -165,7 +165,7 @@ class FakeEngine:
         said = {a.figure_id: a for a in answers}; papers: dict[str, Paper] = {}; open_, shut = aside(project_id, pages); R = {r.page_id: r for r in reads}
         for page in open_:
             rd = R[page.id]; _, slug, n = page.id.split("."); spec = story().get(slug); pid = page.paper_id or page.id
-            paper = papers.setdefault(pid, Paper(id=pid, project_id=project_id, kind=next((v for k, v in KIND.items() if slug.startswith(k)), K.OTHER), title=TITLES.get(slug, "Other paper"), number=TITLES.get(slug, " ").split()[-1] if spec else None)); paper.page_ids.append(page.id)
+            paper = papers.setdefault(pid, Paper(id=pid, project_id=project_id, kind=page.said_kind or next((v for k, v in KIND.items() if slug.startswith(k)), K.OTHER), title=TITLES.get(slug, "Other paper"), number=TITLES.get(slug, " ").split()[-1] if spec else None)); paper.page_ids.append(page.id)
             for i, r in enumerate(spec[int(n)] if spec else []):
                 rid = f"{page.id}.{i}"; words = rd.reads[i]["text"].split(" | ") if i < len(rd.reads) else None; row = Row(id=rid, paper_id=pid, page_id=page.id, order=i, kind=r["kind"], item_no=r["item"], description=r["words"]); spots = place(r, i)
                 for j, k in enumerate(r["cells"]):
@@ -245,7 +245,7 @@ class FakeEngine:
             if any(f.value is None for f in r.figures.values()): self._line(out, r, p, c, None, None, None); continue
             mine = [x for x in book if x.item_no == ("7" if i == "8" else i)]; agreed = rates.get(i); rate = min(v("rate"), agreed.figures["rate"].value) if agreed and agreed.figures["rate"].value else v("rate"); qty = v("quantity"); measured = None
             if agreed is None: c.append(("rate_vs_agreement", "agreement", R.CANNOT_CHECK, "The agreement is not in the file", ["No rate to compare with"], D(0), []))
-            elif v("rate") > rate: c.append(("rate_vs_agreement", "agreement", R.HOLD, "Rate is higher than the agreement", [f"Bill: {v('rate')}", f"Agreement: {rate}", f"{v('rate') - rate} too much on {qty}"], cents((v("rate") - rate) * qty), [agreed.figures["rate"].id]))
+            elif v("rate") > rate: c.append(("rate_vs_agreement", "agreement", R.HOLD, "The price is higher than agreed", [f"Bill: {v('rate')}", f"Agreement: {rate}", f"{v('rate') - rate} too much on {qty}"], cents((v("rate") - rate) * qty), [agreed.figures["rate"].id]))
             else: c.append(("rate_vs_agreement", "agreement", R.PASS, "Rate agrees with the agreement", [f"Both say {rate}"], D(0), [agreed.figures["rate"].id]))
             if not mine: c.append(("measured_vs_billed", "measurement", R.CANNOT_CHECK, "The measurement book is not in the file" if K.MEASUREMENT_BOOK not in by else "Nothing is measured for this item", ["No measured quantity"], D(0), []))
             else:
@@ -299,7 +299,7 @@ class FakeEngine:
                     page = r.slip == ClerkSlip.FACTOR_MISMATCH
                     if page and r.page_id in asked: continue
                     asked.add(r.page_id if page else f.id); all_ = [x.figures["depth"].id for x in p.rows if x.page_id == r.page_id and x.slip == ClerkSlip.FACTOR_MISMATCH] if page else []; n = len(all_) or 1
-                    found.append(Question(id=f"{f.id}.q", figure_id=f.id, crop_url=f.id, context_url=r.id, text="Is the depth on this page 0.07 or 0.10?" if page else "What is written in this box?", rupees=money.get(r.item_no or "", D(0)), settles=n, options=["0.07", "0.10"] if page else [], applies_to=all_, where=p.title))
+                    found.append(Question(id=f"{f.id}.q", figure_id=f.id, crop_url=f.id, context_url=r.id, text="Is the depth on this page 0.07 or 0.10?" if page else "What is written in the ring?", rupees=money.get(r.item_no or "", D(0)), settles=n, options=["0.07", "0.10"] if page else [], applies_to=all_, where=p.title))
         return sorted(found, key=lambda q: (-q.rupees * q.settles, q.id))
 
     def ask(self, papers: list[Paper], reads: list[PageReads], question: str) -> Answer:

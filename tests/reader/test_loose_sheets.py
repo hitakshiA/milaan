@@ -32,3 +32,8 @@ def test_pages_of_a_pdf_are_left_alone():
     G, views = _groups(("cover", "a", "b"))
     for i, v in enumerate(views): v.page.id = f"p-one-{i + 1}"
     assert len(loose_sheets(G, views)) == 3
+
+
+def test_what_a_person_says_about_a_page_counts_more_than_its_words():
+    from milaan.build.sort import kind_of
+    v = N(page=N(id="p-one-1", said_kind=K.LAST_BILL), whole="AGREEMENT No 12 between the city and the contractor", lines=[]); assert kind_of(v)[0] == K.LAST_BILL

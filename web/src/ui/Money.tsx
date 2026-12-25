@@ -7,8 +7,8 @@ export interface Totals { claimed: string; payable: string; held: string; waitin
 type Part = [Result, string, string];
 /** claimed = payable + held + waiting, and waiting is split: a figure somebody can read now, or a paper that is not in the file. If the server's totals leave something over, it is shown, never hidden. */
 export function parts(of: Totals): Part[] {
-  const left = minus(of.claimed, add(of.payable, of.held, of.waiting)), paper = add(of.waiting_paper ?? "0", cmp(left, "0") > 0 ? left : "0"), out: Part[] = [["pass", "Can be paid", of.payable], ["hold", "Held", of.held], ["ask", "Needs a reading", minus(of.waiting, of.waiting_paper ?? "0")]];
-  if (cmp(paper, "0") > 0) out.push(["cannot_check", "Needs a paper", paper]);
+  const left = minus(of.claimed, add(of.payable, of.held, of.waiting)), paper = add(of.waiting_paper ?? "0", cmp(left, "0") > 0 ? left : "0"), out: Part[] = [["pass", "Backed by the papers", of.payable], ["hold", "On hold", of.held], ["ask", "Needs a person", minus(of.waiting, of.waiting_paper ?? "0")]];
+  if (cmp(paper, "0") > 0) out.push(["cannot_check", "Page missing", paper]);
   return out;
 }
 
@@ -21,17 +21,14 @@ export function Rolling({ children }: { children: string }) {
   );
 }
 
-const TONE: Record<Result, string> = { pass: "bg-tie-line", hold: "bg-hold-line", ask: "bg-wait-line", cannot_check: "bg-ink-3", note: "bg-tie-line" };
+/** Whole rupees. The paise stay on the lines themselves. */
+export const whole = (s: string | null | undefined) => amount(s).replace(/\.\d\d$/, "");
+export const TONE: Record<Result, string> = { pass: "bg-tie-line", hold: "bg-hold-line", ask: "bg-wait-line", cannot_check: "bg-ink-3", note: "bg-tie-line" };
 export function Line({ of, className }: { of: Totals; className?: string }) {
   return <div className={cn("flex h-[5px] w-full gap-[3px]", className)} aria-hidden="true">{parts(of).filter(([, , v]) => cmp(v, "0") > 0).map(([r, , v]) => <motion.i key={r} layout transition={{ type: "spring", bounce: 0, duration: 0.7 }} className={cn("block h-full min-w-[4px] rounded-full", TONE[r])} style={{ width: `${share(v, of.claimed)}%` }} />)}</div>;
 }
 
-/** The money of one file, in the bar above every screen of it. */
+/** The money of one bill, above every screen of it: one figure that grows, and the bar. The parts are explained on the result itself. */
 export function Money({ of }: { of: Totals }) {
-  return (
-    <dl className="flex shrink-0 items-start gap-9 max-[1180px]:gap-6" data-testid="money">
-      <div className="flex flex-col items-end"><dt className="text-[13px]/[18px] text-ink-3">Claimed</dt><dd className="text-[15px] font-semibold"><Rolling>{amount(of.claimed)}</Rolling></dd></div>
-      {parts(of).map(([r, word, v]) => <div key={r} data-part={r} className="flex flex-col items-end"><dt className="flex items-center gap-1.5 text-[13px]/[18px] whitespace-nowrap text-ink-3"><i className={cn("size-2 rounded-full", TONE[r])} />{word}</dt><dd className="text-[15px] font-semibold"><Rolling>{amount(v)}</Rolling></dd></div>)}
-    </dl>
-  );
+  return <p className="flex shrink-0 items-baseline gap-1.5 text-[14px] text-ink-2" data-testid="money"><span className="text-[17px] font-semibold tracking-[-0.015em] text-ink">Rs <Rolling>{whole(of.payable)}</Rolling></span>backed by the papers, of Rs {whole(of.claimed)}</p>;
 }
