@@ -1,0 +1,10 @@
+book__WB-MB-L3-ifms030-17872548-3-mb12.pdf | 12
+# steel bars: the columns hold sets x bars x length of a bar x kg per metre; the letters follow the printed columns No., length, breadth, depth
+n=2 l=68 b=5.40 d=0.89 q=653.62
+n=2 l=55 b=6.50 d=0.62 q=443.30
+# last digit of the next quantity stands on the column line, read as 5
+n=2 l=52 b=4.20 d=0.89 q=388.75
+# right page
+n=2 l=44 b=5.10 d=0.62 q=278.26
+n=2 l=52 b=4.20 d=0.89 q=388.75
+n=2 l=44 b=5.00 d=0.62 q=272.80

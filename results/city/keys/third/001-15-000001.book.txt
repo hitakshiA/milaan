@@ -1,0 +1,8 @@
+book__WB-MB--91249732-2.jpg | 1
+n=1 l=8 q=8
+n=1 l=8 q=8
+n=1 l=8 q=8
+n=1 l=8 q=8
+q=32 r=1001 a=32032
+a=767700
+# last row "Total Rs": blue figure reads 767000/- (the third digit runs into a slash) and is ringed in red; red figure above it reads 767700 (fourth digit a small crossed 7, last 0 raised). Red one typed.

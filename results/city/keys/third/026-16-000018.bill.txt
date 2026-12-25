@@ -1,0 +1,6 @@
+bill__WB-Bill--68111655-bill0001.pdf | 2
+# row 1: red corrections 999.06 / 90.924- / 999.06 / 90.924- above the printed 1076.80 / 97999.57 / 1076.80 / 97999.57; the printed 1076.80 of the present quantity is itself not struck; the point in 90.924- is the thousands mark, typed 90924
+q=999.06 r=91.01 a=90924 u=999.06 v=90924
+q=351.90 r=126.48 a=44508.31 u=351.90 v=44508.31
+q=544.50 r=725.78 a=395187.21 u=544.50 v=395187.21
+q=22.50 r=5549.77 a=124869.83 u=22.50 v=124869.83

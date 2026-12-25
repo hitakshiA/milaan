@@ -1,0 +1,16 @@
+book__WB-MB-L4-ifms221-42289839-4-MB.pdf | 3
+q=2388.00 r=453.24 a=1082337.00
+# rate of this row: a column line runs through the first decimal, read as 2
+q=429.76 r=88.87 a=38192.00
+q=761.00 r=43.32 a=32966.00
+q=1692.72 r=67.01 a=113445.00
+# quantity of this row: the decimals read 72 on paper (first of them stands on a column line); quantity x rate gives 113429, not 113445
+q=4578.60 r=6.67 a=30539.00
+# right page
+# the right page is cut off at the right edge of the picture; rates are cut, amounts are not visible
+q=123.29 r=?
+# last decimal of the quantity lies under a red tick, read as 9; rate begins 361 and is cut
+q=572.64 r=?
+# last decimal of the quantity lies under a red tick, read as 4; rate begins 2090 and is cut after a "="
+q=686.79 r=?
+# rate begins 5 (perhaps 54 or 51) and is cut

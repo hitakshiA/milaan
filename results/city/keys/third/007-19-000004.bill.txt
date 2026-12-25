@@ -1,0 +1,12 @@
+bill__WB-Bill--22403447-Bill Form0001.pdf | 3
+q=7.00 r=1938.46 a=13569.22 u=7 v=13569.22
+q=62.50 r=315.18 a=19698.75 u=62.50 v=19698.75
+q=287.50 r=283.54 a=81517.75 u=287.50 v=81517.75
+q=62.50 r=412.00 a=25750.00 u=62.50 v=25750.00
+q=287.50 r=370.64 a=106559.00 u=287.50 v=106559.00
+q=62.50 r=458.35 a=28646.88 u=62.50 v=28646.88
+q=287.50 r=412.33 a=118544.88 u=287.50 v=118544.88
+q=62.50 r=484.10 a=30256.25 u=62.50 v=30256.25
+q=287.50 r=435.50 a=125206.25 u=287.50 v=125206.25
+# up to date quantity: the printed 63 and 288 are ringed in red, 62.50 and 287.50 written in red below; in row 3 only the red 287.50 stands in the cell
+# the dashes under "Previous Measurement" are not typed

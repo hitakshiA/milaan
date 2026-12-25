@@ -1,0 +1,12 @@
+book__WB-MB--55588248-MB.pdf | 10
+n=2 l=30.00 b=0.40 q=24.00
+n=2 l=24.00 b=0.40 q=19.20
+# the amount is cut off at the edge of the page: 789 and most of a 3 are seen, nothing after it
+q=143.20 r=55.12 a=?
+n=2 l=30.00 d=0.40 q=24.00
+# the 2 of the next row is written over another sign in a brighter blue
+n=2 l=5.00 d=0.40 q=4.00
+n=1 l=30.00 d=0.40 q=12.00
+n=1 l=30.00 d=0.40 q=12.00
+# right page
+# (in this picture the second page stands below the first) it holds only a pencil site plan; the lengths written in the drawing (35, 30, 30, 2x30, 2x8?) are not rows and are not typed

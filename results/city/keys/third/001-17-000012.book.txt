@@ -1,0 +1,5 @@
+book__WB-MB--59635571-mb book.pdf | 2
+n=1 l=15.00 b=3.50 q=52.50
+# first contents figure is struck out and rewritten below as 52.50
+q=52.50
+q=52.50 r=60.00 a=3150.00

@@ -1,0 +1,10 @@
+book__WB-MB--22403447-MB0001.pdf | 9
+q=210.0
+p=0
+# "Previous bill qty"
+q=210.0
+# "Total qty"
+g=210.0
+# "BOQ qty"
+q=210.00 r=1364.75 a=286597.50
+# "Qty for payment 210.00 m", next line "At the rate of Rs. 1364.75 -> 286597.50": same item, one row

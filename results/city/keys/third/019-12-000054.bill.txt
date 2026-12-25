@@ -1,0 +1,18 @@
+bill__WB-Bill-L4-ifms069-63162044-4-19bill.pdf | 3
+# printed 72.50 and 11998.75 struck out, red 72.44 and 11.988- above; the up to date quantity 72.50 is struck out without a new figure
+q=72.44 r=165.50 a=11988 u=? v=11988
+q=338.31 r=50.63 a=17128.64 u=338.31 v=17128.64
+q=338.31 r=63.12 a=21354.13 u=338.31 v=21354.13
+q=467.19 r=341.55 a=159568.74 u=467.19 v=159568.74
+q=28.59 r=4200.32 a=120087.15 u=28.59 v=120087.15
+q=143.20 r=641.45 a=91855.64 u=143.20 v=91855.64
+q=64.44 r=2800.23 a=180446.82 u=64.44 v=180446.82
+# printed 286.40 and 22946.37 struck out, red 143.20 and 11.473- above (up to date 11.473 -00)
+q=143.20 r=80.12 a=11473 u=143.20 v=11473.00
+# printed 9.85 and 41371.18 struck out, red 9.54 and 40.069- above; the up to date quantity 9.85 is struck out without a new figure
+q=9.54 r=4200.12 a=40069 u=? v=40069
+q=322.20 r=430.12 a=138584.66 u=322.20 v=138584.66
+q=796.00 r=295.12 a=234915.52 u=796.00 v=234915.52
+q=143.20 r=55.12 a=7893.18 u=143.20 v=7893.18
+# printed 1048150.79 ringed twice, red 10.35.362- below (up to date 10.35.362 -00)
+a=1035362 v=1035362.00

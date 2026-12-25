@@ -1,13 +1,14 @@
-"""The blind tests on city bills once more, from Patram's saved readings to the counted figures: no graphics card, no download, about ten minutes on eight cores.
-usage: rebuild.py OUT [first] [second] [third] [loose] [run ...]      nothing named: every set and every run whose readings are here
+"""The blind tests on city bills once more, from Patram's saved readings to the counted figures: no graphics card and no download.
+usage: rebuild.py OUT [first] [second] [third] [loose] [run ...] [keep]      nothing named: every set and every run whose readings are here. keep: the unpacked readings and the built bills stay (about 2 GB), otherwise only the counts
 What happens: the readings (saved/*.tar.xz) are unpacked after their hashes were checked; every bill is built from them, that is proved, laid beside its other papers and checked; the result is compared with the keys typed by eye (keys/).
 A blind run is built with the code as it was frozen before the test (code/*.tar.xz, every file checked against the list of hashes made at the freeze), all others with the code of this folder. The counts go to OUT/counts.
+The frozen code had a fault: a sum that ran over a set of texts could end in another last digit in another process and so decide a tie between two lines differently. It is left as it was. Every bill is therefore built with PYTHONHASHSEED=0; set that variable to try another order. Today's code gives the same bill for every order (tests/results/test_same_every_time.py).
 In the saved readings every word that could name a person, a firm or a street has been replaced by other letters (mask.py). The figures are as Patram wrote them.
 What is not in the repository: the pages themselves. They are public. `draw.py get FOLDER` fetches them, and `read.py FOLDER OUT` reads them anew with a graphics card."""
 from __future__ import annotations
-import hashlib, json, subprocess, sys, tarfile, time
+import hashlib, json, os, shutil, subprocess, sys, tarfile, time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-import os
 HERE = Path(__file__).resolve().parent
 # set -> run -> (readings, frozen code or nothing). Two readings: the second reader's looks are laid beside the first one's, page by page
 RUNS = {"first": {"blind": (["first.blind"], "first"), "now": (["first.now"], ""), "published": (["first.published"], ""), "both": (["first.published", "first.now"], "")},
@@ -50,23 +51,34 @@ def lay(names: list[str], out: Path, to: Path) -> int:
     return n
 
 
+def one(a: tuple[Path, Path, str]) -> tuple[float, str]:
+    """One bill in a process of its own, with the code its run belongs to."""
+    script, to, job = a; t = time.time(); p = subprocess.run([sys.executable, str(script), "--build", str(to), job], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONHASHSEED": os.environ.get("PYTHONHASHSEED", "0")})
+    return time.time() - t, "" if p.returncode == 0 and "FAILED" not in p.stdout and (to / job / "build.json").exists() else f"{to.parent.name} {to.name} {job}: {p.stdout[-300:]} {p.stderr[-600:]}"
+
+
 def main(out: Path, names: list[str]) -> None:
+    keep = "keep" in names; names = [n for n in names if n != "keep"]
     from table import COUNTS, count, make
-    sets = [s for s in RUNS if s in names] or list(RUNS); only = [n for n in names if n not in RUNS]; t0 = time.time(); same = True
+    sets = [s for s in RUNS if s in names] or list(RUNS); only = [n for n in names if n not in RUNS]; t0 = time.time(); same = True; plan: dict[str, dict[str, Path]] = {}; J: list[tuple[int, Path, Path, str]] = []
     for s in sets:
         runs = {r: v for r, v in RUNS[s].items() if not only or r in only}; have = {r: v for r, v in runs.items() if all((HERE / f"saved/{n}.tar.xz").exists() for n in v[0])}
-        if not have and s not in names: print(f"\n{s}: no saved readings here, left out", flush=True); continue
+        if not have and s not in names: print(f"{s}: no saved readings here, left out", flush=True); continue
         if have != runs and (only or s in names): raise SystemExit(f"{s}: the readings of {sorted(set(runs) - set(have))} are missing. Nothing was counted.")
-        print(f"\n{s} test, runs: {', '.join(have)}", flush=True); built = {}
         for r, (packs, code) in have.items():
-            t = time.time(); to = out / s / r; n = lay(packs, out, to); script = (frozen(code, out) if code else HERE.parents[1]) / "results/city/read.py"
-            p = subprocess.run([sys.executable, str(script), "--build", str(to)], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"}); bad = [l for l in p.stdout.splitlines() if "FAILED" in l]
-            if p.returncode or bad: raise SystemExit(f"{s} {r}: not every bill could be built.\n" + "\n".join(bad[:5]) + p.stderr[-1500:])
-            print(f"  {r}: {n} pages, {len(list(to.glob('*/build.json')))} bills built in {time.time() - t:.0f} s", flush=True); built[r] = to
+            to = out / s / r; n = lay(packs, out, to); script = (frozen(code, out) if code else HERE.parents[1]) / "results/city/read.py"; plan.setdefault(s, {})[r] = to; J += [(len(list(d.glob("page.*.json"))), script, to, d.name) for d in to.iterdir() if d.is_dir()]; print(f"{s} test, {r}: {n} pages", flush=True)
+    J.sort(key=lambda j: -j[0]); bad: list[str] = []; took = 0.; at_once = max(1, (os.cpu_count() or 2) - 1); print(f"\n{len(J)} bills to build, {at_once} at a time, the large ones first", flush=True)
+    with ThreadPoolExecutor(at_once) as ex:
+        for n, f in enumerate(as_completed([ex.submit(one, j[1:]) for j in J]), 1):
+            sec, say = f.result(); took += sec; bad += [say] if say else []
+            if n % 25 == 0 or n == len(J): print(f"  {n} of {len(J)} built after {time.time() - t0:.0f} s", flush=True)
+    if bad: raise SystemExit("Not every bill could be built, so nothing was counted.\n" + "\n".join(bad[:5]))
+    for s, built in plan.items():
         make(out / "counts", s, HERE / "keys" / s, built)
         for r in built:
-            a, b = count(s, r, out / "counts"), count(s, r); ok = a == b; same &= ok; print(f"  {r}: {'the same counts as published' if ok else 'NOT the counts as published: ' + ', '.join(f'{k} {b.get(k)} -> {v}' for k, v in a.items() if b.get(k) != v)}", flush=True)
-    print(f"\n{time.time() - t0:.0f} s"); sys.exit(0 if same else 1)
+            a, b = count(s, r, out / "counts"), count(s, r); ok = a == b; same &= ok; print(f"  {s} {r}: {'the same counts as published' if ok else 'NOT the counts as published: ' + ', '.join(f'{k} {b.get(k)} -> {v}' for k, v in a.items() if b.get(k) != v)}", flush=True)
+    for d in () if keep else (out / "saved", out / "code", *(out / s for s in plan)): shutil.rmtree(d, ignore_errors=True)
+    print(f"\n{time.time() - t0:.0f} s, {took:.0f} s of one processor"); sys.exit(0 if same else 1)
 
 
 if __name__ == "__main__":

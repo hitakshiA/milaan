@@ -194,7 +194,7 @@ def _words(p: str, q: str) -> float:
 
 def _rows_alike(a: dict[str, str], b: dict[str, str]) -> float:
     s = 0.
-    for k in {*a, *b}:
+    for k in dict.fromkeys((*a, *b)):                          # always in the same order: the last decimal of this sum can decide between two rows
         x, y = a.get(k, ""), b.get(k, "")
         if k in FIGS or k == "rate":
             s += alike(x, y) if x and y else -.15

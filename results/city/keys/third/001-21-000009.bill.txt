@@ -1,0 +1,10 @@
+bill__WB-Bill-L4-ifms221-31725891-4-BILL.pdf | 3
+# no headings on this page; columns taken from their order and from the multiplication: agreement/tender quantity, rate, amount (g h k), three empty "previous" columns, then this bill (q r a), then up to date (u v)
+g=45.69 h=5678.06 k=259431 q=45.69 r=5678.06 a=259430.00 u=45.69 v=259430.00
+g=21.49 h=6023.19 k=129414 q=21.49 r=6023.19 a=129414.00 u=21.49 v=129414.00
+g=2388.00 h=453.24 k=1082337 q=2388.00 r=453.24 a=1082337.00 u=2388.00 v=1082337.00
+g=429.76 h=88.87 k=38193 q=429.76 r=88.87 a=38192.00 u=429.76 v=38192.00
+g=761.00 h=43.32 k=32967 q=761.00 r=43.32 a=32966.00 u=761.00 v=32966.00
+g=1717.92 h=67.01 k=115118 q=1692.97 r=67.01 a=113445.00 u=1692.97 v=113445.00
+g=4578.60 h=6.67 k=30539 q=4578.60 r=6.67 a=30539.00 u=4578.60 v=30539.00
+g=123.40 h=361.04 k=44552 q=123.29 r=361.04 a=44513.00 u=123.29 v=44513.00

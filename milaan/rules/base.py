@@ -157,7 +157,7 @@ class Papers:
         for p in self.of(K.MEASUREMENT_BOOK):
             for r in ordered_rows(p):
                 if r.kind == "note" and (f := fig(r, "item_no")) and not proved(f):
-                    for n in {norm_item(c.text) for c in f.candidates} | {norm_item(r.item_no)}:
+                    for n in dict.fromkeys([*(norm_item(c.text) for c in f.candidates), norm_item(r.item_no)]):
                         self.doubt.setdefault(n, []).append((p, r))
         out = []; own = self._book_counts_like_the_bill(rows, agreed, by_id); priced = by_price(rows, self.all)
         for r in rows:

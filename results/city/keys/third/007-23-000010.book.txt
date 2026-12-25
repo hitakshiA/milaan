@@ -1,0 +1,45 @@
+book__WB-MB--62793078-EMB Detail Measuremet.pdf | 4
+# no headings on this page; columns taken as number, length, breadth, depth, quantity, rate, amount (they multiply so)
+n=1 l=4.20 b=1.30 d=0.15 q=0.82
+# first row: the top edge of the picture cuts off the upper rim of the digits, still readable
+n=1 l=3.50 b=1.30 d=0.15 q=0.68
+n=1 l=4.40 b=1.30 d=0.15 q=0.86
+n=2 l=4.35 b=0.30 d=0.65 q=1.70
+n=2 l=2.10 b=0.30 d=0.65 q=0.82
+n=2 l=2.60 b=0.30 d=0.60 q=0.94
+n=2 l=4.20 b=0.30 d=0.70 q=1.76
+n=2 l=3.50 b=0.30 d=0.65 q=1.37
+n=1 l=4.40 b=0.30 d=0.75 q=0.99
+n=1 l=4.35 b=0.30 d=? q=0.13
+# depth lies under a stamp, looks like 0.10; the stamp also touches 0.30 and 0.13
+n=1 l=4.35 b=0.60 d=0.10 q=0.26
+n=2 l=2.10 b=0.55 d=0.10 q=0.23
+n=2 l=2.60 b=0.45 d=0.10 q=0.23
+n=2 l=4.20 b=0.55 d=0.10 q=0.46
+n=2 l=3.50 b=0.40 d=0.10 q=0.28
+n=2 l=4.40 b=0.30 d=0.10 q=0.26
+n=2 l=30.00 b=0.15 d=0.12 q=1.08
+n=2 l=30.00 b=0.15 d=0.12 q=1.08
+n=2 l=30.00 b=0.15 d=0.12 q=1.08
+n=2 l=30.00 b=0.15 d=0.11 q=0.99
+n=2 l=30.00 b=0.15 d=0.10 q=0.90
+n=2 l=8.35 b=0.15 d=0.13 q=0.31
+q=17.24
+# 17.24 in pencil, in the rate column beside the last row: the checker's sum of the quantities bracketed in green on this page
+q=204.81 r=7237.00 a=1482209.97
+# printed 1482223.54 is ringed in red, 1482209.97 written in red above it
+q=12.29 r=106446.21 a=1308223.92
+n=1 l=15.70 b=0.90 q=14.13
+n=1 l=30.00 b=0.90 q=27.00
+n=1 l=30.00 b=0.90 q=27.00
+n=1 l=30.00 b=0.90 q=27.00
+n=1 l=30.00 b=0.90 q=27.00
+n=1 l=18.30 b=0.90 q=16.47
+n=1 l=13.00 b=0.90 q=11.70
+n=1 l=27.00 b=0.90 q=24.30
+n=1 l=17.50 b=0.90 q=15.75
+n=1 l=7.40 b=0.90 q=6.66
+n=1 l=19.90 b=0.90 q=17.91
+n=1 l=30.00 b=0.90 q=27.00
+q=241.92
+# 241.92 in pencil below the quantity column: the checker's sum of the rows of item 5 on this page

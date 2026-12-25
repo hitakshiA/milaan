@@ -346,7 +346,8 @@ def blocks(views: list[View], known: dict[str, list[str]], rates: dict[str, Deci
         i = f"{v.page.id}.t{ti}r{n}"; box = Box(page_id=v.page.id, x0=v.sheets[ti].x[0], y0=r.y[0], x1=v.sheets[ti].x[-1], y1=max(r.y[1], r.y[0] + .01)); w = tidy(r.text("description")); d = Draft(i, v.page.id, "note", w, box=box)
         if k in at:                                           # a new item
             words, L = looks[k]; cur = Block(at[k]); B.append(cur); minus = False; gone = False; d.item = cur.item; d.words = words; cur.head = d; like = {j: max((_like(words, x) for x in X), default=0.) for j, X in known.items()}
-            s = Spot([{"view": f"look {a}", "text": cur.item if cur.item in _numbers([x]) or norm_item(x) == cur.item else x, "candidates": []} for a, x in enumerate(L)], None); c = r.cells.get("item_no") or r.cells.get("date"); s.box = Box(**c.at) if c and c.at else box; d.figs["item_no"] = s if s.looks else Spot([{"view": "words", "text": cur.item, "candidates": []}], s.box)
+            # the ring lies on the whole line of the heading: its number often stands a line higher or lower than the cell it was read in, and a ring on an empty cell shows nothing
+            s = Spot([{"view": f"look {a}", "text": cur.item if cur.item in _numbers([x]) or norm_item(x) == cur.item else x, "candidates": []} for a, x in enumerate(L)], None); s.box = box; d.figs["item_no"] = s if s.looks else Spot([{"view": "words", "text": cur.item, "candidates": []}], s.box)
             if like.get(cur.item, 0.) >= max(.3, max(like.values(), default=0.) - .12):
                 d.why["item_no"] = f"the agreement gives the same words to item {cur.item}, and the items before and after it stand in order"
             cur.idle = bool(NOT_DONE.search(words)); notes.append(d)

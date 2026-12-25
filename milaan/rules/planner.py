@@ -57,7 +57,7 @@ def plan_site_checks(papers: list[Paper], out: CheckOut, seed: str = "milaan", s
     for c in out.checks:
         if c.stage in ("measurement", "materials") and c.result in weight:
             narrow = 1 if len(c.figures) <= 12 else 0           # a finding about one row says more than one about a whole page
-            for row in {of_figure[x] for x in c.figures if x in of_figure}:
+            for row in dict.fromkeys(of_figure[x] for x in c.figures if x in of_figure):
                 score = weight[c.result] + narrow
                 if score > trouble.get(row, (0, ""))[0]:
                     trouble[row] = (score, c.title)

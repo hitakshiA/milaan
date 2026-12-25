@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 import hashlib, json, os
+from concurrent.futures import ThreadPoolExecutor
 from functools import cached_property
 from pathlib import Path
 from . import rules
@@ -67,7 +68,10 @@ class PatramEngine:
         im = cv2.imread(page.image_url)
         if im is None:
             raise ValueError("the picture of this page can't be opened")
-        R = [r | ({"copy": 2} if n else {}) for n, p in enumerate((self.patram, self.patram2) if self.second else (self.patram,)) for r in Reading(page.id, im, p.with_cache(cache) if cache is not None else p, self.finder).run()]
+        look = lambda p: Reading(page.id, im, p.with_cache(cache) if cache is not None else p, self.finder).run()
+        if self.second:                                       # both at the same time: a page then takes as long as the slower one
+            with ThreadPoolExecutor(2) as ex: one, two = ex.map(look, (self.patram, self.patram2)); R = one + [r | {"copy": 2} for r in two]
+        else: R = look(self.patram)
         if sum(r.get("finish") == "error" for r in R) > .1 * len(R):      # a server that went away is not a page that can't be read
             raise ConnectionError("Patram did not answer")
         return PageReads(page_id=page.id, release=self.release()["step_ids"]["read"], reads=R)

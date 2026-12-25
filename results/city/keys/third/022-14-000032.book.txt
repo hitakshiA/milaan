@@ -1,0 +1,7 @@
+book__WB-MB--82154747-MBS.pdf | 3
+# in every row the breadth is written as a mean of two: (b+c)/2
+n=1 l=14.30 b=6.20 c=6.10 d=0.10 q=8.79
+n=1 l=15.00 b=7.20 c=6.30 d=0.10 q=10.13
+n=1 l=15.00 b=6.30 c=5.75 d=0.10 q=9.04
+n=1 l=15.00 b=5.75 c=5.20 d=0.10 q=8.21
+n=1 l=15.00 b=5.20 c=4.70 d=0.10 q=7.43

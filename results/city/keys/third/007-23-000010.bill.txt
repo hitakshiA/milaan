@@ -1,0 +1,21 @@
+bill__WB-Bill--88164882-Bill Form.pdf | 3
+q=698.50 r=214.81 a=150044.79 u=698.50 v=150044.79
+q=91.46 r=6414.26 a=586648.22 u=91.46 v=586648.22
+q=204.81 r=7237.00 a=1482209.97 u=204.81 v=1482209.97
+q=12.29 r=106446.21 a=1308223.92 u=12.29 v=1308223.92
+q=513.90 r=2175.39 a=1117932.92 u=513.90 v=1117932.92
+q=35.46 r=5288.35 a=187524.89 u=35.46 v=187524.89
+q=698.50 r=85.46 a=59693.81 u=698.50 v=59693.81
+q=698.50 r=121.26 a=84700.11 u=698.50 v=84700.11
+# settled by a third look. The three printed totals 4976991.00, 895858.00 and 5872849.00 stand in both amount columns; slanted red strokes cross them and corrected sums stand to the left in red. Whether they are struck out or ticked cannot be told, so they are not compared.
+a=? v=?
+a=? v=?
+a=? v=?
+# red "Sub total" 4976978.6 and a last digit written over (3, 8 or 9)
+a=?
+# red "Round off"
+a=4976500.00
+# red "Gst 18 %": last digit before the point written over, 0 or 6
+a=?
+# red "G. total", below the table
+a=5872270.00

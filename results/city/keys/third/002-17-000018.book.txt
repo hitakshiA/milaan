@@ -1,0 +1,5 @@
+book__WB-MB--86349828-MB.pdf | 2
+a=2291172.70
+a=206205.54
+a=2497378.24
+# the strip of the right page shows only the start of certificates, no figures

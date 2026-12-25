@@ -1,0 +1,24 @@
+bill__WB-Bill--45806737-Bills.pdf | 1
+# the top line of the headings is cut off; the columns read Qty, Cost (both dashes) / Qty, Rate, Cost / Qty, Cost, taken as previous / present / up to date
+q=157.26 r=151.74 a=23862.63 u=157.26 v=23862.63
+q=85.46 r=4290.84 a=366695.19 u=85.46 v=366695.19
+q=7.49 r=3549.96 a=26589.20 u=7.49 v=26589.20
+q=12.48 r=79.92 a=997.40 u=12.48 v=997.40
+q=1.25 r=4779.00 a=5973.75 u=1.25 v=5973.75
+q=4.93 r=5639.76 a=27804.02 u=4.93 v=27804.02
+q=3.44 r=7380.72 a=25389.68 u=3.44 v=25389.68
+q=12.68 r=271.08 a=3437.29 u=12.68 v=3437.29
+q=55.00 r=6464.88 a=355568.40 u=55.00 v=355568.40
+q=550.00 r=91.80 a=50490.00 u=550.00 v=50490.00
+# printed 55.00 and 6534.00 struck out; red 48.00 and 5702 above; up to date quantity 55.00 struck out without a new figure; up to date amount in red is clearly 5720-00 (not 5702)
+q=48.00 r=118.80 a=5702 u=? v=5720.00
+q=157.26 r=94.82 a=14911.39 u=157.26 v=14911.39
+# four lines of totals, printed 908252.95 / 45412.65 / 45412.65 / 999078.25 in both columns, struck out in red without a new figure beside them (the stroke at the third up to date figure runs just above it)
+a=? v=?
+a=? v=?
+a=? v=?
+a=? v=?
+# red "Total 9.07-421-00" under the table, in the column of the present cost
+a=907421.00
+# one more red line under it, only its tops are seen, cut off at the lower edge
+a=?

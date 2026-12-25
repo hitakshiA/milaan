@@ -386,7 +386,7 @@ def two_papers(papers: list[Paper]) -> None:
         pipes = [r.figures["pipe_no"] for r in lines(m, "measurement") if "pipe_no" in r.figures]; once = lambda L: {k: v[0] for k, v in _groups(L).items() if len(v) == 1}
         for inv in of(K.INVOICE):                             # a pipe number proves itself only when it stands once in each list
             P = [r.figures["pipe_no"] for r in lines(inv, "pipe_line")]; x, y = once(pipes), once(P)
-            for n in x.keys() & y.keys():
+            for n in (n for n in x if n in y):
                 agree(x[n], y[n], m, inv)
         for t in of(K.TEST_REPORT):                           # the day of concreting stands in the book and on the cube report
             cast = _groups([r.figures["date"] for r in lines(t, "test_line") if "date" in r.figures], lambda f: str(day(f.text)))

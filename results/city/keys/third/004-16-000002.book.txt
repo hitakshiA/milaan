@@ -1,0 +1,9 @@
+book__WB-MB--29830066-MB.pdf | 4
+q=4
+q=4 r=198.00 a=792.00
+q=4
+q=4 r=161.00 a=644.00
+q=4
+q=4 r=1318.00 a=5272.00
+# amounts are written "792 = 00", "644 = 00", "5272 = 00": the "=" is the decimal separator and the two zeros are one joined loop
+# "Qty vide S.No 75 P.No 86 of Excel sheet Booklet" (86, 87, 88) are page references, not typed

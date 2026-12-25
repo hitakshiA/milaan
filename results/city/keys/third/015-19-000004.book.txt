@@ -1,0 +1,21 @@
+book__WB-MB-L3-ifms030-06737348-3-MB.pdf | 2
+q=340.04 r=1684.34 a=572743.00
+q=756.00 r=189.74 a=143443.00
+q=99.87 r=2001.28 a=199868.00
+q=193.32 r=5421.90 a=1048162.00
+# blue 1181916.00 ringed in red, red 1181823=00 above
+q=16.34 r=72326.98 a=1181823.00
+# blue 1655562.00 ringed in red, red 1655558=00 above (the very last 0 is cut by the edge of the picture)
+# settled by a third look: red 1655558=0 and the last digit cut off at the edge
+q=234.16 r=7070.20 a=?
+q=467.10 r=2208.00 a=1031357.00
+q=99.87 r=5210.96 a=520419.00
+q=1096.04 r=69.80 a=76504.00
+# sub total: blue 6429974.00 is ringed in red; the red new figure beside it starts with 6 and is cut off at the edge
+a=?
+# KRIDL 4.5 %: blue 289349.00 is ringed in red; the red new figure beside it is cut off at the edge
+a=?
+# GST 12 %: blue 771597 is ringed in red, its end and any new figure are covered by a finger
+a=?
+# total: only the top of a first 7 is seen, the rest is covered by a finger
+a=?

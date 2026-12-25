@@ -259,7 +259,7 @@ class Reading:
                         for view, a in (("near", _size(_cut(self.im, p.x0 - .6 * z, p.y0 - .45 * z, p.x1 + .6 * z, p.y1 + .45 * z), BOX)), ("wide", box_picture(self.im, g, R, C, p, 1.35))):
                             J.append(Job(a, CELL, 24)); put.append(("cell", p.box, {"table": t, "row": R, "col": C, "view": view}))
                     elif k in FIGS and k != "reference" and c.at and not c.from_ and T and value(T[0]) is not None and not any(l["view"] not in ("page", "half") for l in c.looks):      # told by the reading of the page alone: the writing in this row and column that no other figure claims
-                        a, b = c.at, max(set(T), key=T.count); x, y = (a["x0"] + a["x1"]) / 2 * self.w, (a["y0"] + a["y1"]) / 2 * self.h
+                        a, b = c.at, max(dict.fromkeys(T), key=T.count); x, y = (a["x0"] + a["x1"]) / 2 * self.w, (a["y0"] + a["y1"]) / 2 * self.h
                         for q in self.around(P, x, y, len(b)):
                             cx, cy = (q[0] + q[2]) / 2 / self.w, (q[1] + q[3]) / 2 / self.h
                             if a["x0"] - .01 < cx < a["x1"] + .01 and abs(cy * self.h - y) < 1.2 * z0 and not any(m["x0"] < cx < m["x1"] and m["y0"] < cy < m["y1"] for m in mine):

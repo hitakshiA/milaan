@@ -1,0 +1,8 @@
+book__WB-MB--53710720-m0010.jpg | 1
+# first line of the page is the end of a description: "and unloading item no. 17.1 KSRRB M 100-1 Rs. 62.20"; the 62.20 is not typed as a row
+# row 1 (Total vide Qty): 1505.23 is struck out in red without a new figure; a faint pencil 65.72 stands to the right (looks like a side note, not a replacement)
+q=?
+# row 2 (Ltd approved Qty): 1428.70 struck out in red, red 1362.98 beside it; amount 112267.25 ringed, red "107.102=00" below
+q=1362.98 r=78.58 a=107102.00
+# Grand Total: 8120791.56 ringed, red "81.06.436=00" below (the = is written almost like a 5)
+a=8106436.00

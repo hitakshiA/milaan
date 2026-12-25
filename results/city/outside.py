@@ -3,7 +3,8 @@ figures in rows without any figure in common with the key, and figures the eye c
 usage: outside.py list KEYS TO.json name=RUN [name=RUN ...]     every such figure once, with the runs that accepted it
        outside.py draw TO.json RUN FOLDER [RUN ...]             pictures of the places with a number only, never with what Milaan read; the pages lie in the first RUN that has them
        outside.py judge TO.json PLACES.jsonl EYE1.tsv EYE2.tsv [LAST.tsv]      EYE: number, figure or "?", and yes or no for "does it stand under this heading". LAST settles where they differ
-PLACES.jsonl (keys/beside.jsonl) then works like a further key: table.py looks up there every accepted figure that has no partner in the page keys, of any run."""
+A place marked as the number of an item is the heading of that item. What counts is whether the heading belongs to the item, also where its number stands beside the rectangle (LAST, from two readers).
+PLACES.jsonl (keys/SET/beside.jsonl) then works like a further key: table.py looks up there every accepted figure that has no partner in the page keys, of any run."""
 from __future__ import annotations
 import collections, json, sys
 from pathlib import Path
@@ -88,10 +89,10 @@ def places(f: Path) -> dict[tuple, list[dict]]:
 
 
 def verdict(g: dict, L: list[dict]) -> tuple[str, str]:
-    """right, wrong, unreadable (the eye can't tell either) or not looked at; and what the eye read there."""
+    """right, wrong, other heading (the figure stands there, but it is another kind of figure), unreadable (the eye can't tell either) or not looked at; and what the eye read there."""
     e = next((e for e in L if e["field"] == g["field"] and same(e["box"], g["box"])), None)
     if e is None: return "not looked at", ""
-    return ("unreadable" if e["eye"] == "?" else "right" if e["here"] and equal(e["eye"], g["text"]) else "wrong"), e["eye"]
+    return ("unreadable" if e["eye"] == "?" else "wrong" if not equal(e["eye"], g["text"]) else "right" if e["here"] else "other heading"), e["eye"]
 
 
 if __name__ == "__main__":

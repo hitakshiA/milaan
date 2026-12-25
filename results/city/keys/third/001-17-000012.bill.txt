@@ -1,0 +1,23 @@
+bill__WB-Bill-L4-ifms221-42613156-4-b.pdf | 3
+q=52.50 r=60.00 a=3150.00 u=52.50 v=3150.00
+q=94.50 r=200.00 a=18900.00 u=94.50 v=18900
+q=270.00 r=65 a=17550 u=270.00 v=17550.00
+q=148.50 r=86 a=12771.00 u=148.50 v=12771.00
+# settled by a third look: the last digit of the red rate is 0 or 2, nobody can tell
+q=216.00 r=? a=17280.00 u=216.00 v=17280.00
+# red rate of this row is written 80.00 with a last zero that has a tail (looks a little like a 2)
+q=54.00 r=2100.00 a=113400.00 u=54.00 v=113400.00
+q=243.00 r=100.00 a=24300.00 u=243.00 v=24300.00
+q=9.23 r=5159.02 a=47618.00 u=9.23 v=47618.00
+q=124.20 r=310.58 a=38502.00 u=124.20 v=38502.00
+q=33.00 r=331.00 a=10923.00 u=33.00 v=10923.00
+q=67.58 r=6371.00 a=430552.00 u=67.58 v=430552.00
+q=5.4060 r=59413.00 a=320830.20 u=5.41 v=320830.20
+q=45.00 r=1768.08 a=79560.00 u=45.00 v=79560.00
+q=150.00 r=21.11 a=3166.05 u=150.00 v=3166.05
+q=3.75 r=6435.26 a=24132.00 u=3.75 v=24132.00
+q=75.00 r=10.00 a=750.00 u=75.00 v=750.00
+q=3.38 r=7270.00 a=24572.60 u=3.38 v=24572.60
+a=1187956.00 v=1187956.00
+# last row, right figure: the two zeros after the point are very small and squeezed at the edge of the paper
+# printed figures ringed in red are replaced by the red figures written beside them

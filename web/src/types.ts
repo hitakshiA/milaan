@@ -376,8 +376,9 @@ export interface Unseen {
   pages: number; // pages typed by eye
   figures: number;
   right: number;
-  accepted: number;
-  wrong: number;
+  accepted: number; // of the figures in the key
+  all_accepted: number; // with the accepted ones that are not in the key; those were looked up on the page
+  wrong: number; // among all accepted
   unseen: number;
 }
 

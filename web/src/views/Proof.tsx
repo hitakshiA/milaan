@@ -10,7 +10,7 @@ import { peek, refresh, useLoad } from "../lib/store";
 import { brief, clash, DECISION, fieldName, PROOF, SLIP, unit, why } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
 import { Button, Empty, Failed, Glyph, IconButton, Key, Loading, Problem, ResultMark, say, StateMark, useKeys } from "../ui/bits";
-import { freight, itemWord, pageShort, pageTitle, reading, rowBox } from "../ui/file";
+import { freight, itemWord, nameOf, pageShort, pageTitle, reading, rowBox } from "../ui/file";
 import { ArrowLeft, ArrowRight, CaretDown, CaretUp, LockSimple } from "../ui/icons";
 import { whole as money } from "../ui/Money";
 import { Notes } from "../ui/Notes";
@@ -62,7 +62,7 @@ export function Proof({ project, lineId, checkId, person, onPerson }: { project:
   if (!check) return <Empty title="No check was run on this line"><Button href={href("p", project.id, "bill")}>Back to the bill</Button></Empty>;
 
   const used = check.figures.flatMap((id) => (data.figures[id] ? [data.figures[id]] : []));
-  const slips = (check.result === "cannot_check" || quiet(check) ? [] : rows.data ?? []).filter((r) => r.slip !== "none" && Object.values(r.figures).some((f) => check.figures.includes(f.id)));
+  const slips = (check.result === "cannot_check" || quiet(check) ? [] : rows.data ?? []).filter((r) => r.slip !== "none" && Object.values(r.figures).every((f) => f.state === "accept") && Object.values(r.figures).some((f) => check.figures.includes(f.id)));
   const named = [...new Set(used.flatMap((f) => (f.box ? [f.box.page_id] : [])))].filter((id) => data.pages[id]);
   // Pages with a wrong row come first, then the order the check gives.
   const pageIds = [...named].sort((a, b) => Number(slips.some((r) => r.page_id === b)) - Number(slips.some((r) => r.page_id === a)));
@@ -169,7 +169,7 @@ function Decide({ line, project, person, onPerson }: { line: BillLine; project: 
   const waiting = peek<unknown[]>(`questions:${project.id}`)?.length, chief = getPeople().find((p) => p.role === "engineer");
   return (
     <motion.section layout="size" className="decide shrink-0 border-t border-line bg-panel px-5 py-4" aria-label="Decision">
-      {line.decision && !again ? <div className="flex items-center gap-3"><Avatar name={line.decided_by ?? ""} size={26} /><p className="max-h-[24vh] min-w-0 overflow-auto [overflow-wrap:anywhere]"><b className="font-semibold">{DECISION[line.decision] ?? line.decision}</b> by {line.decided_by}{line.decision_reason && <>. Reason: {line.decision_reason}</>}</p>{engineer && <Button className="ml-auto" onClick={() => setAgain(true)}>Change</Button>}</div>
+      {line.decision && !again ? <div className="flex items-center gap-3"><Avatar name={nameOf(line.decided_by ?? "")} size={26} /><p className="max-h-[24vh] min-w-0 overflow-auto [overflow-wrap:anywhere]"><b className="font-semibold">{DECISION[line.decision] ?? line.decision}</b> by {nameOf(line.decided_by ?? "")}{line.decision_reason && <>. Reason: {line.decision_reason}</>}</p>{engineer && <Button className="ml-auto" onClick={() => setAgain(true)}>Change</Button>}</div>
         : !engineer ? <><p className="flex items-start gap-2.5 text-ink-2"><LockSimple size={16} className="mt-1 shrink-0" /><span className="min-w-0">Only an engineer can decide about the money.{line.result === "ask" && waiting ? " You can read the unclear number." : ""}</span></p>{chief && !signedIn() && <Button variant="primary" size="lg" className="mt-3" onClick={() => { setPerson(chief.login); onPerson(); say(`You are working as ${chief.name} now`); }}>Act as the engineer</Button>}</>
         : asking ? (
           <form className="flex flex-col gap-2.5" onSubmit={(e) => { e.preventDefault(); void save(asking, reason); }} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setAsking(null); setError(""); } }}>

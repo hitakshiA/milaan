@@ -9,9 +9,9 @@ import { useLoad } from "../lib/store";
 import { brief, clash, DECISION, RESULT, RESULT_HELP, unit, why } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
 import { Button, Empty, Failed, Glyph, Loading, ResultMark, useKeys } from "../ui/bits";
-import { BILL, freight, itemWord, pageShort } from "../ui/file";
+import { BILL, freight, itemWord, nameOf, pageShort } from "../ui/file";
 import { CaretDown, CaretRight, MagnifyingGlass } from "../ui/icons";
-import { parts, Rolling, TONE, whole as money } from "../ui/Money";
+import { parts, Rolling, TONE, whole as money, type Totals } from "../ui/Money";
 import { Leaves } from "../ui/Ink";
 import { Tally } from "../ui/Tally";
 
@@ -19,6 +19,14 @@ export const ORDER: Result[] = ["hold", "ask", "cannot_check", "note", "pass"];
 export const difference = (l: BillLine) => (l.claimed_amount !== null && l.payable_amount !== null ? minus(l.claimed_amount, l.payable_amount) : null);
 const byItem = (a: BillLine, b: BillLine) => a.item_no.localeCompare(b.item_no, "en", { numeric: true });
 const same = (r: Result): Result => (r === "note" ? "pass" : r);
+/** Where a bill stands, in words that hold for every bill: how many of the numbers were settled without a person, and what the rest of the money waits for. Item numbers and empty boxes are not counted. Without the papers only the money can be told. One answer of a person also proves the numbers around it, so after the first one nothing is called settled without a person. */
+export const standing = (of: Totals & { unsure_lines?: number }, questions = 0, project?: Project) => {
+  const all = (project?.papers ?? []).flatMap((p) => p.rows.flatMap((r) => Object.entries(r.figures).flatMap(([k, f]) => (k === "item_no" || f.state === "blank" || f.state === "paper_missing" || (f.state === "accept" && !/\d/.test(f.text ?? "")) ? [] : [f])))), n = all.length;
+  const settled = all.filter((f) => f.state === "accept"), k = settled.length, by = settled.filter((f) => f.read_by === "person" || f.proofs.some((x) => x.kind === "person")).length, part = Math.min(99, Math.round((k / n) * 100)), pc = k < n && part ? ` (${part}%)` : "", left = (r: Result) => parts(of).find(([x]) => x === r)?.[2] ?? "0", ask = left("ask"), paper = left("cannot_check"), todo = count(questions, "question");
+  const done = !n ? "" : by ? `${k === n ? `All ${n}` : `${k} of the ${n}`} numbers in the tables of these papers are settled${pc}, ${by} of them because a person read ${by === 1 ? "it" : "them"}.` : `Milaan settled ${k === n ? "every number" : `${k} of the ${n} numbers`} in the tables of these papers${pc} without asking a person.`;
+  const rest = [cmp(ask, "0") > 0 && `Rs\u00a0${money(ask)} still waits for a person${questions ? `, who has ${todo} to answer` : ""}`, cmp(paper, "0") > 0 && `Rs\u00a0${money(paper)} waits for papers that are not in the pile`].filter(Boolean).join(", and ");
+  return [done, rest ? `${cmp(ask, "0") > 0 && k < n ? "One unclear number keeps a whole line of the bill waiting, so " : ""}${rest}.` : questions ? `${todo} still ${questions === 1 ? "waits" : "wait"} for a person.` : of.unsure_lines ? "" : "No money waits for an unclear number or a missing paper."].filter(Boolean).join(" ");
+};
 /** What each part of the money means, and what follows from it. */
 const NEXT: Record<string, (p: Project, n: number) => [string, string, string] | null> = {
   ask: (p, n) => (n ? ["Read the handwriting", p.id, "questions"] : null), cannot_check: (p) => ["Add the missing page", p.id, "file"], hold: () => null, pass: () => null,
@@ -60,6 +68,7 @@ export function BillView({ project, questions = 0 }: { project: Project; questio
         <p className="text-[14.5px] text-ink-2">{project.name}</p>
         <h1 id="answer" data-tour="answer" className="mt-1 w-fit text-[34px]/[42px] font-semibold tracking-[-0.03em]">{isZero(project.payable) ? "Nothing is proved yet" : <>The papers back Rs <Rolling>{money(project.payable)}</Rolling></>}</h1>
         <p className="mt-1 max-w-[760px] text-[15px]/[23px] text-ink-2">The {f ? "transporter" : "contractor"} asks for Rs {money(project.claimed)}. Milaan compared every line with the other papers. An engineer decides what is paid.{project.unsure_lines ? ` The amounts on ${count(project.unsure_lines, "more line")}, about Rs ${money(project.unsure ?? "0")}, are read but not confirmed, so they are not in this sum yet.` : ""}</p>
+        <p className="mt-2 max-w-[760px] text-[15px]/[23px] text-ink-2">{standing(project, questions, project)}</p>
         <div data-tour="parts" className="mt-6">
           <div className="flex h-[14px] w-full gap-[3px]" aria-hidden="true">{sums.map(([r, , v]) => <motion.i key={r} layout transition={{ type: "spring", bounce: 0, duration: 0.7 }} className={cn("block h-full min-w-[6px] rounded-[4px]", TONE[r])} style={{ width: `${share(v, project.claimed)}%` }} />)}</div>
           <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-6">{sums.map(([r, word, v]) => { const next = NEXT[r]?.(project, questions); return (
@@ -71,6 +80,7 @@ export function BillView({ project, questions = 0 }: { project: Project; questio
         <div className="min-w-0">
           <div className="mb-2 flex items-center justify-between gap-6"><h2 className="text-[17px]/[24px] font-semibold tracking-[-0.014em]">Every line of the bill</h2>
             <label className="relative flex items-center"><span className="sr-only">Find a line</span><MagnifyingGlass size={16} className="absolute left-3 text-ink-3" /><input ref={find} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a line" className="field h-[34px] w-[200px] pl-9" /></label></div>
+          {!!shown.length && <p className="grid grid-cols-[34px_minmax(0,1fr)_auto_14px] gap-x-3 pt-2 text-[13px] text-ink-3"><span className="-ml-3 pl-3 text-right">{f ? "Line" : "Item"}</span><span>Work</span><span>Billed, Rs</span></p>}
           {groups.map(([k, ls]) => { const r = k === EMPTY ? null : (k as Result), on = isOpen(k); return (
             <section key={k} id={`g-${k}`} className="scroll-mt-3 pt-3" aria-label={r ? RESULT[r] : "Not used in this bill"}>
               <button type="button" aria-expanded={on} onClick={() => setOpen((o) => ({ ...o, [k]: !on }))} className="-mx-3 flex w-[calc(100%+24px)] items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[14.5px] hover:bg-hover">
@@ -96,7 +106,7 @@ function Line({ l, project, on, look }: { l: BillLine; project: Project; on: boo
     <li data-line={l.id} className={cn("relative -mx-3 grid grid-cols-[34px_minmax(0,1fr)_auto_14px] items-center gap-x-3 rounded-[10px] px-3 py-2.5 transition-colors", on ? "bg-hover" : "hover:bg-hover")} onPointerEnter={() => look(l.id)}>
       <span className="num self-start pt-px text-right text-[13.5px]/[20px] text-ink-3">{l.item_no}</span>
       <span className="min-w-0"><a className="cover block truncate font-medium" data-line={l.id} title={l.description} href={href("p", project.id, "bill", l.id)} onFocus={() => look(l.id, true)}>{brief(l.description)}</a>
-        <span className="flex items-center gap-1.5 truncate text-[13.5px] text-ink-3">{l.decision ? <><Avatar name={l.decided_by ?? ""} size={15} />{DECISION[l.decision] ?? l.decision} by {l.decided_by}</> : why(l.reason)}</span></span>
+        <span className="flex items-center gap-1.5 truncate text-[13.5px] text-ink-3">{l.decision ? <><Avatar name={l.decided_by ?? ""} size={15} />{DECISION[l.decision] ?? l.decision} by {nameOf(l.decided_by ?? "").replace(/^You$/, "you")}</> : why(l.reason)}</span></span>
       <span className="num text-right"><span className={cn("block font-semibold", hold && "text-hold")}>{hold ? `Hold ${money(d)}` : money(l.claimed_amount)}</span><span className="block text-[13.5px] text-ink-3">{qty(l.claimed_qty)} {unit(l.unit)}</span></span>
       <CaretRight size={14} className="text-ink-3" />
     </li>

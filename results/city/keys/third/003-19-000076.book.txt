@@ -1,0 +1,5 @@
+book__WB-MB-L4-ifms221-26678475-4-mb.pdf | 1
+q=31.92
+# limited to Schedule B quantity
+q=27.72
+q=27.72 r=236.21 a=6548.00

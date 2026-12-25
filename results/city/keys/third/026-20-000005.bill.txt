@@ -1,0 +1,12 @@
+bill__WB-Bill--07060099-bill.pdf | 18
+q=2.00 r=628.22 a=1256.44 u=2.00 v=1256.44
+# item 132: printed rate 391.22, the last two digits written over in red; the red looks like 88 (391.88), possible readings 391.88 or 391.22; the amounts 782.44 are not changed
+q=2.00 r=? a=782.44 u=2.00 v=782.44
+q=60000.00 r=0.40 a=24000.00 u=60000.00 v=24000.00
+q=2.00 r=4191.50 a=8383.00 u=2.00 v=8383.00
+# item 135: printed 117.20 / 2344.00 / 2344.00 struck in red, red figures above; red rate read as 75.75, its third digit has a cross stroke and could also be taken for 4 or 9; red amounts 1515-
+# settled by a third look: 75.75 or 75.45, nobody can tell
+q=20.00 r=? a=1515 u=20.00 v=1515
+q=1.00 r=7219.48 a=7219.48 u=1.00 v=7219.48
+q=1.00 r=2121.00 a=2121.00 u=1.00 v=2121.00
+q=6.00 r=2074.54 a=12447.24 u=6.00 v=12447.24

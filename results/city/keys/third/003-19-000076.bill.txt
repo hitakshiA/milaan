@@ -1,0 +1,9 @@
+bill__WB-Bill-L4-ifms221-81841180-4-b.pdf | 3
+q=23.76 r=132.08 a=3138.00 u=23.76 v=3138.00
+q=5.94 r=5115.12 a=30384.00 u=5.94 v=30384.00
+q=23.76 r=4822.02 a=114571.00 u=23.76 v=114571.00
+a=235531.00 v=?
+# up to date total: printed 235531.00, the last digit before the point is written over in red, probably to a 0 (235530.00), could also be a 6 or an 8
+a=28263.72 v=28263.72
+a=263794.72 v=263793
+# up to date grand total: 263794.72 is ringed in red, 263793/- written in red below; the figure in the amount column is left unchanged

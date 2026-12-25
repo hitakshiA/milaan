@@ -13,6 +13,7 @@ x-milaan: &milaan
     MILAAN_REQUIRE_RELEASE: ${MILAAN_REQUIRE_RELEASE:-false}
     MILAAN_MODEL_FLAGS: ${MILAAN_MODEL_FLAGS:-}
     MILAAN_PATRAM: ${MILAAN_PATRAM:-http://patram:8000}
+    MILAAN_PATRAM_2: ${MILAAN_PATRAM_2:-}      # a second copy of Patram that reads every page as well. setup --size both sets it
     MILAAN_HELPERS: ${MILAAN_HELPERS:-http://helpers:8100}
     MILAAN_WEIGHTS: ${MILAAN_WEIGHTS:-/weights/weights.json}
     MILAAN_BIN_DAYS: ${BIN_DAYS:-}
@@ -84,6 +85,11 @@ services:
     deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }] } } }
     healthcheck: { test: [CMD, curl, -sf, "http://127.0.0.1:8000/health"], interval: 10s, start_period: 300s, retries: 6 }
     restart: unless-stopped
+  patram2:                        # our tuned Patram, beside the one BharatGen published. It starts second, because each of the two measures the free memory of the card when it starts
+    <<: *gpu
+    profiles: [both]
+    volumes: ["${WEIGHTS:-./releases}/patram2:/model:ro"]
+    depends_on: { patram: { condition: service_healthy } }
   helpers:
     <<: *gpu
     image: milaan-helpers

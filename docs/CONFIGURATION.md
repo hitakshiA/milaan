@@ -6,7 +6,7 @@
 
 | In `.env` | Usually | What it does |
 |---|---|---|
-| `MILAAN_READER` | `full`, `fp8` or `4bit`, by the card | size of the reader, see [SETUP.md](SETUP.md#which-size-of-the-reader). Change it with `./milaan.sh setup --size`, not here: the models have to be fetched |
+| `MILAAN_READER` | `full`, `fp8` or `4bit`, by the card | size of the reader, or `published` or `both`, see [SETUP.md](SETUP.md#which-size-of-the-reader). Change it with `./milaan.sh setup --size`, not here: the models have to be fetched |
 | `WEIGHTS` | `weights/` | folder of the models |
 | `WEB_PORT` | `8080` | port in the browser |
 | `WEB_BIND` | `127.0.0.1` | who may reach that port. `0.0.0.0`: every machine that can reach this one |
@@ -34,5 +34,6 @@ Every setting of the server has a name that starts with `MILAAN_` and a line tha
 |---|---|
 | Pictures in S3 instead of a folder | `MILAAN_BLOBS=s3://bucket/prefix`, `MILAAN_KMS_KEY` |
 | Several graphics cards | `MILAAN_PATRAM` takes several addresses with commas between them. Pages are spread over them |
+| A second, different copy of Patram that reads every page as well | `MILAAN_PATRAM_2`, an address like `MILAAN_PATRAM`. `./milaan.sh setup --size both` sets it |
 | Traces and numbers for your own monitoring | `OTEL_EXPORTER_OTLP_ENDPOINT` |
 | Start only a numbered release | `MILAAN_REQUIRE_RELEASE=true` |

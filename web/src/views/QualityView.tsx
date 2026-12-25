@@ -89,9 +89,9 @@ function Fresh({ sets }: { sets: Unseen[] }) {
   return (
     <section data-tour="trade" aria-label="Bills nobody had seen">
       <Title sub={`${sets.reduce((n, s) => n + s.bills, 0)} running bills of the city of Bengaluru, from scans to pencil notes. We froze the code, an AI model transcribed one page of each paper as the answer key, and Milaan was scored once. Expect results like these on a new office's papers.`}>Bills nobody had seen</Title>
-      <dl className="mb-6 flex gap-12"><Big value={pc(last.right / last.figures)} text="read right in the latest test" /><Big value={pc(last.accepted / last.figures)} text="accepted without asking anybody" /><Big value={<span className={last.wrong ? "text-hold" : "text-tie"}>{last.wrong}</span>} text={`of ${many(last.accepted)} accepted, wrong`} /></dl>
+      <dl className="mb-6 flex gap-12"><Big value={pc(last.right / last.figures)} text="read right in the latest test" /><Big value={pc(last.accepted / last.figures)} text="accepted without asking anybody" /><Big value={<span className={last.wrong ? "text-hold" : "text-tie"}>{last.wrong}</span>} text={`of all ${many(last.all_accepted)} accepted on these pages, wrong`} /></dl>
       <ul className="flex flex-col">{sets.map((s) => (
-        <li key={s.name} className="grid grid-cols-[236px_minmax(0,1fr)_212px] items-center gap-4 border-t border-line py-3 text-[14px]"><span>{s.name}<span className="block text-[13.5px] text-ink-3">{s.bills} bills, {many(s.figures)} numbers typed</span></span><Bar {...s} /><span className="num text-right text-[13.5px] text-ink-2">{many(s.accepted)} accepted, {s.wrong} wrong</span></li>))}</ul>
+        <li key={s.name} className="grid grid-cols-[236px_minmax(0,1fr)_212px] items-center gap-4 border-t border-line py-3 text-[14px]"><span>{s.name}<span className="block text-[13.5px] text-ink-3">{s.bills} bills, {many(s.figures)} numbers typed</span></span><Bar {...s} /><span className="num text-right text-[13.5px] text-ink-2">{s.wrong} of {many(s.all_accepted)} accepted wrong</span></li>))}</ul>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-ink-2"><Legend tone="bg-tie-line">Accepted</Legend><Legend tone="bg-wait-line">Read right, still asked</Legend><Legend tone="bg-line-2">Asked or not seen</Legend></ul>
     </section>
   );

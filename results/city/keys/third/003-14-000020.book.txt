@@ -1,0 +1,13 @@
+book__WB-MB--96668724-MB.pdf | 2
+# of the left page only the last column is in the picture; figures there taken as rates, as on the right page the figure in this column stands after "@ Rs"
+r=210.00
+r=85.00
+# right page
+n=1 q=1 r=145000.00
+# the three totals 436460.00, 48010.60, 494470.60 are ringed in red together, red figures below replace them; the red figures run off the right edge of the picture
+# seen: 436331.1(0?) with the last digit cut
+a=?
+# seen: 47996.4 and then the edge
+a=?
+# seen: 484327 (or 48432.2...), then a digit cut by the edge
+a=?

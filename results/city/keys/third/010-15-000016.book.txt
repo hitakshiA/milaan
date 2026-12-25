@@ -1,0 +1,7 @@
+book__WB-MB--49882168-MB0001.pdf | 11
+q=2640.00 r=74.00 a=195360.00
+# next row has four breadths added and divided by 4 (a sum in brackets across the breadth and depth columns); typed as written
+# the clerk's last 5 in 0.025 is closed and looks a little like an 8 in both rows; read as 5
+n=1 l=30.00 b=(17.0+16.0+10.70+7.40)/4 d=0.025 q=9.58
+# next row: (7.40+6.60)/2; last digit of 0.025 and of 5.25 looks a little like an 8, read as 5
+n=1 l=30.00 b=7.40 c=6.60 d=0.025 q=5.25

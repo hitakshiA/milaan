@@ -8,7 +8,7 @@ import { rs } from "../lib/format";
 import { go, SITE } from "../lib/router";
 import { peek } from "../lib/store";
 import { Glyph } from "./bits";
-import { itemWord, pageNo } from "./file";
+import { itemWord, pageNo, paperTitle } from "./file";
 import { ArrowRight, BookOpenText, ChatText, Folder, Gear, MagnifyingGlass } from "./icons";
 import { PARTS } from "./parts";
 import { TABS } from "./Shell";
@@ -31,7 +31,7 @@ export function Command({ open, setOpen, project }: { open: boolean; setOpen: (b
     if (!project) return [...files, ...rooms];
     const id = project.id, screens = TABS.map(([t, word, Icon]) => ({ key: t, word, icon: <Icon size={17} />, to: ["p", id, t], hay: word }));
     const lines = (peek<Bill>(`bill:${id}`)?.lines ?? []).map((l) => ({ key: l.id, word: `${itemWord(project)} ${l.item_no}, ${l.description}`, note: rs(l.claimed_amount), icon: <Glyph result={l.result} />, to: ["p", id, "bill", l.id], hay: `${l.item_no} ${l.description} ${l.reason}` }));
-    const pages = project.papers.flatMap((x) => x.page_ids.map((g) => { const word = x.page_ids.length > 1 ? `${x.title.replace(/, pages .*$/, "")}, page ${pageNo(x, g)}` : x.title; return { key: g, word, icon: <BookOpenText size={17} />, to: ["p", id, "page", g], hay: `${word} ${x.number ?? ""}` }; }));
+    const pages = project.papers.flatMap((x) => x.page_ids.map((g) => { const title = paperTitle(project, x), word = x.page_ids.length > 1 ? `${title.replace(/, pages .*$/, "")}, page ${pageNo(x, g)}` : title; return { key: g, word, icon: <BookOpenText size={17} />, to: ["p", id, "page", g], hay: `${word} ${x.number ?? ""}` }; }));
     return [...screens, ...lines, ...pages, ...files.filter((f) => f.key !== id), ...rooms];
   }, [open, project]);
   const words = text.toLowerCase().split(/\s+/).filter(Boolean), hits = all.filter((x) => words.every((w) => x.hay.toLowerCase().includes(w))).slice(0, 40);

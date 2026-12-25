@@ -54,9 +54,10 @@ The setup can be run again at any time. What is done is skipped, and what broke 
 | `fp8` | 32 GB and more, RTX 40 or newer | the same in 8 bits: reads as well, and is faster. The usual choice between 32 and 40 GB. On 24 GB it does not start beside the small models; we tried |
 | `4bit` | 24 GB | the smallest, and the usual choice on a 24 GB card. On a hard page it slips more often |
 | `published` | 40 GB and more | BharatGen's Patram 1.5 as they published it, without our tuning |
+| `both` | 90 GB and more | our reader and the published one side by side. Every page is read by both, and a figure on which they differ goes to a person. It reads city papers best and costs about twice as much a page |
 | `build` | 40 GB and more | takes the published one and our change to it, and joins the two on your machine |
 
-`published` and `build` need `HF_TOKEN`, a token of a Hugging Face account that has accepted the terms on the page of [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B). So does the second search model, [Param2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B). Without it, search is weak in Gujarati, Kannada, Malayalam, Punjabi and Odia; everything else works.
+`published`, `both` and `build` need `HF_TOKEN`, a token of a Hugging Face account that has accepted the terms on the page of [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B). So does the second search model, [Param2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B). Without it, search is weak in Gujarati, Kannada, Malayalam, Punjabi and Odia; everything else works.
 
 ```bash
 HF_TOKEN=hf_... ./milaan.sh setup --size published

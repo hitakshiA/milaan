@@ -37,7 +37,7 @@
 .lp .blink { animation: lp-blink 1s steps(1) infinite; } @keyframes lp-blink { 50% { opacity: 0; } }
 
 /* A question is set in the letters of its language. */
-.lp :is([lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"]) { font-family: "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable", "Anek Gujarati Variable", "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", sans-serif; } .lp [lang="ur"] { font-family: "Noto Sans Arabic Variable", sans-serif; letter-spacing: 0; line-height: 1.5 !important; }
+.lp :is([lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"]) { font-family: "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable", "Anek Gujarati Variable", "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", sans-serif; word-spacing: 0.12em; } .lp [lang="ur"] { font-family: "Noto Sans Arabic Variable", sans-serif; letter-spacing: 0; line-height: 1.5 !important; }
 
 /* The papers it reads. */
 .lp .tape { overflow: clip; background: var(--pine); color: #fff; } .lp .tape ul { display: flex; width: max-content; }
@@ -61,3 +61,9 @@
 @media (max-width: 900px) { html:has(.lp) { scroll-padding-top: 64px; } .lp .meet { --pw: 100%; display: block; } .lp .desk { display: grid; gap: 18px; padding: 28px var(--edge) 36px; min-height: 0; } .lp .desk > * { position: relative !important; inset: auto !important; } .lp .desk > div:is(.site, .claim) { width: 100%; } .lp .said-site { order: 1; } .lp .site { order: 2; } .lp .said-claim { order: 3; margin-top: 10px; } .lp .claim { order: 4; } .lp .verdict { order: 5; margin-top: 10px; } .lp .wire { display: none; } .lp .pile { position: relative; } }
 @media (max-height: 699px) { .lp .pile { position: relative; } }
 @media (prefers-reduced-motion: reduce) { .lp .blink { animation: none !important; } .lp .tape { overflow-x: auto; } .lp .pile { position: relative; } }
+
+/* From the model cards to the end. */
+/* The next sheet waits a little before it covers this one. */
+@media (max-width: 900px), (max-height: 699px), (prefers-reduced-motion: reduce) { .lp .pile-rest { display: none; } }
+/* Four photographs from four cameras get one grading: less colour, softer contrast, and a blank sky turns into a pale green grey. */
+.lp .photo { isolation: isolate; } .lp .photo img { filter: saturate(0.5) contrast(0.92); } .lp .photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #d3e0d6; mix-blend-mode: multiply; }

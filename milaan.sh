@@ -51,20 +51,20 @@ machine() {
 setup() {
   SIZE= PORT=$(val WEB_PORT) WEIGHTS=$(val WEIGHTS) IN=$(val INBOX) URL=$(val MILAAN_PUBLIC_URL); PORT=${PORT:-8080}
   while [ $# -gt 0 ]; do case $1 in
-    --yes|-y) YES=1;; --size) SIZE=${2:?}; shift;; --port) PORT=${2:?}; shift;; --weights) WEIGHTS=${2:?}; shift;; --inbox) IN=${2:?}; shift;; --url) URL=${2:?}; shift;; *) die "setup does not know $1. It knows: --yes --size full|fp8|4bit|published|build --port 8080 --weights FOLDER --inbox FOLDER --url ADDRESS";; esac; shift; done
+    --yes|-y) YES=1;; --size) SIZE=${2:?}; shift;; --port) PORT=${2:?}; shift;; --weights) WEIGHTS=${2:?}; shift;; --inbox) IN=${2:?}; shift;; --url) URL=${2:?}; shift;; *) die "setup does not know $1. It knows: --yes --size full|fp8|4bit|published|both|build --port 8080 --weights FOLDER --inbox FOLDER --url ADDRESS";; esac; shift; done
   step "1 of 5  This machine"; machine || die "Nothing was changed. Put the lines marked 'wrong' right, then run this again."
   local fits=4bit; [ "$CARD" -ge 30000 ] && fits=fp8; [ "$CARD" -ge 40000 ] && fits=full
   step "2 of 5  Your choices"
   local was; was=$(val MILAAN_READER)
-  if [ -z "$SIZE" ]; then echo "  The reader comes in three sizes: full (16 bits, for cards of 40 GB and more), fp8 (8 bits, for 32 GB and more), 4bit (for 24 GB). Also: published (BharatGen's own Patram 1.5 without our tuning, 16 bits; needs HF_TOKEN)."; SIZE=$(ask "Which one?" "${was:-$fits}"); fi
-  case $SIZE in full|published|build) [ $fits = full ] || die "The size '$SIZE' needs a card with 40 GB or more. Take $fits.";; fp8) [ $fits != 4bit ] || die "The size 'fp8' needs a card with 32 GB or more: beside the small models it does not start on 24 GB. Take 4bit.";; 4bit) ;; *) die "'$SIZE' is not a size. It is full, fp8, 4bit, published or build.";; esac
+  if [ -z "$SIZE" ]; then echo "  The reader comes in three sizes: full (16 bits, for cards of 40 GB and more), fp8 (8 bits, for 32 GB and more), 4bit (for 24 GB). Also: published (BharatGen's own Patram 1.5 without our tuning, 16 bits; needs HF_TOKEN) and both (the two side by side, for cards of 90 GB and more; needs HF_TOKEN)."; SIZE=$(ask "Which one?" "${was:-$fits}"); fi
+  case $SIZE in full|published|build) [ $fits = full ] || die "The size '$SIZE' needs a card with 40 GB or more. Take $fits.";; fp8) [ $fits != 4bit ] || die "The size 'fp8' needs a card with 32 GB or more: beside the small models it does not start on 24 GB. Take 4bit.";; both) [ "$CARD" -ge 90000 ] || die "The size 'both' needs a card with 90 GB or more, because Patram runs on it twice. Take $fits.";; 4bit) ;; *) die "'$SIZE' is not a size. It is full, fp8, 4bit, published, both or build.";; esac
   WEIGHTS=$(ask "Folder for the models" "${WEIGHTS:-$HERE/weights}"); [ -n "${YES:-}" ] || PORT=$(ask "Port in the browser" "$PORT")
   if [ -z "$IN" ] && [ -z "${YES:-}" ] && [ -t 0 ]; then echo "  Milaan can watch a folder, so a scanner or a shared drive can send papers in."; IN=$(ask "Which folder? (none: leave it out)" none); [ "$IN" = none ] && IN=; fi
   mkdir -p "$WEIGHTS"; WEIGHTS=$(cd "$WEIGHTS" && pwd); if [ -n "$IN" ]; then mkdir -p "$IN"; IN=$(cd "$IN" && pwd); fi
   [ -n "$(val POSTGRES_PASSWORD)" ] || put POSTGRES_PASSWORD "$(openssl rand -hex 16)"; [ -n "$(val APP_PASSWORD)" ] || put APP_PASSWORD "$(openssl rand -hex 16)"
-  put COMPOSE_FILE deploy/compose.yaml; put COMPOSE_PROFILES gpu; put MILAAN_READER "$SIZE"; put WEIGHTS "$WEIGHTS"; put WEB_PORT "$PORT"; put INBOX "$IN"; put MILAAN_PUBLIC_URL "${URL:-http://localhost:$PORT}"
+  put COMPOSE_FILE deploy/compose.yaml; if [ "$SIZE" = both ]; then put COMPOSE_PROFILES gpu,both; put MILAAN_PATRAM_2 http://patram2:8000; else put COMPOSE_PROFILES gpu; put MILAAN_PATRAM_2 ""; fi; put MILAAN_READER "$SIZE"; put WEIGHTS "$WEIGHTS"; put WEB_PORT "$PORT"; put INBOX "$IN"; put MILAAN_PUBLIC_URL "${URL:-http://localhost:$PORT}"
   # What the reader may take of the card: the small models beside it need up to 8 GB, 11 with the second search model. A page needs up to 9,000 tokens, and 1,000 tokens take half a GB. One picture has up to 3,680 tokens, so a step has to hold more than that.
-  local share=58; [ $fits = 4bit ] || share=$(((CARD - 12000) * 100 / CARD)); [ $share -le 75 ] || share=75; put PATRAM_SHARE "0.$share"
+  local share=58; [ $fits = 4bit ] || share=$(((CARD - 12000) * 100 / CARD)); [ $share -le 75 ] || share=75; [ "$SIZE" != both ] || share=40; put PATRAM_SHARE "0.$share"
   if [ $fits = full ]; then put PATRAM_LENGTH 16384; put PATRAM_BATCH 8192; else put PATRAM_LENGTH 10240; put PATRAM_BATCH 4096; fi
   good "Saved in $HERE/.env"
   step "3 of 5  The models (9 to 20 GB the first time, each file is checked)"; models

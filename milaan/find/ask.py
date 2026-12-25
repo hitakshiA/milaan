@@ -102,7 +102,7 @@ class Index:
         self.own: dict[str, set[str]] = {}                    # a paper's own number -> the paper
         for p in papers:
             for f in [p.fields[n].text for n in OWN if n in p.fields and p.fields[n].text] + ([p.number] if p.number else []):
-                for x in {re.sub(r"[^\w]", "", f).lower(), *W.ids(f)}:
+                for x in dict.fromkeys((re.sub(r"[^\w]", "", f).lower(), *W.ids(f))):
                     self.own.setdefault(x, set()).add(p.id)
         self.bills = {int(m[1]): p.id for p in papers if p.kind in (K.RUNNING_BILL, K.LAST_BILL) for m in [re.search(r"(\d{1,2})\D*$", p.number or p.title)] if m}
 
@@ -136,7 +136,7 @@ def asked_of(X: Index, p: Passage, A: Asked) -> list[tuple[str, str]]:
     if own and set(W.tokens(own)) and set(W.tokens(own)) <= set(A.words) and (r := _result(p)):      # the row carries the whole name asked for ("Soundness")
         return [(own, r)]
     for h, v in p.labels:
-        w = set(W.tokens(h)) & set(A.words) - set(W.tokens(v)); s = sum(X.idf.get(x, 0.) for x in w)
+        w = set(W.tokens(h)) & set(A.words) - set(W.tokens(v)); s = sum(X.idf.get(x, 0.) for x in sorted(w))
         if s and (not A.figure or re.search(r"\d", v)):
             S.append((s, h, v))
     if S:

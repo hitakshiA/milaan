@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 HERE = Path(__file__).resolve().parent
 VERSION = (HERE.parent / "VERSION").read_text().strip() if (HERE.parent / "VERSION").exists() else "unknown"
-ENGINE = {"patram", "patram_flags", "helpers", "weights", "model"}      # read by the engine itself, see patram_engine.py
+ENGINE = {"patram", "patram_2", "patram_flags", "helpers", "weights", "model", "model_2"}      # read by the engine itself, see patram_engine.py
 
 
 class Settings(BaseModel):
@@ -79,7 +79,7 @@ class Settings(BaseModel):
         if unknown:
             raise SystemExit(f"Unknown setting {', '.join(sorted(unknown))}. See milaan/settings.py for the names.")
         if "model_urls" not in got and env.get("MILAAN_PATRAM") and got.get("engine") != "fake":
-            got["model_urls"] = [x.strip() for x in env["MILAAN_PATRAM"].split(",") if x.strip()]      # so /health looks at the servers in use
+            got["model_urls"] = [x.strip() for x in f"{env['MILAAN_PATRAM']},{env.get('MILAAN_PATRAM_2', '')}".split(",") if x.strip()]      # so /health looks at the servers in use
         return cls(**got)
 
     def load_engine(self):

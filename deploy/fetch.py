@@ -3,6 +3,7 @@ usage: fetch.py FOLDER [--check]      --check downloads nothing and only looks w
 No account is needed. HF_TOKEN, a token of somebody who has accepted BharatGen's terms on Hugging Face, is needed for:
   Param2-Embedding-1.4B, the second search model. Without it the search still runs, but is weak in Gujarati, Kannada, Malayalam, Punjabi and Odia
   MILAAN_READER=published, BharatGen's own Patram 1.5 without our tuning
+  MILAAN_READER=both, our reader and the published one side by side
   MILAAN_READER=build, which takes the same and our change to it, and joins the two on this machine instead of downloading the result"""
 import hashlib, json, os, shutil, sys
 from pathlib import Path
@@ -45,8 +46,9 @@ def folder(repo, to, must=True):
     shutil.rmtree(to / ".cache", ignore_errors=True); return True
 
 
-if READER not in (*READERS, "build"): sys.exit(f"MILAAN_READER={READER}: it is one of {', '.join([*READERS, 'build'])}")
-mark = W / "reader"; was = mark.read_text().strip() if mark.exists() else ""; P = W / "patram"; now = f"{READER} {LOCK['repos'][READERS.get(READER, LOCK['change'])]['revision'][:12]}"
+if READER not in (*READERS, "both", "build"): sys.exit(f"MILAAN_READER={READER}: it is one of {', '.join([*READERS, 'both', 'build'])}")
+BOTH = READER == "both"; READER = "published" if BOTH else READER                                          # with both, the published one lies in patram/ and reads first, ours lies in patram2/: the order that was measured
+mark = W / "reader"; was = (mark.read_text().strip() if mark.exists() else "").replace("both ", "published ", 1); P = W / "patram"; now = f"{READER} {LOCK['repos'][READERS.get(READER, LOCK['change'])]['revision'][:12]}"
 if not ONLY_LOOK and P.exists() and READER != "build":                                                      # is another size in the place of the reader? It steps aside, so changing back is quick
     here = LOCK["repos"][READERS[READER]]["files"]["config.json"]
     if (was and was.split()[0] != READER) or (not was and not right(P / "config.json", *here)):
@@ -56,9 +58,10 @@ fine = True
 if READER == "build":
     if not (P / "tuned").exists(): fine = folder(READERS["published"], W / "base") and folder(LOCK["change"], W / "adapter")
 else: fine = folder(READERS[READER], P)
+if BOTH: fine &= folder(READERS["full"], W / "patram2"); now = f"both {now.split()[1]} {LOCK['repos'][READERS['full']]['revision'][:12]}"
 fine &= folder(LOCK["finder"], W)
 for repo in LOCK["search"]: fine &= folder(repo, W / "search" / repo.split("/")[1])
 folder(LOCK["indian"], W / "search" / LOCK["indian"].split("/")[1], must=False)
 if ONLY_LOOK: sys.exit(0 if fine else 1)
-if was != now: mark.write_text(now + "\n")                                                                 # newer than weights.json: then the names of what runs are written again
+if not mark.exists() or mark.read_text().strip() != now: mark.write_text(now + "\n")                                                                 # newer than weights.json: then the names of what runs are written again
 shutil.rmtree(W / ".cache", ignore_errors=True); print("all models are here")

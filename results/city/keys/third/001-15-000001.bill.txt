@@ -1,0 +1,7 @@
+bill__WB-Bill--60893454-2.jpg | 1
+q=12.00 r=6100.00 a=73200.00 u=12.00 v=73200.00
+q=32.00 r=1001.00 a=32032.00 u=32.00 v=32032.00
+q=182.00 r=2224.00 a=404768.00 u=182.00 v=404768.00
+q=1456.00 r=177.00 a=257712.00 u=1456.00 v=257712.00
+a=767700 v=767700
+# total row: printed 767712.00 in both columns is struck out in blue ink (in the last column the stroke runs low, almost an underline), 767700/- written by hand below both

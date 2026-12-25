@@ -1,0 +1,9 @@
+book__WB-MB-L4-ifms221-16826593-4-mb.pdf | 4
+q=785.60 r=41.34 a=32476.70
+q=1516.40 r=6.36 a=?
+# amount of this row: 9033.74 is struck out, the new figure below it is 9644.30 or 9654.30; the third digit is crossed by a red tick and looks like a 4 or a 5 (quantity x rate gives 9644.30)
+q=250.44 r=5408.12 a=1354421.74
+# red figures: 236.04 is ringed, 250.44 above it; 1276544 is ringed, 1354421.74 below it (small, last pair written high)
+q=250.44 r=5210.96 a=1305044.55
+# red figures: 236.04 struck, 250.44 above; 5210.96 struck and written again in red above (5408.12 below it is struck too); 1230000.72 and 1354421.00 are both ringed or struck, 1305044.55 in red above them
+q=19.20 r=1022.74 a=19637.00

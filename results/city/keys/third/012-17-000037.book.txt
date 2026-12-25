@@ -1,0 +1,9 @@
+book__WB-MB-L3-ifms030-21428401-3-MB.pdf | 3
+n=1 l=8.20 b=0.90 q=7.38
+q=455.03 r=1680 a=764400.00
+# total: a stamp "E.E. (D.D.)" touches the top of the 344; the first of these digits is read as 3
+a=4541344.12
+# last digit runs into a red tick at the edge of the page, read as 7
+a=408720.97
+# grand total: 4950065.0 is readable, the last digit is cut off at the edge of the page (what is left looks like a 9)
+a=?

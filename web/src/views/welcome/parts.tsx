@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { cn } from "../../kit/cn";
+import { Plus } from "../../ui/icons";
 import { held, Move, out, useGo, type Stretch } from "./clock";
 import { picture, type At, type Cut, type Page } from "./story";
 
@@ -67,9 +68,15 @@ export function Paper({ of, alt, name, className, style, first = false, children
   );
 }
 
-/** Is there room for scenes that stand still while the page is scrolled? */
-export function useWide(min = 901, tall = 640) {
-  const ask = `(min-width: ${min}px) and (min-height: ${tall}px) and (prefers-reduced-motion: no-preference)`, [wide, set] = useState(() => matchMedia(ask).matches);
-  useEffect(() => { const m = matchMedia(ask), f = () => set(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [ask]);
-  return wide;
+function useAsk(ask: string) {
+  const [yes, set] = useState(() => matchMedia(ask).matches);
+  useEffect(() => { const m = matchMedia(ask), f = () => set(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [ask]);
+  return yes;
 }
+/** Is there room for scenes that stand still while the page is scrolled? */
+export const useWide = (min = 901, tall = 640) => useAsk(`(min-width: ${min}px) and (min-height: ${tall}px) and (prefers-reduced-motion: no-preference)`);
+/** A phone. What stands side by side or one below the other on a large window becomes a list of rows there. */
+export const useSmall = () => useAsk("(max-width: 900px)");
+/** A row of such a list. A tap opens it. */
+export const Fold = ({ head, open, className, children }: { head: ReactNode; open?: boolean; className?: string; children: ReactNode }) => <details className={cn("group", className)} open={open}><summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 py-3.5 [&::-webkit-details-marker]:hidden">{head}<Plus size={22} weight="bold" className="shrink-0 transition-transform duration-300 group-open:rotate-45" /></summary>{children}</details>;
+

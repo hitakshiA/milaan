@@ -101,3 +101,9 @@ def test_a_persons_answer_wins_from_either_side():
 def test_a_proof_points_at_figures_that_are_still_there():
     A, B = paper(row(1, .1, length="2.00", breadth="3.00")), paper(row(1, .1, True, length="2.00", breadth="3.00")); B.rows[0].figures["length"].proofs[0].figures = ["p.t0r1.breadth"]
     P = join([A], [B])[0]; there = {f.id for r in P.rows for f in r.figures.values()}; assert P.rows[0].figures["length"].proofs[0].figures == ["p.t0r1.breadth"] and "p.t0r1.breadth" in there
+
+
+def test_an_installation_with_two_readers_starts_and_watches_both():
+    from milaan.settings import Settings
+    s = Settings.from_env({"MILAAN_PATRAM": "http://one", "MILAAN_PATRAM_2": "http://two", "MILAAN_ENGINE": "milaan.patram_engine:PatramEngine"}); assert s.model_urls == ["http://one", "http://two"]
+    assert Settings.from_env({"MILAAN_PATRAM": "http://one", "MILAAN_PATRAM_2": ""}).model_urls == ["http://one"]      # what compose passes on when there is only one

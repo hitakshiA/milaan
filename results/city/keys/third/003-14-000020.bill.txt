@@ -1,0 +1,6 @@
+bill__WB-Bill--72320867-bill.pdf | 3
+q=11.79 r=5224.74 a=61600.00 u=11.79 v=61600.00
+q=? r=99.64 a=? u=? v=?
+# this row: printed 40.05, 3991.00, 40.05, 3991.00 are ringed in red, red figures above them, broken by the scan. Quantity (both places) 39.96, 39.76 or 39.46: digit after the point looks like a 7 or a 9 without its loop. Amount (both places) 3981.61 or 3931.61: third digit looks like a 3 or a broken 8, last digit of the first amount is overwritten. 39.96 x 99.64 = 3981.61 would fit.
+q=5.75 r=4690.50 a=? u=5.75 v=?
+# this row: printed 5.76, 27017.00, 5.76, 27017.00 are ringed in red. New amount (both places) 26970 or 25970: second digit is broken, 5 or 6. 5.75 x 4690.50 = 26970.38 would fit.
