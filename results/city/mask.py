@@ -7,7 +7,7 @@ import hashlib, hmac, io, json, os, re, sys, tarfile, unicodedata
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[2]; WORD = re.compile(r"[^\W\d_]+(?:[\u0900-\u0dff\u200c\u200d][^\W\d_]*)*"); MARK = re.compile(r"</?[a-zA-Z][^<>]*>|<\|[^|<>]*\|>|&[a-z]+;")
+ROOT = Path(__file__).resolve().parents[2]; WORD = re.compile(r"[^\W\d_]+(?:[\u0900-\u0dff\u200c\u200d][^\W\d_]*)*"); MARK = re.compile(r"</?[a-zA-Z][^<>]*>|<\|[^|<>]*\|>|&[a-z]+;"); ESCAPED = re.compile(MARK.pattern + r"|\\(?:u[0-9a-fA-F]{4}|.)")      # the second for answers in JSON: the n of a line end written \n belongs to no word
 LONG = re.compile(r"\b[A-Za-z]{5}\d{4}[A-Za-z]\b|\b\d{2}[A-Za-z]{5}\d{4}[A-Za-z][A-Za-z\d]{3}\b|(?<![\d.,])\d{9,}(?![\d.,]*\d)|(?<!\d)[6-9]\d{4}[ -]?\d{5}(?![\d.])|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 MORE = set("""sqcm sqmm sqmt sqrm sqmtr sqtr sqqm sqsqm sqnos rmtr rmmt rmmtr rmtt rmrtr rmettr rmetertr metertr metretr nosm nosmt noos kgms kggs kgtr qnty qtty qtyty qnt quant morth ksrb ksrrb kssrb kpwd npwd bbmp hpsv cpvc upvc luminaires luminaire lumens lumin borewell borewells boreholes equipments machineries
 electricals machiners excav vitrified opc unadjusted unconsolidated uncoursed unserviceable unreinforced premixed premixing polyvinyl polycarbonate polyurethane superplasticiser plasticisers reflectorising gunmetal multistrand chajjas chamfered chamfering elastomeric conductual resistivity annexure ammonium igniter igniters impeller diffuser
@@ -57,7 +57,7 @@ def word(w: str) -> str:
 
 def text(t: str) -> str:
     out, at = [], 0
-    for m in MARK.finditer(t): out += [plain(t[at:m.start()]), m[0]]; at = m.end()
+    for m in (ESCAPED if t.lstrip().startswith(("{", "[", "```")) else MARK).finditer(t): out += [plain(t[at:m.start()]), m[0]]; at = m.end()
     return "".join(out + [plain(t[at:])])
 
 

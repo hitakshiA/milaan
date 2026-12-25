@@ -38,6 +38,13 @@ def test_a_page_that_adds_up_is_accepted():
     o = decide([p])[0]; assert o.adds_up and all(o.figures[r, "quantity"].state == "accept" for r in "abc") and not o.findings, {k: (d.text, d.p, d.blocker) for k, d in o.figures.items()}
 
 
+def test_a_one_is_not_proved_by_a_product():
+    """Real case: the book has a dash under depth. One reading said 1, four said "-", and 1 x 30.00 x 3.45 x 1 = 103.50 holds with either."""
+    p = lambda *d: decide([Page("p", [row("a", "1", "30.00", "3.45", list(d), "103.50"), row("b", "1", "14.20", "2.95", None, "41.89")], total=F("145.39"))])[0].figures
+    o = p("1", "-", "-", "-", "-"); assert o["a", "depth"].state == "review" and "changes no product" in o["a", "depth"].blocker and o["a", "quantity"].state == o["a", "length"].state == "accept"
+    assert p("1", "1", "1", "-")["a", "depth"].state == "accept"
+
+
 def test_carried_forward_links_pages():
     a = Page("1", [RowIn("a", {"quantity": F("10.00")}), RowIn("b", {"quantity": F("5.00")})], total=F("15.00", "75.00")); b = Page("2", [RowIn("c", {"quantity": F("4.00")})], bf=F("15.00"), total=F("19.00"), linked=True)
     o = solve([a, b]); assert top(o[0].total) == "15.00" and o[1].copy_ok > .95

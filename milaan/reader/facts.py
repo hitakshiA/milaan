@@ -18,12 +18,13 @@ def words(t: str) -> list[str]:
 
 def details(text: str) -> tuple[str, list[tuple[str, str]]]:
     """What the paper calls itself, and its details: label, value. Also from an answer that was cut off in the middle."""
-    un = lambda s: re.sub(r"\s+", " ", json.loads(f'"{s}"') if "\\" in s else s).strip()
+    def un(s: str) -> str:
+        try: s = json.loads(f'"{s}"') if "\\" in s else s
+        except ValueError: s = re.sub(r"\\[nrt]", " ", s).replace("\\", "")      # an escape that JSON does not know, or a line end in the middle of the text
+        return re.sub(r"\s+", " ", s).strip()
     name = re.search(r'"document"\s*:\s*"((?:[^"\\]|\\.)*)"', text or ""); out: list[tuple[str, str]] = []; seen = set()
     for m in PAIR.finditer(text or ""):
-        try: a, b = un(m[1]), un(m[2] if m[2] is not None else m[3])
-        except ValueError: continue
-        k = (" ".join(words(a)), " ".join(words(b)))
+        a, b = un(m[1]), un(m[2] if m[2] is not None else m[3]); k = (" ".join(words(a)), " ".join(words(b)))
         if a and b and k not in seen and len(a) < 120 and len(b) < 240:
             seen.add(k); out.append((a, b))
     return (un(name[1]) if name else ""), out[:40]

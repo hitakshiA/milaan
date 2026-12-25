@@ -3,6 +3,7 @@ import pytest
 from milaan.build.view import View
 from milaan.reader.measured import measured, size
 from milaan.reader.printed import serial, _tables
+from milaan.reader.roles import role_of
 from milaan.types import Page
 
 
@@ -52,3 +53,26 @@ def test_a_page_whose_lines_were_not_found_still_shows_its_table():
 
 def test_row_numbers_under_a_quantity_heading():
     rows = [["In figures", "x"], ["1", "a"], ["2", "b"], ["3", "c"], ["4", "d"]]; assert serial(rows, ["qty_agreement", "description"]) == ["item_no", "description"]
+
+
+SLAB = [["4", "Supplying and placing steel bars", "", "", "", "", "", "", ""], ["", "", "", "", "Tonne", "", "", "", ""], ["", "Detail Qty recorded, page 4", "", "", "", "12.29", "106446.21", "1308223.92", ""], ["5", "Precast slab, 100 mm thick", "", "", "", "", "", "", ""],
+        ["", "For drains", "1", "15.70", "0.90", "", "14.13", "", ""], ["", "", "1", "30.00", "0.90", "", "27.00", "", ""], ["", "", "1", "18.30", "0.90", "", "16.47", "", ""], ["", "Cross road 1", "1", "7.40", "0.90", "", "6.66", "", ""]]
+
+
+def test_an_empty_depth_and_the_numbers_of_the_items_do_not_move_the_sizes():
+    """Third blind test, 007-23-000010: 1 | 15.70 | 0.90 was filed as length, breadth and depth, because the item number in front was taken for the count."""
+    l = one(SLAB); assert measured(l); assert l.roles[2:7] == ["number", "length", "breadth", None, "quantity"] and l.roles[0] != "number"
+
+
+def test_an_empty_breadth_leaves_the_last_size_a_depth():
+    l = one([["", "Long wall", "2", "15.60", "", "1.20", "37.44"], ["", "Short wall", "2", "5.14", "", "1.20", "12.34"], ["", "Long wall, top", "2", "15.60", "", "0.15", "4.68"]], [["External wall", "", "T.F", "", "", "", ""]])
+    assert measured(l); assert l.roles[2:] == ["number", "length", None, "depth", "quantity"]
+
+
+def test_a_column_of_equal_signs_is_no_empty_size():
+    l = one([["", "Wall", "2", "15.60", "0.23", "=", "7.18"], ["", "Wall", "2", "5.14", "0.23", "=", "2.36"], ["", "Wall", "3", "4.60", "0.23", "=", "3.17"]]); assert measured(l); assert l.roles[2:5] == ["number", "length", "depth"]
+
+
+@pytest.mark.parametrize("h,role", [("T.F", None), ("L.S", None), ("D.I pipe", None), ("L", "length"), ("L (m)", "length"), ("B mtr", "breadth"), ("B1 (m)", None), ("D", "depth"), ("H in m", "depth"), ("Length", "length")])
+def test_single_letters_over_a_column(h, role):
+    assert role_of(h) == role

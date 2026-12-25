@@ -33,6 +33,17 @@ def _multiply(V: list[list[float | None]], S: tuple[int, ...], q: int) -> tuple[
     return good, full
 
 
+def _used(V: list[list[float | None]], S: tuple[int, ...], q: int, good: int) -> bool:
+    """Do all these columns take part in the products? The number of an item stands in the row of its heading. In the rows below, its column is empty and changes no product, so the arithmetic alone would take it for a size."""
+    G = [r for r in V if _multiply([r], S, q)[0]]; return sum(r[S[0]] is not None for r in G) >= .5 * good and all(any(r[c] is not None for r in G) for c in S)
+
+
+def _by_place(l: List_, V: list[list[float | None]], S: tuple[int, ...], q: int, whole) -> tuple[str, ...]:
+    """The names the columns S have by their place. The sizes always stand in the same order, and one that is not needed keeps its empty column: 1 | 15.70 | 0.90 | (empty) | 14.13 is a breadth of 0.90 without a depth. Only the rows that multiply are asked: a line across the table ("Detail Qty 12.29") may put its figure into the empty column. () when the count of columns does not fit."""
+    rows = [r for r, v in zip(l.rows, V) if _multiply([v], S, q)[0]]; says = lambda c: {t.strip(" .:-") for r in rows if c < len(r) and (t := re.sub(r"<[^>]*>", "", r[c]).strip())}; C = [c for c in range(S[0], q) if c in S or not says(c)]; T = SIZES if whole(S[0]) else SIZES[1:]
+    return tuple(T[C.index(c)] for c in S) if len(C) == len(T) and len(C) > len(S) else ()
+
+
 def measured(l: List_) -> bool:
     """Is this a table of measurements? Then its columns get the names of the book."""
     n = len(l.roles); M = [meaning(h) if h.strip() else None for h in l.heads]
@@ -49,7 +60,7 @@ def measured(l: List_) -> bool:
         for k in range(2, min(4, len(L)) + 1):
             for S in combinations(L, k):
                 good, may = _multiply(V, S, q)
-                if good and good >= .5 * may:
+                if good and good >= .5 * may and _used(V, S, q, good):
                     best = max(best, ((good, sum(M[c] in SIZES for c in S), k, sum(S)), S, q, may))
     (good, *_), S, q, may = best; three = sum(1 for r in V if r[q] and sum(r[c] is not None and r[c] != 1 for c in S) >= 2 and sum(r[c] is not None for c in S) >= 3) if S else 0
     wrote = "quantity" in M and any(r[M.index("quantity")] is not None for r in V)
@@ -61,6 +72,10 @@ def measured(l: List_) -> bool:
         for c in S:
             R[c] = M[c] if M[c] in SIZES else None
         bare = [c for c in S if R[c] is None]
+        if len(bare) == len(S) and (P := _by_place(l, V, S, q, whole)):
+            for c, s in zip(S, P):
+                R[c] = s
+            bare = []; free = []
         if bare and "number" in free and not (len(bare) == len(S) == 4) and not whole(bare[0]):
             free.remove("number")                             # no column of counts here: length, breadth, depth
         for i, c in enumerate(bare):

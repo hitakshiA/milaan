@@ -125,6 +125,7 @@ class Field:
     seen: int = 0                                             # how many reads
     texts: list[str] = field(default_factory=list)            # what they said, cleaned
     slip: float = .02                                         # chance that a read lost or added a digit
+    empty: int = 0                                            # reads that saw a dash, or nothing
 
     @property
     def best(self) -> Cand | None:
@@ -190,7 +191,7 @@ def field_of(reads: list[Read], T: Tables | None = None, ink: Ink | None = None,
                 L = G.get(shape(t)); out[t] = max(lo, float(sum(digits_lp([w for _, w in L], T)[i][int(c)] for i, c in enumerate(c for c in t if c.isdecimal()))) + (m - len(L)) * math.log(T.shape_slip) if L else lo)
         k = list(out); v = np.asarray(ink.score(k), float); v = T.ink * (v - v.max()); out = {t: float(np.logaddexp(out[t] + x, out[t] - 9.)) for t, x in zip(k, v)}      # one bad look can't rule a figure out for good
     Z = np.logaddexp.reduce(list(out.values())); C = sorted((Cand(t, value(t), float(p - Z + math.log(1 - T.none))) for t, p in out.items() if value(t) is not None), key=lambda c: -c.lp)
-    top = C[0].lp; return Field([c for c in C if c.lp > top - 14][:keep], math.log(T.none), seen=n, texts=[t for L in G.values() for t, _ in L], slip=T.shape_slip)
+    top = C[0].lp; return Field([c for c in C if c.lp > top - 14][:keep], math.log(T.none), seen=n, texts=[t for L in G.values() for t, _ in L], slip=T.shape_slip, empty=blank)
 
 
 def density(units: int) -> float:
