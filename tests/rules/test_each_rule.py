@@ -451,7 +451,7 @@ def test_every_rule_says_what_it_is():
     for r in RULES:
         assert r.version and r.asks.endswith("?") and r.not_when and r.blind_to and r.needs
     assert {r.stage for r in pack_rules("construction")} == {"agreement", "measurement", "materials", "running_bill", "final_bill"} and {r.stage for r in pack_rules("freight")} == {"freight"}
-    tested = {c[0] for c in CASES} | {"unit_vs_agreement", "item_billed_twice", "item_in_agreement", "rows_without_item", "advance_recovered", "deposit_deducted", "bills_add_up", "paid_before_vs_last_bill", "total_less_previous", "net_payable", "book_abstract", "measured_elsewhere"}
+    tested = {c[0] for c in CASES} | {"unit_vs_agreement", "item_billed_twice", "item_in_agreement", "rows_without_item", "advance_recovered", "deposit_deducted", "bills_add_up", "paid_before_vs_last_bill", "total_less_previous", "net_payable", "book_abstract", "measured_elsewhere", "every_row_read"}
     assert {r.name for r in pack_rules("construction")} <= tested
 
 

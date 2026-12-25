@@ -1,0 +1,17 @@
+name: A paper is read badly
+description: Wrong figures, rows that are missing, or far too many questions
+labels: [reading]
+body:
+  - type: textarea
+    attributes: { label: What kind of paper is it?, description: "Printed or by hand, scan or photo, language, with or without ruled lines" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What stands there, and what did Milaan make of it? }
+    validations: { required: true }
+  - type: checkboxes
+    attributes:
+      label: A picture
+      options: [{ label: "If I add one, it is public or invented, I may share it, and it shows no names, signatures or account numbers", required: true }]
+  - type: dropdown
+    attributes: { label: Was a wrong figure accepted without a question?, options: ["No, it asked or left it open", "Yes. This is the worst kind of mistake, thank you for telling us"] }
+    validations: { required: true }

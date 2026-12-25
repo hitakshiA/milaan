@@ -1,5 +1,6 @@
 """Stage: agreement. Is the line billed at the agreed rate and unit, and inside the agreed quantity?"""
 from __future__ import annotations
+import re
 from ...links import fig, figs, norm_unit, proved
 from ...types import Candidate, Result, Row
 from ..base import K, RATES, Finding, Line, Papers, claims_nothing, finding, num, over, plain, rule, said
@@ -43,8 +44,8 @@ def rate_vs_agreement(ctx: Papers, line: Line):
             out.append(f"Difference {show(abs(v.effect.qty))} x {said(j, 'quantity')} = {rupees(abs(v.effect.money or 0))}.")
         return out
 
-    yield finding("", j, {Result.PASS: "Rate is the agreed rate", Result.NOTE: "Rate differs from the agreement, no money to hold" if (j.run().effect.money or 0) < 0 else "Rate differs a little from the agreement",
-                          Result.HOLD: "Rate is higher than the agreement", Result.ASK: "A rate is not proved yet"}, steps, "rate")
+    yield finding("", j, {Result.PASS: "The price is the agreed price", Result.NOTE: "Rate differs from the agreement, no money to hold" if (j.run().effect.money or 0) < 0 else "Rate differs a little from the agreement",
+                          Result.HOLD: "The price is higher than agreed", Result.ASK: "A price is still unclear"}, steps, "rate")
 
 
 def _unit_op(ctx: Papers, row: Row | None, whose: str, paper: str | None) -> Op:
@@ -60,21 +61,46 @@ def _unit_op(ctx: Papers, row: Row | None, whose: str, paper: str | None) -> Op:
     return Op(None, role, "text", paper=paper)
 
 
+UNITS = {"cum": "cubic metre", "sqm": "square metre", "m": "metre", "rmt": "metre", "kg": "kilogram", "tonne": "tonne", "mt": "tonne", "nos": "piece", "each": "piece", "no": "piece"}
+
+
+def _per(text: str) -> str: return UNITS.get(norm_unit(text) or "", text)
+
+
+def _two(agreed: str, billed: str) -> str:
+    """What the two papers say, in words somebody outside the trade knows."""
+    if open_ := [w for w, t in (("agreement", agreed), ("bill", billed)) if "proved" in t]: return f"The unit in the {' and the '.join(open_)} is not clear yet."
+    a, b = _per(agreed), _per(billed); return f"The agreement and the bill both use a price per {a}." if a == b else f"The agreed price is per {a}. The bill uses it per {b}."
+
+
+def _cut(a: str | None, b: str | None) -> bool:
+    """One unit is the beginning or the end of the other, and they mean different things: "m" and "Sq.m", "t" and "mt"."""
+    x, y = sorted((re.sub(r"[^a-z\u0900-\u097f]", "", (t or "").lower()) for t in (a, b)), key=len)
+    return bool(x) and x != y and norm_unit(a) != norm_unit(b) and (y.endswith(x) or y.startswith(x))
+
+
 @rule("unit_vs_agreement", "1", STAGE, "Is the unit in the bill the agreed unit?", [K.AGREEMENT, K.RUNNING_BILL],
       not_when="The line claims nothing, or the item is not matched to an agreement line.",
-      blind_to="A right unit with a quantity worked out in another one.",
+      blind_to="A right unit with a quantity worked out in another one. Metre against square metre is asked, not held.",
       skip=lambda ctx, line: claims_nothing(ctx, line) or not line.agreed)
 def unit_vs_agreement(ctx: Papers, line: Line):
     a, b = _unit_op(ctx, line.agreed, "agreement", ctx.owner[line.agreed.id].id), _unit_op(ctx, line.row, "bill", line.paper.id)
+    if (k := line.agreed_link) and not k.certain and not k.figures:       # the words, or the figures, of this row belong to another item: its unit says nothing about this one
+        yield plain("", Result.CANNOT_CHECK, "It is not clear which agreed item this is", [f"{line.name[:1].upper()}{line.name[1:]}: {k.why}.", "Please look at the two papers."], [a.paper, b.paper], route="look")
+        return
     if a.fig is None or b.fig is None:
         yield plain("", Result.NOTE, "The unit could not be compared", [f"The {'agreement' if a.fig is None else 'bill'} does not name a unit for {line.name}."], [x.paper for x in (a, b)])
         return
     if not (proved(a.fig) and proved(b.fig)) and "unit" not in {**figs(line.agreed), **line.figs} and norm_unit(a.fig.text) == norm_unit(b.fig.text):
-        yield plain("", Result.NOTE, "Unit is the same, but only read, not proved", [f"Agreement: {a.fig.text}. Bill: {b.fig.text}.", "The unit stands beside a figure that is not proved yet."], [a.paper, b.paper])
+        yield plain("", Result.NOTE, "Unit is the same, but only read, not proved", [f"Both papers count in {_per(a.fig.text)}s.", "The unit stands beside a figure that is not proved yet."], [a.paper, b.paper])
         return
     if norm_unit(a.fig.text) != norm_unit(b.fig.text) and (once := [w for w, x in (("agreement", a), ("bill", b)) if x.fig.unit_seen is not True and x.fig.read_by != "person"]):      # a word no sum can prove: money is not held on one look at it
         yield plain("", Result.CANNOT_CHECK, "The units seem to differ, please look at the two papers",
-                    [f"Agreement: {a.fig.text}. Bill: {b.fig.text}.", f"In the {' and the '.join(once)} the unit was not seen a second time by a look at that line alone, so no money is held on it."], [a.paper, b.paper], route="look")
+                    [_two(a.fig.text, b.fig.text), f"In the {' and the '.join(once)} the unit was not seen a second time by a look at that line alone, so no money is held on it."], [a.paper, b.paper], route="look")
+        return
+    if _cut(a.fig.text, b.fig.text):   # "m" can be what is left of "Sq.m" at the edge of a cut-out, or a real change of unit. Only a person can say
+        yield plain("", Result.CANNOT_CHECK, "The units seem to differ, please look at the two papers",
+                    [_two(a.fig.text, b.fig.text), "The shorter of the two may be a part of the longer one, so no money is held on it."], [a.paper, b.paper], route="look")
         return
     ops = {"agreed_unit": a, "claimed_unit": b, "amount": ctx.claim(line, "amount"), **ctx.link_ops(line.agreed_link)}
 
@@ -83,9 +109,9 @@ def unit_vs_agreement(ctx: Papers, line: Line):
         return Effect() if same else Effect(num(1), num(v["amount"]))
 
     j = Judge(ops, total, ctx.s, ctx.worth(line), links=tuple(n for n in ops if n.startswith("link")), optional=("amount",))
-    yield finding("", j, {Result.PASS: "Unit is the agreed unit", Result.HOLD: "The unit is not the agreed unit", Result.ASK: "A unit is not proved yet"},
-                  lambda v: [f"Agreement: {said(j, 'agreed_unit')}. Bill: {said(j, 'claimed_unit')}."]
-                  + (["The agreed rate can't be used on another unit, so no part of the amount is supported until this is settled."] if v.effect.qty else []), "line")
+    yield finding("", j, {Result.PASS: "Counted in the agreed unit", Result.HOLD: "Billed in a different unit than agreed", Result.ASK: "A unit is still unclear"},
+                  lambda v: [_two(said(j, "agreed_unit"), said(j, "claimed_unit"))]
+                  + (["A price for one unit can't be used for another, so none of this amount is supported until that is settled."] if v.effect.qty else []), "line")
 
 
 @rule("quantity_limit", "1", STAGE, "Is the quantity up to date inside the agreed quantity?", [K.AGREEMENT, K.RUNNING_BILL],
@@ -93,7 +119,7 @@ def unit_vs_agreement(ctx: Papers, line: Line):
       blind_to="An increase that was sanctioned in a letter we were not given.",
       skip=lambda ctx, line: claims_nothing(ctx, line) or bool(ctx.agreed_rows and not line.agreed))
 def quantity_limit(ctx: Papers, line: Line):
-    limit = ctx.agreed(line, "quantity_limit", "quantity")
+    limit = ctx.agreed(line, "quantity_limit", "quantity", "qty_agreement")
     percent = None
     if not (line.agreed and fig(line.agreed, "quantity_limit")):
         f = fig(line.agreed, "quantity_limit_percent") or next((x for p in ctx.of(K.AGREEMENT) if (x := fig(p, "quantity_limit_percent"))), None)
@@ -134,5 +160,5 @@ def quantity_limit(ctx: Papers, line: Line):
             out.append(f"Above the limit, inside this bill: {show(v.effect.qty)} {line.unit or ''}. An approval for the extra quantity is needed.")
         return out
 
-    yield finding("", j, {Result.PASS: "Quantity is inside the agreement", Result.NOTE: "Quantity is a hair above the agreement", Result.HOLD: "Quantity is above the agreement",
-                          Result.ASK: "A figure for the quantity limit is not proved yet"}, steps, "limit")
+    yield finding("", j, {Result.PASS: "Within the quantity that was agreed", Result.NOTE: "Quantity is a hair above the agreement", Result.HOLD: "Quantity is above the agreement",
+                          Result.ASK: "The agreed quantity is still unclear"}, steps, "limit")

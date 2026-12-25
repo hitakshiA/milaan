@@ -11,6 +11,7 @@ import threading
 import pypdfium2 as pdfium
 from PIL import Image
 from ..engine import CheckOut, PageReads, PersonAnswer
+from ..links import norm_item
 from ..record import Records
 from ..settings import Settings
 from ..store import Store, dumps, notice, sha
@@ -18,6 +19,7 @@ from ..store.blobs import PDF, Blobs
 from ..store.watch import log, span
 from ..types import Answer, BillLine, Check, Figure, Page, Paper, Progress, Project, Question, Result, Row, State
 from . import policy
+from .gist import note_down
 from .policy import Problem
 
 Image.MAX_IMAGE_PIXELS = 200_000_000   # a picture that claims to be larger is refused, not opened
@@ -46,13 +48,13 @@ class View:
 
     def summary(self) -> dict:
         p = self.project
-        return {"id": p["id"], "name": p["name"], "pack": p["pack"], "release": p["release"], **policy.totals(self.lines, self.checks), "progress": self.progress}
+        return {"id": p["id"], "name": p["name"], "pack": p["pack"], "release": p["release"], "done_at": p["done_at"] and p["done_at"].isoformat(), "gone_at": p["gone_at"] and p["gone_at"].isoformat(), **policy.totals(self.lines, self.checks), "progress": self.progress}
 
     def questions(self) -> list[Question]:
         """What is open now. A page question whose rows differ becomes one question per row. Those that wait for a second person come last."""
         out = []
         for q in self.solved.questions:
-            if self.apart & set(q.applies_to): out += [Question(id=single(i), figure_id=i, crop_url=q.crop_url, context_url=q.context_url, text="What is written in this box?", rupees=q.rupees, settles=1, where=q.where) for i in q.applies_to]
+            if self.apart & set(q.applies_to): out += [Question(id=single(i), figure_id=i, crop_url=q.crop_url, context_url=q.context_url, text="What is written in the ring?", rupees=q.rupees, settles=1, where=q.where) for i in q.applies_to]
             else: out.append(q)
         out = [q.model_copy(update={"second_person": True, "first_answer_by": self.said[q.id]["who"]}) if self.said.get(q.id, {}).get("kind") == "waits" else q for q in out if q.figure_id not in self.answered]
         return sorted(out, key=lambda q: q.second_person)
@@ -92,6 +94,12 @@ class Flow:
         if r is None: raise Problem(404, "not_found", f"There is no such {kind}.")
         return r["project_id"]
 
+    @staticmethod
+    def awake(p: dict) -> dict:
+        """A bill in the bin can be looked at, and nothing about it changes."""
+        if p["gone_at"] is not None: raise Problem(409, "in_bin", "This bill is in the bin. Take it out of the bin first.")
+        return p
+
     def look(self, name: str, data: bytes) -> tuple[str, int]:
         """(ending, number of pages) from the bytes themselves; the file's own name is not believed."""
         limit = Problem(422, "too_many_pages", f"{name} has more than {self.s.max_pages} pages. Split it.")
@@ -113,7 +121,7 @@ class Flow:
 
     def upload(self, who: dict, pid: str, files: list[tuple[str, bytes]], lane: str) -> dict:
         """The same file twice in one project is one file. Sent again as urgent it moves to the fast lane; sent again after a failure it is tried again."""
-        cu = who["customer_id"]; project = self.project(cu, pid); seen: dict[str, tuple] = {}
+        cu = who["customer_id"]; project = self.awake(self.project(cu, pid)); seen: dict[str, tuple] = {}
         for name, data in files:
             h = sha(data)
             if h not in seen:
@@ -151,7 +159,7 @@ class Flow:
     @staticmethod
     def _progress(c, pid: str) -> Progress:
         f = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from file where project_id = %s", (pid,)).fetchone()
-        g = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from page where project_id = %s", (pid,)).fetchone()
+        g = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from page where project_id = %s and status <> 'out'", (pid,)).fetchone()
         p = c.execute("select input_seq > solved_seq open from project where id = %s", (pid,)).fetchone()
         if g["done"] < g["total"]: return Progress(stage="read", **g)
         if f["done"] < f["total"]: return Progress(stage="prepare", **f)
@@ -279,7 +287,7 @@ class Flow:
         """Everything the solver may look at, taken in one moment."""
         with self.store.tx(customer) as c:
             p = c.execute("select * from project where id = %s for share", (pid,)).fetchone()
-            pages = c.execute("select g.id, g.read_key, g.body, g.status from page g join file f on f.id = g.file_id where g.project_id = %s and g.status <> 'waiting' order by f.at, f.id, g.number", (pid,)).fetchall()
+            pages = c.execute("select g.id, g.read_key, g.body, g.status from page g join file f on f.id = g.file_id where g.project_id = %s and g.status not in ('waiting', 'out') order by f.at, f.id, g.number", (pid,)).fetchall()
             answers = c.execute("select distinct on (figure_id) figure_id, text, who, at, seq from answer where project_id = %s and kind = 'answer' order by figure_id, seq desc", (pid,)).fetchall()
         data = {"pack": p["pack"], "pages": [[g["id"], g["read_key"], sha(g["body"])] for g in pages], "answers": [{k: a[k] for k in ("figure_id", "text", "who", "at")} for a in sorted(answers, key=lambda a: a["seq"])]}
         return {"seq": p["input_seq"], "key": self._run(customer, p, "snapshot", {"project": pid, "seq": p["input_seq"]}, lambda: data)}
@@ -290,7 +298,8 @@ class Flow:
             with self.store.tx(customer) as c: rows = {r["id"]: r["body"] for r in c.execute("select id, body from page where project_id = %s", (pid,))}
             pages = [read_after_all(rows[i]) if k else Page(**json.loads(rows[i])) for i, k, _ in s["pages"]]
             reads = [self.reads(customer, i, k) for i, k, _ in s["pages"]]
-            return self.engine.assemble(pid, s["pack"], pages, reads, [PersonAnswer(**a) for a in s["answers"]])
+            papers = self.engine.assemble(pid, s["pack"], pages, reads, [PersonAnswer(**a) for a in s["answers"]]); short = {g.id for g in pages if g.rows_missing}
+            return [p.model_copy(update={"short_pages": [i for i in p.page_ids if i in short]}) if short.intersection(p.page_ids) else p for p in papers]
         return self._run(customer, p, "assemble", {"project": pid, "pack": s["pack"], "pages": s["pages"], "answers": s["answers"]}, work)
 
     def reads(self, customer: str, page_id: str, key: str | None) -> PageReads:
@@ -347,7 +356,7 @@ class Flow:
             changed = [x.id for x in now.lines if x != before.get(x.id)] + [i for i in before if i not in {x.id for x in now.lines}]
             if changed or old.checks != now.checks: notice(c, customer, pid, "lines", {"changed": changed, **policy.totals(now.lines, now.checks)})
             if [q.id for q in old.questions()] != [q.id for q in now.questions()]: notice(c, customer, pid, "questions", {"open": len(now.questions())})
-            notice(c, customer, pid, "progress", now.progress)
+            note_down(c, now); notice(c, customer, pid, "progress", now.progress)
         log("solved", customer=customer, project=pid, no=no, seq=seq, count=len(now.lines), lines_auto=len(auto))
         return no
 
@@ -359,13 +368,15 @@ class Flow:
         lines = []
         for x in solved.out.lines:
             d = made.get(x.id); ok = d and d["line_hash"] == policy.line_hash(x)
-            lines.append(x.model_copy(update={"decided_by": d["who"], "decision": d["decision"], "decision_reason": d["reason"]} if ok else {"decided_by": None, "decision": None, "decision_reason": None}))
+            lines.append(x.model_copy(update={"version": policy.version(x), **({"decided_by": d["who"], "decision": d["decision"], "decision_reason": d["reason"]} if ok else {"decided_by": None, "decision": None, "decision_reason": None})}))
         failed = [r["t"] for r in c.execute("select problem t from file where project_id = %(p)s and status = 'failed' union all select problem from page where project_id = %(p)s and status = 'failed'", {"p": p["id"]})]
         checks = list(solved.out.checks)
         if failed: checks.insert(0, Check(id=f"{p['id']}.page_not_read", rule="page_not_read", stage="running_bill", result=Result.CANNOT_CHECK, title="Some pages could not be read", steps=[*failed[:20], "Nothing on this bill is paid by itself until they are read."]))
         shut = c.execute("select f.name, g.number from page g join file f on f.id = g.file_id where g.project_id = %s and g.status = 'aside' order by f.at, f.id, g.number", (p["id"],)).fetchall()
         if shut: checks.append(Check(id=f"{p['id']}.set_aside", rule="set_aside", stage="running_bill", result=Result.NOTE, title="1 page was set aside unread" if len(shut) == 1 else f"{len(shut)} pages were set aside unread",
                                      steps=[*(f"{g['name']}, page {g['number']}" for g in shut[:20]), "They look like bank or identity papers. Nothing on them was read. Open the page to read it after all."]))
+        told = c.execute("select page_id, text, who from remark where project_id = %s and page_id is not null order by at", (p["id"],)).fetchall()
+        if told: checks.append(Check(id=f"{p['id']}.person_says", rule="person_says", stage="running_bill", result=Result.NOTE, title="A person left a note on a page" if len(told) == 1 else f"People left {len(told)} notes on pages", steps=[*(f"{r['who']}: {r['text'][:300]}" for r in told[:20]), "Milaan approves nothing on this bill by itself."]))
         prog = self._progress(c, p["id"]); left = c.execute("select (select count(*) from page where project_id = %(p)s and status = 'waiting') + (select count(*) from file where project_id = %(p)s and status = 'waiting') n", {"p": p["id"]}).fetchone()["n"]
         done = {r["figure_id"] for r in c.execute("select figure_id from answer where project_id = %s and seq > %s and kind = 'answer'", (p["id"], st["input_seq"] if st else 0))}
         said = {r["question_id"]: r for r in c.execute("select distinct on (question_id) question_id, kind, who from answer where project_id = %s order by question_id, seq desc", (p["id"],))}
@@ -388,7 +399,7 @@ class Flow:
         from datetime import datetime, timezone
         cu = who["customer_id"]; pid = self.owner(cu, "question", qid)
         with self.records.tx(cu) as b:
-            c = b.c; p = c.execute("select * from project where id = %s for update", (pid,)).fetchone(); v = self._view(c, cu, p)
+            c = b.c; p = self.awake(c.execute("select * from project where id = %s for update", (pid,)).fetchone()); v = self._view(c, cu, p)
             q = next((q for q in v.questions() + v.solved.questions if q.id == qid), None)
             last = c.execute("select * from answer where project_id = %s and question_id = %s order by seq desc limit 1", (pid, qid)).fetchone()
             if last:
@@ -400,6 +411,9 @@ class Flow:
             many = (q.applies_to or [q.figure_id]) if q else [r["figure_id"] for r in c.execute("select distinct figure_id from answer where project_id = %s and question_id = %s", (pid, qid))]
             kind = "answer"; at = datetime.now(timezone.utc).isoformat()
             if q and q.options and text == DIFFERS and len(many) > 1: kind = "differs"
+            elif q and q.labels and text is not None:             # which item? The list shows those that wait; any other item of the bill can be typed
+                text = next((x.item_no for x in v.lines if x.item_no and norm_item(x.item_no) == norm_item(text)), None)
+                if text is None: raise Problem(422, "no_such_item", "There is no such item on this bill.")
             elif q and q.options and text is not None and text not in q.options: raise Problem(422, "not_an_option", "Choose one of: " + ", ".join(q.options) + ".")
             elif who["role"] != "engineer" and not (q and q.options) and policy.fights(v.solved.figures.get(many[0], (None,))[0], text) and not (last and last["kind"] == "waits" and policy.same_text(last["text"], text)): kind = "waits"
             seq = c.execute("update project set input_seq = input_seq + %s, answered_seq = input_seq + %s where id = %s returning input_seq", (len(many), len(many), pid)).fetchone()["input_seq"]
@@ -418,16 +432,17 @@ class Flow:
         got = [i for i, (f, _, _) in v.solved.figures.items() if f.state in done and (i not in old.figures or old.figures[i][0].state not in done)]
         return {"second_person": a.get("kind") == "waits", "settled": got, "next": next((q for q in v.questions() if q.figure_id not in mine or a.get("kind") == "differs"), None), "changed_lines": [x for x in v.lines if was.get(x.id) != policy.line_hash(x)]}
 
-    def decide(self, who: dict, line_id: str, wish: str, reason: str | None) -> BillLine:
+    def decide(self, who: dict, line_id: str, wish: str, reason: str | None, seen: str | None = None) -> BillLine:
         cu = who["customer_id"]; pid = self.owner(cu, "line", line_id)
         with self.records.tx(cu) as b:
-            c = b.c; p = c.execute("select * from project where id = %s for update", (pid,)).fetchone(); v = self._view(c, cu, p)
+            c = b.c; p = self.awake(c.execute("select * from project where id = %s for update", (pid,)).fetchone()); v = self._view(c, cu, p)
             x = next((x for x in v.lines if x.id == line_id), None)
             if x is None: raise Problem(404, "not_found", "This line is no longer on the bill.")
             made, reason = policy.decide(x, wish, reason, who["role"])
+            if seen and seen != x.version: raise Problem(409, "line_changed", "This line has changed since you opened it. Look at it again, then decide.")
             if v.open_pages or p["input_seq"] > p["solved_seq"]: raise Problem(409, "still_reading", "Some pages are still being read. Decide when they are done.")
             x = self._store_decision(b, p, x, made, reason, who["login"])
-            v.lines = [x if y.id == x.id else y for y in v.lines]
+            v.lines = [x if y.id == x.id else y for y in v.lines]; note_down(c, v)
             notice(c, cu, pid, "decision", {"line_id": line_id}); notice(c, cu, pid, "lines", {"changed": [line_id], **policy.totals(v.lines, v.checks)})
         with span("decided", p["trace_id"], customer=cu, project=pid, line=line_id, role=who["role"]): pass
         return x
@@ -444,7 +459,7 @@ class Flow:
 
     def _auto(self, b, v: View) -> list[BillLine]:
         r = self.rules_of(b.c); p = v.project
-        if v.open_pages or v.failed or not r["auto_accept"] or p["input_seq"] > p["solved_seq"]: return []
+        if v.open_pages or v.failed or any(x.rule == "person_says" for x in v.checks) or not r["auto_accept"] or p["input_seq"] > p["solved_seq"]: return []
         free = policy.auto_pay(v.lines, r["auto_cap"])
         if not free: return []
         if r["mode"] == "live":
@@ -471,14 +486,14 @@ class Flow:
                             (customer, "spot_" + sha(f"{customer}|{g['id']}|{self.rid}")[:20], pid, g["id"], f.id, f.text, self.rid))
 
     def _spots(self, c, only: str | None = None) -> list[dict]:
-        rows = c.execute("select * from spot_check where %(i)s::text is null or id = %(i)s order by at desc, id limit %(n)s", {"i": only, "n": self.s.spot_window * 3}).fetchall(); by: dict[str, list] = {}
+        rows = c.execute("select * from spot_check s where (%(i)s::text is null or id = %(i)s) and not exists (select 1 from project p where p.id = s.project_id and p.gone_at is not null) order by at desc, id limit %(n)s", {"i": only, "n": self.s.spot_window * 3}).fetchall(); by: dict[str, list] = {}
         for a in c.execute("select * from spot_answer where check_id = any(%s) order by at", ([r["id"] for r in rows],)): by.setdefault(a["check_id"], []).append(a)
         return [{**r, "answers": by.get(r["id"], []), "verdict": policy.judge(r["machine_text"], by.get(r["id"], []))} for r in rows]
 
     def spot_next(self, who: dict) -> list[dict]:
         with self.store.tx(who["customer_id"]) as c: rows = self._spots(c)
         mine = [r for r in rows if who["login"] not in [a["who"] for a in r["answers"]] and (r["verdict"] == "waiting" or (r["verdict"] == "split" and who["role"] == "engineer"))]
-        return [{"id": r["id"], "figure_id": r["figure_id"], "text": "What is written in this box?"} for r in mine[:50]]
+        return [{"id": r["id"], "figure_id": r["figure_id"], "text": "What is written in the ring?"} for r in mine[:50]]
 
     def spot_answer(self, who: dict, sid: str, text: str | None) -> dict:
         cu = who["customer_id"]

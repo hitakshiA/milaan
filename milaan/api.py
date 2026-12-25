@@ -5,20 +5,24 @@ from collections import defaultdict
 from contextlib import asynccontextmanager
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 import psycopg
 from fastapi import Depends, FastAPI, File, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AfterValidator, BaseModel, Field, model_validator
+from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from . import jobs, release as releases, samples
+from .accounts import Accounts
 from .export import note as make_note, workbook
+from .inbox import Inbox
 from .jobs.flow import Flow
 from .jobs.policy import Problem
+from .office import Office, look_after
 from .record import Outside, Records
 from .settings import Settings, settings
 from .store import Store, add_customer, add_person, migrate, plain, sha
@@ -29,8 +33,17 @@ from .story import story
 from .types import Figure, Page, Paper, State
 
 
+def named(text: str) -> str:
+    text = " ".join(text.split())
+    if not text or not text.isprintable(): raise ValueError("Give it a name.")
+    return text
+
+
+Name = Annotated[str, Field(max_length=200), AfterValidator(named)]
+
+
 class NewProject(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: Name
     pack: Literal["construction", "freight"] = "construction"
 
 
@@ -49,10 +62,80 @@ class Said(BaseModel):
 class Decided(BaseModel):
     decision: str = Field(max_length=40)
     reason: str | None = Field(default=None, max_length=2000)
+    seen: str | None = Field(default=None, max_length=64)      # the version of the line that was on the screen
 
 
 class Asked(BaseModel):
     question: str = Field(min_length=1, max_length=500)
+
+
+class SignIn(BaseModel):
+    login: str = Field(min_length=1, max_length=80)
+    password: str = Field(min_length=1, max_length=200)
+    keep: bool = False               # stay signed in for 30 days on this computer
+
+
+class FirstPerson(BaseModel):
+    office: Name
+    name: Name
+    login: str = Field(max_length=80)
+    password: str = Field(max_length=200)
+
+
+class NewPassword(BaseModel):
+    old: str = Field("", max_length=200)
+    new: str = Field(max_length=200)
+
+
+class NewPerson(BaseModel):
+    login: str = Field(max_length=80)
+    name: Name
+    role: Literal["clerk", "engineer"]
+    is_admin: bool = False
+
+
+class PersonChange(BaseModel):
+    name: Name | None = None
+    role: Literal["clerk", "engineer"] | None = None
+    is_admin: bool | None = None
+    active: bool | None = None
+    new_password: bool = False
+
+
+class Named(BaseModel):
+    name: Name
+
+
+class BillChange(BaseModel):
+    name: Name | None = None
+    done: bool | None = None
+
+
+class PageChange(BaseModel):
+    turn: Literal[0, 90, 180, 270] = 0       # clockwise, as on the screen
+    kind: str | None = Field(None, max_length=40)    # which paper it is, a PaperKind; "" lets Milaan decide again
+    out: bool | None = None                  # true: this page does not belong here
+    whole_paper: bool = False                # the same for every page of its paper
+    rows_missing: bool | None = None         # true: a row of this page is not among those that Milaan shows
+
+
+class Remark(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    line_id: str | None = None
+    page_id: str | None = None               # something is missing or wrong on this page. Nothing on the bill is approved by itself from then on
+
+    @model_validator(mode="after")
+    def written(self):
+        if not self.text.strip(): raise ValueError("Write something first.")
+        return self
+
+
+class OfficeChange(BaseModel):
+    name: Name | None = None
+    mode: Literal["shadow", "live"] | None = None
+    auto_cap: Decimal | None = Field(None, ge=0, le=10**12)
+    auto_accept: bool | None = None
+    why: str = Field("", max_length=500)
 
 
 class Hub:
@@ -74,9 +157,6 @@ class Hub:
         for e in self.waiting.get(name, ()): e.set()
 
 
-FRONT = ("measurement_book", "lorry_receipt")      # what a file is known by on the list of files: its handwritten pages
-
-
 def shut(f: Figure) -> Figure:
     """A figure that is not accepted leaves the server without our guess, so nobody who still has to read the ink can see it first."""
     return f if f.state in (State.ACCEPT, State.BLANK, State.PAPER_MISSING) else f.model_copy(update={"text": None, "value": None, "candidates": []})
@@ -92,12 +172,15 @@ def answer(x, status: int = 200, **headers) -> Response:
 
 def create_app(s: Settings) -> FastAPI:
     store = Store(s.db_url, s.db_pool); records = Records(store, Outside(s.seal_file)); engine = s.load_engine(); rel = releases.current(engine, s)
-    flow = Flow(s, store, records, Blobs(s.blobs, s.data_dir, s.kms_key), engine, rel); hub = Hub(s.db_url)
+    flow = Flow(s, store, records, Blobs(s.blobs, s.data_dir, s.kms_key), engine, rel); hub = Hub(s.db_url); office = Office(flow); accounts = Accounts(store, records, rel["id"])
 
     @asynccontextmanager
     async def life(app):
-        runner = await run_in_threadpool(jobs.Runner, flow); hub.start(asyncio.get_running_loop()); yield
-        hub.stop.set(); await run_in_threadpool(runner.close); store.close()
+        runner = await run_in_threadpool(jobs.Runner, flow); hub.start(asyncio.get_running_loop()); box = None
+        if s.role != "worker":
+            threading.Thread(target=look_after, args=(flow, office, hub.stop), daemon=True, name="milaan-clock").start(); box = s.inbox and Inbox(flow, s.inbox, s.inbox_customer, s.inbox_pack).start()
+        yield
+        hub.stop.set(); box and box.stop.set(); await run_in_threadpool(runner.close); store.close()
 
     app = FastAPI(title="Milaan", lifespan=life, openapi_url="/api/openapi.json", docs_url=None, redoc_url=None); app.state.flow = flow
 
@@ -114,9 +197,16 @@ def create_app(s: Settings) -> FastAPI:
             token = token if kind.lower() == "bearer" else (r.cookies.get("milaan_token") or "") if get else ""
             who = store.whoami(token=token) if token else None
         if who is None: raise Problem(401, "who_are_you", "Say who you are: the X-Person header is missing or unknown." if s.auth == "demo" else "Please sign in.")
+        if who["must_change"] and r.scope["route"].path not in ("/api/me", "/api/me/password", "/api/session"): raise Problem(403, "choose_password", "Choose your own password first.")
         r.state.who = who; return who
 
-    Who = Depends(person)
+    def administrator(who: dict = Depends(person)) -> dict:
+        if not who["is_admin"]: raise Problem(403, "not_admin", "Only an administrator of your office can do this.")
+        return who
+
+    Who, Admin = Depends(person), Depends(administrator)
+
+    def from_where(r: Request) -> str: return r.client.host if r.client else "?"
 
     @app.middleware("http")
     async def watch(r: Request, go):
@@ -144,18 +234,37 @@ def create_app(s: Settings) -> FastAPI:
     def whole(v): p = flow.full(v); return p.model_copy(update={"papers": [closed(x) for x in p.papers]})
 
     @app.get("/api/projects")
-    def list_projects(who=Who):
-        cu = who["customer_id"]; out = []
-        with store.tx(cu) as c:
-            ids = [r["id"] for r in c.execute("select id from project order by at desc")]; pages = defaultdict(list)
-            for g in c.execute("select g.id, g.project_id p from page g join file f on f.id = g.file_id order by f.at, f.id, g.number"): pages[g["p"]].append(g["id"])
-        for i in ids:
-            v = flow.view(cu, i); kept = {g for p in v.solved.papers for g in p.page_ids}; first = [g for p in sorted(v.solved.papers, key=lambda p: p.kind not in FRONT) for g in p.page_ids] or pages[i]
-            out.append({**{k: x for k, x in v.summary().items() if k != "release"}, "questions": len(v.questions()), "pages": len(kept) or len(pages[i]), "cover": [f"/api/pages/{g}/image" for g in first[:3]]})
-        return answer(out)
+    def list_projects(who=Who, show: Literal["open", "done", "bin"] = "open", q: str = Query("", max_length=200), order: Literal["new", "old", "name", "money", "questions"] = "new", needs: Literal["", "person", "paper", "engineer"] = "", skip: int = Query(0, ge=0), most: int = Query(200, ge=1, le=1000)): return answer(office.bills(who["customer_id"], show, q, order, needs, skip, most))
+
+    @app.post("/api/projects/{pid}")
+    def change_project(pid: str, b: BillChange, who=Who):
+        if b.name is not None: office.rename(who, pid, b.name)
+        if b.done is not None: office.finish(who, pid, b.done)
+        return answer(whole(flow.view(who["customer_id"], pid)))
+
+    @app.delete("/api/projects/{pid}")
+    def bin_project(pid: str, who=Who, for_good: bool = False):
+        """To the bin. From the bin for good, that is for an administrator."""
+        if not for_good: office.bin(who, pid); return answer({"id": pid, "days": s.bin_days})
+        administrator(who); return answer({"id": pid, "files_removed": office.purge(who, pid)})
+
+    @app.post("/api/projects/{pid}/restore")
+    def restore_project(pid: str, who=Who): office.restore(who, pid); return answer({"id": pid})
+
+    @app.get("/api/projects/{pid}/notes")
+    def notes(pid: str, who=Who): return answer(office.remarks(who["customer_id"], pid))
+
+    @app.post("/api/projects/{pid}/notes")
+    def add_note(pid: str, b: Remark, who=Who): return answer(office.remark(who, pid, b.text, b.line_id, b.page_id), 201)
+
+    @app.get("/api/projects/{pid}/bundle.zip")
+    def bundle(pid: str, who=Who, covered: bool = False):
+        """Everything about one bill in one file: the papers, the Excel file, the note, all figures and the sealed history."""
+        p = office.bundle(who, pid, covered); sent_out(who, flow.view(who["customer_id"], pid), f"everything as one zip{', covered pages too' if covered else ''} sha256:{sha(p.read_bytes())}")
+        return FileResponse(p, media_type="application/zip", filename=f"milaan-{pid}.zip", headers={"Cache-Control": "no-store"}, background=BackgroundTask(p.unlink, missing_ok=True))
 
     @app.post("/api/projects")
-    def new_project(b: NewProject, who=Who): return answer(whole(flow.view(who["customer_id"], flow.new_project(who, b.name.strip(), b.pack))), 201)
+    def new_project(b: NewProject, who=Who): return answer(whole(flow.view(who["customer_id"], flow.new_project(who, b.name, b.pack))), 201)
 
     @app.get("/api/samples")
     def list_samples(who=Who): return answer([{k: x.get(k) for k in ("id", "name", "pack", "about", "real", "credit", "source", "pages", "ready")} for x in samples.listed(s.samples)])
@@ -175,9 +284,9 @@ def create_app(s: Settings) -> FastAPI:
     def pages(pid: str, who=Who):
         """Every page of the file with its state, for the screen that shows the reading as it happens."""
         cu = who["customer_id"]; flow.project(cu, pid)
-        with store.tx(cu) as c: G = c.execute("select g.id, g.number, g.tries, g.body, g.status, f.name from page g join file f on f.id = g.file_id where g.project_id = %s order by f.at, f.id, g.number", (pid,)).fetchall()
+        with store.tx(cu) as c: G = c.execute("select g.id, g.number, g.tries, g.body, g.status, g.problem, f.name from page g join file f on f.id = g.file_id where g.project_id = %s order by f.at, f.id, g.number", (pid,)).fetchall()
         now = jobs.reading_now(cu, [g for g in G if g["status"] == "waiting"])
-        return answer([{"id": g["id"], "number": g["number"], "name": g["name"], "state": "reading" if g["id"] in now else g["status"], "image_url": f"/api/pages/{g['id']}/image", **{k: json.loads(g["body"])[k] for k in ("width", "height")}} for g in G])
+        return answer([{"id": g["id"], "number": g["number"], "name": g["name"], "state": "reading" if g["id"] in now else g["status"], "image_url": f"/api/pages/{g['id']}/image?v={g['tries']}", "problem": g["problem"], **{k: json.loads(g["body"]).get(k) for k in ("width", "height", "said_kind", "rows_missing")}} for g in G])
 
     @app.post("/api/projects/{pid}/files")
     def add_files(pid: str, files: list[UploadFile] = File(), lane: Literal["urgent", "bulk"] = "bulk", who=Who):
@@ -247,7 +356,7 @@ def create_app(s: Settings) -> FastAPI:
         v = flow.view(who["customer_id"], pid); return answer(plan_site_checks(v.solved.papers, v.solved.out, seed=pid))
 
     @app.post("/api/lines/{lid}/decision")
-    def decision(lid: str, b: Decided, who=Who): return answer(flow.decide(who, lid, b.decision, b.reason))
+    def decision(lid: str, b: Decided, who=Who): return answer(flow.decide(who, lid, b.decision, b.reason, b.seen))
 
     # ---- questions
 
@@ -282,6 +391,13 @@ def create_app(s: Settings) -> FastAPI:
     @app.get("/api/pages/{id}")
     def page(id: str, who=Who):
         cu = who["customer_id"]; pg, g = page_of(cu, id); v = flow.view(cu, g["project_id"]); return answer({"page": pg, "rows": [r for p in v.solved.papers for r in closed(p).rows if r.page_id == id]})
+
+    @app.post("/api/pages/{id}")
+    def fix_page(id: str, b: PageChange, who=Who):
+        """A person puts a page right: turns it, says which paper it is, or leaves it out."""
+        cu = who["customer_id"]; x = office.fix_page(who, id, b.turn, b.kind, b.out, b.whole_paper, b.rows_missing)
+        if x["read"]: jobs.start_reads(cu, x["project"])
+        done = jobs.solve_now(cu, x["project"], x["seq"]); return answer({"project": x["project"], "pending": not done, "read_again": x["read"]}, 200 if done else 202)
 
     @app.post("/api/pages/{id}/open")
     def open_page(id: str, who=Who):
@@ -328,7 +444,7 @@ def create_app(s: Settings) -> FastAPI:
 
     @app.get("/api/projects/{pid}/export.xlsx")
     def export(pid: str, who=Who):
-        v = flow.view(who["customer_id"], pid); data = workbook(v, s.public_url); sent_out(who, v, "Excel file")
+        v = flow.view(who["customer_id"], pid); data = workbook(v, s.public_url); sent_out(who, v, f"Excel file sha256:{sha(data)}")
         return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f'attachment; filename="milaan-{pid}.xlsx"', "Cache-Control": "no-store"})
 
     @app.get("/api/projects/{pid}/note")
@@ -368,36 +484,109 @@ def create_app(s: Settings) -> FastAPI:
         if not s.results.exists(): raise Problem(404, "not_measured", "No test results came with this copy.")
         return answer(json.loads(s.results.read_text()))
 
+    # ---- signing in, me, the office
+
+    @app.get("/api/start")
+    def start():
+        """What the first screen has to know before anybody is signed in."""
+        return answer({"auth": s.auth, "setup": s.auth == "token" and accounts.nobody_yet()})
+
+    def let_in(got: dict, keep: bool, status: int = 200) -> Response:
+        out = answer({k: x for k, x in got.items()}, status); out.set_cookie("milaan_token", got["token"], max_age=(30 * 24 if keep else 12) * 3600, httponly=True, samesite="strict", path="/api", secure=s.public_url.startswith("https")); return out
+
+    @app.post("/api/setup")
+    def set_up(b: FirstPerson):
+        """The first person of a new installation. It answers once; after that it always refuses."""
+        if s.auth == "demo": raise Problem(409, "already_set_up", "The demo needs no setup.")
+        return let_in(accounts.setup(b.office, b.name, b.login, b.password), False, 201)
+
+    @app.post("/api/sign-in")
+    def sign_in(b: SignIn, r: Request):
+        if s.auth == "demo": raise Problem(409, "demo", "In the demo nobody signs in. Choose a person instead.")
+        return let_in(accounts.sign_in(b.login, b.password, b.keep, from_where(r)), b.keep)
+
+    @app.get("/api/me")
+    def me(who=Who): return answer(accounts.me(who))
+
+    @app.post("/api/me/password")
+    def my_password(b: NewPassword, who=Who):
+        if s.auth == "demo": raise Problem(409, "demo", "In the demo nobody has a password.")
+        accounts.change_password(who, b.old, b.new); return answer(accounts.me({**who, "must_change": False}))
+
+    @app.delete("/api/me/sessions")
+    def other_sessions(who=Who): return answer({"ended": accounts.leave(who, others=True)})
+
+    @app.get("/api/office")
+    def the_office(who=Who): return answer({**office.rules(who["customer_id"]), "counts": office.counts(who["customer_id"])})
+
+    @app.post("/api/office")
+    def change_office(b: OfficeChange, who=Admin):
+        cu = who["customer_id"]
+        if b.name is not None: office.rename_office(who, b.name)
+        change = {k: x for k, x in (("mode", b.mode), ("auto_cap", b.auto_cap), ("auto_accept", b.auto_accept)) if x is not None}
+        if change:
+            if who["role"] != "engineer": raise Problem(403, "not_engineer", "Only an engineer can change what is paid without a person.")
+            if not b.why.strip(): raise Problem(422, "why", "Write down why, for the record.")
+            flow.set_rules(cu, who["login"], b.why.strip(), **change)
+        return answer({**office.rules(cu), "counts": office.counts(cu)})
+
+    @app.get("/api/office/people")
+    def office_people(who=Admin): return answer(accounts.people(who["customer_id"]))
+
+    @app.post("/api/office/people")
+    def add_somebody(b: NewPerson, who=Admin): return answer(accounts.add(who, b.login, b.name, b.role, b.is_admin), 201)
+
+    @app.post("/api/office/people/{login}")
+    def change_somebody(login: str, b: PersonChange, who=Admin): return answer(accounts.change(who, login, name=b.name, role=b.role, admin=b.is_admin, active=b.active, new_password=b.new_password))
+
+    @app.get("/api/keys")
+    def list_keys(who=Who): return answer(accounts.keys(who))
+
+    @app.post("/api/keys")
+    def make_key(b: Named, who=Who): return answer(accounts.new_key(who, b.name), 201)
+
+    @app.delete("/api/keys/{kid}")
+    def drop_key(kid: str, who=Who): accounts.drop_key(who, kid); return Response(status_code=204)
+
+    @app.get("/api/system")
+    def system(who=Who): return answer({**office.machine(who["customer_id"]), "health": check_health()[0]})
+
     @app.get("/api/people")
     def people():
         """Demo only: who can be chosen on this machine without signing in. With real sign-in the list is empty."""
-        return answer([{k: w[k] for k in ("login", "name", "role")} for x in (s.demo_people if s.auth == "demo" else []) if (w := store.whoami(login=x))])
+        return answer([{k: w[k] for k in ("login", "name", "role", "is_admin")} for x in (s.demo_people if s.auth == "demo" else []) if (w := store.whoami(login=x))])
 
     @app.post("/api/session")
     def session(who=Who, r: Request = None):
-        out = answer({"login": who["login"], "name": who["name"], "role": who["role"]}); opts = {"httponly": True, "samesite": "strict", "path": "/api", "secure": s.public_url.startswith("https")}
+        """Lets pictures and downloads open in the browser with the token it already has."""
+        out = answer(accounts.me(who)); opts = {"httponly": True, "samesite": "strict", "path": "/api", "secure": s.public_url.startswith("https")}
         if s.auth == "demo": out.set_cookie("milaan_person", who["login"], **opts)
         else: out.set_cookie("milaan_token", r.headers["authorization"].partition(" ")[2], max_age=12 * 3600, **opts)
         return out
 
     @app.delete("/api/session")
-    def sign_out():
+    def sign_out(r: Request):
+        kind, _, token = r.headers.get("authorization", "").partition(" ")
+        if s.auth == "token" and kind.lower() == "bearer" and (who := store.whoami(token=token)) and who["session"]: accounts.leave(who)
         out = Response(status_code=204)
         for name in ("milaan_token", "milaan_person"): out.delete_cookie(name, path="/api", httponly=True, samesite="strict", secure=s.public_url.startswith("https"))
         return out
 
-    @app.get("/api/health")
-    def health():
-        out = {"status": "ok", "database": True, "models": [], "queue": {}, "release": rel["id"]}
-        try: out["queue"] = jobs.queue_length()
-        except Exception as e: log("health_database", **fault(e)); return answer({**out, "status": "down", "database": False}, 503)
+    def check_health() -> tuple[dict, int]:
+        out = {"status": "ok", "database": True, "can_read": False, "readers": 0, "models": [], "queue": {}, "release": rel["id"]}
+        try: out["queue"] = jobs.queue_length(); out |= jobs.reading()
+        except Exception as e: log("health_database", **fault(e)); return {**out, "status": "down", "database": False}, 503
         for u in s.model_urls:
             try:
                 with urllib.request.urlopen(u.rstrip("/") + "/health", timeout=1.5) as r: ok = r.status == 200
             except Exception: ok = False
             out["models"].append({"name": f"model {len(out['models']) + 1}", "ok": ok})
-        if not all(m["ok"] for m in out["models"]): out["status"] = "degraded"   # pages wait, screens and answers still work
-        return answer(out)
+        out["can_read"] = out["readers"] > 0 and all(m["ok"] for m in out["models"])
+        if not out["can_read"]: out["status"] = "degraded"   # pages wait, screens and answers still work
+        return out, 200
+
+    @app.get("/api/health")
+    def health(): return answer(*check_health())
 
     return app
 
@@ -432,6 +621,10 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--web", type=Path, help="folder with the built screens")
     sub.add_parser("migrate", help="make the roles and tables (MILAAN_ADMIN_URL, MILAAN_APP_PASSWORD)")
     p = sub.add_parser("customer", help="add a customer, or change its mode and limit"); p.add_argument("id"); p.add_argument("--name"); p.add_argument("--mode", choices=["shadow", "live"]); p.add_argument("--cap", type=Decimal); p.add_argument("--auto-accept", choices=["on", "off"]); p.add_argument("--who", default="admin"); p.add_argument("--why", default="changed by the administrator")
+    p = sub.add_parser("check", help="look at everything this copy needs, and say what is wrong"); p.add_argument("--json", action="store_true")
+    sub.add_parser("verify", help="is every paper still there and unchanged, and is the history whole?")
+    p = sub.add_parser("first", help="make the first office and its administrator; prints the first password once"); p.add_argument("login"); p.add_argument("--office", required=True); p.add_argument("--name", required=True)
+    p = sub.add_parser("new-password", help="for somebody who can't sign in any more; prints a first password once"); p.add_argument("login")
     p = sub.add_parser("person", help="add a person; prints the token once"); p.add_argument("login"); p.add_argument("--customer", required=True); p.add_argument("--name", required=True); p.add_argument("--role", choices=["clerk", "engineer"], required=True)
     p = sub.add_parser("release", help="number the running code, rules and weights"); p.add_argument("--note", default="")
     sub.add_parser("queue", help="how many jobs are waiting or running (used to stop the GPU machine when idle)")
@@ -451,6 +644,22 @@ def main(argv: list[str] | None = None) -> None:
     if o.do == "release": return releases.main(["--note", o.note])
     if o.do == "person":
         token = secrets.token_urlsafe(32); add_person(s.admin_url, o.customer, o.login, o.name, o.role, token); return print(token)
+    if o.do == "check":
+        from .check import main as look
+        raise SystemExit(look(s, o.json))
+    if o.do == "verify":
+        from .verify import main as verify
+        raise SystemExit(verify(s))
+    if o.do in ("first", "new-password"):
+        store = Store(s.db_url, 2); acc = Accounts(store, Records(store, Outside(s.seal_file)), "command")
+        try:
+            if o.do == "first":
+                word = os.environ.get("MILAAN_FIRST_PASSWORD") or "-".join(secrets.token_hex(2) for _ in range(4)); acc.setup(o.office, o.name, o.login, word); return print(word)
+            w = store.whoami(login=o.login.strip().lower())
+            if w is None: raise SystemExit(f"Nobody signs in as {o.login}.")
+            return print(acc.change({**w, "login": "command line"}, w["login"], new_password=True)["first_password"])
+        except Problem as e: raise SystemExit(e.text)
+        finally: store.close()
     if o.do == "queue":
         with psycopg.connect(s.db_url) as c: return print(c.execute("select count(*) from dbos.workflow_status where status in ('ENQUEUED','PENDING','DELAYED')").fetchone()[0])
     if o.do == "customer":

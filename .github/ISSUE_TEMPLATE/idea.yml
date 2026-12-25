@@ -1,0 +1,9 @@
+name: An idea
+description: Something Milaan should be able to do
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: What are you trying to get done?, description: The work itself, not only the button you would like }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: How do you do it today? }

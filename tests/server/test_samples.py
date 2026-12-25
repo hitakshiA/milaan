@@ -21,7 +21,7 @@ def test_a_sample_opens_with_one_click_and_a_new_paper_is_refused(proc):
     for path in ("export.xlsx", "note", "site-plan", "record", "costs"): c.get(f"/projects/{p}/{path}")
     r = c.http.post(f"/projects/{p}/files", files=[("files", ("new.png", (Path(__file__).parents[2] / "README.md").read_bytes()))]); assert r.status_code == 415
     from test_upload import png
-    r = c.http.post(f"/projects/{p}/files", files=[("files", ("new.png", png()))]); assert r.status_code == 422 and r.json()["code"] == "no_reader" and "deploy/gpu.sh" in r.json()["error"]
+    r = c.http.post(f"/projects/{p}/files", files=[("files", ("new.png", png()))]); assert r.status_code == 422 and r.json()["code"] == "no_reader" and "./milaan.sh setup" in r.json()["error"]
     assert c.http.post("/samples/nothing").status_code == 404
 
 

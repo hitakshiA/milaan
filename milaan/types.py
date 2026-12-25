@@ -116,6 +116,8 @@ class Page(BaseModel):
     quality_reason: str | None = None
     file_name: str = ""              # the name the file had when it was sent in
     marks: list[dict] = []           # {"kind": "stamp|signature|tick|struck_out", "box": Box}
+    said_kind: PaperKind | None = None   # what a person said this paper is. It counts more than any word on it
+    rows_missing: bool = False       # a person said that Milaan left out a row of this page
 
 
 class Paper(BaseModel):
@@ -130,6 +132,7 @@ class Paper(BaseModel):
     page_numbers: list[str | None] = []  # what is printed on each page, next to page_ids: "41", "42". None = no number on it
     fields: dict[str, Figure] = {}   # header and footer figures
     rows: list[Row] = []
+    short_pages: list[str] = []      # pages on which a person missed a row: no difference is held against such a page
 
 
 class Result(StrEnum):
@@ -147,7 +150,7 @@ class Check(BaseModel):
     stage: str                       # agreement, measurement, materials, running_bill, final_bill, freight
     line_id: str | None = None
     result: Result
-    title: str                       # "Rate is higher than the agreement"
+    title: str                       # "The price is higher than agreed"
     steps: list[str]                 # short plain lines: what was read, what was worked out, what it should match
     rupees: Decimal = Decimal(0)     # money this check says should not be paid (0 if none)
     figures: list[str] = []          # every figure used, so the screen can box them
@@ -164,6 +167,7 @@ class BillLine(BaseModel):
     claimed_rate: Decimal | None
     agreed_rate: Decimal | None
     claimed_amount: Decimal | None
+    read_amount: Decimal | None = None   # the claimed amount as it was read, while no sum and no person has confirmed it
     payable_amount: Decimal | None   # the most the papers support so far: claimed less held. None when that isn't known yet
     waiting_amount: Decimal = Decimal(0)  # the part of it that still hangs on an open figure or a missing paper
     waits_for: str | None = None     # paper: something is not in the file, and no answer can replace it. person: every paper is there, a figure has to be read
@@ -173,6 +177,7 @@ class BillLine(BaseModel):
     decided_by: str | None = None
     decision: str | None = None      # paid, held, accepted_with_reason
     decision_reason: str | None = None
+    version: str = ""                 # changes whenever anything on this line changes. A decision names the version that was on the screen
 
 
 class Question(BaseModel):
@@ -180,10 +185,11 @@ class Question(BaseModel):
     figure_id: str
     crop_url: str                    # the ink, cut out
     context_url: str                 # the row around it
-    text: str                        # "What is written in this box?" The screen never shows our guess first.
+    text: str                        # "What is written in the ring?" The screen never shows our guess first.
     rupees: Decimal                  # money that hangs on it
     settles: int                     # how many figures an answer is expected to settle
-    options: list[str] = []          # only for page questions such as "is the depth 0.07 or 0.10?"
+    options: list[str] = []          # only for page questions such as "is the depth 0.07 or 0.10?", and for "which item?"
+    labels: list[str] = []           # which item?: the words of each option. Then any other item of the bill can be typed as well
     applies_to: list[str] = []       # a page question: every figure the one answer is stored for. Empty = figure_id only
     where: str = ""                  # a short place: "measurement book, page 42, row 5"
     second_person: bool = False      # the first answer did not match the ink; somebody else must read it
@@ -261,12 +267,16 @@ class Project(BaseModel):
     release: str                     # numbered release: weights + prompts + rules + tables + code
     checklist: list[Checklist] = []
     papers: list[Paper] = []
+    done_at: str | None = None       # somebody marked the bill as finished
+    gone_at: str | None = None       # it lies in the bin since
     progress: Progress = Progress(stage="done", done=0, total=0)
     claimed: Decimal = Decimal(0)
     payable: Decimal = Decimal(0)
     held: Decimal = Decimal(0)
     waiting: Decimal = Decimal(0)    # money behind open questions and missing papers
     waiting_paper: Decimal = Decimal(0)  # the part of it that waits for a paper
+    unsure: Decimal = Decimal(0)     # amounts that were read but not confirmed yet; they are in none of the sums above
+    unsure_lines: int = 0            # lines of the bill whose amount is not confirmed yet
 
 
 class Event(BaseModel):

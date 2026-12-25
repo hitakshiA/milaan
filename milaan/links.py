@@ -6,6 +6,7 @@ no rule may treat it as a fact.
 from __future__ import annotations
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal
 from functools import lru_cache
 from difflib import SequenceMatcher
 from .glossary import DIGITS, UNITS, english
@@ -77,6 +78,8 @@ def figs(holder: Row | Paper) -> dict[str, Figure]:
     out: dict[str, Figure] = {}
     for k in sorted(raw, key=lambda k: (canon(k) != k, k)):
         out.setdefault(canon(k), raw[k])
+    if "quantity" in raw and "qty_this_bill" in raw:      # a bill with a column of its own for "this bill": the other quantity is the one of the agreement
+        out["quantity"] = raw["qty_this_bill"]
     return out
 
 
@@ -201,6 +204,8 @@ def serial(paper: Paper) -> int | None:
     for t in (paper.number, f.text if f else None, paper.title):      # "1st & Final Bill"
         if m := re.match(r"\s*(\d{1,2})\s?(?:st|nd|rd|th)\b.{0,14}\bbill", t or "", re.I):
             return int(m[1])
+        if re.match(r"\s*first\b.{0,14}\bbill", t or "", re.I):
+            return 1
     for t in (paper.number, f.text if f else None, paper.title):
         m = re.search(r"(?:bill|ra|r\.a\.)\D{0,12}(\d{1,3})(?!\d)", t or "", re.I) or re.fullmatch(r"\s*(\d{1,3})\s*", t or "")
         if m:
@@ -260,44 +265,121 @@ def unit_of(row: Row) -> str | None:
                      or (re.split(r"\bper\b|/", f["rate"].unit)[-1] if "rate" in f and f["rate"].unit else None))
 
 
-NUMBER, WORDS, UNIT, ENOUGH = 600, 700, 150, 350
+NUMBER, WORDS, UNIT, RATE, ENOUGH = 600, 700, 150, 120, 350
 
 
-def _score(a: Row, b: Row) -> int:
-    na, nb, sim, ua, ub = norm_item(a.item_no), norm_item(b.item_no), alike(a.description, b.description), unit_of(a), unit_of(b)
-    s = NUMBER if na and na == nb else 0
+def _rate(row: Row) -> Decimal | None:
+    f = fig(row, "rate", "agreed_rate"); return f.value if f else None
+
+
+def _score(a: Row, b: Row, numbers: bool = True) -> int:
+    na, nb, sim, ua, ub, ra, rb = norm_item(a.item_no), norm_item(b.item_no), alike(a.description, b.description), unit_of(a), unit_of(b), _rate(a), _rate(b)
+    s = NUMBER if numbers and na and na == nb else 0
     if sim is not None:
         s += round(WORDS * sim) - (300 if sim < .1 else 0)
     if ua and ub:
         s += UNIT if ua == ub else -UNIT
-    return s
+    return s + (RATE if ra and ra == rb and (s or sim is not None) else 0)      # the same price speaks for a pair; another price never speaks against it, because that is what the rate check is there to find
+
+
+def _numbering(left: list[Row], right: list[Row]) -> bool | None:
+    """Do the two papers number their items alike? Told from the lines that share a number: same words or the same price speak for it, other words with another price against it. None: too few lines to say.
+    A bill that leaves out one item of the agreement and counts on is one off from there to its end, and every price would look wrong."""
+    by: dict[str, list[Row]] = {}
+    for b in right:
+        by.setdefault(norm_item(b.item_no), []).append(b)
+    good = bad = 0
+    for a in left:
+        B = by.get(norm_item(a.item_no), []) if norm_item(a.item_no) else []
+        if not B:
+            continue
+        ra = _rate(a); S = [(alike(a.description, b.description), _rate(b)) for b in B]
+        if any(sim is not None and sim >= .8 or ra and ra == rb and (sim is None or sim >= .3) for sim, rb in S):
+            good += 1
+        elif all((sim is None or sim < .6) and ra and rb and ra != rb for sim, rb in S):
+            bad += 1
+    return True if good >= 3 and good >= 4 * bad else False if bad >= 2 and bad > good else None
+
+
+def whose_price(price: Decimal | None, item: str | None, agreed: list[Row]) -> str | None:
+    """The one other item of the agreement that has exactly this price, when the item itself has another one. Short round prices (100, 250) are shared by chance and say nothing."""
+    if price is None or len(str(abs(price)).replace(".", "").strip("0")) < 3:
+        return None
+    own = norm_item(item); L = {norm_item(o.item_no) for o in agreed if o.item_no and _rate(o) == price}
+    return next(iter(L)) if len(L) == 1 and own and own not in L else None
+
+
+def _sure(a: Row, b: Row, others: list[Row], alike_numbers: bool | None) -> str | None:
+    """Why a pair with the same item number may still be two different items. None: it is the same one."""
+    sim, ra, rb = alike(a.description, b.description), _rate(a), _rate(b)
+    if sim is not None and sim < .1:
+        return "but the words are different"
+    if not ra or not rb or ra == rb or sim is not None and sim >= .8 and alike_numbers:
+        return None
+    far = max(ra, rb) > (3 if alike_numbers else 2) * min(ra, rb)
+    if sim is None:
+        return "but there are no words to compare and the prices are far apart" if far else None
+    if sim < .5:
+        return "but the words and the price are different"
+    if not alike_numbers and any(_rate(o) == ra and (s := alike(a.description, o.description)) is not None and s >= sim - .1 for o in others):
+        return "but another line with these words has exactly this price"
+    return "but the words differ a little and the prices are far apart" if sim < .8 and far else None
 
 
 def match_items(left: list[Row], right: list[Row]) -> dict[str, ItemMatch]:
-    """Number first, then words and unit. All lines are placed together, so one wrong guess can't steal another line's partner."""
+    """Number first, then words, unit and price. All lines are placed together, so one wrong guess can't steal another line's partner.
+    Only a certain match may hold money: whatever leaves room for another partner is asked."""
     left, right = (sorted(x, key=lambda r: (norm_item(r.item_no), r.id)) for x in (left, right))
     if not left or not right:
         return {}
-    width = max(len(left), len(right))
-    score = [[_score(a, b) for b in right] + [0] * (width + len(left) - len(right)) for a in left]
+    width = max(len(left), len(right)); same = _numbering(left, right)
+    score = [[_score(a, b, same is not False) for b in right] + [0] * (width + len(left) - len(right)) for a in left]
+    # One line of the table was missed, and words and figures slid apart by a row: then several rows in turn carry exactly the price of another item. One such row alone may be a wrong price, which is a finding.
+    slid = {a.id: k for a in left if (k := whose_price(_rate(a), a.item_no, right))} if same is not False else {}; slid = slid if len(slid) > 1 else {}
     out: dict[str, ItemMatch] = {}
     for i, j in enumerate(_assign(score)):
         if j < 0 or j >= len(right) or score[i][j] < ENOUGH:
             continue
         a, b = left[i], right[j]
-        same_no = bool(norm_item(a.item_no)) and norm_item(a.item_no) == norm_item(b.item_no)
-        sim = alike(a.description, b.description)
+        same_no = same is not False and bool(norm_item(a.item_no)) and norm_item(a.item_no) == norm_item(b.item_no)
+        sim, ra, rb = alike(a.description, b.description), _rate(a), _rate(b)
         rival = max((s for k, s in enumerate(score[i][:len(right)]) if k != j), default=0)
         open_no = tuple(f.id for r in (a, b) if (f := fig(r, "item_no")) and not proved(f))
-        if same_no and sim is not None and sim < .1:
-            certain, why = False, f"item number {a.item_no}, but the words are different"
+        if same_no and (doubt := f"but its price is exactly that of item {slid[a.id]}" if a.id in slid else _sure(a, b, [r for k, r in enumerate(right) if k != j], same)):
+            certain, why, open_no = False, f"item number {a.item_no}, {doubt}", ()
         elif same_no and rival < score[i][j]:
             certain, why = not open_no, f"item number {a.item_no}"
-        elif sim is not None and sim >= .6 and rival + 100 <= score[i][j]:
+        elif sim is not None and sim >= .6 and rival + 100 <= score[i][j] and (not ra or not rb or ra == rb or sim >= .8 and max(ra, rb) <= 2 * min(ra, rb)):
             certain, why, open_no = True, "same words and unit; the item number differs or is missing", ()
         else:
-            certain, why = False, "looks like the same item, not certain"
+            certain, why, open_no = False, "looks like the same item, not certain", open_no if same_no else ()
         out[a.id] = ItemMatch(a.id, b.id, certain, why, open_no)
+    return out
+
+
+def by_price(rows: list[Row], papers: list[Paper]) -> dict[str, tuple[str, bool]]:
+    """Bill lines whose number the book does not know, because the bill leaves it out ("Above 125 %") or counts in its own way -> the item of the book with the same price.
+    True: the quantity or the amount is the same too, two figures of two papers. False: only the price fits, and only one item and one line have it. A person has to look before money hangs on that."""
+    B: dict[str, dict[str, set]] = {}
+    for p in papers:
+        if p.kind == PaperKind.MEASUREMENT_BOOK:
+            for r in p.rows:
+                if r.item_no and r.kind in ("total", "part_total", "book_rate", "book_amount"):
+                    S = B.setdefault(norm_item(r.item_no), {"rate": set(), "total": set(), "amount": set()})
+                    for n, name in (("rate", "rate"), ("total", "total"), ("quantity", "total"), ("amount", "amount")):
+                        if (f := fig(r, n)) and f.value:
+                            S[name].add(f.value)
+    long = lambda v: v is not None and len(str(abs(v)).replace(".", "").strip("0")) >= 3
+    price = {r.id: _rate(r) for r in rows}; out: dict[str, tuple[str, bool]] = {}
+    for r in rows:
+        v, q, a = price[r.id], fig(r, "quantity"), fig(r, "amount"); n = norm_item(r.item_no)
+        if not long(v) or n in B and (not B[n]["rate"] or v in B[n]["rate"]):
+            continue
+        C = [k for k in sorted(B) if v in B[k]["rate"]]; both = [k for k in C if q and long(q.value) and q.value in B[k]["total"] or a and long(a.value) and a.value in B[k]["amount"]]
+        if len(both) == 1:
+            out[r.id] = (both[0], True)
+        elif len(C) == 1 and not n and sum(x == v for x in price.values()) == 1:
+            out[r.id] = (C[0], False)
     return out
 
 
@@ -362,6 +444,34 @@ def book_segments(paper: Paper, known: set[str]) -> tuple[list[Segment], list[Ro
                 if s := segs.get((r.page_id, k)):
                     s.heads.append(r)
     return list(segs.values()), loose
+
+
+STEPS = {"gross", "deductions", "net"}
+
+
+def own_total(segs: list[Segment], q) -> tuple[Segment, Row] | None:
+    """A book can keep two totals under one number: "Up to 125 %: 300" and "Above 125 %: 3570.12". The total that is the quantity of the bill line belongs to it.
+    A total less its deductions is no such pair: there the bill has to follow the net."""
+    if q is None or not q:
+        return None
+    for s in segs:
+        T = [r for r in ordered_rows(s.paper) if r.page_id == s.page_id and r.kind in ("total", "part_total") and norm_item(r.item_no) == s.item]
+        if len(T) > 1 and not any(r.basis in STEPS for r in T) and (hit := next((r for r in T if (f := fig(r, "total", "quantity")) and f.value == q), None)):
+            return s, hit
+    return None
+
+
+def also_there(segs: list[Segment], q) -> Row | None:
+    """The quantity of the bill as a total somewhere else on the same pages of the book, or on the pages beside them. Then the book may well mean that one, and we took the wrong one."""
+    if q is None or not q:
+        return None
+    for s in segs:
+        k = s.paper.page_ids.index(s.page_id) if s.page_id in s.paper.page_ids else 0; near = set(s.paper.page_ids[max(0, k - 1):k + 2]) | {s.page_id}
+        for r in ordered_rows(s.paper):
+            mine = norm_item(r.item_no) == s.item
+            if r.page_id in near and r.kind in ("total", "part_total") and not (mine and r.basis in STEPS) and (f := fig(r, "total", "quantity")) and (f.value == q or f.state == State.REVIEW and any(c.text.replace(",", "") == str(q) for c in f.candidates)):
+                return r
+    return None
 
 
 def carry_pairs(segs: list[Segment]) -> list[tuple[Segment | None, Segment]]:

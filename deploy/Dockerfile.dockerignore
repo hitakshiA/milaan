@@ -1,6 +1,7 @@
 **
 !pyproject.toml
 !uv.lock
+!VERSION
 !milaan
 !deploy/Caddyfile
 !deploy/releases

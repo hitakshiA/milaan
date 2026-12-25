@@ -3,6 +3,10 @@ import type { Result } from "../types";
 
 const TONE: Record<Result, string> = { pass: "var(--tie-line)", note: "var(--tie-line)", hold: "var(--hold-line)", ask: "var(--wait-line)", cannot_check: "var(--ink-3)" };
 
+/** The part of the screen the knot can be seen in: when it has scrolled out of its column, the tapes go with it. */
+const columns = new WeakMap<Element, Element>();
+const column = (e: Element, room: Element) => { let c = columns.get(e); if (!c) { for (c = e.parentElement!; c !== room && !/auto|scroll/.test(getComputedStyle(c).overflowY); c = c.parentElement!); columns.set(e, c); } return c.getBoundingClientRect(); };
+
 /** The file tape. It runs from each boxed figure on the pages to the sum beside them. When the papers agree every tape meets in one knot.
  *  When they do not, the tapes of each page stop apart from the others. An open figure has a dashed tape.
  *  A tape leaves a box at the bottom and follows the ruled line; it runs under a page that lies in between.
@@ -16,7 +20,8 @@ export function Thread({ room, result, ids, lead }: { room: RefObject<HTMLElemen
       const box = room.current, el = svg.current, knot = box?.querySelector<HTMLElement>("[data-knot]");
       if (!box || !el) return;
       const r = box.getBoundingClientRect(), k = knot?.getBoundingClientRect(), panes = [...box.querySelectorAll<HTMLElement>(".pane")], open = result === "hold", lines: { d: string; id: string; x: number; y: number }[] = [];
-      if (k && k.bottom > r.top + 50 && k.top < r.bottom - 20) panes.forEach((pane, n) => {
+      const seen = knot && column(knot, box), mid = k ? k.top + k.height / 2 : 0;
+      if (k && seen && mid > Math.max(seen.top, r.top + 50) && mid < Math.min(seen.bottom, r.bottom - 20)) panes.forEach((pane, n) => {
         const p = pane.getBoundingClientRect(), last = n === panes.length - 1, end = panes.at(-1)!.getBoundingClientRect().right - r.left, edge = p.right - r.left;
         const ex = k.left - r.left - (open ? 5 : 0), ey = k.top + k.height / 2 - r.top + (open && panes.length > 1 ? (n - (panes.length - 1) / 2) * 20 : 0);
         const mine = [...pane.querySelectorAll<HTMLElement>("[data-fig]")].filter((m) => ids.includes(m.dataset.fig!)).slice(0, 7).map((m) => ({ id: m.dataset.fig!, b: m.getBoundingClientRect() })).filter(({ b }) => b.right > p.left && b.left < p.right && b.bottom > p.top && b.top < p.bottom);

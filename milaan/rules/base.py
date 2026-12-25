@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import cached_property
-from ..links import (ItemMatch, Segment, book_items, fig, figs, match_items, norm_item, norm_unit, ordered_papers, ordered_rows, page_index, proved, serial, unit_of)
+from ..links import (ItemMatch, Segment, book_items, by_price, fig, figs, match_items, norm_item, norm_unit, ordered_papers, ordered_rows, own_total, page_index, proved, serial, unit_of, whose_price)
 from ..types import Figure, Paper, PaperKind, Result, Row
 from .judge import ZERO, Effect, Judge, Op, Values, Verdict, num, read
 from .num import half_up, rupees, show
@@ -86,6 +86,8 @@ class Line:
     last: Row | None = None
     last_link: ItemMatch | None = None
     segs: list[Segment] = field(default_factory=list)
+    own: tuple[Segment, Row] | None = None      # the total of the book that is this line's, where one number has several totals
+    maybe: str | None = None       # an item of the book that has the same price, and nothing else speaks for it
 
     @property
     def name(self) -> str:
@@ -99,6 +101,11 @@ class Line:
     @cached_property
     def unit(self) -> str | None:
         return unit_of(self.row) or (unit_of(self.agreed) if self.agreed else None)
+
+
+def _price_of(row: Row | None) -> Decimal | None:
+    f = fig(row, "rate", "agreed_rate") if row else None
+    return f.value if f else None
 
 
 class Papers:
@@ -122,9 +129,13 @@ class Papers:
     def of(self, kind: PaperKind) -> list[Paper]:
         return [p for p in self.all if p.kind == kind]
 
-    @property
+    @cached_property
     def is_first(self) -> bool:
-        return self.bill_no == 1
+        """The bill says so, or it has no number and says it line by line: this bill and "up to date" are the same everywhere, so nothing was billed before."""
+        if self.bill_no is not None or self.earlier or self.bill is None:
+            return self.bill_no == 1
+        L = [figs(r) for r in ordered_rows(self.bill) if r.kind == "bill_line"]; both = [(a.value, b.value) for f in L if (a := f.get("quantity")) and (b := f.get("upto_quantity")) and a.value is not None and b.value is not None and a.value > 0]
+        return len(both) >= 2 and all(a == b for a, b in both) and not any((x := f.get("previous_quantity")) and x.value for f in L)
 
     @cached_property
     def is_final(self) -> bool:
@@ -148,18 +159,50 @@ class Papers:
                 if r.kind == "note" and (f := fig(r, "item_no")) and not proved(f):
                     for n in {norm_item(c.text) for c in f.candidates} | {norm_item(r.item_no)}:
                         self.doubt.setdefault(n, []).append((p, r))
-        out = []
+        out = []; own = self._book_counts_like_the_bill(rows, agreed, by_id); priced = by_price(rows, self.all)
         for r in rows:
             a, l = agreed.get(r.id), last.get(r.id)
             if a is None:          # a second line for an item that is already matched
                 a = match_items([r], self.agreed_rows).get(r.id)
-                a = a if a and a.certain else None
+                b = by_id.get(a.right) if a and a.certain else None; taken = b is not None and norm_item(r.item_no) and norm_item(b.item_no) and norm_item(r.item_no) != norm_item(b.item_no) and any(m.right == b.id and norm_item(x.item_no) == norm_item(b.item_no) for x in rows if (m := agreed.get(x.id)))
+                a = a if b is not None and not taken else None      # item 10 of the agreement is item 10 of the bill. Item 3, in much the same words, is other work at another price
             ar, lr = by_id.get(a.right) if a else None, by_id.get(l.right) if l else None
             item = norm_item(r.item_no)
-            if a and a.certain and ar.item_no and norm_item(ar.item_no) != item:
+            if a and a.certain and ar.item_no and norm_item(ar.item_no) != item and not (own and item):
                 item = norm_item(ar.item_no)       # the bill is numbered differently; the book follows the agreement
-            out.append(Line(r, self.bill, item, figs(r), ar, a, lr, l, self.book.get(item, [])))
+            k, same = priced.get(r.id, (None, False)); segs = self.book.get(item, [])
+            if k and same:                         # price and quantity of the line stand in the book under this number
+                item, segs = k, self.book.get(k, segs)
+            q = fig(r, "quantity"); total = own_total(segs, q.value if q else None)
+            out.append(Line(r, self.bill, item, figs(r), ar, a, lr, l, segs, total, None if segs else k))
         return out
+
+    def short(self, *kinds: PaperKind) -> str | None:
+        """A person said that a row of such a paper is not among those we have. Then what is there can't be too little."""
+        L = [self.page(p, i) for p in self.all if p.kind in kinds for i in p.short_pages]; return f"somebody said that a row is missing in what was read on {' and '.join(L[:3])}" if L else None
+
+    def strange_price(self, line: Line) -> tuple[Row, str] | None:
+        """A rate in the book under this item that is exactly the agreed price of another one: the total beside it may belong there."""
+        own = _price_of(line.agreed)
+        for p in self.of(K.MEASUREMENT_BOOK):
+            for r in p.rows:
+                if r.kind == "book_rate" and r.item_no and norm_item(r.item_no) == line.item and (f := fig(r, "rate")) and f.value and f.value != own and (k := whose_price(f.value, line.item, self.agreed_rows)):
+                    return r, k
+        return None
+
+    def _book_counts_like_the_bill(self, rows: list[Row], agreed: dict[str, ItemMatch], by_id: dict[str, Row]) -> bool:
+        """Where bill and agreement number an item differently: whose number does the book write? Its own rates and totals tell."""
+        seen: dict[str, set] = {}
+        for p in self.of(K.MEASUREMENT_BOOK):
+            for r in p.rows:
+                if r.item_no and r.kind in ("total", "book_rate", "book_amount"):
+                    seen.setdefault(norm_item(r.item_no), set()).update(f.value for f in r.figures.values() if f.value is not None and f.value > 1)
+        bill = agreement = 0
+        for r in rows:
+            m = agreed.get(r.id); mine = {f.value for n in ("rate", "quantity", "amount") if (f := fig(r, n)) and f.value is not None}
+            if m and m.certain and r.item_no and (theirs := norm_item(by_id[m.right].item_no)) and theirs != norm_item(r.item_no):
+                bill += bool(mine & seen.get(norm_item(r.item_no), set())); agreement += bool(mine & seen.get(theirs, set()))
+        return bill > agreement
 
     # ---- names a clerk knows
 
@@ -208,7 +251,7 @@ class Papers:
         if not line.agreed:
             return Op(None, label, missing=f"{line.name} is not in the agreement we have")
         if not line.agreed_link.certain and not line.agreed_link.figures:
-            return Op(None, label, missing=f"it is not clear which agreement line {line.name} is")
+            return Op(None, label, missing=f"it is not clear which agreement line {line.name} is", here=True)
         return Op(fig(line.agreed, *names), label, missing=f"the agreement does not show the {names[0].replace('_', ' ')} for {line.name}", paper=self.owner[line.agreed.id].id)
 
     def link_ops(self, match: ItemMatch | None) -> dict[str, Op]:

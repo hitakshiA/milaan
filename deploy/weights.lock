@@ -1,0 +1,686 @@
+{
+ "readers": {
+  "full": "hitakshiA/Milaan-Reader-7B",
+  "fp8": "hitakshiA/Milaan-Reader-7B-FP8",
+  "4bit": "hitakshiA/Milaan-Reader-7B-W4A16",
+  "published": "bharatgenai/Patram1.5-7B"
+ },
+ "change": "hitakshiA/Milaan-Reader-7B-LoRA",
+ "finder": "hitakshiA/Milaan-Finder",
+ "search": [
+  "nvidia/Nemotron-3.5-Embed-1B-BF16",
+  "nvidia/Nemotron-3.5-Rerank-1B-BF16"
+ ],
+ "indian": "bharatgenai/Param2-Embedding-1.4B",
+ "repos": {
+  "hitakshiA/Milaan-Reader-7B": {
+   "revision": "2095909a7d0d648b8483beae4383de2e587ec901",
+   "files": {
+    "LICENSE": [
+     11358,
+     "git:d645695673349e3947e8e5ae42332d0ac3164cd7"
+    ],
+    "NOTICE": [
+     1252,
+     "git:b9bc8b55c4dd140dca5ecd7e01c490d7ee66cad8"
+    ],
+    "added_tokens.json": [
+     247,
+     "git:9e4ed1fe43ca9861dda31fd4ba147afbeb519fd0"
+    ],
+    "chat_template.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "config.json": [
+     2608,
+     "git:4f76f6a4af1d318319532b47ec60fb7da1457998"
+    ],
+    "configuration_patram15.py": [
+     8790,
+     "git:76a8a9f122deba417361de6035b80e48c2a06546"
+    ],
+    "examples/read.py": [
+     2109,
+     "git:1ffdaf29b48b0dadfb635d480188bd32b32eb4cb"
+    ],
+    "generation_config.json": [
+     182,
+     "git:f915c19f09e8fa35bc43c84fb7bd9c8755c43432"
+    ],
+    "image_processing_patram15.py": [
+     12227,
+     "git:d6a219311e08642b61508096b08dc1841a83eed9"
+    ],
+    "merges.txt": [
+     916646,
+     "git:354558edcdbd64ca7abd407b8be3d5d09d39d781"
+    ],
+    "model-00001-of-00003.safetensors": [
+     5345889864,
+     "sha256:83dc3311324f3e2466b7286106db12354b29e993b2b2952061c511a881dd5316"
+    ],
+    "model-00002-of-00003.safetensors": [
+     5362857312,
+     "sha256:f15e282d7892a0f054a4ccdf9f2b3624ed12c8045ae16c7fe2021fe36b521fc9"
+    ],
+    "model-00003-of-00003.safetensors": [
+     4812910504,
+     "sha256:c6f54b05b82fcaf61fff0952c6af0fba4f4555d63b56a9ad28e49cb296790537"
+    ],
+    "model.safetensors.index.json": [
+     62180,
+     "git:b73db266a4d6e894421dc32ee10c3a111d3ac553"
+    ],
+    "modeling_patram15.py": [
+     46298,
+     "git:13eea1d56714d8860c829995c68f9e6d2063eae4"
+    ],
+    "preprocessor_config.json": [
+     567,
+     "git:312ff2dcc083edbf67121afa2bda33d226bb2fbd"
+    ],
+    "processing_patram15.py": [
+     10645,
+     "git:8d3dfd5208f3e3774e4e6d4fc9a553c94530d753"
+    ],
+    "processor_config.json": [
+     306,
+     "git:e2666accc7fb36314d8dedc166cb4b3a50a07594"
+    ],
+    "special_tokens_map.json": [
+     802,
+     "git:68dc588a68f4b30b460d372665a53ef2a5a20d1d"
+    ],
+    "tokenizer.json": [
+     7139097,
+     "git:839a4b09c042a250dd407ebc3afb29065f4140b6"
+    ],
+    "tokenizer_config.json": [
+     6470,
+     "git:ee7d616e36014b5437b36cc61d06702d168dc229"
+    ],
+    "video_preprocessor_config.json": [
+     995,
+     "git:1fcb1f3cd8d7d1f12001038235653d016b8515be"
+    ],
+    "video_processing_patram15.py": [
+     21205,
+     "git:d555e7fd918ede3feb8dc926cf2852ad52faf271"
+    ],
+    "vision_ops_patram15.py": [
+     3650,
+     "git:0b8285a45f986f8f813eb69154b69d19656d596c"
+    ],
+    "vllm_patch/chat_template_trained.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "vllm_patch/launch_vllm.sh": [
+     2839,
+     "git:41e57547491acae666ea914b2bc644d02b661d89"
+    ],
+    "vllm_patch/patram15_vllm0.30.0_patched.py": [
+     96380,
+     "git:4c6b7819b9d1de1a80f9391e73c5c608c1414e36"
+    ],
+    "vllm_patch/register_arch.py": [
+     1630,
+     "git:23ef1f8b8e80bfc8f1758fcda82d8ffed12f8ec5"
+    ],
+    "vocab.json": [
+     1611079,
+     "git:ad5a7bb9f6c5e35514c546d69c87f542b642d2f1"
+    ]
+   }
+  },
+  "hitakshiA/Milaan-Reader-7B-FP8": {
+   "revision": "bd1bb00b3e435f812c399978fec39a3ab7728922",
+   "files": {
+    "LICENSE": [
+     11358,
+     "git:d645695673349e3947e8e5ae42332d0ac3164cd7"
+    ],
+    "NOTICE": [
+     1447,
+     "git:92abc21e9ba123c1ba376f879f571e40ba2fde61"
+    ],
+    "added_tokens.json": [
+     247,
+     "git:9e4ed1fe43ca9861dda31fd4ba147afbeb519fd0"
+    ],
+    "chat_template.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "config.json": [
+     3878,
+     "git:c72280edb47a409578d5d1760166d48fc2d932d3"
+    ],
+    "configuration_patram15.py": [
+     8790,
+     "git:76a8a9f122deba417361de6035b80e48c2a06546"
+    ],
+    "generation_config.json": [
+     182,
+     "git:f915c19f09e8fa35bc43c84fb7bd9c8755c43432"
+    ],
+    "image_processing_patram15.py": [
+     12227,
+     "git:d6a219311e08642b61508096b08dc1841a83eed9"
+    ],
+    "merges.txt": [
+     916646,
+     "git:354558edcdbd64ca7abd407b8be3d5d09d39d781"
+    ],
+    "model-00001-of-00003.safetensors": [
+     3575590184,
+     "sha256:bcbeeca0bd4c8bf8366440e1099230ad16a3c4b85f09d44f3ed9f91825cca20f"
+    ],
+    "model-00002-of-00003.safetensors": [
+     2682784520,
+     "sha256:14a025c654eb49a7567b2370b5ee37bb92eba8d0a064e09997419854a9bf1a94"
+    ],
+    "model-00003-of-00003.safetensors": [
+     2790012744,
+     "sha256:246b21f62e9cba801c75708c16822752699922620acc318bc6dd807afd5331e3"
+    ],
+    "model.safetensors.index.json": [
+     75446,
+     "git:43b5933d22af80ed546efc52eba6f22151ea2b1c"
+    ],
+    "modeling_patram15.py": [
+     46298,
+     "git:13eea1d56714d8860c829995c68f9e6d2063eae4"
+    ],
+    "preprocessor_config.json": [
+     567,
+     "git:312ff2dcc083edbf67121afa2bda33d226bb2fbd"
+    ],
+    "processing_patram15.py": [
+     10645,
+     "git:8d3dfd5208f3e3774e4e6d4fc9a553c94530d753"
+    ],
+    "processor_config.json": [
+     306,
+     "git:e2666accc7fb36314d8dedc166cb4b3a50a07594"
+    ],
+    "special_tokens_map.json": [
+     802,
+     "git:68dc588a68f4b30b460d372665a53ef2a5a20d1d"
+    ],
+    "tokenizer.json": [
+     7139097,
+     "git:839a4b09c042a250dd407ebc3afb29065f4140b6"
+    ],
+    "tokenizer_config.json": [
+     6470,
+     "git:ee7d616e36014b5437b36cc61d06702d168dc229"
+    ],
+    "video_preprocessor_config.json": [
+     995,
+     "git:1fcb1f3cd8d7d1f12001038235653d016b8515be"
+    ],
+    "video_processing_patram15.py": [
+     21205,
+     "git:d555e7fd918ede3feb8dc926cf2852ad52faf271"
+    ],
+    "vision_ops_patram15.py": [
+     3650,
+     "git:0b8285a45f986f8f813eb69154b69d19656d596c"
+    ],
+    "vllm_patch/chat_template_trained.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "vllm_patch/launch_vllm.sh": [
+     3348,
+     "git:b665559a2a0c907e19e9b86986aab1d23c4a4bb6"
+    ],
+    "vllm_patch/patram15_vllm0.30.0_patched.py": [
+     96380,
+     "git:4c6b7819b9d1de1a80f9391e73c5c608c1414e36"
+    ],
+    "vllm_patch/register_arch.py": [
+     1630,
+     "git:23ef1f8b8e80bfc8f1758fcda82d8ffed12f8ec5"
+    ],
+    "vocab.json": [
+     1611079,
+     "git:ad5a7bb9f6c5e35514c546d69c87f542b642d2f1"
+    ]
+   }
+  },
+  "hitakshiA/Milaan-Reader-7B-W4A16": {
+   "revision": "0a1b1d22fc2cf2e98ecf91299bb7831ce3e43c9d",
+   "files": {
+    "LICENSE": [
+     11358,
+     "git:d645695673349e3947e8e5ae42332d0ac3164cd7"
+    ],
+    "NOTICE": [
+     1440,
+     "git:5e389515ec7c2c07e80890bc91eb02daf884a466"
+    ],
+    "added_tokens.json": [
+     247,
+     "git:9e4ed1fe43ca9861dda31fd4ba147afbeb519fd0"
+    ],
+    "chat_template.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "config.json": [
+     3690,
+     "git:48a1bc1c9068cbbb061e9852d9b1dc7d954563b4"
+    ],
+    "configuration_patram15.py": [
+     8790,
+     "git:76a8a9f122deba417361de6035b80e48c2a06546"
+    ],
+    "generation_config.json": [
+     182,
+     "git:f915c19f09e8fa35bc43c84fb7bd9c8755c43432"
+    ],
+    "image_processing_patram15.py": [
+     12227,
+     "git:d6a219311e08642b61508096b08dc1841a83eed9"
+    ],
+    "merges.txt": [
+     916646,
+     "git:354558edcdbd64ca7abd407b8be3d5d09d39d781"
+    ],
+    "model-00001-of-00003.safetensors": [
+     2717004616,
+     "sha256:5742679f8270f15b6c061ac2b514c9e8fbfbf9b66e74975db9392d355bb4dff0"
+    ],
+    "model-00002-of-00003.safetensors": [
+     1382952376,
+     "sha256:f4a65e2d6103f40efe94bc355e356c55c5f7a48ab6ddfd09d05d30f02b42f410"
+    ],
+    "model-00003-of-00003.safetensors": [
+     1808914912,
+     "sha256:aa298e66cf053f1e779ad7261ea15ab9b9dcdad2a8eed0eaae11e495f958fb74"
+    ],
+    "model.safetensors.index.json": [
+     89582,
+     "git:4e5600c40905705f3c83d7cb639cc2c5e3f9fc5b"
+    ],
+    "modeling_patram15.py": [
+     46298,
+     "git:13eea1d56714d8860c829995c68f9e6d2063eae4"
+    ],
+    "preprocessor_config.json": [
+     567,
+     "git:312ff2dcc083edbf67121afa2bda33d226bb2fbd"
+    ],
+    "processing_patram15.py": [
+     10645,
+     "git:8d3dfd5208f3e3774e4e6d4fc9a553c94530d753"
+    ],
+    "processor_config.json": [
+     306,
+     "git:e2666accc7fb36314d8dedc166cb4b3a50a07594"
+    ],
+    "special_tokens_map.json": [
+     802,
+     "git:68dc588a68f4b30b460d372665a53ef2a5a20d1d"
+    ],
+    "tokenizer.json": [
+     7139097,
+     "git:839a4b09c042a250dd407ebc3afb29065f4140b6"
+    ],
+    "tokenizer_config.json": [
+     6470,
+     "git:ee7d616e36014b5437b36cc61d06702d168dc229"
+    ],
+    "video_preprocessor_config.json": [
+     995,
+     "git:1fcb1f3cd8d7d1f12001038235653d016b8515be"
+    ],
+    "video_processing_patram15.py": [
+     21205,
+     "git:d555e7fd918ede3feb8dc926cf2852ad52faf271"
+    ],
+    "vision_ops_patram15.py": [
+     3650,
+     "git:0b8285a45f986f8f813eb69154b69d19656d596c"
+    ],
+    "vllm_patch/chat_template_trained.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "vllm_patch/launch_vllm.sh": [
+     3348,
+     "git:b665559a2a0c907e19e9b86986aab1d23c4a4bb6"
+    ],
+    "vllm_patch/patram15_vllm0.30.0_patched.py": [
+     96380,
+     "git:4c6b7819b9d1de1a80f9391e73c5c608c1414e36"
+    ],
+    "vllm_patch/register_arch.py": [
+     1630,
+     "git:23ef1f8b8e80bfc8f1758fcda82d8ffed12f8ec5"
+    ],
+    "vocab.json": [
+     1611079,
+     "git:ad5a7bb9f6c5e35514c546d69c87f542b642d2f1"
+    ]
+   }
+  },
+  "bharatgenai/Patram1.5-7B": {
+   "revision": "02bef1fe7f87ee19288aacca852a7314567e3d96",
+   "files": {
+    "LICENSE": [
+     11358,
+     "git:d645695673349e3947e8e5ae42332d0ac3164cd7"
+    ],
+    "NOTICE": [
+     308,
+     "git:bf29c28ff9e338c2ae135f6b10c7abc5a9e74780"
+    ],
+    "added_tokens.json": [
+     247,
+     "git:9e4ed1fe43ca9861dda31fd4ba147afbeb519fd0"
+    ],
+    "chat_template.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "config.json": [
+     2608,
+     "git:4f76f6a4af1d318319532b47ec60fb7da1457998"
+    ],
+    "configuration_patram15.py": [
+     8790,
+     "git:76a8a9f122deba417361de6035b80e48c2a06546"
+    ],
+    "examples/hf_examples.py": [
+     8426,
+     "git:f3765a6fae9a5cb7025ea13cbcb0716b06933b3b"
+    ],
+    "examples/inference_hf.py": [
+     6535,
+     "git:7ca559bfdfbd3b7b52c9479b1c275e6795f0a525"
+    ],
+    "examples/vllm_examples.py": [
+     3477,
+     "git:410616983fe3ddb161ce829f129314c15e86a9cc"
+    ],
+    "generation_config.json": [
+     182,
+     "git:f915c19f09e8fa35bc43c84fb7bd9c8755c43432"
+    ],
+    "image_processing_patram15.py": [
+     12227,
+     "git:d6a219311e08642b61508096b08dc1841a83eed9"
+    ],
+    "merges.txt": [
+     916646,
+     "git:354558edcdbd64ca7abd407b8be3d5d09d39d781"
+    ],
+    "model-00001-of-00003.safetensors": [
+     5345889864,
+     "sha256:d9845d118eb2975699d9c0327d91e610e9b69f5b41a0849bf309806d334b81cf"
+    ],
+    "model-00002-of-00003.safetensors": [
+     5362857312,
+     "sha256:67f66d932e7ce6ce76216c9645222f28b4a8ab21ffbe9b662254cd0831d07678"
+    ],
+    "model-00003-of-00003.safetensors": [
+     4812910504,
+     "sha256:1b34294b38bc6f7e16f45a5f044162785aff17323857cd64df77b5a88f6055b3"
+    ],
+    "model.safetensors.index.json": [
+     62180,
+     "git:b73db266a4d6e894421dc32ee10c3a111d3ac553"
+    ],
+    "modeling_patram15.py": [
+     46298,
+     "git:13eea1d56714d8860c829995c68f9e6d2063eae4"
+    ],
+    "preprocessor_config.json": [
+     567,
+     "git:312ff2dcc083edbf67121afa2bda33d226bb2fbd"
+    ],
+    "processing_patram15.py": [
+     10645,
+     "git:8d3dfd5208f3e3774e4e6d4fc9a553c94530d753"
+    ],
+    "processor_config.json": [
+     306,
+     "git:e2666accc7fb36314d8dedc166cb4b3a50a07594"
+    ],
+    "special_tokens_map.json": [
+     802,
+     "git:68dc588a68f4b30b460d372665a53ef2a5a20d1d"
+    ],
+    "tokenizer.json": [
+     7139097,
+     "sha256:66a2ca893023286be67ffec59c9c565e16a8479253822efbd1838cf29795885a"
+    ],
+    "tokenizer_config.json": [
+     6470,
+     "git:ee7d616e36014b5437b36cc61d06702d168dc229"
+    ],
+    "video_preprocessor_config.json": [
+     995,
+     "git:1fcb1f3cd8d7d1f12001038235653d016b8515be"
+    ],
+    "video_processing_patram15.py": [
+     21205,
+     "git:d555e7fd918ede3feb8dc926cf2852ad52faf271"
+    ],
+    "vision_ops_patram15.py": [
+     3650,
+     "git:0b8285a45f986f8f813eb69154b69d19656d596c"
+    ],
+    "vllm_patch/chat_template_trained.jinja": [
+     3168,
+     "git:e8a407f650746404ecd9fe54fb8fd578e5e37083"
+    ],
+    "vllm_patch/launch_vllm.sh": [
+     2839,
+     "git:41e57547491acae666ea914b2bc644d02b661d89"
+    ],
+    "vllm_patch/patram15_vllm0.30.0_patched.py": [
+     96380,
+     "git:4c6b7819b9d1de1a80f9391e73c5c608c1414e36"
+    ],
+    "vllm_patch/register_arch.py": [
+     1630,
+     "git:23ef1f8b8e80bfc8f1758fcda82d8ffed12f8ec5"
+    ],
+    "vocab.json": [
+     1611079,
+     "git:ad5a7bb9f6c5e35514c546d69c87f542b642d2f1"
+    ]
+   }
+  },
+  "hitakshiA/Milaan-Reader-7B-LoRA": {
+   "revision": "96bde876a6ecd239e102ab3789b5bf4d513d4673",
+   "files": {
+    "adapter_config.json": [
+     1424,
+     "git:c0cd36cb7423ea31a64e148d0a6ff54ca2ca931c"
+    ],
+    "adapter_model.safetensors": [
+     340646464,
+     "sha256:b5a5acc68e47b7c58892492ed1d2a0af599477b289f6c5edda964fc68dbf31fa"
+    ]
+   }
+  },
+  "hitakshiA/Milaan-Finder": {
+   "revision": "34f5d8981fb41fec8ccdf6502e470f111a6613c8",
+   "files": {
+    "finder.pth": [
+     135123455,
+     "sha256:fb4c370f79052218cd7f756f4bd7ef571f4886b9aa19dc3d185f525d4d3ed173"
+    ]
+   }
+  },
+  "nvidia/Nemotron-3.5-Embed-1B-BF16": {
+   "revision": "ab4d88adee8bd90a9435da5cc3c44088d9e9faa1",
+   "files": {
+    "1_Pooling/config.json": [
+     298,
+     "git:5942817c6089ede1c038a0dab5bf46c0c2193f53"
+    ],
+    "chat_template.jinja": [
+     2863,
+     "git:5bb6d181465352ca2b1d649e757d45645b525da5"
+    ],
+    "config.json": [
+     2708,
+     "git:4c3008431fba29a612c42fc01aa5f4e520f3fa49"
+    ],
+    "config_sentence_transformers.json": [
+     140,
+     "git:90af153bbb6cf1109edfa4c9d9d03be0741b3722"
+    ],
+    "model-00001-of-00001.safetensors": [
+     3109469296,
+     "sha256:ad3e1b8bbda04bbd8c969f19df0b66ea672f915f624800ba0b982c5c01bf92af"
+    ],
+    "model.safetensors.index.json": [
+     35885,
+     "git:94438ce60dfd9bf3e898d81cdf40fe780df3eac2"
+    ],
+    "modules.json": [
+     350,
+     "git:a32b46a13926a0aeb8367448eef21d776acd09b9"
+    ],
+    "processor_config.json": [
+     697,
+     "git:06286f3f80ec8e9f7ae5bca9fb9615a23c915b42"
+    ],
+    "sentence_bert_config.json": [
+     449,
+     "git:6af3a9bd3543cf0e160d5672ccd80bd766053808"
+    ],
+    "tokenizer.json": [
+     21525042,
+     "sha256:b78fc125e4896d169ab6683914ba1e9515eed36a65faffa2421d4cdb3061de02"
+    ],
+    "tokenizer_config.json": [
+     21263,
+     "git:14d1dfa7ca98378ced7c436d69ecaca35e6d9701"
+    ]
+   }
+  },
+  "nvidia/Nemotron-3.5-Rerank-1B-BF16": {
+   "revision": "d92998e5f2759b9668c592dc1a7bd41fc8448ef6",
+   "files": {
+    "1_Pooling/config.json": [
+     86,
+     "git:f96ee0ec848cb344a4865327dd00951cba3f1e57"
+    ],
+    "2_Dense/config.json": [
+     204,
+     "git:8a7b01b7974d6a3bd5f98b03b9baa79111c2d5c9"
+    ],
+    "2_Dense/model.safetensors": [
+     8312,
+     "sha256:416466f8d28306d98691c3344e2132144d7c8963a17af8930de6fe21c34b3dc4"
+    ],
+    "LICENSE": [
+     2796,
+     "git:22f65843d903d220cd793a8b23c57cc1ebe06fc3"
+    ],
+    "NOTICE": [
+     1436,
+     "git:785497d3618a18d34f40c1cca6947b5b887d2d62"
+    ],
+    "chat_template.jinja": [
+     4608,
+     "git:d00a04c3b964ba784b100bd8a5f99c83ce07ab8e"
+    ],
+    "config.json": [
+     3071,
+     "git:17480db6a33846a825b2c17ff2d9da817ad6aa90"
+    ],
+    "config_sentence_transformers.json": [
+     186,
+     "git:129a9afd641b6c0ef30ba70ae5414af56dc49be7"
+    ],
+    "model-00001-of-00001.safetensors": [
+     3109475696,
+     "sha256:ffc7b90154df177bc29f4612fe006d399d548adcbb5f5eb97ec8b133c060c29f"
+    ],
+    "model.py": [
+     1641,
+     "git:db850abc65d8f92e2b273fb18250b4e00ee77511"
+    ],
+    "model.safetensors.index.json": [
+     38164,
+     "git:4be7308f8edd87e0263fa94a57ba7c12b1cfdd37"
+    ],
+    "modules.json": [
+     402,
+     "git:fa40dab16322a3792bea95f2ba11d7c8fd61449e"
+    ],
+    "processor_config.json": [
+     697,
+     "git:06286f3f80ec8e9f7ae5bca9fb9615a23c915b42"
+    ],
+    "sentence_bert_config.json": [
+     492,
+     "git:e77145bfcc1920cd705252a3c23454c712b222f6"
+    ],
+    "tokenizer.json": [
+     17077723,
+     "sha256:541bd0794d6befaeb1c68899c51ee47ff082898ab3cd9f45b6a7edafb2d3757e"
+    ],
+    "tokenizer_config.json": [
+     21263,
+     "git:14d1dfa7ca98378ced7c436d69ecaca35e6d9701"
+    ]
+   }
+  },
+  "bharatgenai/Param2-Embedding-1.4B": {
+   "revision": "cba1c07aa46a054f97e8a9292e73f54c6a769f16",
+   "files": {
+    "config.json": [
+     1082,
+     "git:858d120fc525abfcc36b56b6c71671f711647057"
+    ],
+    "config_sentence_transformers.json": [
+     198,
+     "git:f10b18fcec8aef780bc0a243e5248c0d3b367826"
+    ],
+    "configuration_param2_embedding.py": [
+     874,
+     "git:2ac71eb8b8b4f44d171757a6e99fed8e646c4020"
+    ],
+    "model.safetensors": [
+     3213112192,
+     "sha256:4930b199c2e7468bd20536ac04b73840535d2d5cd98955f8cb5c9df38dc97803"
+    ],
+    "modeling_param2_embedding.py": [
+     12473,
+     "git:8a766253aa38a9ee05a3e535a2f79ba9407e0423"
+    ],
+    "modules.json": [
+     115,
+     "git:777fad000dc1d254dd019d365a0db97ad4bd348e"
+    ],
+    "sentence_bert_config.json": [
+     29,
+     "git:0a6fed3a83e61c324669dfd1fada883bc372ef6c"
+    ],
+    "st_param2_embedding.py": [
+     4825,
+     "git:562b09e487837ca1756dcd662d3d21d7dbdfb7bf"
+    ],
+    "tokenizer.json": [
+     9456270,
+     "git:38d007d61cc15b5a759bbebde1f10f3adae67cb6"
+    ],
+    "tokenizer_config.json": [
+     442,
+     "git:714c9473629d7587bc67ce6625efa445368cd371"
+    ]
+   }
+  }
+ }
+}

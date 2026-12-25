@@ -1,4 +1,4 @@
-"""Stage: measurement book. Rows multiply out, pages add up, totals travel right, nothing is measured twice, and the bill claims what was measured.
+"""Stage: measurement book. The measurements multiply out, pages add up, totals travel right, nothing is measured twice, and the bill claims what was measured.
 
 Every sum uses the figures as WRITTEN. A wrong row is a finding of its own; the page total is still checked against the wrong figure that was
 written. So one slip gives one finding, and nothing is corrected on the way.
@@ -8,7 +8,7 @@ import re
 from collections import defaultdict
 from fractions import Fraction
 from itertools import combinations
-from ...links import Segment, carry_pairs, fig, figs, many, norm_item, ordered_rows
+from ...links import Segment, alike, also_there, carry_pairs, fig, figs, many, norm_item, ordered_rows, words
 from ...types import Figure, Result, Row, State
 from ..base import K, RATES, Line, Papers, claims_nothing, finding, half_up, num, over, plain, price, rule, said
 from ..judge import Cannot, Effect, Judge, Op, read
@@ -169,7 +169,7 @@ def row_product(ctx: Papers, line: Line):
             else:
                 yield _one_row(ctx, line, entry, page)
         if good:
-            yield _many(ctx, line, good, f"{s.page_id}:ok", "Rows multiply out", [f"{page}: {len(good)} row{'s' * (len(good) > 1)} multiplied again.", "Each one gives the quantity written in the book."])
+            yield _many(ctx, line, good, f"{s.page_id}:ok", "The measurements multiply out", [f"{page}: {len(good)} row{'s' * (len(good) > 1)} multiplied again.", "Each one gives the quantity written in the book."])
         if near:
             yield _many(ctx, line, near, f"{s.page_id}:rounding", "Rows off by a rounding step", [f"{page}: {len(near)} row{'s' * (len(near) > 1)} differ by 0.01 or less from the product."])
         # One wrong size used all down the page is one finding, not twenty.
@@ -214,8 +214,8 @@ def _one_row(ctx, line, entry, page):
             out += [_slip_name(factors, v.values, v.values["quantity"]), money_step(ctx, line, v.effect), "The book is not corrected by us. The person who measured has to."]
         return out
 
-    return finding(row.id, j, {Result.PASS: "Row multiplies out", Result.NOTE: "Row is off by very little" if v.effect.qty >= 0 else "Row is multiplied wrongly, in the payer's favour",
-                               Result.HOLD: "Row is multiplied wrongly", Result.ASK: "A figure in this row is not proved yet"}, steps, "book", cannot="This row can't be checked")
+    return finding(row.id, j, {Result.PASS: "Row multiplies out", Result.NOTE: "Row is off by very little" if v.effect.qty >= 0 else "A measurement is multiplied wrongly, in the payer's favour",
+                               Result.HOLD: "A measurement is multiplied wrongly", Result.ASK: "A number in the measurements is still unclear"}, steps, "book", cannot="One measurement can't be checked")
 
 
 def _many(ctx, line, entries, key, title, steps):
@@ -269,6 +269,8 @@ def foot_op(ctx: Papers, s: Segment) -> Op:
 def ends(ctx: Papers, line: Line) -> list[tuple[Segment, list[tuple[Op, Row | None]]]]:
     """The figures that together make the book total of an item: the last total, or several when the book keeps separate totals."""
     out: list[tuple[Segment, list]] = []
+    if line.own:
+        s, r = line.own; return [(s, [(total_op(ctx, s, r), None)])]
     for s in line.segs:                                       # a book that is written out like a letter names the one figure that goes into the bill
         for _, r in s.totals:
             if r.basis:
@@ -302,7 +304,7 @@ def page_sum(ctx: Papers, line: Line):
             for k, r in enumerate(s.rows[:n]):
                 ops[f"r{k}"], signs[f"r{k}"] = qty_op(ctx, line, r), r
             if lost:
-                ops["lost"] = Op(None, "item number", missing=f"{ctx.where(lost)} has no item number, so we don't know which total it belongs to")
+                ops["lost"] = Op(None, "item number", missing=f"{ctx.where(lost)} has no item number, so we don't know which total it belongs to", here=True)
             if s.brought:
                 ops["brought"] = total_op(ctx, s, s.brought, "brought_forward")
             rows_in = list(signs)
@@ -546,7 +548,7 @@ def measured_twice(ctx: Papers, line: Line):
     j = Judge(used, lambda v: _touch(v, used), ctx.s, ctx.worth(line))
     count = len(numbered)
     note = [f"{unsure} pair{'s' * (unsure > 1)} of rows on different pages have the same sizes, but the place is not written, so nobody can tell from the papers."] if unsure else []
-    out = finding("", j, {Result.PASS: "Nothing is measured twice", Result.NOTE: "Nothing is measured twice, as far as we can read", Result.ASK: "Pipe numbers are not proved yet"},
+    out = finding("", j, {Result.PASS: "Nothing is measured twice", Result.NOTE: "Nothing is measured twice, as far as we can read", Result.ASK: "It is not yet clear that nothing was measured twice"},
                   lambda v: ([f"{count} pipe number{'s' * (count > 1)} compared, also with the earlier bills we have. No number comes twice."] if count else [])
                   + ([f"{len(plain_rows)} row{'s' * (len(plain_rows) > 1)} compared by place and sizes. None is the same work twice."] if plain_rows else []) + note, "book")
     if out.verdict.result == Result.PASS and unsure:
@@ -580,9 +582,13 @@ def _goes_on(ctx: Papers, line: Line) -> str | None:
       skip=claims_nothing)
 def measured_vs_billed(ctx: Papers, line: Line):
     q = ctx.claim(line, "quantity")
+    if not line.segs and line.maybe:
+        yield plain("", Result.CANNOT_CHECK, "Please look whether the book means this item", [f"The bill gives {line.name} no number the book knows.", f"Item {line.maybe} of the book has the same price, {said(Judge(ctx.rates(line), lambda v: Effect(), ctx.s), 'claimed_rate')}, but another quantity. No money is held on that."],
+                    [line.paper.id, *[p.id for p in ctx.of(K.MEASUREMENT_BOOK)]], route="look")
+        return
     if not line.segs:
-        why = f"the measurement book we have holds no rows for {line.name}" if ctx.of(K.MEASUREMENT_BOOK) else "the measurement book is not in the file"
-        yield finding("", Judge({"book": Op(None, "book total", missing=why), "quantity": q}, lambda v: Effect(), ctx.s), "", lambda v: [], cannot="No measurement stands behind this line")
+        why = "the measurement book is not in the file" if not ctx.of(K.MEASUREMENT_BOOK) else f"the measurement book we have holds no rows for {line.name}" + (f", but it has {len(ctx.unplaced)} row{'s' * (len(ctx.unplaced) > 1)} without an item number" if ctx.unplaced else "")
+        yield finding("", Judge({"book": Op(None, "book total", missing=why, here=bool(ctx.unplaced)), "quantity": q}, lambda v: Effect(), ctx.s), "", lambda v: [], cannot="No measurement stands behind this line")
         return
     parts = [(o, r) for _, ps in ends(ctx, line) for o, r in ps]
     ops = {f"b{i}": o for i, (o, _) in enumerate(parts)} | {"quantity": q, "upto": ctx.claim(line, "upto_quantity"), "before": ctx.claim(line, "previous_quantity"), **ctx.rates(line)}
@@ -596,7 +602,7 @@ def measured_vs_billed(ctx: Papers, line: Line):
         links[f"link{len(links)}"] = Op(fig(r, "item_no"), f"item number of a heading, {ctx.where(r)}", "id", paper=p.id)
     lost = next((r for p, r in ctx.unplaced), None)
     if lost:
-        ops["lost"] = Op(None, "item number", missing=f"{ctx.where(lost)} has no item number, so the book total of each item is open")
+        ops["lost"] = Op(None, "item number", missing=f"{ctx.where(lost)} has no item number, so the book total of each item is open", here=True)
 
     def book(v):
         return sum((signed(r, v[f"b{i}"]) if r is not None else Fraction(v[f"b{i}"]) for i, (_, r) in enumerate(parts)), Fraction(0))
@@ -611,6 +617,16 @@ def measured_vs_billed(ctx: Papers, line: Line):
     if j.run().effect.qty > 0 and (rest := _goes_on(ctx, line)):
         j = Judge(ops | links | {"rest": Op(None, "rest of the book", missing=rest)}, total, ctx.s, ctx.worth(line), links=tuple(links), optional=("upto", "before", *RATES))
 
+    if j.run().effect.qty > 0 and (short := ctx.short(K.MEASUREMENT_BOOK)):
+        j = Judge(ops | links | {"rest": Op(None, "a row that was not read", missing=short, here=True)}, total, ctx.s, ctx.worth(line), links=tuple(links), optional=("upto", "before", *RATES))
+    if j.run().effect.qty > 0 and (s := ctx.strange_price(line)):
+        why = f"the rate in {ctx.where(s[0])} is exactly the agreed price of item {s[1]}, so this total may belong to that item"
+        j = Judge(ops | links | {"rest": Op(None, "whose total this is", missing=why, here=True)}, total, ctx.s, ctx.worth(line), links=tuple(links), optional=("upto", "before", *RATES))
+
+    if j.run().effect.qty > 0 and (r := also_there(line.segs, line.figs["quantity"].value if "quantity" in line.figs else None)):
+        why = f"the book also writes {said(j, 'quantity')}, the quantity of the bill, as a total in {ctx.where(r)}, and it may be that one which belongs to {line.name}"
+        j = Judge(ops | links | {"rest": Op(None, "which total is meant", missing=why, here=True)}, total, ctx.s, ctx.worth(line), links=tuple(links), optional=("upto", "before", *RATES))
+
     def steps(v):
         total_text = show(num(book(v.values))) if not v.open and not v.idle else "(not proved yet)"
         pages = ", ".join(dict.fromkeys(ctx.page(s.paper, s.page_id) for s, _ in ends(ctx, line)))
@@ -621,13 +637,16 @@ def measured_vs_billed(ctx: Papers, line: Line):
             out.append("The book is kept up to date from the first bill. It equals the \"up to date\" quantity.")
         return out
 
-    yield finding("", j, {Result.PASS: "Bill claims what the book shows", Result.NOTE: "Bill claims less than the book" if j.run().effect.qty < 0 else "Bill and book differ by very little",
-                          Result.HOLD: "Bill claims more than the book", Result.ASK: "The book total is not proved yet"}, steps, "book")
+    yield finding("", j, {Result.PASS: "The bill claims what was measured", Result.NOTE: "Bill claims less than the book" if j.run().effect.qty < 0 else "Bill and book differ by very little",
+                          Result.HOLD: "The bill claims more than was measured", Result.ASK: "The measured total is still unclear"}, steps, "book")
 
 
 def _same_item(ctx: Papers, line: Line) -> list[Line]:
-    """Lines above this one that bill the same item."""
-    return [l for l in ctx.lines[:ctx.lines.index(line)] if l.item and l.item == line.item]
+    """Lines above this one that bill the same item: the same number on the bill itself, and words that say the same down to their figures. "0 to 50 m" and "50 to 100 m" are two items."""
+    def same(l: Line) -> bool:
+        a, b = l.row.description, line.row.description; sim = alike(a, b); size = lambda t: {w for w in words(t) if w[0].isdigit()}
+        return bool(l.item) and l.item == line.item and norm_item(l.row.item_no) == norm_item(line.row.item_no) and (sim is None or sim >= .6 and size(a) == size(b))
+    return [l for l in ctx.lines[:ctx.lines.index(line)] if same(l)]
 
 
 @rule("item_billed_twice", "1", STAGE, "Is one item billed on two lines for the same measurements?", [K.MEASUREMENT_BOOK, K.RUNNING_BILL],

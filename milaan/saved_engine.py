@@ -29,7 +29,7 @@ class SavedEngine(PatramEngine):
 
     def refuses(self, file_name: str, data: bytes) -> str | None:
         """Why this file can't be taken here, or None."""
-        return None if self._of(samples.sha(data)) else f"{file_name} is a new paper. This machine has no graphics card, so it only knows the sample files. To read new papers, start Milaan with deploy/gpu.sh."
+        return None if self._of(samples.sha(data)) else f"{file_name} is a new paper. This machine has no graphics card, so it only knows the sample files. To read new papers, set Milaan up on a machine that has one: ./milaan.sh setup."
 
     def prepare(self, project_id: str, file_name: str, data: bytes, out_dir: str) -> list[Page]:
         from .reader.prepare import prepare

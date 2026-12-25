@@ -10,14 +10,14 @@ FROM python:3.13-slim AS api
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PYTHONPATH=/app PYTHONUNBUFFERED=1 PATH=/app/.venv/bin:$PATH
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock VERSION ./
 RUN uv sync --frozen --no-dev --extra s3 --extra engine --no-install-project
 COPY milaan/ milaan/
 COPY deploy/releases/ deploy/releases/
 COPY samples/ samples/
 COPY results/quality.json results/quality.json
 COPY demo/papers/ demo/papers/
-RUN useradd --uid 10001 --no-create-home milaan && mkdir -p /data && chown milaan /data
+RUN useradd --uid 10001 --no-create-home milaan && mkdir -p /data /inbox && chmod 1777 /data /inbox && chown milaan /data /inbox
 USER 10001
 VOLUME /data
 ENV MILAAN_DATA_DIR=/data MILAAN_SEAL_FILE=/data/seals.jsonl

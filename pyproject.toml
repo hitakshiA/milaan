@@ -1,6 +1,6 @@
 [project]
 name = "milaan"
-version = "0.1.0"
+version = "0.9.0"
 description = "Reads a construction project file and says pay, hold or ask, with proof."
 requires-python = ">=3.12"
 dependencies = [

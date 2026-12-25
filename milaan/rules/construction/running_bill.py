@@ -4,7 +4,7 @@ import re
 from fractions import Fraction
 from ...links import fig, figs, ordered_rows
 from ...types import Figure, Paper, Result
-from ..base import K, RATES, Line, Papers, claims_nothing, finding, half_up, num, over, rule, said
+from ..base import K, RATES, Line, Papers, claims_nothing, finding, half_up, num, over, plain, rule, said
 from ..judge import Effect, Judge, Op, read
 from ..num import places, rounds_to, rupees, show
 from .measurement import money_step
@@ -52,7 +52,7 @@ def previous_vs_last_bill(ctx: Papers, line: Line):
     elif not line.last:
         last, absent = Op(None, label, fixed=0, paper=ctx.last.id), True
     elif not line.last_link.certain and not line.last_link.figures:
-        last = Op(None, label, missing=f"it is not clear which line of the last bill {line.name} is")
+        last = Op(None, label, missing=f"it is not clear which line of the last bill {line.name} is", here=True)
     else:
         f = figs(line.last)
         last = Op(f.get("upto_quantity") or (f.get("quantity") if "previous_quantity" not in f else None), label, missing=f"the last bill shows no up to date quantity for {line.name}", paper=ctx.last.id)
@@ -119,8 +119,8 @@ def amount_vs_quantity_rate(ctx: Papers, line: Line):
         out = [f"{said(j, 'quantity')} x {said(j, 'rate')}" + (f" = {show(half_up(Fraction(v.values['quantity']) * Fraction(v.values['rate'])))}" if not v.open and not v.idle else "") + ".", f"The bill says {said(j, 'amount')}."]
         return out + ([f"That is {rupees(v.effect.money)} too much."] if (v.effect.money or 0) > 0 and not v.open else [])
 
-    yield finding("", j, {Result.PASS: "Amount is quantity x rate", Result.NOTE: "Amount is lower than quantity x rate" if (j.run().effect.money or 0) < 0 else "Amount differs by very little",
-                          Result.HOLD: "Amount is higher than quantity x rate", Result.ASK: "A figure in this bill line is not proved yet"}, steps, "amount")
+    yield finding("", j, {Result.PASS: "Quantity times price gives the amount", Result.NOTE: "Amount is lower than quantity x rate" if (j.run().effect.money or 0) < 0 else "Amount differs by very little",
+                          Result.HOLD: "The amount is higher than quantity times price", Result.ASK: "A number in this line is still unclear"}, steps, "amount")
 
 
 # ------------------------------------------------------------------ the whole bill
@@ -143,11 +143,21 @@ def bill_adds_up(ctx: Papers):
             gap = num((Fraction(v["foot"]) - add(v)) * way)
             return Effect(gap, half_up(gap), abs(gap) <= ctx.s.total_step) if gap else Effect()
 
+        if ctx.bill.short_pages: ops["rest"] = Op(None, "a row that was not read", missing=ctx.short(K.RUNNING_BILL), here=True)
         j = Judge(ops, total, ctx.s, ctx.worth(None))
         yield finding(field, j, {Result.PASS: "The lines add up to the total", Result.NOTE: "The total is off by very little" if j.run().effect.tiny else "The total differs from the lines, no money to hold",
-                                 Result.HOLD: "The total is higher than its lines" if way > 0 else "The total already billed is lower than its lines", Result.ASK: "A figure in the total is not proved yet"},
+                                 Result.HOLD: "The total is higher than its lines" if way > 0 else "The total already billed is lower than its lines", Result.ASK: "A number in the total is still unclear"},
                       lambda v, j=j, name=name, foot=foot: [f"{len(ctx.lines)} lines" + (f" add up to {rupees(num(add(v.values)))}." if not v.open and not v.idle else " are added up."), f"The {name} is written as {said(j, 'foot')}."]
                       + ([f"Difference {rupees(abs(v.effect.money))}."] if v.effect.money and not v.open else []), "sum" if field == "total" else "sum_upto" if field == "upto_amount" else "sum_previous")
+
+
+@rule("every_row_read", "1", STAGE, "Did Milaan read every row of the papers?", [K.RUNNING_BILL],
+      not_when="Nobody said that a row is missing.", blind_to="A missing row that nobody has seen.", per_line=False, skip=lambda ctx: not any(p.short_pages for p in ctx.all))
+def every_row_read(ctx: Papers):
+    for p in ctx.all:
+        for i in p.short_pages:
+            yield plain(i, Result.CANNOT_CHECK, "A row is missing in what was read", [f"Somebody compared {ctx.page(p, i)} of {ctx.title(p)} with what Milaan read, and a row is missing."] + (["What this bill claims in all is more than the lines shown here."] if p.kind == K.RUNNING_BILL else ["Nothing is held because this paper seems to say too little."] if p.kind == K.MEASUREMENT_BOOK else [])
+                        + ["Turn the page upright or add a sharper picture of it. When every row is there, say so in the menu of the page."], [p.id], route="look")
 
 
 @rule("paid_before_vs_last_bill", "1", STAGE, "Is the amount already billed what the last bill says?", [K.RUNNING_BILL, K.LAST_BILL],
@@ -206,6 +216,6 @@ def net_payable(ctx: Papers):
         return Effect(gap, half_up(gap), abs(gap) <= ctx.s.total_step) if gap else Effect()
 
     j = Judge(ops, total, ctx.s, ctx.worth(None))
-    yield finding("", j, {Result.PASS: "Net amount follows from the total", Result.NOTE: "Net amount differs, no money to hold", Result.HOLD: "Net amount is higher than the total less deductions", Result.ASK: "A figure in the net amount is not proved yet"},
+    yield finding("", j, {Result.PASS: "Net amount follows from the total", Result.NOTE: "Net amount differs, no money to hold", Result.HOLD: "Net amount is higher than the total less deductions", Result.ASK: "A number in the final amount is still unclear"},
                   lambda v: [f"Total {said(j, 'total')}" + "".join(f" + {n.replace('_', ' ')} {said(j, n)}" for n in plus) + "".join(f" - {n.replace('_', ' ')} {said(j, n)}" for n in minus) + ".", f"Net amount written: {said(j, 'net')}."]
                   + ([f"Difference {rupees(abs(v.effect.money))}."] if v.effect.money and not v.open else []), "net")

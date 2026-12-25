@@ -1,0 +1,16 @@
+name: Something does not work
+description: A mistake in the program, the setup or the screens
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "Please leave out names, amounts and real papers. Weaknesses that others could use: see SECURITY.md." }
+  - type: textarea
+    attributes: { label: What happened?, description: What you did, what you expected, what you saw instead }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What does ./milaan.sh check say?, render: text }
+  - type: input
+    attributes: { label: Version, description: "Settings, This machine", placeholder: 0.9.0 }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Graphics card and size of the reader, placeholder: "RTX 4090, fp8" }
