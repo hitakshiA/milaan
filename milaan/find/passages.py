@@ -41,6 +41,14 @@ def shown(f: Figure) -> str:
     return (f.text or "") + (f" {f.unit}" if f.unit and f.unit.lower() not in (f.text or "").lower() else "")
 
 
+MONEY = ("income_tax", "labour_cess", "welfare_fund", "royalty", "security_deposit", "retention", "penalty")
+
+
+def _whole(x: PageReads) -> str:
+    """The longest reading of the whole page that came to its end."""
+    return max((r["text"] for r in x.reads if r["kind"] == "page" and r.get("finish") != "length"), key=len, default="")
+
+
 def _all(boxes: list[Box]) -> Box | None:
     return Box(page_id=boxes[0].page_id, x0=min(b.x0 for b in boxes), y0=min(b.y0 for b in boxes), x1=max(b.x1 for b in boxes), y1=max(b.y1 for b in boxes)) if boxes else None
 
@@ -52,12 +60,14 @@ def passages(papers: list[Paper], reads: list[PageReads]) -> list[Passage]:
             for r in p.rows:
                 if r.item_no and r.description:
                     items.setdefault(norm_item(r.item_no), r.description)
-    printed: dict[str, set[str]] = defaultdict(set)
+    printed: dict[str, set[str]] = defaultdict(set); about = {x.page_id: _title(_blocks(_whole(x))) for x in reads}
     for p in papers:
         head = f"{p.kind.value.replace('_', ' ')} {p.title} {p.number or ''} {p.party or ''}"; H: dict[str, str] = {}
         for n, f in p.fields.items():
             if f.text and f.box:
-                out.append(Passage(f.box.page_id, p, f"{name_of(n)}: {shown(f)}", head, f.box, {n: f}, kind="field")); printed[f.box.page_id].add(re.sub(r"\W", "", f.text.lower()))
+                out.append(Passage(f.box.page_id, p, f"{re.sub(r' [2-9]$', '', name_of(n))}: {shown(f)}", head, f.box, {n: f}, head=about.get(f.box.page_id, "") if len(p.page_ids) > 1 else "", kind="field")); printed[f.box.page_id].add(re.sub(r"\W", "", f.text.lower()))
+            elif n in MONEY and p.page_ids:                   # written by hand, and nobody has seen it at one exact place: the search says where, not what
+                out.append(Passage(p.page_ids[0], p, f"{name_of(n)}, deducted from the bill: written by hand, not read for certain yet", head, None, {n: f}, kind="unread"))
         for r in p.rows:
             k = norm_item(r.item_no)
             if r.kind in ("note", "heading") and k and r.description:
@@ -72,7 +82,7 @@ def passages(papers: list[Paper], reads: list[PageReads]) -> list[Passage]:
     for q in out:
         done[q.page_id].append(set(re.findall(r"\w+", q.text.lower())))
     for x in reads:
-        p = of.get(x.page_id); head = f"{p.kind.value.replace('_', ' ')} {p.title} {p.number or ''}" if p else ""; L = _lines(x); B = _blocks(max((r["text"] for r in x.reads if r["kind"] == "page" and r.get("finish") != "length"), key=len, default="")); had: set[str] = set()
+        p = of.get(x.page_id); head = f"{p.kind.value.replace('_', ' ')} {p.title} {p.number or ''}" if p else ""; L = _lines(x); B = _blocks(_whole(x)); had: set[str] = set()
         top = _title(B)
         for t, V in B:
             w = set(re.findall(r"\w+", (" ".join(v for _, v in V) or t).lower())); had |= set(re.findall(r"\w+", t.lower()))

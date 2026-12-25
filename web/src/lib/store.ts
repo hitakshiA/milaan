@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { ApiError, MOCK, send } from "./api";
+import { ApiError, MOCK, REPLAY, send } from "./api";
+import { picture } from "../replay/picture";
 
 interface Entry<T = unknown> { data?: T; error?: ApiError; busy: boolean; stale: boolean; run: number }
 const cache = new Map<string, Entry>();
@@ -43,10 +44,11 @@ export const forget = () => { cache.clear(); tell(); };
 const pictures = new Map<string, Promise<string>>();
 const ready = new Map<string, string>();
 export function usePicture(url: string | undefined): { src?: string; failed: boolean } {
-  const key = url && !MOCK ? `picture:${url}` : null;
+  const key = url && !MOCK && !REPLAY ? `picture:${url}` : null;
   const got = useLoad(key, () => {
     if (!pictures.has(url!)) pictures.set(url!, send(url!.replace(/^\/api/, "")).then((r) => r.blob()).then((b) => { const s = URL.createObjectURL(b); ready.set(url!, s); return s; }).catch((e) => { pictures.delete(url!); throw e; }));
     return pictures.get(url!)!;
   });
+  if (REPLAY) return { src: url && picture(url), failed: false };
   return MOCK ? { src: url, failed: false } : { src: got.data ?? (url ? ready.get(url) : undefined), failed: !!got.error };
 }
