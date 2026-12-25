@@ -151,7 +151,7 @@ def book(g: Group, known: dict[str, list[str]] | None = None, told: dict[str, st
                             while segs[i].linked and i and not segs[i - 1].named:
                                 i -= 1; segs[i].item = n
                     d.item = item; d.figs = {k: s for k, s in figs.items() if k in ("date", "item_no")}; out.append(d); continue
-                s = open_(v.page.id); d.kind = "measurement"; d.item = item; d.figs = {n: figs[n] for n in (*SIZES, "quantity", "date") if n in figs}; d.sign = -1 if LESS.search(w) else 1; p = Spot([{"view": l["view"], "text": l["text"], "candidates": []} for b, k in zip(t.boxes[r], t.roles) if k == "description" for l in b.looks], next((_spot(b).box for b, k in zip(t.boxes[r], t.roles) if k == "description"), None)).part(PIPE)
+                s = open_(v.page.id); d.kind = "measurement"; d.item = item; d.figs = {n: figs[n] for n in ("number", "length", "breadth_1", "breadth_2", *SIZES[2:], "quantity", "date") if n in figs}; d.sign = -1 if LESS.search(w) else 1; p = Spot([{"view": l["view"], "text": l["text"], "candidates": []} for b, k in zip(t.boxes[r], t.roles) if k == "description" for l in b.looks], next((_spot(b).box for b, k in zip(t.boxes[r], t.roles) if k == "description"), None)).part(PIPE)
                 if p.looks:
                     d.figs["pipe_no"] = p
                 if q is None:                                 # sizes without a result: seen, but nothing to add

@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[2]))
 from milaan.solve.figures import clean, value
 
-NAME = {"n": ("number",), "l": ("length",), "b": ("breadth",), "d": ("depth",), "q": ("quantity", "qty_this_bill"), "r": ("rate",), "a": ("amount",), "p": ("qty_last_bill", "previous_quantity"), "u": ("qty_upto_date",), "v": ("upto_amount",), "w": ("previous_amount",)}
+NAME = {"n": ("number",), "l": ("length",), "b": ("breadth_1", "breadth"), "d": ("depth",), "q": ("quantity", "qty_this_bill"), "r": ("rate",), "a": ("amount",), "p": ("qty_last_bill", "previous_quantity"), "u": ("qty_upto_date",), "v": ("upto_amount",), "w": ("previous_amount",)}
 num = lambda t: value(clean(t)) if t else None
 
 
@@ -39,14 +39,21 @@ def rows_of(b: dict, page: str) -> list[dict]:
         for r in p["rows"]:
             F = r["figures"]; F = [f for f in (F.values() if isinstance(F, dict) else F) if f.get("box") and f["box"]["page_id"] == page]
             if F: O.append((min(f["box"]["y0"] + f["box"]["y1"] for f in F) / 2, {f["field"]: f for f in F}))
-    return [f for _, f in sorted(O, key=lambda x: x[0])]
+    out: list = []
+    for y, f in sorted(O, key=lambda x: x[0]):                # "@ 97.51 | 2019.00": Milaan keeps the rate and the amount as two rows, on paper they are one line
+        h = max(x["box"]["y1"] - x["box"]["y0"] for x in f.values())
+        if out and abs(y - out[-1][0]) < .5 * min(h, out[-1][2]) and not set(f) & set(out[-1][1]): out[-1][1].update(f)
+        else: out.append([y, dict(f), h])
+    return [f for _, f, _ in out]
 
 
-def get(name: str, row: dict): return next((row[k] for k in NAME[name] if k in row), None)
+def get(name: str, row: dict, key: dict | None = None):
+    """A figure of the key among Milaan's. A line at the foot has one sum: Milaan calls it "total", the key a quantity or an amount."""
+    return next((row[k] for k in NAME[name] if k in row), None) or (row.get("total") if name in "qa" and not (key and {"q", "a"} <= set(key)) else None)
 
 
 def pair(K: list[dict], O: list[dict]) -> dict[int, int]:
-    s = lambda a, b: sum((f := get(k, b)) is not None and num(f["text"]) == num(x) for k, x in a.items()) - .4; n, m = len(K), len(O); S = [[0.] * (m + 1) for _ in range(n + 1)]; W = {}
+    s = lambda a, b: sum((f := get(k, b, a)) is not None and num(f["text"]) == num(x) for k, x in a.items()) - .4; n, m = len(K), len(O); S = [[0.] * (m + 1) for _ in range(n + 1)]; W = {}
     for i in range(1, n + 1):
         for j in range(1, m + 1): S[i][j], W[i, j] = max((S[i - 1][j - 1] + s(K[i - 1], O[j - 1]), 0), (S[i - 1][j], 1), (S[i][j - 1], 2))
     i, j, out = n, m, {}
@@ -57,21 +64,29 @@ def pair(K: list[dict], O: list[dict]) -> dict[int, int]:
     return out
 
 
+SAYS = {"n": "number", "l": "length", "b": "breadth", "d": "depth", "q": "quantity", "r": "rate", "a": "amount", "p": "previous quantity", "u": "quantity to date", "v": "amount to date", "w": "previous amount"}
+
+
 def pages(run: Path, folder: Path, verbose: bool) -> None:
-    T = collections.defaultdict(collections.Counter)
+    T = collections.defaultdict(collections.Counter); by = collections.defaultdict(collections.Counter)      # by kind of page, and by field
     for k in sorted(folder.glob("*.txt")):
         job, kind = k.name.split(".")[:2]; L = [l.strip() for l in k.read_text().splitlines() if l.strip() and not l.startswith("#")]; file, n = (x.strip() for x in L[0].rsplit("|", 1)); c = collections.Counter()
-        K = [dict(x.split("=", 1) for x in l.split("|")[-1].split()) for l in L[1:]]; b = json.load(open(run / job / "build.json")); ids = [x["page"]["id"] for f in (run / job).glob("page.*.json") if (x := json.load(open(f)))["file"] == file and x["page"]["number"] == int(n)]
-        O = rows_of(b, ids[0]) if ids else []; at = pair(K, O)
+        K = [dict(x.split("=", 1) for x in l.split("|")[-1].split()) for l in L[1:]]; b = json.loads(f.read_text()) if (f := run / job / "build.json").exists() else None; ids = [x["page"]["id"] for f in (run / job).glob("page.*.json") if (x := json.load(open(f)))["file"] == file and x["page"]["number"] == int(n)]
+        O = rows_of(b, ids[0]) if ids and b else []; at = pair(K, O)
         for i, row in enumerate(K):
             for name, x in row.items():
-                c["figures"] += 1; f = get(name, O[at[i]]) if i in at else None
+                if x == "?": continue
+                w = by[kind, SAYS.get(name, name)]; w["figures"] += 1; f = get(name, O[at[i]], row) if i in at else None; w["right"] += bool(f and f.get("text") and num(f["text"]) == num(x)); w["accepted"] += bool(f and f.get("text") and f["state"] == "accept"); w["not seen"] += not (f and f.get("text"))
+        for i, row in enumerate(K):
+            for name, x in row.items():
+                c["figures"] += 1; f = get(name, O[at[i]], row) if i in at else None
                 if x == "?": c["figures"] -= 1; continue
                 if f is None or not f.get("text"): c["not seen"] += 1; what = "not seen"
                 else:
                     ok, acc = num(f["text"]) == num(x), f["state"] == "accept"; c["right"] += ok; c["accepted"] += acc; c["ACCEPTED WRONG"] += acc and not ok; c["open, right"] += ok and not acc; what = None if ok else "ACCEPTED WRONG" if acc else "wrong, asked"
                 if what and (verbose or what == "ACCEPTED WRONG"): print("    ", job, kind, f"row {i + 1}", name, "| eye", x, "| Milaan", f and f["text"], "|", what)
         T[kind] += c; print(f"{job} {kind}: {dict(c)}")
+    for (kind, name), c in by.items(): print(f"  field {kind:4s} {name:10s} {c['figures']:4d} figures: right {100 * c['right'] / c['figures']:.1f} %, accepted {100 * c['accepted'] / c['figures']:.1f} %, not seen {100 * c['not seen'] / c['figures']:.1f} %")
     for kind, c in [*T.items(), ("all", sum(T.values(), collections.Counter()))]:
         n = max(c["figures"], 1); print(f"{kind:5s} {c['figures']} figures: seen and right {100 * c['right'] / n:.1f} %, accepted {100 * c['accepted'] / n:.1f} %, ACCEPTED WRONG {c['ACCEPTED WRONG']}, not seen {100 * c['not seen'] / n:.1f} %")
 

@@ -3,7 +3,7 @@
 One page alone often does not say what its columns mean: only the first sheet has headings, a sheet of words is followed by a sheet of figures, a sentence starts on one page and its figures stand on the next. The paper as a whole does say it. So here:
   1. every table of the paper is taken twice, as our own cutting has it and as Patram wrote the whole page out
   2. all tables of the same width are given their columns TOGETHER: every order of columns a bill can have is tried, and the one wins that agrees best with the headings, with quantity x rate = amount on all rows, with up to date = before + now, and with the rates written in words
-  3. of the two versions of a page the one stays in which more rows multiply out
+  3. of the two versions of a page the one stays in which more the measurements multiply out
   4. a sheet of words is joined to the sheet of figures behind it, row by row, in order
   5. an item that starts at the foot of one page and ends on the next becomes one row
 No figure is changed or made up here. This only says which figure is which."""
@@ -13,7 +13,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
 from ..links import _UNIT, norm_unit
-from ..reader.printed import List_, figure, sheet
+from ..reader.printed import List_, figure, serial, sheet
 from ..reader.roles import plain, row_kind
 from ..reader.sheet import Box, TableSheet, _order, like
 from ..solve.figures import DEVANAGARI, clean, value
@@ -410,6 +410,8 @@ def lead(views: list[View]) -> None:
                 keep.append(a)
             i += 1
         _flow(keep); _count(keep); mine: dict[int, list[Tab]] = defaultdict(list)
+        for t in keep:                                        # 1, 2, 3, 4 under "Approved quantity" are the numbers of the rows
+            t.roles = serial([(r + [""] * t.n)[:t.n] for r in t.rows], list(t.roles))
         for t in keep:
             mine[id(t.v)].append(t)
         for v in V:

@@ -3,7 +3,7 @@ from __future__ import annotations
 import re, unicodedata
 from difflib import SequenceMatcher
 
-NUMBERS = {"number", "length", "breadth", "depth", "quantity", "qty_upto_date", "qty_last_bill", "qty_this_bill", "qty_agreement", "rate", "amount", "weight", "pipe_no", "load", "upto_amount", "previous_amount", "agreed_rate", "agreed_amount", "previous_rate", "upto_rate", "strength", "yield_strength", "tensile_strength", "elongation", "average", "total", "slump"}
+NUMBERS = {"number", "length", "breadth_1", "breadth_2", "breadth", "depth", "quantity", "qty_upto_date", "qty_last_bill", "qty_this_bill", "qty_agreement", "rate", "amount", "weight", "pipe_no", "load", "upto_amount", "previous_amount", "agreed_rate", "agreed_amount", "previous_rate", "upto_rate", "strength", "yield_strength", "tensile_strength", "elongation", "average", "total", "slump"}
 
 HEADINGS: list[tuple[str, str]] = [                           # first match wins, so the narrow ones come first
     (r"reference.{0,12}(last|first|prev|measure)", "reference"),

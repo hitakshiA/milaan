@@ -204,6 +204,11 @@ def in_order(views: list[View], known: dict[str, list[str]], rates: dict[str, De
     return [views[n] for n in _ORDER[k]]
 
 
+def fit(views: list[View], known: dict[str, list[str]], rates: dict[str, Decimal]) -> float:
+    """How well the headings of the book, numbers and words together, follow this list of items."""
+    order = _order(known, views); return max(_place(_heads(R := _rows(V), rates), known, order, _cuts(R))[0] for V in (views, views[::-1]))
+
+
 def _in_order(views: list[View], known: dict[str, list[str]], rates: dict[str, Decimal]) -> list[View]:
     order = _order(known, views); a, b = (_place(_heads(R := _rows(V), rates), known, order, _cuts(R))[0] for V in (views, views[::-1])); V = views[::-1] if b > a + .5 else list(views); best = _closed(V, known)
     for _ in range(4):                                        # front and back of one leaf are sometimes scanned the wrong way round: then the totals fit the other order
@@ -273,7 +278,7 @@ def _money(r) -> Spot | None:
         for l in list(L):                                     # "73776=00" loses its sign now and then and is read as 7377600
             if m := re.fullmatch(r"\D*(\d[\d,]{3,})00(?:[.=]\s*00)?\D*", l["text"]):
                 L.append(l | {"view": f"{l['view']} =", "text": re.sub(r"\D", "", m[1]) + ".00", "candidates": []})
-        if L and (n in ("reference", "quantity") and any(re.search(r"\brs\b", l["text"], re.I) for q in ("quantity", "depth", "reference") if q in r.cells for l in r.cells[q].looks) or any(value(clean(l["text"])) >= 1000 for l in L)):
+        if L and (n in ("reference", "quantity") and any(re.search(r"\brs\b", l["text"], re.I) for q in ("quantity", "depth", "reference") if q in r.cells for l in r.cells[q].looks) or any((value(clean(l["text"])) or 0) >= 1000 for l in L)):
             return Spot([{k: l[k] for k in ("view", "text", "candidates")} for l in L], Box(**c.at) if c.at else None)
     return None
 
@@ -349,6 +354,8 @@ def blocks(views: list[View], known: dict[str, list[str]], rates: dict[str, Deci
             if not any(n in r.cells for n in (*SIZES, "quantity", "reference", "rate")):
                 cur.seen.append((k, v, ti, n, r))
         elif cur is None or gone:
+            if cur is None and (x := _nameless(r, d)) is not None:
+                notes.append(x)
             continue
         elif SIGNED.search(w) and "quantity" not in r.cells:
             gone = True; continue                             # what follows is signed text, not work
@@ -401,6 +408,18 @@ def blocks(views: list[View], known: dict[str, list[str]], rates: dict[str, Deci
     for b in B:
         _loose_rows(b); _name(b)
     return B, notes
+
+
+def _nameless(r, d: Draft) -> Draft | None:
+    """A row that stands before the first heading: the leaf with the item was not sent, or its number could not be read. It counts for no item, but it is shown."""
+    F = {n: s for n in (*SIZES, "quantity") if n in r.cells and _vals(s := _spot(r.cells[n], n in SIZES[1:]))}; q = F.get("quantity"); sizes = [n for n in SIZES if n in F]
+    if q is None or sum(k + 3 in _vals(F[n]) for k, n in enumerate((*SIZES, "quantity")) if n in F) >= 4 or SIGNED.search(d.words):
+        return None
+    if len(sizes) > 1:
+        d.kind = "measurement"; d.figs = F; d.words = d.words or "Same place"; return d
+    if not sizes and (_pointed(q) or _class(r, d.words)):
+        d.kind = "part_total"; d.figs = {"total": q}; return d
+    return None
 
 
 def _once(B: list[Block]) -> list[Block]:
@@ -588,7 +607,11 @@ def _name(b: Block) -> None:
 
 def book(views: list[View], known: dict[str, list[str]], rates: dict[str, Decimal]) -> tuple[list[Draft], list[Seg], list[Block]]:
     """-> rows for the paper, what adds up to what, and the blocks for the sums that go across."""
-    B, notes = blocks(views, known, rates); out: list[Draft] = list(notes); segs: list[Seg] = []
+    B, notes = blocks(views, known, rates); out: list[Draft] = list(notes); segs: list[Seg] = []; free: dict[str, list[Draft]] = {}
+    for d in notes:
+        if d.kind == "measurement":
+            free.setdefault(d.page_id, []).append(d)
+    segs += [Seg(f"{p}.s?", None, D) for p, D in free.items()]
     for b in B:
         last = next((d for _, d in b.sums if d is b.paid), None) or next((d for c in ("limited", "net", "other_book", "gross") for k, d in b.sums if k == c), None); by = {}
         if last is None and b.paid is None and not b.idle and (b.amount or b.rate or b.vide):      # the quantity stands there, but nobody could read it: a person is asked

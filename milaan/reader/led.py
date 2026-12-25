@@ -364,7 +364,25 @@ def lead(reads: list[dict], t: int, roles: list[str | None], page_id: str = "") 
             m = (q["box"]["y0"] + q["box"]["y1"]) / 2; near = min((r for r in rows if q["role"] in r.cells), key=lambda r: abs((r.cells[q["role"]].at["y0"] + r.cells[q["role"]].at["y1"]) / 2 - m), default=None)
             if near is not None and abs((near.cells[q["role"]].at["y0"] + near.cells[q["role"]].at["y1"]) / 2 - m) < .6 * pitch:
                 near.cells[q["role"]].looks.append({k: q[k] for k in ("view", "text", "candidates", "sure")})
+    for r in rows:
+        _over_the_line(r)
     return rows
+
+
+def _over_the_line(r: LedRow) -> None:
+    """49|.50: the clerk wrote across the ruled line, and our cutting gave "49" to the contents and "50" to the column behind it. The two looks at the wider picture have the figure whole."""
+    q, b = r.cells.get("quantity"), r.cells.get("reference")
+    if q is None or b is None:
+        return
+    wide = [l | {"text": m[1]} for c in (q, b) for l in c.looks if l["view"] in ("page", "half") and (m := re.fullmatch(r"\W*(\d{1,6}[.]\d{1,3})\W*", l["text"]))]; T = {l["text"] for l in wide}
+    if len(wide) < 2 or len(T) != 1:
+        return
+    t = T.pop(); front, tail = t.split("."); digits = lambda x: re.sub(r"\D", "", x); near = lambda c: [l["text"] for l in c.looks if l["view"] not in ("page", "half") and digits(l["text"])]
+    if all(digits(x) in (front, digits(t)) for x in near(q)) and near(b) and any(digits(t).endswith(digits(x)) for x in near(b)):
+        whole = [l for c in (q, b) for l in c.looks if l["view"] not in ("page", "half") and l["text"].strip() == t]
+        if near(q) and not whole and any(digits(x) == front for x in near(q)):
+            whole = [{"view": "box", "text": t, "candidates": [], "sure": 0.}]      # its two halves, read apart, say the same
+        at = [c.at for c in (q, b) if c.at]; q.looks = wide + whole; q.at = {**at[0], "x0": min(a["x0"] for a in at), "x1": max(a["x1"] for a in at)} if at else None; del r.cells["reference"]
 
 
 def _settled(rows: list[LedRow], bits: dict[str, list[Bit]]) -> tuple[list[LedRow], dict, list[float | None], float, float]:
@@ -391,7 +409,7 @@ def _settled(rows: list[LedRow], bits: dict[str, list[Bit]]) -> tuple[list[LedRo
 
 
 def _by_themselves(rows: list[LedRow], found: dict) -> int:
-    """How many rows multiply out from the looks at the ink alone."""
+    """How many the measurements multiply out from the looks at the ink alone."""
     return sum(_fits({k: _values(found[i, k][0].looks) for k in (*SIZES, "quantity") if (i, k) in found}) for i in range(len(rows)))
 
 

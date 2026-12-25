@@ -20,3 +20,9 @@ def test_a_line_that_was_read_as_a_table_gives_way_to_the_look_at_the_figure_its
 
 def test_the_same_figure_one_row_further_down_does_not_take_its_place():
     p = places([look("line", LINE, TABLE), look("print", (.651, .545, .677, .556), "15.60")]); assert any(line for line, *_ in p["15.60"]) and len(p["15.60"]) == 2
+
+
+def test_a_long_row_of_digits_is_no_figure():
+    """Two amounts read as one number of twenty digits must not end up in a sum."""
+    from milaan.solve.figures import value
+    assert value("4438000044380000443800") is None and value("99999999999x99999999999") is None and value("99999999999.00") is not None

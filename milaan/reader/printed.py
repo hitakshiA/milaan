@@ -112,6 +112,27 @@ def _top(S: list[tuple[bool, list[str]]]) -> int:
     return next((k for k in range(1, min(8, len(S) - 1)) if _heading(S[k][1]) and len({meaning(t) for t in S[k][1]} - {None}) > 2 and not any(sum(bool(figure(t)) for t in r) > 2 for _, r in S[:k])), 0)
 
 
+AGREED = re.compile(r"schedule\W{0,3}b\b|\btender|\bestimate|\bsanction|\bagree(d|ment)|\bb\.?o\.?q\b", re.I); NOW = re.compile(r"limit|paid|actual|execut|measure|excess|above|below|differ|saving|variation|%|percent", re.I)
+
+
+def _agreed(heads: list[str], R: list[str | None]) -> list[str | None]:
+    """A bill often repeats the agreement beside its own columns: "As per Schedule-B: Qty, Rate, Amount". Those are not what this bill claims."""
+    if not {"qty_this_bill", "qty_upto_date", "qty_last_bill", "upto_amount", "previous_amount"} & set(R):
+        return R
+    return [{"quantity": "qty_agreement", "amount": "agreed_amount"}.get(r or "", r) if AGREED.search(h) and not NOW.search(h) else r for h, r in zip(heads, R)]
+
+
+def serial(rows: list[list[str]], R: list[str | None]) -> list[str | None]:
+    """1, 2, 3, 4 down the page are the numbers of the rows, whatever heading they ended up under. No work comes in such quantities."""
+    if "item_no" in R:
+        return R
+    for c, name in enumerate(R[:2]):
+        N = [t.strip(" .)") for r in rows if re.search(r"\d", t := r[c])]      # "In figures" under the heading is no number
+        if name in ("quantity", "qty_agreement", "qty_this_bill", "rate") and len(N) >= 4 and all(re.fullmatch(r"\d{1,3}", t) for t in N) and sum(int(b) - int(a) == 1 for a, b in zip(N, N[1:])) >= .8 * (len(N) - 1):
+            return ["item_no" if k == c else r for k, r in enumerate(R)]
+    return R
+
+
 def _tables(text: str) -> list[List_]:
     out = []
     for i, tb in enumerate(re.findall(r"<table[^>]*>(.*?)(?:</table>|$)", text, re.S)):
@@ -127,12 +148,12 @@ def _tables(text: str) -> list[List_]:
         rows = [(r + [""] * (n - len(r)))[:n] for _, r in S[k:]]
         if len(rows) > 1 and _counting(rows[0]):
             rows = rows[1:]
-        R = [meaning(h) for h in heads]; R = [r if r and r not in R[:j] else None for j, r in enumerate(R)]; sums = _by_sums(rows, n)
+        R = _agreed(heads, [meaning(h) for h in heads]); R = [r if r and r not in R[:j] else None for j, r in enumerate(R)]; sums = _by_sums(rows, n)
         if not {"rate", "amount"} & set(R):
             R = [r or (s if s not in R else None) for r, s in zip(R, sums)] if any(R) else sums
         elif "description" not in R or "unit" not in R:
             R = [r or (s if s in ("description", "unit", "item_no") and s not in R else None) for r, s in zip(R, sums)]
-        out.append(List_(heads, _units(rows, R), rows, i))
+        out.append(List_(heads, serial(rows, _units(rows, R)), rows, i))
     return out
 
 
@@ -242,7 +263,9 @@ def _place(l: List_, P: list[Token], own: dict[tuple[int, int], list[dict]] | No
                 keep.pop()
             if not keep or Y[keep[-1]] < Y[i]:
                 keep.append(i)
-        Y = {i: Y[i] for i in keep}; used = set()
+        Y = {i: Y[i] for i in keep}; gap = float(np.median([(Y[b] - Y[a]) / (b - a) for a, b in zip(keep, keep[1:])])) if len(keep) > 1 else 0.
+        if gap:                                               # the page reading slipped a line in one column: "0.79" stands there once, but beside the next row
+            pin = {(i, c): p for (i, c), p in pin.items() if i not in Y or abs(p.y - k * p.x - Y[i]) < .45 * gap or (i, c) in (own or {}) or sum(j == i for j, _ in pin) < 3}
         if turn or not Y:
             break
         for i, c, v in cells:                                 # the rest: nearest piece with the same figure

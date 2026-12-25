@@ -93,6 +93,9 @@ def clean(t: str | None) -> str:
     return re.sub(r"\s*[.:]\s*", ".", m[0]) if m else ""
 
 
+MOST = Decimal(10) ** 11                                      # 10,000 crore. A longer row of digits is an account or order number, or two figures run together
+
+
 def value(t: str) -> Decimal | None:
     m = EXPR.match(t)
     if m:
@@ -103,10 +106,10 @@ def value(t: str) -> Decimal | None:
             if not re.fullmatch(r"\d+(\.\d+)?", p):
                 return None
             v *= Decimal(p)
-        return v
+        return v if v < MOST else None
     if re.fullmatch(r"0\d{2,}", t):                             # 060 has lost its point somewhere; as 60 it could still "fit" a sum that lost its point too
         return None
-    return Decimal(t) if re.fullmatch(r"\d+(\.\d+)?|\.\d+", t) else None
+    v = Decimal(t) if re.fullmatch(r"\d+(\.\d+)?|\.\d+", t) else None; return v if v is not None and v < MOST else None
 
 
 def shape(t: str) -> str:

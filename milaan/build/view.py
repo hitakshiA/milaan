@@ -3,7 +3,8 @@ from __future__ import annotations
 import hashlib, pickle, re, threading
 from collections import Counter, OrderedDict
 from dataclasses import dataclass, field
-from ..reader.printed import all_lists
+from ..reader.measured import SIZES, filled, measured, size
+from ..reader.printed import all_lists, serial, sheet
 from ..reader.roles import FIELDS, NUMBERS, plain
 from ..reader.sheet import TableSheet, sheets
 from ..solve.figures import DEVANAGARI, clean
@@ -100,6 +101,10 @@ class View:
     def __init__(self, page: Page, reads: list[dict]):
         self.page = page; self.reads = reads; self.sheets: list[TableSheet] = sheets(reads); lay = next((r for r in reads if r["kind"] == "layout"), {"marks": []}); self.marks = lay["marks"]; self.words = next((m["words"] for m in page.marks if m.get("kind") == "pdf_text"), [])
         self.lists = [] if any(s.led is not None for s in self.sheets) else all_lists(reads); self.follows = False      # the whole-page reading's own tables, for build/priced.py
+        for t in self.sheets:
+            if t.led is None and t.head < len(t.boxes):
+                t.roles = serial([[b.best() for b in r] + [""] * (len(t.roles) - len(r)) for r in t.boxes[t.head:]], list(t.roles))
+        self._measured()
         self.whole = next((r["text"] for r in reads if r["kind"] == "page"), ""); L: dict[int, list[dict]] = {}
         for r in reads:
             if r["kind"] == "line":
@@ -112,6 +117,15 @@ class View:
                         if b.at and b.best():
                             self.lines.append(Line(Spot(b.looks, Box(**b.at)), *(b.at[k] for k in ("x0", "y0", "x1", "y1"))))
         self.lines = sorted((l for l in self.lines if l.text), key=lambda l: (round(l.y0, 3), l.x0))
+
+    def _measured(self) -> None:
+        """Tables of measurements that are not on the printed form. The reading of the whole page often has one complete where our own cutting mixed its columns up or found no lines: the one that says more is taken."""
+        M = [l for l in self.lists if measured(l)]
+        if not M:
+            return
+        said = lambda t: filled([{k: size(b.best()) for b, k in zip(r, t.roles) if k in (*SIZES, "quantity") and b.best()} for r in t.boxes[t.head:]]); have = sum(map(said, self.sheets)); mine = sum(filled([{k: size(c) for c, k in zip(r, l.roles) if k in (*SIZES, "quantity")} for r in l.rows]) for l in M)
+        if mine > have:
+            seen = {v for l in M for r in l.rows for c in r if (v := size(c)) is not None}; rest = [t for t in self.sheets if (F := {v for r in t.boxes[t.head:] for b in r if (v := size(b.best())) is not None}) and len(F & seen) < .5 * len(F)]; self.sheets = [*(sheet(l, self.reads) for l in M), *rest]
 
     def is_list(self, t: TableSheet) -> bool:
         return sum(r is not None for r in t.roles) >= 2 and len(t.rows) > t.head
