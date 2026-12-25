@@ -46,7 +46,7 @@ def next_version(folder):
 def test_new_code_in_the_middle_of_a_job(proc, tmp_path):
     """The new version has another shape and another process name, as after a real deploy. Nothing may be stranded."""
     p = proc(FAKE_SECONDS="0.1", READ_BULK="6").start(); c = p.as_("clerk@demo"); pid = c.project(); c.add(pid, demo_files()); until(lambda: len(p.calls()) >= WANT // 4, every=0.01); p.kill()
-    left = p.sql("select application_version, count(*) from dbos.workflow_status where status in ('ENQUEUED','PENDING') group by 1"); assert len(left) == 1 and left[0][1] > 5
+    left = p.sql("select application_version, count(*) from dbos.workflow_status where status in ('ENQUEUED','PENDING') group by 1"); assert len(left) == 1 and left[0][1] > 2      # something was really left behind
     p.start(EXECUTOR_ID="two", source=next_version(tmp_path / "new")); c.done(pid); now = p.sql("select distinct application_version from dbos.workflow_status where status = 'SUCCESS'"); assert len(now) == 2, "the two versions must differ, or this test shows nothing"
     n = sent(p); print("new code: lost", WANT - len(n), "sent twice", sum(v - 1 for v in n.values())); assert len(n) == WANT and sum(v - 1 for v in n.values()) <= 6 and "old_jobs_taken_over" in (p.folder / "server.log").read_text()
     assert p.sql("select count(*) from dbos.workflow_status where status in ('ENQUEUED','PENDING')") == [(0,)]
@@ -66,6 +66,14 @@ def test_one_of_two_equal_processes_dies(proc, tmp_path):
     from conftest import Proc
     p = proc(FAKE_SECONDS="0.05", READ_BULK="4").start(); (tmp_path / "b").mkdir(); q = Proc(p.admin, p.app_url, tmp_path / "b", DATA_DIR=p.folder, FAKE_SECONDS="0.05", READ_BULK="4", EXECUTOR_ID="two").start(); c = p.as_("clerk@demo"); pid = c.project(); c.add(pid, demo_files())
     try: until(lambda: len(p.calls()) >= 20, every=0.01); p.kill(); q.as_("clerk@demo").done(pid, 30); n = sent(p) + sent(q); assert len(n) == WANT and sum(v - 1 for v in n.values()) <= 4
+    finally: q.kill()
+
+
+def test_a_server_with_another_reader_leaves_the_pages_alone(proc, tmp_path):
+    """Two servers on one database with different readers, for example a test server someone forgot: the pages go to the one that took the file in, also those that are saved but have no job yet."""
+    from conftest import Proc
+    p = proc(FAKE_SECONDS="0.05", READ_BULK="2").start(); (tmp_path / "b").mkdir(); q = Proc(p.admin, p.app_url, tmp_path / "b", DATA_DIR=p.folder, READ_BULK="8", EXECUTOR_ID="two", ENGINE="milaan.fake_engine:FakeEngine").start()
+    try: c = p.as_("clerk@demo"); pid = c.project(); c.add(pid, demo_files()); c.done(pid); assert not sent(q) and len(sent(p)) == WANT
     finally: q.kill()
 
 

@@ -9,7 +9,7 @@
   "curves": [
    {
     "id": "look",
-    "name": "How sure one look is",
+    "name": "One reading, by confidence",
     "points": [
      [
       0.0177,
@@ -395,7 +395,7 @@
    },
    {
     "id": "agree",
-    "name": "All looks agree",
+    "name": "All readings agree",
     "points": [
      [
       0.0142,
@@ -705,7 +705,7 @@
    },
    {
     "id": "proof",
-    "name": "Proof, or all looks agree",
+    "name": "Proof, or all readings agree",
     "points": [
      [
       0.5214,
@@ -910,30 +910,30 @@
  "real": [
   {
    "name": "Rows of the book",
-   "figures": 388,
-   "right": 378,
-   "accepted": 338,
+   "figures": 392,
+   "right": 379,
+   "accepted": 314,
    "wrong": 0
   },
   {
    "name": "Totals",
    "figures": 41,
-   "right": 30,
-   "accepted": 27,
+   "right": 29,
+   "accepted": 24,
    "wrong": 0
   },
   {
    "name": "Rates",
    "figures": 27,
-   "right": 21,
-   "accepted": 20,
+   "right": 18,
+   "accepted": 18,
    "wrong": 0
   },
   {
    "name": "Amounts",
    "figures": 26,
-   "right": 18,
-   "accepted": 16,
+   "right": 17,
+   "accepted": 17,
    "wrong": 0
   },
   {
@@ -949,106 +949,128 @@
   "about": "First and final bill of a school building in Bengaluru, with its handwritten measurement book, rate list, lab reports and work order",
   "pages": 43
  },
- "asked": 57,
- "unseen": 24,
+ "blind": [
+  {
+   "name": "First test",
+   "bills": 40,
+   "pages": 75,
+   "figures": 2263,
+   "right": 1324,
+   "accepted": 854,
+   "wrong": 26,
+   "unseen": 829
+  },
+  {
+   "name": "Second test, after repairs",
+   "bills": 12,
+   "pages": 22,
+   "figures": 685,
+   "right": 536,
+   "accepted": 314,
+   "wrong": 1,
+   "unseen": 75
+  }
+ ],
+ "asked": 97,
+ "unseen": 16,
  "damage": [
   {
    "name": "Copy of a copy",
    "level": 1,
-   "right": 0.7776261937244202,
-   "accepted": 0.538881309686221,
+   "right": 0.9945429740791268,
+   "accepted": 0.7612551159618008,
    "wrong": 0
   },
   {
    "name": "Copy of a copy",
    "level": 2,
-   "right": 0.7708978328173375,
-   "accepted": 0.6114551083591331,
+   "right": 0.9953560371517027,
+   "accepted": 0.8312693498452013,
    "wrong": 0
   },
   {
    "name": "Copy of a copy",
    "level": 3,
-   "right": 0.7288135593220338,
-   "accepted": 0.5949152542372881,
+   "right": 0.988135593220339,
+   "accepted": 0.8152542372881356,
    "wrong": 0
   },
   {
    "name": "Stains",
    "level": 1,
-   "right": 0.937244201909959,
-   "accepted": 0.7899045020463847,
+   "right": 0.9959072305593452,
+   "accepted": 0.8867667121418826,
    "wrong": 0
   },
   {
    "name": "Stains",
    "level": 2,
-   "right": 0.772169167803547,
-   "accepted": 0.6862210095497954,
+   "right": 0.8758526603001364,
+   "accepted": 0.7708049113233287,
    "wrong": 0
   },
   {
    "name": "Stains",
    "level": 3,
-   "right": 0.9495225102319236,
-   "accepted": 0.7407912687585266,
+   "right": 0.9672578444747613,
+   "accepted": 0.762619372442019,
    "wrong": 0
   },
   {
    "name": "Ticks and stamps over figures",
    "level": 1,
-   "right": 0.975443383356071,
-   "accepted": 0.8553888130968622,
+   "right": 0.9959072305593452,
+   "accepted": 0.8990450204638472,
    "wrong": 0
   },
   {
    "name": "Ticks and stamps over figures",
    "level": 2,
-   "right": 0.9822646657571623,
-   "accepted": 0.8663028649386084,
+   "right": 0.9986357435197817,
+   "accepted": 0.8935879945429741,
    "wrong": 0
   },
   {
    "name": "Ticks and stamps over figures",
    "level": 3,
-   "right": 0.9699863574351978,
-   "accepted": 0.8294679399727148,
+   "right": 0.9986357435197817,
+   "accepted": 0.8813096862210096,
    "wrong": 0
   },
   {
    "name": "Folded, bad light",
    "level": 1,
-   "right": 0.8362892223738063,
-   "accepted": 0.4597544338335607,
+   "right": 0.9304229195088677,
+   "accepted": 0.5634379263301501,
    "wrong": 0
   },
   {
    "name": "Folded, bad light",
    "level": 2,
-   "right": 0.8512960436562074,
-   "accepted": 0.44201909959072305,
+   "right": 0.8772169167803547,
+   "accepted": 0.5115961800818554,
    "wrong": 0
   },
   {
    "name": "Folded, bad light",
    "level": 3,
-   "right": 0.781718963165075,
-   "accepted": 0.4051841746248295,
+   "right": 0.7830832196452933,
+   "accepted": 0.4256480218281037,
    "wrong": 0
   },
   {
    "name": "Blurred",
    "level": 1,
-   "right": 0.3451568894952251,
-   "accepted": 0.24965893587994542,
+   "right": 0.8717598908594816,
+   "accepted": 0.7503410641200545,
    "wrong": 0
   },
   {
    "name": "Blurred",
    "level": 2,
-   "right": 0.18281036834924966,
-   "accepted": 0.08731241473396999,
-   "wrong": 2
+   "right": 0.7489768076398363,
+   "accepted": 0.330150068212824,
+   "wrong": 0
   },
   {
    "name": "Blurred",
@@ -1060,42 +1082,42 @@
   {
    "name": "Faded ink",
    "level": 1,
-   "right": 0.06957708049113233,
-   "accepted": 0.0,
+   "right": 0.5893587994542974,
+   "accepted": 0.5211459754433834,
    "wrong": 0
   },
   {
    "name": "Faded ink",
    "level": 2,
-   "right": 0.08321964529331514,
-   "accepted": 0.0,
+   "right": 0.40109140518417463,
+   "accepted": 0.31923601637107774,
    "wrong": 0
   },
   {
    "name": "Faded ink",
    "level": 3,
-   "right": 0.0,
-   "accepted": 0.0,
+   "right": 0.7838235294117647,
+   "accepted": 0.6823529411764706,
    "wrong": 0
   },
   {
    "name": "Small file",
    "level": 1,
-   "right": 0.02455661664392906,
-   "accepted": 0.0,
+   "right": 0.9154160982264665,
+   "accepted": 0.781718963165075,
    "wrong": 0
   },
   {
    "name": "Small file",
    "level": 2,
-   "right": 0.015006821282401092,
-   "accepted": 0.0,
+   "right": 0.15143246930422918,
+   "accepted": 0.030013642564802184,
    "wrong": 0
   },
   {
    "name": "Small file",
    "level": 3,
-   "right": 0.001364256480218281,
+   "right": 0.0,
    "accepted": 0.0,
    "wrong": 0
   }
@@ -1129,7 +1151,7 @@
  ],
  "search": [
   {
-   "value": "72%",
+   "value": "75%",
    "text": "of 284 public questions bring the right page first out of 8,561 pages",
    "note": "82% within the first five. OHR-Bench, text read by our tuned Patram",
    "step": "again"
@@ -1137,7 +1159,7 @@
   {
    "value": "87%",
    "text": "bring it first when the file has 210 pages",
-   "note": "99% within the first five",
+   "note": "98% within the first five",
    "step": "again"
   },
   {
@@ -1163,7 +1185,7 @@
   {
    "value": "7.6",
    "text": "pages a minute with Patram in 8 bits, 5.8 in 16 bits",
-   "note": "One real file of 43 pages, mostly by hand, read from nothing: 340 s and 442 s for about 5,700 looks",
+   "note": "One real file of 43 pages, mostly handwritten, read from scratch: 340 s and 442 s for about 5,700 readings",
    "step": "look"
   },
   {
@@ -1173,9 +1195,9 @@
    "step": "look"
   },
   {
-   "value": "23 GB",
-   "text": "of card memory are enough for Patram in 8 bits: 459 figures accepted, none wrong",
-   "note": "The card was held to 22.5% of its 96 GB. Reading took 367 s instead of 303 s",
+   "value": "24 GB",
+   "text": "of card memory are enough for the whole product, with Patram in 4 bits. It reads about a page a minute there",
+   "note": "The same 43 pages on an NVIDIA L4 at $0.98 an hour: 2,806 s, 441 figures accepted, 6 of them wrong",
    "step": "look"
   }
  ]

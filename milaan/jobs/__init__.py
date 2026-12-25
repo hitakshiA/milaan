@@ -137,7 +137,7 @@ def queue_length() -> dict[str, int]:
 
 class Alive:
     """A lock in Postgres for this process and its version. It goes away by itself when the process dies."""
-    def __init__(self, url: str, executor: str, role: str = "all"): self.url, self.executor, self.role, self.c = url, executor, role, None
+    def __init__(self, url: str, executor: str, role: str = "all"): self.url, self.executor, self.role, self.c, self.unowned = url, executor, role, None, set()
 
     @staticmethod
     def _key(kind: str, name: str) -> int: return int(sha(f"milaan/{kind}/{name}")[:15], 16)
@@ -164,7 +164,7 @@ class Alive:
 
 
 def sweep(alive: Alive) -> None:
-    """Finds jobs whose process is gone and work that has no job."""
+    """Finds jobs whose process is gone and work that has no job. Work counts as left behind only when no live job of any version is still busy with its file or its bill, and when it had no job one sweep earlier too: a file that was just saved gets its job a moment later."""
     alive.check(); me, version = alive.executor, alive.version
     jobs = DBOS.list_workflows(status=list(LIVE), load_input=False, load_output=False)
     gone = {v for v in {w.app_version for w in jobs} if v and v != version and alive.dead("version", v)}
@@ -172,8 +172,12 @@ def sweep(alive: Alive) -> None:
     if old: DBOS.delete_workflows(old); log("old_jobs_taken_over", adopted=len(old), version=version)
     lost = {w.executor_id for w in jobs if w.status == "PENDING" and w.app_version == version and w.executor_id and w.executor_id != me and alive.dead("executor", w.executor_id)}
     if lost: DBOS.recover_workflows(sorted(lost)); log("lost_jobs_taken_over", recovered=len(lost), version=version)
+    before, alive.unowned = alive.unowned, set()
     for customer in FLOW.store.customers():
         files, pages, solve = FLOW.waiting(customer)
+        if not (files or pages or solve): continue
+        busy = {i.removeprefix(customer + "/").rsplit(":", 1)[0] for i in (w.workflow_id for w in DBOS.list_workflows(status=list(LIVE), load_input=False, load_output=False)) if i.startswith(customer + "/")}      # asked after waiting(): a job that ended before this has already made the next ones
+        pages = [g for g in pages if f"prepare:{g['file_id']}" not in busy]; solve = [p for p in solve if not any(b.startswith(f"solve:{p['project_id']}:") for b in busy)]
         want = {customer + "/" + file_id(f): lambda f=f: start_files(customer, f["project_id"]) for f in files} | {customer + "/" + page_id(g): lambda g=g: start_reads(customer, g["project_id"]) for g in pages} | {customer + "/" + solve_id(p["project_id"], p["input_seq"]): lambda p=p: start_solve(customer, p["project_id"], p["input_seq"]) for p in solve}
         if not want: continue
         have = {w.workflow_id: w.status for w in DBOS.list_workflows(workflow_ids=list(want), load_input=False, load_output=False)}
@@ -182,7 +186,9 @@ def sweep(alive: Alive) -> None:
         done = set()
         for wid, start in want.items():
             f = next((x for x in files + pages if wid.endswith(f":{x['id']}:{x['tries']}")), None); group = (f["project_id"], wid.split("/", 1)[1].split(":")[0]) if f else wid
-            if (wid not in have or wid in broken) and group not in done: done.add(group); start()
+            if wid in have and wid not in broken: continue
+            if wid not in broken and wid not in before: alive.unowned.add(wid); continue
+            if group not in done: done.add(group); start()
 
 
 class Runner:
@@ -190,10 +196,9 @@ class Runner:
         global FLOW
         FLOW = flow; s = flow.s; self.stop_event = threading.Event(); self.alive = Alive(s.db_url, s.executor_id, s.role)
         cfg = {"name": "milaan", "system_database_url": alchemy(s.db_url), "executor_id": s.executor_id, "run_migrations": False, "log_level": "ERROR", "enable_otlp": False, "sys_db_pool_size": 12}
-        if s.jobs_version: cfg["application_version"] = s.jobs_version
+        self.version = cfg["application_version"] = s.jobs_version or f"{DBOS_version()}-{sha(s.engine)[:6]}"   # two servers with different readers on one database leave each other's jobs alone
         DBOS(config=cfg)
         if s.role == "api": DBOS.listen_queues([SOLVE])
-        self.version = s.jobs_version or DBOS_version()
         self.alive.hold(self.version)   # before launch: from here on nobody takes this version's jobs away
         DBOS.launch()
         limits = {"prepare-urgent": 1, "prepare-bulk": s.prepare_bulk, "read-urgent": s.read_urgent, "read-bulk": s.read_bulk, SOLVE: 4}
@@ -208,7 +213,7 @@ class Runner:
         while not self.stop_event.is_set():
             try: sweep(self.alive)
             except Exception as e: log("sweep_failed", **fault(e))
-            self.stop_event.wait(FLOW.s.sweep_seconds)
+            self.stop_event.wait(min(FLOW.s.sweep_seconds, 2.0) if self.alive.unowned else FLOW.s.sweep_seconds)
 
     def close(self) -> None:
         self.stop_event.set(); self.thread.join(5); DBOS.destroy(workflow_completion_timeout_sec=10); self.alive.close()

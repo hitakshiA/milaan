@@ -152,7 +152,7 @@ class Flow:
         only = "" if pid is None else " and project_id = %(p)s"
         with self.store.tx(customer) as c:
             files = c.execute(f"select id, project_id, lane, tries from file where status = 'waiting'{only} order by at, id", {"p": pid}).fetchall()
-            pages = c.execute(f"select id, project_id, lane, tries from page where status = 'waiting'{only} order by at, number", {"p": pid}).fetchall()
+            pages = c.execute(f"select id, project_id, file_id, lane, tries from page where status = 'waiting'{only} order by at, number", {"p": pid}).fetchall()
             solve = c.execute(f"select id project_id, input_seq from project p where input_seq > solved_seq and not exists (select 1 from page g where g.project_id = p.id and g.status = 'waiting') and not exists (select 1 from file f where f.project_id = p.id and f.status = 'waiting'){only.replace('project_id', 'p.id')}", {"p": pid}).fetchall()
         return files, pages, solve
 
