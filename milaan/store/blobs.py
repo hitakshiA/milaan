@@ -1,6 +1,6 @@
 """Pictures and uploaded files, named by their own hash and kept in one folder per customer. A folder on this machine, or S3 with a local copy."""
 from __future__ import annotations
-import os, tempfile, threading
+import os, shutil, tempfile, threading, time
 from pathlib import Path
 from . import sha
 
@@ -37,6 +37,16 @@ class Blobs:
         """For good, after nothing points at it any more."""
         self._path(blob).unlink(missing_ok=True)
         if self.bucket: self.s3.delete_object(Bucket=self.bucket, Key=self._key(blob))
+
+    def work(self) -> tempfile.TemporaryDirectory:
+        """A folder for one step. It lies with the papers, not in the shared folder of the machine, and a backup leaves it out."""
+        d = self.root.parent / "cache" / "work"; d.mkdir(parents=True, exist_ok=True); return tempfile.TemporaryDirectory(prefix="step-", dir=d)
+
+    def sweep(self, hours: float = 6) -> int:
+        """Removes what a worker that was killed left in there."""
+        old = [p for p in (self.root.parent / "cache" / "work").glob("step-*") if p.stat().st_mtime < time.time() - hours * 3600]
+        for p in old: shutil.rmtree(p, ignore_errors=True)
+        return len(old)
 
     def path(self, blob: str) -> Path:
         """A real file on this machine."""

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "rea
 import { BorderBeam } from "border-beam";
 import { AnimatePresence, motion } from "motion/react";
 import { ThinkingOrb } from "thinking-orbs";
-import type { Paper, PaperKind, Project } from "../types";
+import type { PaperKind, Project } from "../types";
 import { cn } from "../kit/cn";
 import { ProgressiveBlur } from "../kit/motion-primitives/progressive-blur";
 import { TextShimmer } from "../kit/motion-primitives/text-shimmer";
@@ -12,13 +12,11 @@ import { href } from "../lib/router";
 import { refresh, useLoad } from "../lib/store";
 import { PAPER, PAPER_HELP, STAGE } from "../lib/words";
 import { Button, Glyph, say, Thumb } from "../ui/bits";
-import { itemWord } from "../ui/file";
+import { itemWord, pageNo, paperTitle } from "../ui/file";
 import { Check, Plus, UploadSimple } from "../ui/icons";
 import { PageMenu } from "../ui/PageMenu";
 import { Head } from "../ui/Shell";
 
-/** The number printed on the page when the server sends it, else its place in the paper. */
-const pageNo = (p: Paper, i: number) => p.page_numbers?.[i] ?? i + 1;
 const small = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
 const PILE: Record<string, PaperKind[]> = { construction: ["measurement_book", "agreement", "running_bill", "invoice", "test_report"], freight: ["lorry_receipt", "rate_contract", "freight_bill"] };
 
@@ -60,15 +58,15 @@ function Shelf({ project, pages, add }: { project: Project; pages: LivePage[]; a
               {gone ? <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-ink-3"><Glyph result="cannot_check" />Not in the pile</p> : <p className="mt-0.5 text-[14px] text-ink-3">{count(n, "page")}</p>}
               {mine.map((c) => <p key={c.id} className="mt-3 text-[13.5px]/[19px] text-ink-2">{c.title}. {c.line_id && <a className="font-medium text-ink underline decoration-line-2 underline-offset-3 hover:decoration-current" href={href("p", project.id, "bill", c.line_id)}>It matters for {itemWord(project).toLowerCase()} {bill?.lines.find((l) => l.id === c.line_id)?.item_no}</a>}</p>)}</div>
             {gone ? <button type="button" onClick={add} className="group flex items-center gap-5 text-left"><span className="grid h-[104px] w-[78px] shrink-0 place-items-center rounded-[5px] border border-dashed border-line-2 text-ink-3 transition-colors group-hover:border-tie-line group-hover:text-tie"><UploadSimple size={20} /></span>
-              <span className="max-w-[56ch] text-[14px] text-ink-2">{need?.needed_for.length ? `Add it, and Milaan also checks: ${need.needed_for.map(small).join("; ")}.` : "Add this paper."}</span></button>
-              : <div className="flex flex-wrap gap-x-9 gap-y-6">{here.map((p) => (
-                <div key={p.id} className="min-w-0">{(here.length > 1 || kind === "other") && <p className="mb-2 max-w-[280px] truncate text-[13.5px] font-medium" title={p.title}>{p.title}{p.date && <span className="font-normal text-ink-3"> {day(p.date)}</span>}</p>}
-                  {p.page_ids.length ? <ul className="flex flex-wrap gap-x-3.5 gap-y-4">{p.page_ids.map((g, i) => <Sheet key={g} to={href("p", project.id, "page", g)} page={url.get(g)} name={`${p.title}, open page ${pageNo(p, i)}`} no={p.page_ids.length > 1 || pageNo(p, i) !== 1 ? String(pageNo(p, i)) : ""} />)}</ul> : <p className="flex h-[104px] w-[78px] items-end rounded-[5px] bg-hover p-2 text-[12.5px] break-all text-ink-3">{p.title}</p>}</div>))}</div>}
+              <span className="max-w-[56ch] text-[14px] text-ink-2">{need?.needed_for.length ? `Add it, and Milaan also checks: ${need.needed_for.every((s) => s.endsWith("?")) ? need.needed_for.join(" ") : `${need.needed_for.map(small).join("; ")}.`}` : "Add this paper."}</span></button>
+              : <div className="flex flex-wrap gap-x-9 gap-y-6">{here.map((p) => { const title = paperTitle(project, p); return (
+                <div key={p.id} className="min-w-0">{(here.length > 1 || kind === "other") && <p className="mb-2 max-w-[280px] truncate text-[13.5px] font-medium" title={title}>{title}{p.date && <span className="font-normal text-ink-3"> {day(p.date)}</span>}</p>}
+                  {p.page_ids.length ? <ul className="flex flex-wrap gap-x-3.5 gap-y-4">{p.page_ids.map((g) => <Sheet key={g} to={href("p", project.id, "page", g)} page={url.get(g)} name={`${title}, open page ${pageNo(p, g)}`} no={p.page_ids.length > 1 || pageNo(p, g) !== 1 ? String(pageNo(p, g)) : ""} />)}</ul> : <p className="flex h-[104px] w-[78px] items-end rounded-[5px] bg-hover p-2 text-[12.5px] break-all text-ink-3">{title}</p>}</div>); })}</div>}
           </section>
         );
       })}
       <Beside project={project} pages={pages} />
-      <p className="border-t border-line pt-5 text-[13.5px] text-ink-3">Milaan checks the papers, not the building itself.{!!costs?.pages && ` ${costs.machine_seconds_per_page == null ? "All pages had been read before, so nothing was spent again." : `Reading took ${costs.machine_seconds_per_page.toFixed(1)} seconds of machine time a page${costs.cost_per_page ? `, about ${costs.currency} ${costs.cost_per_page < 0.01 ? costs.cost_per_page.toFixed(4) : costs.cost_per_page.toFixed(2)}` : ""}.`}`}</p>
+      <p className="border-t border-line pt-5 text-[13.5px] text-ink-3">Milaan checks the papers, not the building itself.{!!costs?.pages && !(costs.machine_seconds_per_page != null && costs.machine_seconds_per_page < 0.1) && ` ${costs.machine_seconds_per_page == null ? "All pages had been read before, so nothing was spent again." : `Reading took ${costs.machine_seconds_per_page.toFixed(1)} seconds of machine time a page${costs.cost_per_page ? `, about ${costs.currency} ${costs.cost_per_page < 0.01 ? costs.cost_per_page.toFixed(4) : costs.cost_per_page.toFixed(2)}` : ""}.`}`}</p>
     </div>
   );
 }

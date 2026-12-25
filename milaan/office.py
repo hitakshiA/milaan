@@ -185,8 +185,10 @@ class Office:
 
 
 def look_after(flow: Flow, office: Office, stop) -> None:
-    """The slow clock of the server: once an hour the bin is emptied of what is old."""
-    while not stop.wait(3600):
-        try:
-            if n := office.empty_bin(): log("bin_emptied", count=n)
-        except Exception as e: log("bin_failed", **fault(e))
+    """The slow clock of the server, at the start and once an hour: the bin is emptied of what is old, and pictures that a killed worker left behind are removed."""
+    while True:
+        for what, do in (("bin_emptied", office.empty_bin), ("leftovers_removed", flow.blobs.sweep)):
+            try:
+                if n := do(): log(what, count=n)
+            except Exception as e: log("cleaning_failed", what=what, **fault(e))
+        if stop.wait(3600): return

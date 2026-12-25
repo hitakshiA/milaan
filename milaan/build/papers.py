@@ -15,6 +15,7 @@ from .closing import closing
 from .facts import facts
 from .pens import pens
 from .rings import rings
+from .two import join, told
 from .rows import Draft, book, clauses, lists, spoken_to_machine
 from . import form, priced
 from .piles import piles
@@ -169,7 +170,16 @@ def _from_file(papers: list[Paper], views: dict[str, View]) -> None:
 
 
 def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers: list[PersonAnswer]) -> list[Paper]:
-    R = {r.page_id: r.reads for r in reads}; pages, shut = aside(project_id, pages); A = {a.figure_id: a for a in sorted(answers, key=lambda a: a.at)}; views = piles([view_of(p, R.get(p.id, [])) for p in pages]); out: list[Paper] = []; priced.lead(views); G = group(views); listed = {id(g): lists(g) if g.again is None else ([], {}) for g in G if g.kind != K.MEASUREMENT_BOOK}; known = _items(G, listed); told = {i: a.text for i, a in A.items() if a.text and i.endswith(".item_no")}
+    """From the readings to the papers. Where a second reader has read the pages too (its looks carry the mark "copy"), each reader proves its own figures first, and then the two are laid over each other."""
+    L = [r.reads for r in reads]
+    if not any(x.get("copy") for r in L for x in r):
+        return _papers(project_id, pages, {r.page_id: r.reads for r in reads}, answers)
+    one, two = (_papers(project_id, [p.model_copy(deep=True) for p in pages] if c else pages, {r.page_id: [x for x in r.reads if bool(x.get("copy")) == c] for r in reads}, told(answers, c)) for c in (False, True))
+    out = join(one, two); closing(out); rings(out); return out
+
+
+def _papers(project_id: str, pages: list[Page], R: dict[str, list[dict]], answers: list[PersonAnswer]) -> list[Paper]:
+    pages, shut = aside(project_id, pages); A = {a.figure_id: a for a in sorted(answers, key=lambda a: a.at)}; views = piles([view_of(p, R.get(p.id, [])) for p in pages]); out: list[Paper] = []; priced.lead(views); G = group(views); listed = {id(g): lists(g) if g.again is None else ([], {}) for g in G if g.kind != K.MEASUREMENT_BOOK}; known = _items(G, listed); told = {i: a.text for i, a in A.items() if a.text and i.endswith(".item_no")}
     for g in G:
         sv = Solver(A); units: dict[str, str] = {}
         if g.kind == K.MEASUREMENT_BOOK:

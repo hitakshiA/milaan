@@ -1,5 +1,5 @@
 """Uploads: the same thing twice costs nothing, broken things say so in plain words."""
-import io, threading
+import io, os, threading, time
 from pathlib import Path
 import pytest
 from PIL import Image
@@ -59,3 +59,11 @@ def test_s3_keeps_the_customers_apart_and_checks_what_comes_back(tmp_path):
     s = S3(); b = Blobs("s3://box/pages", tmp_path / "a", "key-1", s); name = b.put("demo", b"ink", ".png"); assert name == f"demo/{sha(b'ink')}.png" and s.calls[0]["SSEKMSKeyId"] == "key-1" and list(s.kept) == ["pages/" + name]
     other = Blobs("s3://box/pages", tmp_path / "b", "key-1", s); assert other.path(name).read_bytes() == b"ink"
     s.kept["pages/" + name] = b"changed"; pytest.raises(ValueError, Blobs("s3://box/pages", tmp_path / "c", "", s).path, name)
+
+
+def test_pictures_of_a_killed_step_are_removed_and_a_running_one_is_left(tmp_path):
+    B = Blobs("dir", tmp_path)
+    with B.work() as now:
+        dead = Path(now).parent / "step-dead"; dead.mkdir(); (dead / "page.jpg").write_bytes(b"x"); os.utime(dead, (time.time() - 7 * 3600,) * 2)
+        assert Path(now).is_relative_to(tmp_path) and B.sweep() == 1 and not dead.exists() and Path(now).exists()
+    assert not Path(now).exists() and B.sweep() == 0

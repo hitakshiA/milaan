@@ -58,7 +58,7 @@ export function Trade({ t }: { t: TradeOff }) {
             {t.curves.map((c) => <path key={c.id} d={path(c.points)} fill="none" stroke={LINE[c.id]![0]} strokeWidth={LINE[c.id]![1]} strokeLinejoin="round" strokeLinecap="round" />)}
             {t.curves.map((c) => { const e = c.points.at(-1)!, dy = { look: -2, agree: -8, proof: 14 }[c.id] ?? 0; return <text key={c.id} x={x(Math.max(e[0]!, 0.94)) + 12} y={y(e[1]!) + dy + 4} className={c.id === "proof" ? "fill-ink font-semibold" : "fill-ink-2"}>{c.name}</text>; })}
             <circle cx={x(t.proof.share)} cy={y(t.proof.error)} r="5" fill="var(--panel)" stroke="var(--tie-line)" strokeWidth="2.5" /><text x={x(t.proof.share)} y={y(t.proof.error) - 14} textAnchor="middle" className="halo fill-ink-2">Proof alone</text>
-            <circle cx={x(t.chosen.share)} cy={y(t.chosen.error)} r="7" fill="var(--tie-line)" stroke="var(--panel)" strokeWidth="2.5" /><text x={x(t.chosen.share)} y={y(t.chosen.error) - 16} textAnchor="middle" className="halo fill-ink font-semibold">The threshold we use</text>
+            <circle cx={x(t.chosen.share)} cy={y(t.chosen.error)} r="7" fill="var(--tie-line)" stroke="var(--panel)" strokeWidth="2.5" /><text x={x(t.chosen.share) + 13} y={y(t.chosen.error) + 17} className="halo fill-ink font-semibold">The threshold we use</text>
             {over.map(([c, p]) => <circle key={c.id} cx={x(p![0]!)} cy={y(p![1]!)} r="4" fill={LINE[c.id]![0]} stroke="var(--panel)" strokeWidth="2" />)}
           </svg>
           {at !== null && over.length > 0 && <div className="pointer-events-none absolute top-3 z-10 w-[236px] rounded-[12px] bg-raised px-3.5 py-3 text-[13px] shadow-float" style={left ? { right: w - x(at) + 12 } : { left: x(at) + 12 }}><p className="mb-1.5 font-medium">{pc(at, 0)} accepted</p>{over.map(([c, p]) => <p key={c.id} className="flex items-center gap-2 py-0.5 text-ink-2"><i className="h-0.5 w-3 rounded-full" style={{ background: LINE[c.id]![0] }} />{c.name}<span className="num ml-auto font-medium text-ink">{pc(p![1]!, 2)}</span></p>)}</div>}
@@ -106,9 +106,9 @@ function Real({ q }: { q: Quality }) {
       <Title sub={`${q.real_file.name}, ${q.real_file.pages} pages, most of them handwritten. All ${many(all.figures)} numbers were transcribed again from the images and compared with what Milaan read.`}>The sample bill</Title>
       <dl className="mb-6 flex gap-12"><Big value={pc(all.right / all.figures)} text="read right" /><Big value={pc(all.accepted / all.figures)} text="accepted without asking anybody" /><Big value={<span className={all.wrong ? "text-hold" : "text-tie"}>{all.wrong}</span>} text="accepted, but wrong" /></dl>
       <ul className="flex flex-col">{q.real.map((p) => (
-        <li key={p.name} className="grid grid-cols-[132px_minmax(0,1fr)_92px] items-center gap-4 border-t border-line py-3"><span className="text-[14px]">{p.name}</span>
+        <li key={p.name} className="grid grid-cols-[132px_minmax(0,1fr)_140px] items-center gap-4 border-t border-line py-3"><span className="text-[14px]">{p.name}</span>
           <Bar {...p} />
-          <span className="num text-right text-[13.5px] text-ink-2">{p.accepted} of {p.figures}</span></li>))}</ul>
+          <span className="num text-right text-[13.5px] text-ink-2">{p.accepted} of {p.figures} accepted</span></li>))}</ul>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-ink-2"><Legend tone="bg-tie-line">Accepted</Legend><Legend tone="bg-wait-line">Read right, still asked</Legend><Legend tone="bg-line-2">Asked or not seen</Legend></ul>
     </section>
   );
@@ -156,7 +156,7 @@ function Measures({ q }: { q: Quality }) {
 
 /* ---- what is running */
 
-const words = (k: string) => (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, " ");
+const words = (k: string) => ({ sha256: "Fingerprint", bytes: "Size in bytes" })[k] ?? (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, " ");
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 /** Engine data can be any plain shape, so it is written out as it is. A long hash is cut, the full one is in its title. */
 function Plain({ v }: { v: unknown }): ReactNode {
@@ -169,6 +169,7 @@ function Plain({ v }: { v: unknown }): ReactNode {
 function Running({ of: r }: { of: NonNullable<Awaited<ReturnType<typeof api.release>>> }) {
   return (
     <section aria-label="What is running" id="release"><Title sub={r.numbered ? `Release ${r.number}${r.made_at ? `, made on ${clock(r.made_at)}` : ""}. Every reading and decision keeps the number of the release it came from.` : "Not a numbered release. This code is still being worked on, so the results above may not fit it."}>What is running</Title>
-      <dl>{[...Object.entries(r.parts ?? {}), ["Mark of all parts together", r.hash] as const].map(([k, v]) => <div key={k} className="grid grid-cols-[230px_minmax(0,1fr)] gap-8 border-t border-line py-3.5 text-[14px]"><dt className="font-medium">{words(k)}</dt><dd className="text-ink-2"><Plain v={v} /></dd></div>)}</dl></section>
+      <details className="group text-[14px]"><summary className="-mx-2 mb-3 inline-flex list-none items-center gap-1.5 rounded-lg px-2 py-1 font-medium text-ink-2 hover:bg-hover hover:text-ink">The exact version of every part<CaretDown size={14} className="transition-transform group-open:rotate-180" /></summary>
+      <dl>{[...Object.entries(r.parts ?? {}), ["Mark of all parts together", r.hash] as const].map(([k, v]) => <div key={k} className="grid grid-cols-[230px_minmax(0,1fr)] gap-8 border-t border-line py-3.5 text-[14px]"><dt className="font-medium">{words(k)}</dt><dd className="text-ink-2"><Plain v={v} /></dd></div>)}</dl></details></section>
   );
 }

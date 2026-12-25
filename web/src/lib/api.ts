@@ -141,8 +141,9 @@ export const api = {
   openPage: (id: string) => post<{ id: string; state: string }>(`/pages/${e(id)}/open`, {}),
   reading: (id: string) => get<PageStory>(`/pages/${e(id)}/reading`),
   ask: (id: string, question: string) => post<Answer>(`/projects/${e(id)}/ask`, { question }),
-  /** Only the online copy has these: the questions whose answers were recorded. */
+  /** Only the online copy has these: the questions whose answers were recorded, and what a person typed for the first figure in doubt. */
   saved: () => get<{ question: string; lang: string; means: string | null }[]>("/saved"),
+  typed: (figure: string) => get<{ text: string | null }>(`/saved/${e(figure)}`),
   check: (id: string) => get<LineProof>(`/checks/${e(id)}`),
   note: (id: string) => get<{ html: string; text: string }>(`/projects/${e(id)}/note`),
   noteSent: (id: string) => post<unknown>(`/projects/${e(id)}/note/sent`, {}),

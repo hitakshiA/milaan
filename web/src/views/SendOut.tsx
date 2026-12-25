@@ -16,7 +16,7 @@ import { difference } from "./BillView";
 
 export function SendOut({ project }: { project: Project }) {
   const note = useLoad(`note:${project.id}`, () => api.note(project.id)), bill = useLoad(`bill:${project.id}`, () => api.bill(project.id)), [error, setError] = useState("");
-  const lines = bill.data?.lines ?? [], open = lines.filter((l) => l.result === "ask" || l.result === "cannot_check"), undecided = lines.filter((l) => !l.decision).length;
+  const lines = bill.data?.lines ?? [], open = lines.filter((l) => !l.decision && (l.result === "ask" || l.result === "cannot_check")), undecided = lines.filter((l) => !l.decision).length;
   const excel = async () => {
     setError("");
     try { const url = URL.createObjectURL(await api.excel(project.id)), a = Object.assign(document.createElement("a"), { href: url, download: `${project.name.replace(/[^\w ]+/g, "").trim()}${undecided ? " (draft)" : ""}.xlsx` }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); refresh(`record:${project.id}`); return true; } catch (e) { setError((e as Error).message); return false; }

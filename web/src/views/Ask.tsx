@@ -6,7 +6,7 @@ import { cn } from "../kit/cn";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../kit/affectui/resizable";
 import { api, REPLAY } from "../lib/api";
 import { useLoad } from "../lib/store";
-import { Empty, Failed, Loading, Problem, useKeys } from "../ui/bits";
+import { Button, Empty, Failed, Loading, Problem, useKeys } from "../ui/bits";
 import { pageTitle } from "../ui/file";
 import { ArrowUp, CaretDown } from "../ui/icons";
 import { Viewer } from "../ui/Viewer";
@@ -42,7 +42,7 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
   );
   const open = !!list.length || !!busy;
   if (!open) return (
-    <div className="ideas mx-auto flex min-h-full w-full max-w-[680px] flex-col justify-center px-7 pb-24">
+    <div className={cn("ideas mx-auto flex min-h-full w-full max-w-[680px] flex-col px-7", REPLAY ? "pt-10 pb-12" : "justify-center pb-24")}>
       <h1 className="text-[28px]/[36px] font-semibold tracking-[-0.024em]">Ask the papers</h1><p className="mt-1.5 mb-6 text-[15px]/[23px] text-ink-2">Ask in any of 14 languages. Milaan finds the answer, shows the page it stands on, and says so when the papers don't hold it.</p>
       {composer}<Problem>{error}</Problem>
       {REPLAY ? <Saved ask={(q) => void put(q)} /> : !!ideas.length && <ul className="mt-2 flex flex-col">{ideas.map((q) => <li key={q}><button type="button" className="link -mx-2 rounded-lg px-2 py-1.5 text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => void put(q)}>{q}</button></li>)}</ul>}
@@ -87,11 +87,12 @@ function Searched({ a }: { a: Answer }) {
 const TONGUES: [string, string, string][] = [["English", "en", "English"], ["Hindi", "hi", "हिन्दी"], ["Marathi", "mr", "मराठी"], ["Bengali", "bn", "বাংলা"], ["Tamil", "ta", "தமிழ்"], ["Telugu", "te", "తెలుగు"], ["Gujarati", "gu", "ગુજરાતી"], ["Urdu", "ur", "اردو"], ["Kannada", "kn", "ಕನ್ನಡ"], ["Odia", "or", "ଓଡ଼ିଆ"], ["Malayalam", "ml", "മലയാളം"], ["Punjabi", "pa", "ਪੰਜਾਬੀ"], ["Assamese", "as", "অসমীয়া"], ["Nepali", "ne", "नेपाली"]];
 /** The online copy has no model behind it. These are the questions whose answers were saved. */
 function Saved({ ask, few = false }: { ask: (q: string) => void; few?: boolean }) {
-  const all = useLoad("saved", api.saved).data ?? [], [lang, setLang] = useState("English"), have = TONGUES.filter(([l]) => all.some((q) => q.lang === l)), list = all.filter((q) => (q.lang || "English") === lang), code = TONGUES.find(([l]) => l === lang)![1];
+  const all = useLoad("saved", api.saved).data ?? [], [lang, setLang] = useState("English"), [every, setEvery] = useState(false), have = TONGUES.filter(([l]) => all.some((q) => q.lang === l)), list = all.filter((q) => q.lang === lang || (!q.lang && lang === "English" && !all.some((x) => x.lang && x.question === q.question))), code = TONGUES.find(([l]) => l === lang)![1], most = few ? 6 : 8;
   if (!all.length) return null;
   return (
     <section aria-label="Saved questions" className={few ? "mt-8" : "mt-6"}><div className="flex items-center justify-between gap-4"><h2 className="text-[14px] font-semibold text-ink-3">Questions you can ask here</h2>
       <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)} className="field h-8 w-auto py-0 text-[14px]">{have.map(([l, , name]) => <option key={l} value={l}>{name}</option>)}</select></div>
-      <ul lang={code} dir={code === "ur" ? "rtl" : undefined} className={cn("mt-2 flex flex-col overflow-auto", few ? "max-h-[260px]" : "max-h-[44vh]")}>{list.map((q) => <li key={q.question}><button type="button" className="link -mx-2 w-full rounded-lg px-2 py-1.5 text-start text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => ask(q.question)}>{q.question}</button></li>)}</ul></section>
+      <ul lang={code} dir={code === "ur" ? "rtl" : undefined} className="mt-2 flex flex-col">{(every ? list : list.slice(0, most)).map((q) => <li key={q.question}><button type="button" className="link -mx-2 w-full rounded-lg px-2 py-1.5 text-start text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => ask(q.question)}>{q.question}</button></li>)}</ul>
+      {list.length > most && <Button className="mt-3" aria-expanded={every} onClick={() => setEvery(!every)}>{every ? "Show fewer" : `Show all ${list.length} questions`}</Button>}</section>
   );
 }

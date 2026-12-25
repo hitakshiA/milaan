@@ -21,7 +21,7 @@ def _said(t: str) -> str: return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", t))
 
 
 def story(page: Page, reads: PageReads, papers: list[Paper], release: str = "") -> PageStory:
-    R = reads.reads; by = lambda *k: [r for r in R if r.get("kind") in k]; lay = next(iter(by("layout")), {}); G = lay.get("grids", []); S: list[Stage] = []; words = next((m for m in page.marks if m.get("kind") == "pdf_text"), None)
+    R = [r for r in reads.reads if not r.get("copy")]; by = lambda *k: [r for r in R if r.get("kind") in k]; lay = next(iter(by("layout")), {}); G = lay.get("grids", []); S: list[Stage] = []; words = next((m for m in page.marks if m.get("kind") == "pdf_text"), None)
     def add(id: str, title: str, text: str, L=(), boxes=None) -> None:
         B = boxes if boxes is not None else list(dict.fromkeys(tuple(round(r["box"][k], 4) for k in ("x0", "y0", "x1", "y1")) for r in L if r.get("box")))
         S.append(Stage(id=id, title=title, text=text, looks=len(L), tokens=sum(r.get("tokens", 0) for r in L), seconds=round(max((r.get("seconds", 0) for r in L), default=0), 2), boxes=[list(b) for b in B]))

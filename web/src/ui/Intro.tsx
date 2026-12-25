@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { checks } from "../assets/story/story.json";
 import type { PageStory, PaperKind, Project } from "../types";
 import type { Sample } from "../lib/api";
 import { cn } from "../kit/cn";
@@ -41,7 +42,7 @@ export function Steps({ run, saved }: { run: Run; saved: boolean }) {
     { name: "Find", by: "Milaan finder, tuned by us", n: run.marks, what: "marks", text: "Every number, tick, stamp and crossed-out word gets a box." },
     { name: "Read", by: "Patram 1.5 7B, tuned by us", n: run.looks, what: "looks", text: "Patram reads each number several times: alone, in its row, on the whole page." },
     { name: "Prove", by: "Exact arithmetic", n: run.proved, what: `of ${many(run.numbers)} numbers`, text: "Accepted only when a sum on the paper or a second paper confirms them." },
-    { name: "Compare", by: "31 written checks", n: run.lines, what: "lines of the bill", text: "Held against what was measured and what was agreed." },
+    { name: "Compare", by: `${checks.length} written checks`, n: run.lines, what: "lines of the bill", text: "Held against what was measured and what was agreed." },
     { name: "Ask", by: "A person", n: run.open, what: "questions", text: "What no sum could settle. Milaan never fills it in by itself." },
   ];
   const gap = 0.42;

@@ -71,14 +71,14 @@ export function useGo(at: RefObject<Element | null>, { when, on, delay = 0, seco
   return timed ? time : staged ? staging : own;
 }
 
-/** Anything that comes into place. */
+/** Anything that comes into place. It is there or it is not, never faint: only its place follows the scroll, so it can be read wherever the page is stopped. */
 export function Move({ when, late, y = 28, x = 0, turn = 0, grow = 1, fade = true, className, style, children, ...rest }: { when?: Stretch; late?: number; y?: number | string; x?: number | string; turn?: number; grow?: number; fade?: boolean; className?: string; style?: CSSProperties; children?: ReactNode; "data-ui"?: boolean; lang?: string }) {
   const at = useRef<HTMLDivElement>(null), q = useGo(at, { when, late }), far = (d: number | string) => { const n = parseFloat(String(d)), u = typeof d === "string" ? d.replace(/^[-\d.]+/, "") : "px"; return (v: number) => `${((1 - out(v)) * n).toFixed(3)}${u}`; };
-  const X = useTransform(q, far(x)), Y = useTransform(q, far(y)), rotate = useTransform(q, (v) => (1 - out(v)) * turn), scale = useTransform(q, (v) => grow + (1 - grow) * out(v)), opacity = useTransform(q, (v) => (fade ? held(v * 1.8) : 1));
+  const X = useTransform(q, far(x)), Y = useTransform(q, far(y)), rotate = useTransform(q, (v) => (1 - out(v)) * turn), scale = useTransform(q, (v) => grow + (1 - grow) * out(v)), opacity = useTransform(q, (v) => (fade && v <= 0 ? 0 : 1));
   return <motion.div ref={at} className={className} style={{ ...style, x: X, y: Y, rotate, scale, opacity }} {...rest}>{children}</motion.div>;
 }
-/** A field that is drawn open from one side. */
-export function Wipe({ when, from = "bottom", className, children }: { when?: Stretch; from?: "bottom" | "left"; className?: string; children: ReactNode }) {
+/** A field that is drawn open from one side. Words lie on it, not in it, or its edge would cut them. */
+export function Wipe({ when, from = "bottom", className, children }: { when?: Stretch; from?: "bottom" | "left"; className?: string; children?: ReactNode }) {
   const at = useRef<HTMLDivElement>(null), q = useGo(at, { when }), clipPath = useTransform(q, (v) => { const r = ((1 - out(v)) * 100).toFixed(2); return from === "left" ? `inset(0 ${r}% 0 0)` : `inset(${r}% 0 0 0)`; });
   return <motion.div ref={at} className={className} style={{ clipPath }}>{children}</motion.div>;
 }

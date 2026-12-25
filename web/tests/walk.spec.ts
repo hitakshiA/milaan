@@ -71,7 +71,7 @@ test("typed answers: Enter saves, a wrong answer goes to a second person, ? mean
   await expect.poll(total).toBe(many - 1);
   await expect(input).toBeFocused();
   await page.keyboard.press("?");
-  await expect(page.getByTestId("outcome")).toContainText("nobody can read it so far");
+  await expect(page.getByTestId("outcome")).toContainText("nobody can read it so far"); await expect.poll(total).toBe(many - 1);                  // the next question has come and taken the focus, or it would close the menu
   await as(page, "engineer@demo");
   for (let i = 0; i < 4 && !(await page.getByText("A second person has to read this one").count()); i++) { await page.getByRole("button", { name: "Skip" }).click(); await page.waitForTimeout(150); }
   await expect(page.locator("main")).toContainText("A second person has to read this one");

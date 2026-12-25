@@ -3,7 +3,7 @@
 upload -> prepare (one file) -> read (one page) -> snapshot -> assemble -> check -> questions -> publish.  An answer starts again at snapshot.
 """
 from __future__ import annotations
-import inspect, io, json, secrets, tempfile, time
+import inspect, io, json, secrets, time
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -177,7 +177,7 @@ class Flow:
                 raw = self.store.saved(customer, "prepare", key); sp.set_attribute("milaan.saved", raw is not None)
                 if raw is None:
                     t = time.time()
-                    with tempfile.TemporaryDirectory(prefix="milaan-") as tmp:
+                    with self.blobs.work() as tmp:
                         out = Path(tmp).resolve(); made = []
                         for p in self.engine.prepare(pid, f["name"], self.blobs.path(f["blob"]).read_bytes(), str(out)):
                             up, orig = self._inside(out, p.image_url), self._inside(out, p.original_url)
