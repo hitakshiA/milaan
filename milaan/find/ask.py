@@ -50,6 +50,7 @@ class Asked:
     who: bool = False                                         # asks for a person or a firm
     bare: str = ""                                            # the question without its numbers: they choose the paper, the rest asks something of it
     steps: list[Step] = field(default_factory=list)           # what was done, for the person who asked
+    about: dict[str, str] = field(default_factory=dict)       # items whose own words name the thing that is asked about: number -> as it is written
 
     @classmethod
     def of(cls, q: str) -> "Asked":
@@ -87,6 +88,14 @@ class Index:
     def __init__(self, P: list[Passage], papers: list[Paper]):
         self.P = P; self.vectors = None; self.tf = [Counter(W.tokens(p.text)) for p in P]; self.ctx = [set(W.tokens(p.around)) for p in P]; df = Counter(w for a, b in zip(self.tf, self.ctx) for w in set(a) | b); n = len(P); self.idf = {w: math.log(1 + (n - c + .5) / (c + .5)) for w, c in df.items()}; self.none = math.log(1 + (n + .5) / .5); self.len = [sum(t.values()) for t in self.tf]; self.mean = sum(self.len) / max(1, n)
         self.ids = [{re.sub(r"[^\w]", "", x).lower() for f in p.figures.values() if f.text for x in (f.text, W.figure(f.text), *W.ids(f.text))} | set(W.ids(p.text)) | {w for w in t if re.search(r"\d{2}", w)} for p, t in zip(P, self.tf)]; self.all = set().union(*self.ids, set())
+        self.names: dict[str, tuple[str, set[str], set[str]]] = {}      # item -> how its number is written, the words that say what it is, and all the words said about it
+        for p in papers:
+            if p.kind in (K.AGREEMENT, K.RUNNING_BILL):
+                for r in p.rows:
+                    if r.item_no and r.description:
+                        t = [w for w in W.content(r.description) if not re.search(r"\d", w)]; n = self.names.setdefault(norm_item(r.item_no), (r.item_no, set(), set()))
+                        for of, w in ((n[1], t[:9]), (n[2], t)):
+                            of.update(w); of.update(a + b for a, b in zip(w, w[1:]))      # "black boards" is also a blackboard
         self.own: dict[str, set[str]] = {}                    # a paper's own number -> the paper
         for p in papers:
             for f in [p.fields[n].text for n in OWN if n in p.fields and p.fields[n].text] + ([p.number] if p.number else []):
@@ -113,9 +122,16 @@ class Index:
         a = sum(self.idf.get(w, self.none) for w in Q); return sum(self.idf.get(w, 0.) for w in Q if w in self.tf[i] or w in self.ctx[i]) / a if a else 0.
 
 
+def _result(p: Passage) -> str:
+    """What a row of a test report found: the value with its unit, not the method and not the limit."""
+    return " ".join(v for h, v in p.labels if re.search(r"(?i)result|value|unit|obtain|observ|found|actual|average", h) and not re.search(r"(?i)requir|limit|specif|method|code", h))
+
+
 def asked_of(X: Index, p: Passage, A: Asked) -> list[tuple[str, str]]:
     """Of a row in a printed table: the values under the headings that share the most with the question. Not the words that only name the row."""
-    S = []
+    S = []; own = p.labels[0][1] if len(p.labels) > 2 else ""
+    if own and set(W.tokens(own)) and set(W.tokens(own)) <= set(A.words) and (r := _result(p)):      # the row carries the whole name asked for ("Soundness")
+        return [(own, r)]
     for h, v in p.labels:
         w = set(W.tokens(h)) & set(A.words) - set(W.tokens(v)); s = sum(X.idf.get(x, 0.) for x in w)
         if s and (not A.figure or re.search(r"\d", v)):
@@ -161,6 +177,9 @@ class Search:
 
     def rank(self, X: Index, A: Asked) -> list[Hit]:
         """Best pieces first."""
+        thing = [w for w in dict.fromkeys(A.rest) if w not in FORM and w not in VALUES]
+        if A.want and A.want[0] in ("rate", "quantity", "amount") and not A.item and not A.ids and thing:      # "the rate for windows": the items that are windows, not every row that mentions one
+            A.about = {i: n[0] for i, n in X.names.items() if all(x in n[1] for x in thing)} or {i: n[0] for i, n in X.names.items() if all(x in n[2] for x in thing)}
         n = len(X.P); on = set(range(n)); near = None
         for x in A.ids:                                       # where the number stands, and the whole paper it belongs to
             h = {i for i in on if x in X.ids[i] or (X.P[i].paper and X.P[i].paper.id in X.own.get(x, ()))}; on = h or on
@@ -189,7 +208,7 @@ class Search:
         for i, z in zip(best, fits):
             p = X.P[i]; h = Hit(i, z, z, next((n for n in A.want if n in p.figures and p.figures[n].text and not ("amount" in A.words and n == "total" and _counted(p.figures[n]))), None), [x for x in A.ids if x in X.ids[i]])
             k = p.paper.kind if p.paper else None
-            h.score += .5 * (h.value is not None or bool(p.labels) and bool(asked_of(X, p, A))) + .6 * (A.want[:1] == ["limited"] and h.value in ("limited", "total")) - .8 * bool(re.search(r"\.{4,}|_{4,}", p.text)) + (.5 * bool(NAMED.search(p.text)) - .8 * bool(p.labels and not re.search(r"[A-Za-z\u0900-\u097f]{3}", p.labels[-1][1]))) * A.who + 1. * ("number" in A.words and h.value in NUMBER.values()) + (.5 * len(h.has) if not A.rest else 0) + (.3 if re.search(r"\d", p.text) else -.7) * A.figure + .4 * ("rate" in A.words and not A.kinds and k in (K.AGREEMENT, K.RATE_CONTRACT)) - .4 * (k == K.LAST_BILL and A.bill is None and "last" not in A.words) + .4 * bool(p.paper and p.paper.kind in A.kinds) + .8 * bool(A.item and p.row and norm_item(p.row.item_no) == A.item) - 1.5 * bool(p.row is not None and p.row.kind == "struck_out") + .02 * w[i] - .3 * (p.kind == "beside") + (NEAR * float(near[i]) if near is not None else 0.); out.append(h)
+            h.score += .5 * (h.value is not None or bool(p.labels) and bool(asked_of(X, p, A))) + .6 * (A.want[:1] == ["limited"] and h.value in ("limited", "total")) - .8 * bool(re.search(r"\.{4,}|_{4,}", p.text)) + (.5 * bool(NAMED.search(p.text)) - .8 * bool(p.labels and not re.search(r"[A-Za-z\u0900-\u097f]{3}", p.labels[-1][1]))) * A.who + 1. * ("number" in A.words and h.value in NUMBER.values()) + (.5 * len(h.has) if not A.rest else 0) + (.3 if re.search(r"\d", p.text) else -.7) * A.figure + .4 * ("rate" in A.words and not A.kinds and k in (K.AGREEMENT, K.RATE_CONTRACT)) - .4 * (k == K.LAST_BILL and A.bill is None and "last" not in A.words) + ((.8 if norm_item(p.row.item_no or "") in A.about or k not in (K.AGREEMENT, K.RUNNING_BILL, K.MEASUREMENT_BOOK, K.LAST_BILL) and set(A.rest) - FORM - set(VALUES) <= set(W.tokens(p.row.description or "")) else -.6) - .5 * (p.row.basis == "deduction" and "deducted" not in A.words) - .4 * (p.row.kind == "measurement" and norm_item(p.row.item_no or "") in A.about) if A.about and p.row else 0) + .4 * bool(p.paper and p.paper.kind in A.kinds) + .8 * bool(A.item and p.row and norm_item(p.row.item_no) == A.item) - 1.5 * bool(p.row is not None and p.row.kind == "struck_out") + .02 * w[i] - .3 * (p.kind == "beside") + (NEAR * float(near[i]) if near is not None else 0.); out.append(h)
         return sorted(out, key=lambda h: (-h.score, h.i))
 
     def ask(self, papers: list[Paper], reads: list[PageReads], question: str) -> Answer:
@@ -210,11 +229,15 @@ class Search:
             on = {X.P[i].paper.kind for i in range(len(X.P)) if X.P[i].paper and all(x in X.ids[i] or X.P[i].paper.id in X.own.get(x, ()) for x in A.ids)}
             if on and not on & A.kinds:
                 H = [h for h in R if h.has] or R; return no(f"{self._said(question, A.ids[0])} is on no {' or '.join(sorted(k.value.replace('_', ' ') for k in A.kinds))} in this file. It stands on {', '.join(dict.fromkeys(X.P[h.i].paper.title for h in H[:8] if X.P[h.i].paper))}.", self._found(X, H[:3], .5))
-        needed = IN_SCOPE if A.ids or A.bill else OTHER if A.plain or self.meaning is None else ENOUGH; best = round(max((h.fits for h in R[:5]), default=0.), 2)
+        needed = IN_SCOPE if A.ids or A.bill else OTHER if A.plain or self.meaning is None else ENOUGH
+        thing = [w for w in dict.fromkeys(A.rest) if w not in FORM and w not in VALUES]
+        if self.meaning and A.want and thing and not A.ids and not A.item and all(w.isascii() for w in thing) and not any(X.knows(w) if len(w) > 5 else w in X.idf for w in thing):      # no paper has the English word for the thing asked about: only a piece that surely means the same will do
+            needed = max(needed, ENOUGH) + .5
+        needed = round(needed, 2); best = round(max((h.fits for h in R[:5]), default=0.), 2)
         if not R or (best < needed and not (A.ids and not A.rest)):
             return no("Not found in this file." + (" The closest pages are shown." if R else ""), self._found(X, R[:3], .3))
         top = R[0]; F = self._found(X, [h for h in R[:8] if h.score >= top.score - .8], .95 if top.has else min(.95, .35 + .2 * max(0., top.fits))); more, path = self._linked(X, X.P[top.i], papers)
-        return Answer(question=question, found=F + [m for m in more if m.page_id not in {f.page_id for f in F}], not_found=False, text=self._say(X, A, X.P[top.i], top) + self._differs(X, top, R[1:12]), linked=path, steps=A.steps, best=best, needed=needed)
+        return Answer(question=question, found=F + [m for m in more if m.page_id not in {f.page_id for f in F}], not_found=False, text=self._say(X, A, X.P[top.i], top, R) + self._differs(X, top, R[1:12]) + self._also(X, A, X.P[top.i], top, papers), linked=path, steps=A.steps, best=best, needed=needed)
 
     @staticmethod
     def _said(question: str, x: str) -> str:
@@ -237,10 +260,27 @@ class Search:
         return out
 
     @staticmethod
-    def _say(X: Index, A: Asked, p: Passage, h: Hit) -> str:
+    def _also(X: Index, A: Asked, p: Passage, top: Hit, papers: list[Paper]) -> str:
+        """More than one item fits the words of the question: the others are named with their figures, so that nobody takes the first for the only one."""
+        if len(A.about) < 2 or p.row is None or norm_item(p.row.item_no or "") not in A.about or not top.value:
+            return ""
+        first = {"rate": (K.AGREEMENT, K.RUNNING_BILL), "quantity": (K.RUNNING_BILL, K.AGREEMENT), "amount": (K.RUNNING_BILL,)}[A.want[0]]; names = {"rate": ("rate", "agreed_rate"), "quantity": ("qty_this_bill", "quantity", "qty_agreement"), "amount": ("amount", "agreed_amount")}[A.want[0]]; out = []
+        for i, no in A.about.items():
+            f = next((f for k in first for q in papers if q.kind == k for r in q.rows if r.item_no and norm_item(r.item_no) == i for n in names if (f := r.figures.get(n)) is not None and f.text), None)
+            if i != norm_item(p.row.item_no) and f is not None:
+                out.append(f"item {no}: {shown(f)}{'' if sure(f) else ' (not proved yet)'}")
+        return f" {len(out)} more {'item fits' if len(out) == 1 else 'items fit'} the question: {'; '.join(out[:6])}{' and others' if len(out) > 6 else ''}." if out else ""
+
+    @staticmethod
+    def _say(X: Index, A: Asked, p: Passage, h: Hit, R: list[Hit] = []) -> str:
+        if p.kind == "unread":
+            return f"{name_of(next(iter(p.figures))).capitalize()} stands on {p.paper.title}, written by hand. It is not read for certain yet; the question is waiting under Questions."
         where = (p.paper.title if p.paper else "a page") + (f", item {p.row.item_no}" if p.row and p.row.item_no else ""); f = p.figures.get(h.value) if h.value else None
         if f is not None:
             return f"{name_of(h.value).capitalize()}: {shown(f)} ({where})." + ("" if sure(f) else " This figure is not proved yet; please look at it.")
+        rows = [q for q in dict.fromkeys(x.i for x in R[:4] if x.score >= h.score - .5) if X.P[q].page_id == p.page_id and X.P[q].head == p.head and [a for a, _ in X.P[q].labels] == [a for a, _ in p.labels]] if len(p.labels) > 2 and set(A.words) & {"test", "result"} and not set(W.tokens(p.labels[0][1])) <= set(A.words) else []
+        if len(rows) > 1 and (S := [f"{X.P[q].labels[0][1]}: {v}" for q in rows if (v := _result(X.P[q]))]):      # "the result of the cement test" is all its rows
+            return f"{'; '.join(S)} ({where}{', ' + p.head.capitalize() if p.head else ''})."
         if (L := asked_of(X, p, A)):
             return f"{'; '.join(f'{a}: {b}' for a, b in L)} ({where})."
         return f'"{p.text[:300]}" ({where}).'

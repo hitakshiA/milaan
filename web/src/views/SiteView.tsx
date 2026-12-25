@@ -11,7 +11,7 @@ import { Printer } from "../ui/icons";
 import { Head } from "../ui/Shell";
 
 const OFFICER: Record<string, string> = { assistant_engineer: "Assistant engineer", engineer_in_charge: "Engineer in charge" };
-const why = (s: string) => (s === "random" ? "Drawn by chance" : s.replace(/^risk: (.)/, (_, c: string) => c.toUpperCase()));
+const why = (s: string) => (s === "random" ? "Picked by chance" : s.replace(/^risk: (.)/, (_, c: string) => c.toUpperCase()));
 
 /** Which measurements to take again at the site. The riskiest rows first, the rest by chance, so nobody can know the list before. */
 export function SiteView({ project }: { project: Project }) {
@@ -23,17 +23,17 @@ export function SiteView({ project }: { project: Project }) {
   const got = Number(list.percent_covered), want = Number(list.percent_wanted);
   return (
     <>
-      <Head title="Measure again at the site">
+      <Head title="Check at the site" note="Papers can agree and still be wrong. So an engineer measures some of the work again. Milaan picks the riskiest places and a few by chance, so nobody can know the list before.">
         <SegmentedControl aria-label="Who goes to the site" value={who} onChange={setWho} options={plan.lists.map((l, i) => ({ value: String(i), label: OFFICER[l.officer] ?? l.officer }))} />
         <Button onClick={() => print()}><Printer size={16} />Print the list</Button></Head>
       <div className="px-7 pb-12">
         <div className="mb-6 flex items-center gap-8 rounded-[16px] bg-sunk px-6 py-5"><p className="num text-[34px]/[40px] font-semibold tracking-[-0.03em]">{got}%</p>
-          <div className="min-w-0 flex-1"><p className="text-[15px]">{count(list.picks.length, "row")} worth {rs(list.value_covered)} of the measured work</p>
-            <div className="relative mt-3 h-1.5 rounded-full bg-press"><i className="block h-full rounded-full bg-tie-line" style={{ width: `${Math.min(100, got)}%` }} /><i className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-ink" style={{ left: `${want}%` }} /></div><p className="mt-2 text-[13.5px] text-ink-3">The rule asks for {want}%.</p></div></div>
-        <table className="w-full border-separate border-spacing-0 text-[14px]"><caption className="sr-only">Rows to measure again</caption>
-          <thead className="sticky top-0 z-10 bg-panel text-left text-[13px] text-ink-3 [&_th]:border-b [&_th]:border-line [&_th]:pb-2.5 [&_th]:font-medium"><tr><th className="pl-3">In the book</th><th className="px-4">{itemWord(project)}</th><th>What was measured</th><th className="px-5 text-right">Worth, Rs</th><th>Why this row</th><th className="write w-[150px] pl-5">Found at site</th></tr></thead>
+          <div className="min-w-0 flex-1"><p className="text-[15px]">of the measured work is on this list: {count(list.picks.length, "place")}, worth {rs(list.value_covered).replace(/\.\d\d$/, "")}</p>
+            <div className="relative mt-3 h-1.5 rounded-full bg-press"><i className="block h-full rounded-full bg-tie-line" style={{ width: `${Math.min(100, got)}%` }} /><i className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-ink" style={{ left: `${want}%` }} /></div><p className="mt-2 text-[13.5px] text-ink-3">The rule of the office is {want}%.</p></div></div>
+        <table className="w-full border-separate border-spacing-0 text-[14px]"><caption className="sr-only">Places to measure again</caption>
+          <thead className="sticky top-0 z-10 bg-panel text-left text-[13px] text-ink-3 [&_th]:border-b [&_th]:border-line [&_th]:pb-2.5 [&_th]:font-medium"><tr><th className="pl-3">Where it is written</th><th className="px-4">{itemWord(project)}</th><th>What was measured</th><th className="px-5 text-right">Worth, Rs</th><th>Why this one</th><th className="write w-[150px] pl-5">Found at site</th></tr></thead>
           <tbody>{list.picks.map((p) => <tr key={p.row_id} className="relative hover:bg-hover [&>td]:border-b [&>td]:border-line [&>td]:py-3"><td className="pl-3 whitespace-nowrap"><a className="cover font-medium" href={href("p", project.id, "page", p.page_id)}>{p.where.charAt(0).toUpperCase() + p.where.slice(1)}</a></td><td className="num px-4">{p.item_no}</td><td>{p.description}</td><td className="num px-5 text-right">{amount(p.value)}</td><td className="text-ink-2">{why(p.why)}</td><td className="write" /></tr>)}</tbody></table>
-        <p className="mt-6 max-w-[80ch] text-[14px] text-ink-3">{!!plan.not_priced.length && `${count(plan.not_priced.length, "row")} still ${plan.not_priced.length === 1 ? "has" : "have"} an open figure and ${plan.not_priced.length === 1 ? "is" : "are"} not on this list. `}{plan.text}</p>
+        <p className="mt-6 max-w-[80ch] text-[14px] text-ink-3">{!!plan.not_priced.length && `${count(plan.not_priced.length, "measurement")} ${plan.not_priced.length === 1 ? "is" : "are"} not on this list, because a number in ${plan.not_priced.length === 1 ? "it" : "them"} is not clear yet. `}{plan.text}</p>
       </div>
     </>
   );

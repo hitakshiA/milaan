@@ -15,7 +15,7 @@ from ..types import Answer, Figure, Found, Paper, PaperKind as K, Row, State, St
 from . import words as W
 from .passages import name_of, shown, sure
 
-OPS = ("sum", "count", "highest", "lowest", "average", "compare", "list")
+OPS = ("sum", "count", "highest", "lowest", "average", "compare", "list", "gap")
 WHAT = ("quantity", "amount", "rate", "length", "breadth", "depth", "weight", "strength", "items", "rows", "pages", "papers", "open")
 KINDS = {"bill": (K.RUNNING_BILL, K.FREIGHT_BILL), "book": (K.MEASUREMENT_BOOK,), "agreement": (K.AGREEMENT, K.RATE_CONTRACT), "invoice": (K.INVOICE,), "test": (K.TEST_REPORT,), "receipt": (K.LORRY_RECEIPT,), "last bill": (K.LAST_BILL,)}
 QTY = ("qty_this_bill", "quantity", "weight"); MADE = {"bill": "bill_line", "agreement": "rate_line", "invoice": "invoice_line", "test": "test_line"}
@@ -42,6 +42,8 @@ class Plan:
     def told(self) -> str:
         """The plan in one plain sentence."""
         of = (f" of item {', '.join(self.items)}" if self.items else "") + (f" about {' '.join(self.about)}" if self.about else "") + (f" in {self.unit}" if self.unit else ""); on = "" if not self.on else f" {SAY[self.on]}" if self.op == "count" and self.what == "papers" else f" in {SAY[self.on]}"
+        if self.op == "gap":
+            return "Take the total of the bill from the total of the agreement"
         if self.op == "compare":
             return f"Compare the billed {self.what} with the {self.against} one, line by line, and keep the lines where the bill is {'higher' if self.sign > 0 else 'lower' if self.sign < 0 else 'different'}"
         return {"sum": f"Add up every {self.what}", "count": f"Count the {self.what}" if self.what not in ("papers", "open") or not self.on else "Count" if self.what == "papers" else "Count the figures that are still open", "highest": f"Find the highest {self.what}", "lowest": f"Find the lowest {self.what}", "average": f"Average every {self.what}", "list": f"List every {self.what}"}[self.op].replace("Count the open", "Count the figures that are still open") + of + on + (f", only {self.limit[0]} {self.limit[1]}" if self.limit else "")
@@ -56,6 +58,7 @@ _MEAN = r"\baverage\b|\bmean\b|औसत|सरासरी|\bausat\b|\bsarasari
 _OVER = r"\bmore than\b|\bmore\b[^?.]{1,30}\bthan\b|\babove\b|\bexceed\w*\b|\bhigher than\b|\bover\b(?! (?:the|this|our|an?)\b)|\bgreater than\b|\bbeyond\b|\bin excess\b|\bextra\b|(?<!सब)से (?:ज्यादा|ज़्यादा|अधिक)|पेक्षा (?:जास्त|अधिक)|\bse (?:jyada|zyada|adhik)\b|\bpeksha (?:jast|jaast)\b"
 _UNDER = r"\bless than\b|\bless\b[^?.]{1,30}\bthan\b|\bbelow\b|\blower than\b|\bunder\b(?! (?:the|this|our|an?|item)\b)|\bfewer than\b|(?<!सब)से कम|पेक्षा कमी|\bse kam\b|\bpeksha kami\b"
 _DIFF = r"\bdiffer\w*\b|\bnot match\w*\b|\bmismatch\w*\b|\bdo(?:es)? not agree\b|\bunequal\b|फरक|अंतर|\bfarak\b|\bantar\b|\bcompare\b|\bmatch\b"
+_GAP = r"\bhow much (?:more|less|higher|lower|bigger|smaller)\b|\bdifference between\b|\bhow far\b|कितना (?:ज्यादा|ज़्यादा|अधिक|कम)|कितने (?:से )?(?:ज्यादा|ज़्यादा|अधिक|कम)|किती (?:जास्त|कमी)|\bkitna (?:jyada|zyada|kam)\b"
 _MEASURED = r"measur\w*|\bbook\b|\bmb\b|मोज[ऀ-ॿ]*|माप[ऀ-ॿ]*|\bmap\b|\bmoj\w*"
 _AGREED = r"\bagree\w*\b|\bcontract\b|\btender\w*\b|\bestimat\w*\b|\bsanction\w*\b|\border\w*\b|करार[ऀ-ॿ]*|अनुबंध|निविदा|\bkarar\w*\b|\banubandh\b"
 _BILLED = r"\bbill\w*\b|\bclaim\w*\b|\bcharg\w*\b|बिल[ऀ-ॿ]*|देयक[ऀ-ॿ]*|\bdeyak\w*\b"
@@ -81,6 +84,8 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
     said = [k for k, p in (("invoice", r"invoice|बीजक|इनवॉइस|\bbijak\b"), ("test", r"\btests?\b|\bcubes?\b|चाचणी|परीक्षण|जांच|क्यूब"), ("receipt", r"\breceipts?\b|\blr\b|पावती|बिल्टी|रसीद"), ("agreement", _AGREED), ("book", _MEASURED), ("bill", _BILLED)) if has(p)]; named = said; said = [k for k in said if k in have or k in ("bill", "book", "agreement")]
     n = re.search(rf"(?:{_OVER}|{_UNDER})\s*(?:rs\.?|₹|rupees)?\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(?:rs\.?|₹|rupees|रुपय[ऀ-ॿ]*|रुपए|\w{{0,6}})?\s*(?:{_OVER}|{_UNDER})", t); limit = (("above" if over else "below"), Decimal((n[1] or n[2]).replace(",", ""))) if n and (over or under) else None
     what = "strength" if strong else "rate" if rate else "amount" if money else size if size and not (qty and not has(_HIGH) and not has(_LOW)) else "weight" if weight and "receipt" in said + list(have) else "quantity"
+    if not many and not rate and not qty and {"bill", "agreement"} <= set(said) & have and not has(_WHICH) and has(_GAP):      # one total against the other, not item by item
+        return Plan("gap", "amount", "bill", against="agreed")
     # compare two papers
     pair = {"book": "measured", "agreement": "agreed"}; other = next((k for k in ("book", "agreement") if k in said), None)
     if limit is None and (over or under or diff) and ("bill" in said and other or other and not has(_BILLED) and has(r"\bmore than\b|\bexceed\w*|\bhigher than\b|\bgreater than\b|\bless than\b|\blower than\b|पेक्षा|(?<!सब)से (?:ज्यादा|ज़्यादा|अधिक|कम)|\bse (?:jyada|zyada|adhik|kam)\b|\bpeksha\b")) and not (has(_ALL) and not over and not under and not diff):
@@ -236,6 +241,8 @@ def carry_out(P: Plan, papers: list[Paper], q: str = "", check=None) -> Answer |
         return _count(P, papers, q, steps)
     if P.op == "compare":
         return _compare(P, papers, q, steps, check)
+    if P.op == "gap":
+        return _gap(papers, q, steps)
     L = lines(P, papers)
     if not L:
         return _elsewhere(P, papers, q, steps)
@@ -256,6 +263,13 @@ def carry_out(P: Plan, papers: list[Paper], q: str = "", check=None) -> Answer |
         t += "" if ok else f" {len(open_)} of the {len(L)} figures compared {'is' if len(open_) == 1 else 'are'} not proven yet, so this can still change." if sure(top.fig) else " This figure itself is not proven yet; please look at it."
         t += f" {len(gone)} lines with nothing billed were left out." if gone else ""
         steps.append(Step(name="Worked out", text=f"{len(L)} figures compared")); return _answer(q, t, V[:max(5, len(same))], "proven" if ok else "partly", steps, top.value, "Rs" if P.what == "amount" else f"per {_one(top.unit)}" if P.what == "rate" and top.unit else top.unit)
+    if P.op == "sum" and P.on == "book" and P.what == "quantity" and len(P.items) == len(L) == 1 and L[0].row and L[0].row.kind == "total" and L[0].value is not None:      # the book's own final figure for this item
+        l = L[0]; b = next((Line(p, r, f, f"Item {r.item_no}", f.value, f.unit or l.unit) for p in papers if p.kind == K.RUNNING_BILL for r in p.rows if r.item_no and norm_item(r.item_no) == norm_item(l.row.item_no) and (f := r.figures.get("qty_this_bill")) and sure(f)), None); steps.append(Step(name="Worked out", text="The last figure the book gives for this item")); say = lambda x: f"{money(x.value, 'quantity')}{' ' + _name(x.unit) if x.unit else ''}"
+        if sure(l.fig):
+            return _answer(q, f"Item {l.row.item_no}: {say(l)} in all ({l.paper.title}).", [l], "proven", steps, l.value, l.unit)
+        if b:                                                 # the book's total is still open: the bill's own figure, and what is missing
+            return _answer(q, f"Item {b.row.item_no}: {say(b)} on the bill ({b.paper.title}). The total in the measurement book is not proved yet.", [b, l], "partly", steps, b.value, b.unit)
+        return _answer(q, f"Item {l.row.item_no}: {say(l)} in all ({l.paper.title}). This figure is not proved yet; please look at it.", [l], "partly", steps, l.value, l.unit)
     if P.op == "sum" and len(L) == 1 and not P.firm:          # one line is no sum: it stands on the page, and the search finds it there
         return None
     if P.what == "quantity" and not (P.items or P.about or P.unit) and len({norm_unit(l.unit) for l in L}) > 1:      # metres and cubic metres of everything make no answer to anything
@@ -286,6 +300,19 @@ def carry_out(P: Plan, papers: list[Paper], q: str = "", check=None) -> Answer |
     if P.op == "sum" and P.what == "amount" and P.on in ("bill", "last bill") and not P.items and not P.about and not P.unit and not P.limit:
         T += _against_total(L, papers, P.on)
     steps.append(Step(name="Worked out", text=f"{len(used)} figures {'averaged' if P.op == 'average' else 'added up'} by plain arithmetic, to the last paisa")); return _answer(q, " ".join(T) if len(T) == 1 or P.what == "amount" else f"{len(G)} different units, so there is no single total. " + " ".join(T), used, status, steps, value if len(G) == 1 else None, "" if len(G) > 1 else "Rs" if P.what == "amount" else f"per {_one(L[0].unit)}" if P.what == "rate" and L[0].unit else L[0].unit)
+
+
+def _gap(papers: list[Paper], q: str, steps: list[Step]) -> Answer | None:
+    """The total of the agreement against the total of the bill."""
+    T = {}
+    for k in ("bill", "agreement"):
+        for p in papers:
+            if p.kind in KINDS[k] and "total" in p.fields and p.fields["total"].value is not None:
+                T.setdefault(k, Line(p, None, p.fields["total"], f"{p.title}, total", p.fields["total"].value))
+    if len(T) < 2:
+        return None
+    b, a = T["bill"], T["agreement"]; d = a.value - b.value; ok = sure(a.fig) and sure(b.fig); steps.append(Step(name="Worked out", text="One total taken from the other"))
+    return _answer(q, f"The agreement is {money(a.value, 'amount')} in all, the bill {money(b.value, 'amount')}. " + ("They are the same." if not d else f"The {'agreement' if d > 0 else 'bill'} is {money(abs(d), 'amount')} higher.") + ("" if ok else " A total is not proved yet; please look at it."), [a, b], "proven" if ok else "partly", steps, abs(d), "Rs")
 
 
 def _elsewhere(P: Plan, papers: list[Paper], q: str, steps: list[Step]) -> Answer | None:

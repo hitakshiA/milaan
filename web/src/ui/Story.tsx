@@ -32,7 +32,7 @@ export function Steps({ story, step, onStep }: { story: PageStory; step: string;
             {i < story.stages.length - 1 && <span aria-hidden="true" className="pointer-events-none absolute top-[28px] -bottom-[8px] left-[18.5px] w-px bg-line-2" />}
           </li>))}</ol>
       </Highlight>
-      <p className="mt-4 px-3 text-[13.5px] text-ink-3">{looks ? `Patram looked ${looks.toLocaleString("en-IN")} times at this page.` : ""}</p>
+      <p className="mt-4 px-3 text-[13.5px] text-ink-3">{looks ? `In all, Patram looked at this page ${looks.toLocaleString("en-IN")} times.` : ""}</p>
     </section>
   );
 }
@@ -43,9 +43,9 @@ export function Looks({ page, figure, story, onClose }: { page: Page; figure: Fi
   return (
     <section aria-label={fieldName(figure.field)} className="border-b border-line px-6 pt-1 pb-5">
       <div className="flex items-center justify-between"><h2 className="font-semibold">{fieldName(figure.field)}</h2><IconButton label="Close this figure" onClick={onClose}><X size={16} /></IconButton></div>
-      <div className="mt-1.5 flex items-center justify-between gap-5">{figure.box && <Cut page={page} box={figure.box} height={58} maxWidth={240} label="The ink" className="shadow-card" />}<span className="text-right"><span className="num block text-[22px]/[28px] font-semibold">{open ? "Open" : figure.text}</span><StateMark state={figure.state} /></span></div>
-      {!!L.length && <ul className="mt-4 flex flex-col text-[14px]">{L.map((l, i) => <li key={i} className="flex items-baseline justify-between gap-6 border-t border-line py-1.5"><span className="text-ink-2">{l.how.charAt(0).toUpperCase() + l.how.slice(1)}</span><span className="num font-medium">{l.text === null ? "kept back" : l.text === "" ? "nothing" : l.text}</span></li>)}</ul>}
-      <p className="mt-3 text-[13.5px]/[20px] text-ink-2">{open ? `${figure.blocker ? `${figure.blocker.charAt(0).toUpperCase()}${figure.blocker.slice(1)}. ` : ""}What was read stays hidden until a person has looked at the ink.` : figure.proofs.map((p) => p.text).join(". ")}</p>
+      <div className="mt-1.5 flex items-center justify-between gap-5">{figure.box && <Cut page={page} box={figure.box} height={58} maxWidth={240} label="The place on the page" className="shadow-card" />}<span className="text-right"><span className="num block text-[22px]/[28px] font-semibold">{open ? "Not clear" : figure.text}</span><StateMark state={figure.state} /></span></div>
+      {!!L.length && <ul className="mt-4 flex flex-col text-[14px]">{L.map((l, i) => <li key={i} className="flex items-baseline justify-between gap-6 border-t border-line py-1.5"><span className="text-ink-2">{l.how.charAt(0).toUpperCase() + l.how.slice(1)}</span><span className="num font-medium">{l.text === null ? "hidden from you" : l.text === "" ? "nothing" : l.text}</span></li>)}</ul>}
+      <p className="mt-3 text-[13.5px]/[20px] text-ink-2">{open ? `${figure.blocker ? `${figure.blocker.charAt(0).toUpperCase()}${figure.blocker.slice(1)}. ` : ""}What Patram read stays hidden until a person has looked, so nobody is led by it.` : figure.proofs.map((p) => p.text).join(". ")}</p>
     </section>
   );
 }

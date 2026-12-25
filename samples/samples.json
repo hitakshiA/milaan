@@ -1,0 +1,459 @@
+[
+ {
+  "id": "school",
+  "name": "Government school, Rajendranagar, Koramangala",
+  "pack": "construction",
+  "real": true,
+  "pages": 43,
+  "about": "First and final bill of a school building in Bengaluru, with its handwritten measurement book, rate list, lab reports and work order",
+  "credit": "Bruhat Bengaluru Mahanagara Palike, job 147-17-000088, bill 142606",
+  "source": "https://accounts.bbmp.gov.in/vssWB/",
+  "story": {
+   "item": "26",
+   "agree": {
+    "item": "22"
+   },
+   "clash": {
+    "item": "9"
+   },
+   "wanted": {
+    "place": "Measurement book, sheet 9, row 1",
+    "said": "250.49"
+   },
+   "try": [
+    "19",
+    "20",
+    "22"
+   ],
+   "names": {
+    "9": "Pointing of stone masonry",
+    "19": "Blackboards on the walls",
+    "20": "Rain water pipes",
+    "22": "Steel glazed windows"
+   },
+   "asked": [
+    {
+     "q": "What is the rate for the tile floor?",
+     "lang": "en"
+    },
+    {
+     "q": "टाइल फर्श की दर क्या है?",
+     "lang": "hi"
+    },
+    {
+     "q": "টাইলস মেঝের দর কত?",
+     "lang": "bn"
+    },
+    {
+     "q": "टाइल फरशीचा दर काय आहे?",
+     "lang": "mr"
+    },
+    {
+     "q": "టైల్స్ ఫ్లోరింగ్ రేటు ఎంత?",
+     "lang": "te"
+    },
+    {
+     "q": "டைல்ஸ் தரையின் விலை என்ன?",
+     "lang": "ta"
+    },
+    {
+     "q": "ટાઇલ્સ ફ્લોરિંગનો દર શું છે?",
+     "lang": "gu"
+    },
+    {
+     "q": "ٹائلز کے فرش کا ریٹ کیا ہے؟",
+     "lang": "ur"
+    },
+    {
+     "q": "ಟೈಲ್ಸ್ ನೆಲಹಾಸಿನ ದರ ಎಷ್ಟು?",
+     "lang": "kn"
+    },
+    {
+     "q": "ଟାଇଲ୍ ଚଟାଣର ଦର କେତେ?",
+     "lang": "or"
+    },
+    {
+     "q": "ടൈൽസ് തറയുടെ നിരക്ക് എത്രയാണ്?",
+     "lang": "ml"
+    },
+    {
+     "q": "ਟਾਈਲਾਂ ਦੇ ਫਰਸ਼ ਦਾ ਰੇਟ ਕੀ ਹੈ?",
+     "lang": "pa"
+    },
+    {
+     "q": "টাইলছ মজিয়াৰ দৰ কিমান?",
+     "lang": "as"
+    },
+    {
+     "q": "टाइल भुइँको दर कति हो?",
+     "lang": "ne"
+    },
+    {
+     "q": "Who made the lift?",
+     "lang": "en"
+    }
+   ],
+   "cover": {
+    "measurement_book/9": [
+     [
+      0.97,
+      0.485,
+      1.0,
+      0.55
+     ],
+     [
+      0.895,
+      0.53,
+      1.0,
+      0.578
+     ]
+    ],
+    "measurement_book/16": [
+     [
+      0.89,
+      0.595,
+      1.0,
+      0.7
+     ],
+     [
+      0.785,
+      0.655,
+      1.0,
+      0.695
+     ]
+    ]
+   }
+  },
+  "files": [
+   {
+    "name": "bill1.pdf",
+    "path": "papers/school/bill1.pdf",
+    "sha256": "5a442cff7537e510bc3d829ba4797f1bfb573191196e7dc851fc43fcc8dc25d3",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WB-Bill--89432282-148-17-000088 (1).pdf"
+   },
+   {
+    "name": "book1.pdf",
+    "path": "papers/school/book1.pdf",
+    "sha256": "82ac80ef00a47368ded1aba0c50fbc215006f6b6d360996cd8b7932bdfdd7abe",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WB-MB--63261737-148-17-000088 (3).pdf"
+   },
+   {
+    "name": "done1.pdf",
+    "path": "papers/school/done1.pdf",
+    "sha256": "e242606e99df138183e77d87c3d45fb16da18c46ee8eb1cd9db1639dd4fbacf3",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WB-CC--58092438-148-17-000088_24.pdf"
+   },
+   {
+    "name": "order1.jpg",
+    "path": "papers/school/order1.jpg",
+    "sha256": "c73642cb9943ec416bc5da29a9d0080f3180a8c48a743eea44fe02a2162dd710",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-7--01645545-work order.jpg"
+   },
+   {
+    "name": "rates1.jpg",
+    "path": "papers/school/rates1.jpg",
+    "sha256": "e91edda875f2c0ea0d70073976079cf6efd9637a99fc9243541f8d68eee160bc",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-4--37493210-Shedule B 01.jpg"
+   },
+   {
+    "name": "rates2.jpg",
+    "path": "papers/school/rates2.jpg",
+    "sha256": "fa582e52df7320afd6a379c0865ae4e068633c9ccbb863036e14e0a614c4948a",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-4--21780628-Shedule B 02.jpg"
+   },
+   {
+    "name": "rates3.jpg",
+    "path": "papers/school/rates3.jpg",
+    "sha256": "5138d337f5e1a812c2c0328ccd50a7d0db4f9bbcf9162861faa36b1873cfcb74",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-4--51895176-Shedule B 03.jpg"
+   },
+   {
+    "name": "rates4.jpg",
+    "path": "papers/school/rates4.jpg",
+    "sha256": "28187c5173e708d0859d0ac03feea58cc7e54788c96b8438560bc82aab14f850",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-4--69130630-Shedule B 04.jpg"
+   },
+   {
+    "name": "rates5.jpg",
+    "path": "papers/school/rates5.jpg",
+    "sha256": "c0b9e9504b6a775cde9c2cad3d14ad494ef73f54cf3a4887f923c120a66a4be2",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-4--61416255-Shedule B 05.jpg"
+   },
+   {
+    "name": "rates6.jpg",
+    "path": "papers/school/rates6.jpg",
+    "sha256": "4e368fedb8a092d7654228285d34aaa513236c6536bd44d67a02061d2b3633e3",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WO-4--57519083-Shedule B 06.jpg"
+   },
+   {
+    "name": "tests1.pdf",
+    "path": "papers/school/tests1.pdf",
+    "sha256": "e91c38a9285ca95c431a9554fe85544d9ffe66471b29b2527cd0ef331f41c02a",
+    "url": "https://accounts.bbmp.gov.in/vssIFMS/Files/WB-QC--31687653-148-17-000088.pdf"
+   }
+  ],
+  "first": "-7.t0r11.total",
+  "ask": [
+   "Which items are billed above the measured quantity?",
+   "What is the quantity of item 22?",
+   "What is the agreed rate for item 22?",
+   "What is the amount of item 26 in the bill?",
+   "Where is item 9 measured?",
+   "Where is item 22 measured?",
+   "What is the unit of item 2 in the agreement?",
+   "How much is the net payment?",
+   "How much income tax was deducted?",
+   "What is the royalty?",
+   "What is the estimate cost of the work?",
+   "How many days were given to finish the work?",
+   "What is the number of the work order?",
+   "What is the total value of the agreement?",
+   "Which item has the highest amount in the bill?",
+   "Which item has the lowest rate in the agreement?",
+   "What is the average compressive strength of the concrete cubes?",
+   "How many cubes were tested?",
+   "What is the grade of concrete?",
+   "What is the specific gravity of the fine aggregate?",
+   "What is the water absorption of the 40 mm aggregate?",
+   "What is the initial setting time of the cement?",
+   "When were the cubes cast?",
+   "How old were the cubes when they were tested?",
+   "What does the test report say about soundness?",
+   "What is the rate for the black boards?",
+   "What is the rate for rain water pipes?",
+   "What is the rate for steel glazed windows?",
+   "How thick is the cement plaster on the ceiling?",
+   "What is the rate for water proofing?",
+   "Is any rate in the bill higher than the agreement?",
+   "How many pages are in the measurement book?",
+   "How much more is the agreement than the bill?",
+   "What is the GST number?",
+   "What is the price of a lift?",
+   "Who is the architect of the metro station?",
+   "What is the depth of the swimming pool?",
+   "item 21 rate",
+   "windows quantity",
+   "tiles amount in bill",
+   "khidki ka rate kya hai?",
+   "bill mein sabse mehngi item kaunsi hai?",
+   "cement ki jaanch ka result kya hai?"
+  ],
+  "fields": {
+   "security_deposit": "95065.00",
+   "royalty": "19000.00",
+   "income_tax": "19013.00",
+   "labour_cess": "19013.00",
+   "welfare_fund": "1901.00"
+  }
+ },
+ {
+  "id": "town",
+  "name": "Ward 12 storm water drain and water main, Devgaon",
+  "pack": "construction",
+  "real": false,
+  "pages": 26,
+  "about": "Invented papers: third running bill with book, invoices and tests. Our answer key is known, so every figure can be scored",
+  "files": [
+   {
+    "name": "agreement.pdf",
+    "path": "../demo/papers/construction/agreement.pdf",
+    "sha256": "8d5ecb8f42e7fb0efae3eef6f8f359cf3cb0971adf102821cf7cf7c4e0f7a069"
+   },
+   {
+    "name": "cement_invoice.jpg",
+    "path": "../demo/papers/construction/cement_invoice.jpg",
+    "sha256": "8c413fcec9b32a9c67d64ced45c57b0e96c650e86d8c815c46d7f0614f5ee309"
+   },
+   {
+    "name": "cube_test_report.pdf",
+    "path": "../demo/papers/construction/cube_test_report.pdf",
+    "sha256": "c6835bdea4e8812e4e979b812baa6a484990ebed64af75559616e3a7b22edb96"
+   },
+   {
+    "name": "pipe_invoice_0417.pdf",
+    "path": "../demo/papers/construction/pipe_invoice_0417.pdf",
+    "sha256": "52d53d2f3491ca5abc3af4aa0427cb24809e8104e4ee8274dd95898db05cbc2c"
+   },
+   {
+    "name": "pipe_invoice_0452.jpg",
+    "path": "../demo/papers/construction/pipe_invoice_0452.jpg",
+    "sha256": "08b3bbfbbe540faecc7a92b663970ed99a6ceb1fb77b46939568c429015bc977"
+   },
+   {
+    "name": "pipe_test_certificate.pdf",
+    "path": "../demo/papers/construction/pipe_test_certificate.pdf",
+    "sha256": "3ea3dbb3da4297f6baadf97fcbf634688969754d88732d89fc479d724561907e"
+   },
+   {
+    "name": "ra_bill_2.pdf",
+    "path": "../demo/papers/construction/ra_bill_2.pdf",
+    "sha256": "2aaeb52fe768528b7a713ab1f6664361ae4bcfad3d4ad47c2222e6b18ad73fd4"
+   },
+   {
+    "name": "ra_bill_3.pdf",
+    "path": "../demo/papers/construction/ra_bill_3.pdf",
+    "sha256": "99213ce5c57cecd687a3352cd2c1116406e516e0596c7b2d5cc14d0db42e9d5e"
+   },
+   {
+    "name": "steel_invoice.pdf",
+    "path": "../demo/papers/construction/steel_invoice.pdf",
+    "sha256": "b201773d2d2b80396a852fd02591334723c2f9f6c154b12ec03cf50673fa4d18"
+   },
+   {
+    "name": "steel_test_report.pdf",
+    "path": "../demo/papers/construction/steel_test_report.pdf",
+    "sha256": "a4bb2a5f06fbb816cabcfd801dd2969ede54e99096db3e37861e1cd3ac61ece9"
+   },
+   {
+    "name": "mb_p41.jpg",
+    "path": "../demo/papers/measurement_book/mb_p41.jpg",
+    "sha256": "0faaaf462872b28a0c2e0cf8c849db8856910497b30764e520e510342368ce46"
+   },
+   {
+    "name": "mb_p42.jpg",
+    "path": "../demo/papers/measurement_book/mb_p42.jpg",
+    "sha256": "fdd738a4033a10df261aa0998dce2fa684840991df6af427ffc0bbd0a225e1ac"
+   },
+   {
+    "name": "mb_p43.jpg",
+    "path": "../demo/papers/measurement_book/mb_p43.jpg",
+    "sha256": "95aa8a8f4b398ad4024ee644c7bc55911cb6a6dcd5e604226cfd4a0704ef9ca1"
+   },
+   {
+    "name": "mb_p44.jpg",
+    "path": "../demo/papers/measurement_book/mb_p44.jpg",
+    "sha256": "4ecb578bc62d74eb07a94f92a98fe7b88532a10c9eab7c30f279d9aa02eeb4cf"
+   },
+   {
+    "name": "mb_p45.jpg",
+    "path": "../demo/papers/measurement_book/mb_p45.jpg",
+    "sha256": "175a06cbe5512051387575fd8feb136e06656e7ba57582fc3fd12f39ade1a4c2"
+   },
+   {
+    "name": "mb_p46.jpg",
+    "path": "../demo/papers/measurement_book/mb_p46.jpg",
+    "sha256": "8dd218f01a94b65a29213c7daf5cdefc0abed00a345166b66ef86f5858c75c3b"
+   },
+   {
+    "name": "mb_p47.jpg",
+    "path": "../demo/papers/measurement_book/mb_p47.jpg",
+    "sha256": "e29069aa37c7c4ad05510c71d1499d0a0d4818d2c3c35a7badafc99502781215"
+   },
+   {
+    "name": "mb_p48.jpg",
+    "path": "../demo/papers/measurement_book/mb_p48.jpg",
+    "sha256": "14502a3aefab624de318e4dd0ec3540d01f45c2ef17b4d50bf251885a8597dfb"
+   },
+   {
+    "name": "mb_p49.jpg",
+    "path": "../demo/papers/measurement_book/mb_p49.jpg",
+    "sha256": "cbb8bf8831141eadc18e8369f1207f89abff3205b4ed5194bdb7d5d40bdee996"
+   },
+   {
+    "name": "mb_p50.jpg",
+    "path": "../demo/papers/measurement_book/mb_p50.jpg",
+    "sha256": "56fed4fe42c457e1bfda521e0b59a9e6b847e1563ef15faffa8c3f30d3c09a83"
+   },
+   {
+    "name": "mb_p51.jpg",
+    "path": "../demo/papers/measurement_book/mb_p51.jpg",
+    "sha256": "352101f3813bf72eb9cc06282aec5126927dd201e8365f6a2b6b127153fd5e67"
+   },
+   {
+    "name": "mb_p52.jpg",
+    "path": "../demo/papers/measurement_book/mb_p52.jpg",
+    "sha256": "c543edd49044281164bff396900d19b3addb1b0d0c92dd5961d50b8804918397"
+   }
+  ]
+ },
+ {
+  "id": "village",
+  "name": "Village road, papers in Marathi",
+  "pack": "construction",
+  "real": false,
+  "pages": 6,
+  "about": "Invented papers in Marathi with Devanagari figures",
+  "files": [
+   {
+    "name": "cube_test_report_0958.jpg",
+    "path": "../demo/papers/village/cube_test_report_0958.jpg",
+    "sha256": "e53e9c967894a8d4c577e8929b569e9fc00b6976dd3efa470503a940ba4986c4"
+   },
+   {
+    "name": "deyak_1.jpg",
+    "path": "../demo/papers/village/deyak_1.jpg",
+    "sha256": "987513498de21bbddd340f7e9acaf9428f2cb07e18c7ef74c1604b09a628a958"
+   },
+   {
+    "name": "karar.jpg",
+    "path": "../demo/papers/village/karar.jpg",
+    "sha256": "597e92d86c7b3f21d1ec6afb1e9b2c25f966609557dea00d016ed495891d31b6"
+   },
+   {
+    "name": "mojmap_pustak_7.jpg",
+    "path": "../demo/papers/village/mojmap_pustak_7.jpg",
+    "sha256": "c527c79486b239ca24e0fc9e71d4998e1cfb25e581eacb6c30e81a681c036233"
+   },
+   {
+    "name": "mojmap_pustak_8.jpg",
+    "path": "../demo/papers/village/mojmap_pustak_8.jpg",
+    "sha256": "b74dc645f1afc475a29b86265dea98d4f2a6999d187e5b0fb0f187a16d0860c2"
+   },
+   {
+    "name": "mojmap_pustak_9.jpg",
+    "path": "../demo/papers/village/mojmap_pustak_9.jpg",
+    "sha256": "1769094fbcfd3d7e9a230e718105ee3adfeee577b4971ea46d5a428bf744144e"
+   }
+  ]
+ },
+ {
+  "id": "freight",
+  "name": "Transporter's bill, November",
+  "pack": "freight",
+  "real": false,
+  "pages": 8,
+  "about": "Invented papers: a transporter's bill against its lorry receipts and rate contract",
+  "files": [
+   {
+    "name": "lr_3081.jpg",
+    "path": "../demo/papers/freight/lr_3081.jpg",
+    "sha256": "b4b14f10c4ef428840d1a9eabd8252f34568c1d5f9966f78b601ef18f17f7ada"
+   },
+   {
+    "name": "lr_3084.jpg",
+    "path": "../demo/papers/freight/lr_3084.jpg",
+    "sha256": "6100a66c74590055cfa1a5bb0e715bd684d663a8fe738ece6474c0a046807111"
+   },
+   {
+    "name": "lr_3087.jpg",
+    "path": "../demo/papers/freight/lr_3087.jpg",
+    "sha256": "7a9c7fffdf5b8731df1368b2ada979f4fdb059d6e4338a8098e177501fc1b5d9"
+   },
+   {
+    "name": "lr_3092.jpg",
+    "path": "../demo/papers/freight/lr_3092.jpg",
+    "sha256": "53c1ae13ace74d335a5ee084502d5fd8824df6f2459c84839d583316ef7ba5ca"
+   },
+   {
+    "name": "lr_3096.jpg",
+    "path": "../demo/papers/freight/lr_3096.jpg",
+    "sha256": "4a4ef25a58090cfa89beea055a466b76557a4e37dff57fb353b55aada015fff4"
+   },
+   {
+    "name": "lr_3101.jpg",
+    "path": "../demo/papers/freight/lr_3101.jpg",
+    "sha256": "67b141000399f055c3889262fdfa24b6fa44c40089a7b7ebdef163e44fac44d3"
+   },
+   {
+    "name": "rate_contract.pdf",
+    "path": "../demo/papers/freight/rate_contract.pdf",
+    "sha256": "c416b41baf3968477bed96c7dbfd9622b9559b2008b74c1950cd8ab73d144259"
+   },
+   {
+    "name": "transporter_bill.jpg",
+    "path": "../demo/papers/freight/transporter_bill.jpg",
+    "sha256": "a002fccddb04ba05e76396e1ed75cfbc6d9612735324779d20a73315f817194a"
+   }
+  ]
+ }
+]
