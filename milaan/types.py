@@ -112,7 +112,7 @@ class Page(BaseModel):
     original_url: str                # exactly as uploaded
     width: int
     height: int
-    quality: str = "ok"              # ok, retake
+    quality: str = "ok"              # ok, retake, private (a bank or identity paper: set aside, not read)
     quality_reason: str | None = None
     file_name: str = ""              # the name the file had when it was sent in
     marks: list[dict] = []           # {"kind": "stamp|signature|tick|struck_out", "box": Box}
@@ -314,6 +314,13 @@ class Measure(BaseModel):
     value: str
     text: str
     note: str = ""
+    step: str | None = None          # the step of the pipeline it was measured on; the first page shows it there
+
+
+class RealFile(BaseModel):
+    name: str
+    about: str
+    pages: int
 
 
 class Curve(BaseModel):
@@ -367,6 +374,7 @@ class Quality(BaseModel):
     reader: str
     trade: TradeOff
     real: list[Part]
+    real_file: RealFile
     asked: int                       # figures of the real file a person is asked about
     unseen: int
     damage: list[Damage]

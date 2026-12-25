@@ -29,6 +29,7 @@ class Settings(BaseModel):
     engine: str = ""                             # "fake", or "package.module:Class"
     role: Literal["all", "api", "worker"] = "all"  # api: screens and solving. worker: reading, on the GPU machine
     auth: Literal["demo", "token"] = "token"     # demo trusts the X-Person header, for a laptop only
+    demo_people: list[str] = ["clerk@demo", "clerk2@demo", "engineer@demo"]      # demo only: who the screens offer to work as
     executor_id: str = Field(default_factory=socket.gethostname)
     jobs_version: str = ""                       # empty: a hash of the job code itself
     require_release: bool = False                # refuse to start when the running code is not a numbered release
@@ -67,7 +68,7 @@ class Settings(BaseModel):
         for name in cls.model_fields:
             raw = env.get("MILAAN_" + name.upper())
             if raw is not None and raw != "":
-                got[name] = [x for x in raw.split(",") if x] if name == "model_urls" else raw
+                got[name] = [x for x in raw.split(",") if x] if name in ("model_urls", "demo_people") else raw
         unknown = [k for k in env if k.startswith("MILAAN_") and k[7:].lower() not in cls.model_fields and k[7:].lower() not in ENGINE and not k.startswith("MILAAN_FAKE_")]
         if unknown:
             raise SystemExit(f"Unknown setting {', '.join(sorted(unknown))}. See milaan/settings.py for the names.")

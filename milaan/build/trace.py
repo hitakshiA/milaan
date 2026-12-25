@@ -21,6 +21,7 @@ class Seen:
     v: object
     box: Box
     used: int = 0
+    line: bool = False                                        # only the line is known, not the place in it
 
     @property
     def cx(self) -> float:
@@ -33,18 +34,37 @@ class Seen:
 
 def seen(reads: list[dict]) -> tuple[dict[object, list[Seen]], list[tuple[Box, str]]]:
     """Number -> places that show it; and every small look with its box. A look that holds several figures is shared out over its width."""
-    E: dict[object, list[Seen]] = defaultdict(list); near: list[tuple[Box, str]] = []
+    E: dict[object, list[Seen]] = defaultdict(list); near: list[tuple[Box, str]] = []; maybe: list[tuple[object, Box]] = []
     small = [r for r in reads if r["kind"] in SMALL and r.get("box") and r.get("finish") != "error" and r["box"]["y1"] - r["box"]["y0"] < .12]
     for r in sorted(small, key=lambda r: (r["box"]["x1"] - r["box"]["x0"]) * (r["box"]["y1"] - r["box"]["y0"])):      # the tightest place first
         t = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", r["text"]).translate(DEVANAGARI)).strip(); b = r["box"]; A = amounts(t); n = max(1, len(t)); at = 0
         if not A or len(t) > 160:
             continue
-        near.append((Box(**b), t))
+        near.append((Box(**b), t)); T = re.findall(r"<tr[^>]*>(.*?)(?=<tr|</table|$)", r["text"].translate(DEVANAGARI), re.S)
+        if len(T) > 1:                                        # a look at a few lines, written down as a table: the line is known, the place in it is not
+            h = (b["y1"] - b["y0"]) / len(T)
+            for i, row in enumerate(T):
+                for _, v in amounts(re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", row)).strip()):
+                    q = Box(page_id=b["page_id"], x0=b["x0"], y0=round(b["y0"] + i * h, 5), x1=b["x1"], y1=round(b["y0"] + (i + 1) * h, 5))
+                    if not any(_on(s.box, q) > .5 for s in E[v]):
+                        E[v].append(Seen(v, q, line=True))
+            continue
+        for c in r.get("candidates", [])[1:]:                 # what this look also thought possible
+            if c["p"] >= .04:
+                maybe += [(v, Box(**b)) for _, v in amounts(re.sub(r"<[^>]*>", " ", c["text"].translate(DEVANAGARI)))]
         for s, v in A:
             i = max(0, t.find(s, at)); at = i + len(s); w = b["x1"] - b["x0"]
             x0, x1 = (b["x0"], b["x1"]) if len(A) == 1 and len(t) < len(s) + 8 else (b["x0"] + w * max(0, i - .6) / n, b["x0"] + w * min(n, at + .6) / n); cx, cy = (x0 + x1) / 2, (b["y0"] + b["y1"]) / 2
             if not any(q.box.x0 - .012 <= cx <= q.box.x1 + .012 and q.box.y0 - .004 <= cy <= q.box.y1 + .004 for q in E[v]):
                 E[v].append(Seen(v, Box(page_id=b["page_id"], x0=round(x0, 5), y0=b["y0"], x1=round(x1, 5), y1=b["y1"])))
+    for v, S in E.items():                                    # a line gives way to a tight look at the same line that says the same, then to one near it that had the figure as its second thought
+        tight = [s for s in S if not s.line]; over = lambda s, q: s.box.x0 - .01 <= q.cx <= s.box.x1 + .01 and max(s.box.y0 - q.cy, q.cy - s.box.y1) < .4 * (s.box.y1 - s.box.y0)
+        E[v] = S = [s for s in S if not s.line or not any(over(s, q) for q in tight)]
+        for s in S:
+            if s.line:
+                q = min((q for w, q in maybe if w == v and abs((q.y0 + q.y1) / 2 - s.cy) < .05), key=lambda q: abs((q.y0 + q.y1) / 2 - s.cy), default=None)
+                if q is not None:
+                    s.box, s.line = q, False
     return E, near
 
 
@@ -58,6 +78,8 @@ def trace(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
     for p in papers:
         for r, L in [(None, p.fields.values()), *((r, r.figures.values()) for r in p.rows)]:
             for f in L:
+                if f.box and (f.box.y0 >= f.box.y1 or f.box.x0 >= f.box.x1):      # a row that was carried on past the edge of the sheet
+                    f.box = None
                 page = f.box.page_id if f.box else r.page_id if r is not None else ""
                 if id(f) not in done and f.field not in WORDS and f.field != "item_no" and f.value is not None and f.read_by == "patram" and page in reads:
                     done.add(id(f)); P[page].append((f, r))
@@ -87,14 +109,20 @@ def trace(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
                 b = f.box
                 if b is not None and b.y1 - b.y0 < TALL and any(_on(q, b) > .5 and any(close(str(v), a) for a, _ in amounts(t)) for q, t in near):
                     continue                                  # the place is known, and the looks at it differ a little from what the sums call for
-                _unseen(f, r)
+                _unseen(f, r, L)
 
 
-def _unseen(f: Figure, r) -> None:
+def _unseen(f: Figure, r, L: list) -> None:
     """No place shows it. What is left to show a person is the row it belongs to."""
     if f.state == State.ACCEPT:
         f.state = State.REVIEW; f.proofs = []; f.blocker = UNSEEN
     if r is not None:
         B = [g.box for g in r.figures.values() if g is not f and g.box is not None and g.box.page_id == r.page_id and g.box.y1 - g.box.y0 < TALL]
         if B:
-            f.box = Box(page_id=r.page_id, x0=min(b.x0 for b in B), y0=min(b.y0 for b in B), x1=max(b.x1 for b in B), y1=max(b.y1 for b in B))
+            f.box = Box(page_id=r.page_id, x0=min(b.x0 for b in B), y0=min(b.y0 for b in B), x1=max(b.x1 for b in B), y1=max(b.y1 for b in B)); return
+        N = sorted((q.order, g.box.y0, g.box.y1) for g, q in L if q is not None and q is not r and q.page_id == r.page_id and g.box is not None and g.box.page_id == r.page_id and g.box.y1 - g.box.y0 < TALL)
+        up, down = max((n[2] for n in N if n[0] < r.order), default=None), min((n[1] for n in N if n[0] > r.order), default=None)      # it has no other figure: the stretch between the rows above and below it
+        if up is not None or down is not None:
+            y0 = up - .005 if up is not None else down - .06; y1 = down + .005 if down is not None else up + .06
+            if .02 < y1 - y0 < .2:
+                f.box = Box(page_id=r.page_id, x0=.03, y0=round(max(0., y0), 5), x1=.97, y1=round(min(1., y1), 5))

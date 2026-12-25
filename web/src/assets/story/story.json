@@ -1,0 +1,420 @@
+{
+ "file": {
+  "name": "Government school, Rajendranagar, Koramangala",
+  "about": "First and final bill of a school building in Bengaluru, with its handwritten measurement book, rate list, lab reports and work order",
+  "pages": 43,
+  "credit": "Bruhat Bengaluru Mahanagara Palike, job 147-17-000088, bill 142606",
+  "source": "https://accounts.bbmp.gov.in/vssWB/"
+ },
+ "item": "26",
+ "what": "Providing and fixing Special make glazed Vitrified tiles (Granomite finish) of approved make, quality and colour of size 600x600x10mm thick fixed on existing flooring with a special rofe adhesive for flooring and skirting etc., complete including providing spars at required interval and removing stains etc., complete",
+ "unit": "Sqm",
+ "book": {
+  "image": "book.jpg",
+  "w": 1600,
+  "h": 993,
+  "title": "Measurement book",
+  "rows": [
+   {
+    "id": "r1",
+    "name": "Class Room - 1",
+    "sizes": [
+     {
+      "text": "3.70",
+      "at": [
+       59.29,
+       18.05,
+       5.86,
+       3.29
+      ]
+     },
+     {
+      "text": "4.40",
+      "at": [
+       70.34,
+       17.68,
+       7.0,
+       2.5
+      ]
+     }
+    ],
+    "quantity": "16.28",
+    "at": [
+     90.35,
+     16.1,
+     8.89,
+     4.51
+    ]
+   },
+   {
+    "id": "r2",
+    "name": "Class Room - 2",
+    "sizes": [
+     {
+      "text": "5.20",
+      "at": [
+       59.1,
+       22.8,
+       6.32,
+       3.47
+      ]
+     },
+     {
+      "text": "4.40",
+      "at": [
+       69.31,
+       23.6,
+       7.19,
+       2.93
+      ]
+     }
+    ],
+    "quantity": "22.88",
+    "at": [
+     90.54,
+     21.77,
+     9.19,
+     4.02
+    ]
+   },
+   {
+    "id": "r3",
+    "name": "Class Room - 3",
+    "sizes": [
+     {
+      "text": "5.20",
+      "at": [
+       58.27,
+       28.66,
+       6.36,
+       2.99
+      ]
+     },
+     {
+      "text": "4.40",
+      "at": [
+       69.73,
+       27.62,
+       7.42,
+       3.72
+      ]
+     }
+    ],
+    "quantity": "22.88",
+    "at": [
+     90.69,
+     27.32,
+     8.59,
+     3.66
+    ]
+   },
+   {
+    "id": "r4",
+    "name": "Class Room - 4",
+    "sizes": [
+     {
+      "text": "5.20",
+      "at": [
+       58.34,
+       34.88,
+       5.6,
+       3.17
+      ]
+     },
+     {
+      "text": "4.40",
+      "at": [
+       69.58,
+       33.6,
+       6.62,
+       3.23
+      ]
+     }
+    ],
+    "quantity": "22.88",
+    "at": [
+     89.71,
+     32.01,
+     10.03,
+     5.12
+    ]
+   },
+   {
+    "id": "r5",
+    "name": "Small room",
+    "sizes": [
+     {
+      "text": "1.35",
+      "at": [
+       59.33,
+       41.89,
+       6.51,
+       3.17
+      ]
+     },
+     {
+      "text": "4.40",
+      "at": [
+       69.35,
+       39.15,
+       6.77,
+       3.66
+      ]
+     }
+    ],
+    "quantity": "5.94",
+    "at": [
+     90.12,
+     38.29,
+     9.61,
+     4.45
+    ]
+   },
+   {
+    "id": "r6",
+    "name": "Corridor",
+    "sizes": [
+     {
+      "text": "22.30",
+      "at": [
+       59.1,
+       46.46,
+       7.64,
+       3.96
+      ]
+     },
+     {
+      "text": "1.60",
+      "at": [
+       70.19,
+       45.49,
+       5.52,
+       3.41
+      ]
+     }
+    ],
+    "quantity": "35.68",
+    "at": [
+     88.91,
+     44.88,
+     10.82,
+     3.54
+    ]
+   }
+  ],
+  "before": "117.46",
+  "total": {
+   "text": "244.00",
+   "at": [
+    88.46,
+    52.01,
+    10.67,
+    4.09
+   ]
+  },
+  "open": [
+   {
+    "name": "Quantity limited to",
+    "at": [
+     88.08,
+     57.74,
+     10.78,
+     3.96
+    ]
+   },
+   {
+    "name": "Rate",
+    "at": [
+     65.69,
+     63.08,
+     16.7,
+     4.95
+    ]
+   }
+  ],
+  "grid": {
+   "x": [
+    3.56,
+    9.42,
+    45.78,
+    57.77,
+    67.85,
+    77.84,
+    87.4,
+    100.0
+   ],
+   "y": [
+    [
+     0.98,
+     16.66
+    ],
+    [
+     16.17,
+     22.29
+    ],
+    [
+     22.29,
+     27.68
+    ],
+    [
+     27.68,
+     33.7
+    ],
+    [
+     33.7,
+     40.21
+    ],
+    [
+     40.21,
+     45.95
+    ],
+    [
+     45.95,
+     51.2
+    ],
+    [
+     51.2,
+     57.11
+    ],
+    [
+     57.11,
+     63.47
+    ]
+   ],
+   "head": 1
+  }
+ },
+ "first": {
+  "id": "r1",
+  "text": "66.28",
+  "sure": 0.9116
+ },
+ "agreed": {
+  "image": "agreed.jpg",
+  "w": 1024,
+  "h": 31,
+  "title": "Agreement with rate list",
+  "figures": [
+   {
+    "text": "243.80",
+    "at": [
+     59.57,
+     38.24,
+     3.22,
+     29.41
+    ]
+   },
+   {
+    "text": "1261.40",
+    "at": [
+     64.65,
+     38.24,
+     3.71,
+     29.41
+    ]
+   }
+  ]
+ },
+ "billed": {
+  "image": "billed.jpg",
+  "w": 2400,
+  "h": 70,
+  "title": "1st & Final Bill",
+  "figures": [
+   {
+    "text": "243.80",
+    "at": [
+     66.82,
+     39.98,
+     3.24,
+     26.19
+    ]
+   },
+   {
+    "text": "1261.40",
+    "at": [
+     72.29,
+     39.98,
+     3.53,
+     26.19
+    ]
+   },
+   {
+    "text": "307529.00",
+    "at": [
+     78.82,
+     39.98,
+     4.67,
+     26.19
+    ]
+   }
+  ]
+ },
+ "asked": [
+  {
+   "q": "What rate was agreed for the vitrified tiles?",
+   "lang": "en",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "answer1.jpg",
+    "w": 222,
+    "h": 53,
+    "at": [
+     55.27,
+     41.38,
+     17.09,
+     17.24
+    ]
+   }
+  },
+  {
+   "q": "टाइल फर्श की दर क्या है?",
+   "lang": "hi",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "answer1.jpg",
+    "w": 222,
+    "h": 53,
+    "at": [
+     55.27,
+     41.38,
+     17.09,
+     17.24
+    ]
+   }
+  },
+  {
+   "q": "विट्रीफाइड टाइल्सचा दर काय आहे?",
+   "lang": "mr",
+   "text": "Rate: 1261.40 (Agreement with rate list, item 26).",
+   "none": false,
+   "picture": {
+    "image": "answer1.jpg",
+    "w": 222,
+    "h": 53,
+    "at": [
+     55.27,
+     41.38,
+     17.09,
+     17.24
+    ]
+   }
+  },
+  {
+   "q": "What is the total amount of the bill?",
+   "lang": "en",
+   "text": "Rs 19,01,288.00, from 36 lines, every figure proven. The bill writes the same total.",
+   "none": false,
+   "picture": null
+  },
+  {
+   "q": "Who made the lift?",
+   "lang": "en",
+   "text": "Not found in this file. The closest pages are shown.",
+   "none": true,
+   "picture": null
+  }
+ ]
+}

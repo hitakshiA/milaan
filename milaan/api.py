@@ -252,6 +252,7 @@ def create_app(s: Settings) -> FastAPI:
     # ---- questions
 
     def show(q):
+        if q.crop_url.startswith("/api/pages/"): return q                                  # nobody knows where it stands: the whole page is the picture
         return q.model_copy(update={"crop_url": f"/api/figures/{q.figure_id}/crop?pad=0.02", "context_url": f"/api/figures/{q.figure_id}/crop?pad=0.02&row=1"})
 
     @app.get("/api/projects/{pid}/questions")
@@ -269,7 +270,8 @@ def create_app(s: Settings) -> FastAPI:
     def page_of(cu: str, page_id: str) -> tuple[Page, dict]:
         with store.tx(cu) as c: g = c.execute("select * from page where id = %s", (page_id,)).fetchone()
         if g is None: raise Problem(404, "not_found", "There is no such page.")
-        return Page(**{**json.loads(g["body"]), "image_url": f"/api/pages/{page_id}/image", "original_url": f"/api/pages/{page_id}/image?original=1"}), g
+        b = json.loads(g["body"]); opened = {"quality": "ok", "quality_reason": None} if b.get("quality") == "private" and g["status"] != "aside" else {}
+        return Page(**{**b, **opened, "image_url": f"/api/pages/{page_id}/image", "original_url": f"/api/pages/{page_id}/image?original=1"}), g
 
     @app.get("/api/papers/{id}")
     def paper(id: str, who=Who):
@@ -280,6 +282,11 @@ def create_app(s: Settings) -> FastAPI:
     @app.get("/api/pages/{id}")
     def page(id: str, who=Who):
         cu = who["customer_id"]; pg, g = page_of(cu, id); v = flow.view(cu, g["project_id"]); return answer({"page": pg, "rows": [r for p in v.solved.papers for r in closed(p).rows if r.page_id == id]})
+
+    @app.post("/api/pages/{id}/open")
+    def open_page(id: str, who=Who):
+        """Reads a page that was set aside as a bank or identity paper."""
+        pid = flow.open_page(who, id); jobs.start_reads(who["customer_id"], pid); return answer({"id": id, "state": "waiting"}, 202)
 
     @app.get("/api/pages/{id}/reading")
     def reading(id: str, who=Who):
@@ -295,6 +302,8 @@ def create_app(s: Settings) -> FastAPI:
     def image(id: str, w: int | None = Query(None, ge=50, le=6000), original: bool = False, who=Who):
         _, g = page_of(who["customer_id"], id); p = flow.blobs.path(g["original_blob" if original else "image_blob"])
         with Image.open(p) as im:
+            if g["status"] == "aside":                       # covered: 24 dots along the longer side, no letter survives that
+                k = 24 / max(im.size); return picture(im.convert("RGB").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX).resize((900 * im.width // max(im.size), 900 * im.height // max(im.size)), Image.BICUBIC), "JPEG")
             if (w is None or w >= im.width) and p.suffix in (".png", ".jpg", ".webp"): return Response(p.read_bytes(), media_type=TYPES[p.suffix], headers={"Cache-Control": "private, max-age=600", "Vary": "X-Person, Authorization, Cookie"})
             w = min(w or im.width, im.width); return picture(im.resize((w, max(1, round(im.height * w / im.width)))), "JPEG")
 
@@ -359,6 +368,11 @@ def create_app(s: Settings) -> FastAPI:
         if not s.results.exists(): raise Problem(404, "not_measured", "No test results came with this copy.")
         return answer(json.loads(s.results.read_text()))
 
+    @app.get("/api/people")
+    def people():
+        """Demo only: who can be chosen on this machine without signing in. With real sign-in the list is empty."""
+        return answer([{k: w[k] for k in ("login", "name", "role")} for x in (s.demo_people if s.auth == "demo" else []) if (w := store.whoami(login=x))])
+
     @app.post("/api/session")
     def session(who=Who, r: Request = None):
         out = answer({"login": who["login"], "name": who["name"], "role": who["role"]}); opts = {"httponly": True, "samesite": "strict", "path": "/api", "secure": s.public_url.startswith("https")}
@@ -404,7 +418,7 @@ def demo(port: int, host: str, web: Path | None = None) -> None:
     migrate(admin)
     for cu in ("demo", "other"):
         add_customer(admin, cu, cu.title(), "shadow", Decimal(0))
-        for who, role in (("clerk", "clerk"), ("clerk2", "clerk"), ("engineer", "engineer")): add_person(admin, cu, f"{who}@{cu}", who.title(), role)
+        for who, name, role in (("clerk", "Clerk", "clerk"), ("clerk2", "Second clerk", "clerk"), ("engineer", "Engineer", "engineer")): add_person(admin, cu, f"{who}@{cu}", name, role)
     given = {k: v for k, v in os.environ.items() if k.startswith("MILAAN_")}
     s = Settings.from_env({"MILAAN_DB_URL": admin.replace("postgres:@", "milaan_app:@"), "MILAAN_ENGINE": "milaan.saved_engine:SavedEngine", "MILAAN_AUTH": "demo", "MILAAN_EXECUTOR_ID": "demo", "MILAAN_DATA_DIR": str(folder), "MILAAN_SEAL_FILE": str(folder / "seals.jsonl"), "MILAAN_PUBLIC_URL": f"http://localhost:{port}", **given})
     web = web or next((w for w in (releases.HERE.parent / "web" / "dist",) if (w / "index.html").exists()), None)

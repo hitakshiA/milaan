@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@source "../node_modules/thinking-orbs/dist";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Neutral greys carry the screen. Green means the papers agree, vermilion means they do not, amber means somebody has to look. */
+:root {
+  --canvas: #f2f2f2; --panel: #ffffff; --raised: #ffffff; --sunk: #f7f7f7; --desk: #e9e9e9;
+  --ink: #171717; --ink-2: #454545; --ink-3: #6a6a6a;
+  --line: rgb(0 0 0 / 0.075); --line-2: rgb(0 0 0 / 0.13); --line-3: rgb(0 0 0 / 0.3); --hover: rgb(0 0 0 / 0.045); --press: rgb(0 0 0 / 0.085);
+  --tie: #0f6146; --tie-2: #0a4a35; --tie-lift: #1b7a59; --tie-soft: #e3f1ea; --tie-line: #2f9770;
+  --hold: #b92f14; --hold-soft: #fdeae5; --hold-line: #df4a2a;
+  --wait: #855000; --wait-soft: #fcf0da; --wait-line: #e59a18;
+  --card-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.09), 0 1px 2px rgb(0 0 0 / 0.04);
+  --float-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06), 0 14px 36px rgb(0 0 0 / 0.13);
+  --paper-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 1px 2px rgb(0 0 0 / 0.1), 0 10px 28px rgb(0 0 0 / 0.12);
+  --aui-font: "Inter Variable", "Anek Devanagari Variable", system-ui, sans-serif; --aui-ink: var(--ink); --aui-muted: var(--ink-3); --aui-placeholder: var(--ink-3); --aui-border: var(--line); --aui-surface: var(--raised); --aui-subtle: var(--canvas);
+  --aui-focus: var(--tie-line); --aui-danger: var(--hold); --aui-red: var(--hold); --aui-success: var(--tie); --aui-orange: var(--wait); --aui-warning: var(--wait); --aui-blue: var(--tie); --aui-radius: 10px; --aui-radius-sm: 8px; --aui-radius-lg: 14px; --aui-shadow-popover: var(--float-shadow); --aui-shadow-card: var(--card-shadow);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101010; --panel: #191919; --raised: #212121; --sunk: #141414; --desk: #0c0c0c;
+  --ink: #ededed; --ink-2: #c2c2c2; --ink-3: #979797;
+  --line: rgb(255 255 255 / 0.085); --line-2: rgb(255 255 255 / 0.15); --line-3: rgb(255 255 255 / 0.32); --hover: rgb(255 255 255 / 0.055); --press: rgb(255 255 255 / 0.1);
+  --tie: #6cc7a0; --tie-2: #156b4d; --tie-lift: #1f8763; --tie-soft: #17372b; --tie-line: #3fa87f;
+  --hold: #ff947b; --hold-soft: #43201a; --hold-line: #ef6a4b;
+  --wait: #ecb65a; --wait-soft: #3a2c12; --wait-line: #d6952b;
+  --card-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12); --float-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 18px 44px rgb(0 0 0 / 0.5); --paper-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 12px 30px rgb(0 0 0 / 0.55);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --font-display: "Anek Devanagari Variable", "Inter Variable", sans-serif;
+  --color-canvas: var(--canvas); --color-panel: var(--panel); --color-raised: var(--raised); --color-sunk: var(--sunk); --color-desk: var(--desk);
+  --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-ink-3: var(--ink-3); --color-line: var(--line); --color-line-2: var(--line-2); --color-hover: var(--hover); --color-press: var(--press);
+  --color-tie: var(--tie); --color-tie-2: var(--tie-2); --color-tie-lift: var(--tie-lift); --color-tie-soft: var(--tie-soft); --color-tie-line: var(--tie-line);
+  --color-hold: var(--hold); --color-hold-soft: var(--hold-soft); --color-hold-line: var(--hold-line);
+  --color-wait: var(--wait); --color-wait-soft: var(--wait-soft); --color-wait-line: var(--wait-line);
+  --shadow-card: var(--card-shadow); --shadow-float: var(--float-shadow); --shadow-paper: var(--paper-shadow);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { color-scheme: light; font-size: 16px; }
+  body { background: var(--canvas); color: var(--ink); font: 400 14px/20px var(--font-sans); font-feature-settings: "cv11", "ss03"; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--tie-line); outline-offset: 2px; }
+  :lang(hi), :lang(mr) { font-family: var(--font-display); letter-spacing: 0; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: default; }
+  ::selection { background: color-mix(in srgb, var(--tie-line) 28%, transparent); }
+  h1, h2, h3 { text-wrap: balance; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+}
+
+@utility num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11", "ss03"; white-space: nowrap; }
+@utility title { font-size: 21px; line-height: 28px; font-weight: 600; letter-spacing: -0.018em; }
+@utility field { height: 36px; border-radius: 9px; padding-inline: 12px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); outline-offset: 0; &::placeholder { color: var(--ink-3); } &[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--hold-line); } }
+
+/* A word on a chart keeps clear of the lines behind it. */
+.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+
+/* A row or a tile whose first link covers the whole of it. */
+.cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+
+/* The page on the desk and the boxes drawn on it. */
+.paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: var(--paper-shadow); }
+.paper[data-glide="true"] { transition: transform 480ms var(--ease-out-soft); }
+.paper img { display: block; max-width: none; user-select: none; }
+.mark { position: absolute; border-radius: calc(5px / var(--z)); outline: calc(1.5px / var(--z)) solid var(--m); outline-offset: calc(2px / var(--z)); background: color-mix(in srgb, var(--m) 9%, transparent); transition: background 160ms, outline-width 160ms; }
+.mark:hover { background: color-mix(in srgb, var(--m) 18%, transparent); }
+.mark[data-on="true"] { outline-width: calc(3px / var(--z)); background: color-mix(in srgb, var(--m) 14%, transparent); }
+.mark > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mark.good { --m: #14805a; } .mark.bad { --m: #d63a1a; } .mark.open { --m: #cf8210; } .mark.plain { --m: #5d6a78; outline-width: calc(1px / var(--z)); background: transparent; }
+.band { position: absolute; background: rgb(255 214 92 / 0.16); border-radius: calc(4px / var(--z)); }
+
+.skeleton { border-radius: 7px; background: linear-gradient(90deg, var(--hover), var(--press), var(--hover)); background-size: 220% 100%; animation: sweep 1.5s linear infinite; }
+@keyframes sweep { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+@media print {
+  html, body { background: #fff; color: #000; }
+  .noprint { display: none !important; }
+  #main, .app, .app > div { display: block !important; height: auto !important; overflow: visible !important; margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+  td.write { min-width: 130px; border-bottom: 1px solid #000; }
+  @page { margin: 14mm; }
+}
+
+/* Rolling digits: each column is one strip of ten figures, moved by its own digit. */
+.roll { line-height: 1.25; }
+.roll i { font-style: normal; display: inline-block; height: 1.25em; }
+.roll i[data-c]::before { content: attr(data-c); }
+.roll .col { overflow: clip; overflow-clip-margin: 1px; }
+.roll .col::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; display: block; transform: translateY(calc(var(--d) * -1.25em)); transition: transform calc(520ms + var(--n) * 40ms) cubic-bezier(0.3, 1.25, 0.4, 1); }
+
+/* The file tape between the ink and the sum. */
+.thread path { fill: none; stroke: currentColor; stroke-width: 1.75; opacity: 0.8; transition: opacity 200ms; }
+.thread path[data-on="false"] { opacity: 0.22; }
+.thread circle { fill: currentColor; stroke: var(--panel); stroke-width: 2; }
+.thread[data-result="hold"] circle { fill: var(--panel); stroke: currentColor; stroke-width: 1.75; }
+.thread[data-result="ask"] path, .thread[data-result="cannot_check"] path { stroke-dasharray: 5 5; }
+
+/* Where a reading step looked, drawn on the page from the top down. */
+.traces { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.traces rect, .traces line { fill: color-mix(in srgb, #14805a 9%, transparent); stroke: #14805a; stroke-width: 1px; vector-effect: non-scaling-stroke; animation: trace 260ms var(--ease-out-soft) backwards; }
+.traces rect.head { fill: color-mix(in srgb, #14805a 20%, transparent); }
+@keyframes trace { from { opacity: 0; } }
+
+/* A figure on the pictures of the first page. */
+.ink-spot { position: absolute; border-radius: 5px; box-shadow: 0 0 0 1.5px var(--m); background: color-mix(in srgb, var(--m) 8%, transparent); transition: background 200ms, box-shadow 200ms; }
+.ink-spot.good { --m: #14805a; } .ink-spot.bad { --m: #d63a1a; } .ink-spot.wait { --m: #b87308; } .ink-spot.on, button.ink-spot:hover { background: color-mix(in srgb, var(--m) 20%, transparent); box-shadow: 0 0 0 2.5px var(--m); }
+.ink-tag { position: absolute; display: flex; align-items: center; gap: 8px; height: 4.8%; min-height: 24px; padding-inline: 12px 10px; border-radius: 7px; background: #e3f1ea; color: #0f6146; font-size: 14px; font-weight: 500; } .ink-tag > svg { margin-left: auto; } .ink-tag.strong { background: #0f6146; color: #fff; } .ink-tag.strong > svg { margin-left: 0; }
