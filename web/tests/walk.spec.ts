@@ -187,7 +187,7 @@ test("an installed copy has no pages that advertise it, and a fault in one scree
 
 test("whoever steps from line to line with the keyboard stays on the button", async ({ page }) => {
   await open(page, "p/w12/bill/w12-2"); const next = page.getByRole("button", { name: "Next line" }), before = page.getByRole("button", { name: "Line before" });
-  await next.focus(); await page.keyboard.press("Enter"); await expect(page).not.toHaveURL(/bill\/w12-2$/); await expect(page.getByTestId("proof-detail")).toBeVisible(); await expect(next).toBeFocused();
+  await next.focus(); await page.keyboard.press("Enter"); await expect(page.getByText(/^3 of \d+$/)).toBeVisible(); await expect(page.getByTestId("proof-detail")).toBeVisible(); await expect(next).toBeFocused();
   await before.focus(); await page.keyboard.press("Enter"); await expect(page).toHaveURL(/bill\/w12-2$/); await expect(before).toBeFocused();
 });
 

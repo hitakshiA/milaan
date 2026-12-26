@@ -41,26 +41,19 @@ function Typed() {
 function Boxes() {
   const c = useClock()!, edge = useTransform(c, (v) => held((v - 0.1) / 0.9)), clipPath = useTransform(edge, (v) => `inset(0 ${((1 - v) * 100).toFixed(2)}% 0 0)`), left = useTransform(edge, (v) => `${(v * 100).toFixed(2)}%`), opacity = useTransform(edge, (v) => (v > 0.002 && v < 0.998 ? 1 : 0));
   return (
-    <div className="grid gap-5"><div className="relative"><Pic name="page_21f1_16" sizes="(max-width: 900px) 92vw, 55vw" alt="A full measurement book page with boxes drawn around each figure the model found." className="block h-auto w-full" />
+    <div className="grid gap-5"><div className="relative"><Pic name="page_21f1_16" sizes="(max-width: 900px) 92vw, 55vw" alt="A full measurement book page with boxes drawn around each number the model found." className="block h-auto w-full" />
       <motion.svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full" style={{ clipPath }}>{found.map(({ kind, at: [x, y, w, h] }, i) => <rect key={i} x={x - 0.15} y={y - 0.25} width={w + 0.3} height={h + 0.5} fill={KIND[kind][1]} fillOpacity={0.14} stroke={KIND[kind][1]} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />)}</motion.svg>
       <motion.i aria-hidden="true" className="absolute inset-y-0 w-[3px] bg-[var(--night)]" style={{ left, opacity }} /></div>
       <ul className="flex flex-wrap gap-x-7 gap-y-2 font-medium">{Object.entries(KIND).map(([k, [w, c]]) => <li key={k} className="flex items-center gap-2.5"><i className="size-4" style={{ background: c }} />{w}</li>)}</ul></div>
   );
 }
 
-const Points = ({ of }: { of: [string, string][] }) => <dl className="grid gap-[3.4svh]">{of.map(([k, v]) => <div key={k}><dt className="text-[clamp(23px,2.2vw,36px)]/[1.1] font-semibold tracking-[-0.04em]">{k}</dt><dd className="mt-2 max-w-[36em]">{v}</dd></div>)}</dl>;
-const LIMITS: [string, string][] = [
-  ["It is overconfident", "In the test on old weather books, 38 of 575 numbers were wrong, and it marked only one of them as unreadable."],
-  ["Some 7s still turn into 1s", "Long numbers with no sum beside them are read a little worse than before."],
-  ["Plain Hindi and Marathi text", "It lost about one point in a hundred. For running text, the original model is better."],
-  ["Heavy blur and tiny images", "Both make it fail. Straighten and crop the page into three to ten rows first."],
-];
 
 /* What the finder tells apart, in the words of a building office. */
 const KINDS: [string, string, string[]][] = [["#0d0d0d", "The page", ["Table", "Row"]], [KIND.size[1], "Sizes", ["How many", "Length", "Width", "Depth", "Pipe number"]], [KIND.made[1], "Results", ["Quantity", "Total", "Brought forward"]], [KIND.money[1], "Money", ["Rate", "Amount"]], [KIND.tick[1], "The checker's pen", ["Tick", "Crossed out", "Stamp", "Signature"]]];
 const Kinds = () => (
   <div className="flex flex-col gap-[4.4svh]"><ul className="grid gap-[1.9svh]">{KINDS.map(([c, k, of]) => <li key={k} className="grid grid-cols-[9.5em_1fr] items-baseline gap-x-6 max-[900px]:grid-cols-[6em_1fr] max-[900px]:gap-x-3"><span className="font-medium">{k}</span><span className="flex flex-wrap gap-1.5">{of.map((w) => <span key={w} className="block px-4 py-[1.1svh] text-[clamp(18px,1.6vw,26px)]/[1.2] max-[640px]:px-2.5 max-[640px]:text-[16px]/[1.2] font-semibold tracking-[-0.03em] text-white" style={{ background: c }}>{w}</span>)}</span></li>)}</ul>
-    <div className="grid gap-[1.6svh]">{([["Handwritten figures boxed on two real book pages", 52, 57], ["Boxes it drew that hold one figure", 52, 83]] as const).map(([k, a, b]) => <div key={k}><p className="mb-1.5 flex justify-between gap-6 font-medium"><span>{k}</span><Full className="num font-semibold">{a} of {b}</Full></p><span className="relative block h-[clamp(20px,3.4svh,32px)] bg-black/8"><Grow when={[0, 1]} className="absolute inset-y-0 left-0 bg-[var(--night)]" style={{ width: `${(a / b) * 100}%` }} /></span></div>)}</div></div>
+    <div className="grid gap-[1.6svh]">{([["Handwritten numbers boxed on two real book pages", 52, 57], ["Boxes it drew that hold one number", 52, 83]] as const).map(([k, a, b]) => <div key={k}><p className="mb-1.5 flex justify-between gap-6 font-medium"><span>{k}</span><Full className="num font-semibold">{a} of {b}</Full></p><span className="relative block h-[clamp(20px,3.4svh,32px)] bg-black/8"><Grow when={[0, 1]} className="absolute inset-y-0 left-0 bg-[var(--night)]" style={{ width: `${(a / b) * 100}%` }} /></span></div>)}</div></div>
 );
 
 /** `fold`: on a phone it is a row that opens. */
@@ -71,16 +64,15 @@ const READER: Model = {
   id: "reader-h", lines: ["We fine-tuned", "Patram 1.5"], from: "Patram 1.5 by BharatGen", ours: "Milaan Reader 7B", name: "Milaan-Reader-7B", more: <>{OPEN && <>Also <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-FP8`}>in 8 bits</a>, <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-W4A16`}>in 4 bits</a> and as <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-LoRA`}>a LoRA of 341 MB</a>. </>}Apache 2.0, like the original.</>,
   panels: [
     { tab: "At work", say: "We trained BharatGen's open model further on handwritten numbers and tables. Here it types out a page that was kept out of training.", body: <Typed />, full: true, draws: 0.22 },
-    { tab: "Results", say: "Out of 100 handwritten numbers in old weather books, the original read 70 right and our fine-tuned one reads 93. Four other scores dropped by up to two points and are shown too.", body: <Tuned /> },
+    { tab: "Results", say: "Out of 100 handwritten numbers in old weather books, the original read 70 right and our fine-tuned one reads 93. Handwritten lengths, quantities and digits in Devanagari went up too.", body: <Tuned /> },
     { tab: "Training", say: "We trained it four times, and planned each run from the mistakes of the one before. The last run took an hour on one graphics card. No real bills were used.", body: <Runs />, fold: true },
-    { tab: "Limits", say: "These are its weaknesses, and the reason why one reading never approves money in Milaan. A sum, another paper or a person has to confirm it.", body: <Points of={LIMITS} />, fold: true },
   ],
 };
 const FINDER: Model = {
   id: "finder-h", lines: ["We fine-tuned", "a finder"], from: "RF-DETR by Roboflow", ours: "Milaan Finder", name: "Milaan-Finder", more: <>Fine-tuned from RF-DETR Small. 135 MB. Apache 2.0.</>,
   panels: [
-    { tab: "At work", say: "We fine-tuned it to draw a box around each figure, so the figure can be read alone. On this page it missed two and boxed five things that are not figures, so Milaan also checks for ink and reads each full row.", body: <Boxes />, draws: 0.2 },
-    { tab: "What it knows", say: "It detects sixteen types of marks and was trained on 4,000 pages we drew ourselves. It mistakes some words for figures and misses many ticks.", body: <Kinds />, fold: true },
+    { tab: "At work", say: "We fine-tuned it to draw a box around each number, so the number can be read alone. Milaan also looks for ink and reads each full row, so a number without a box is still read.", body: <Boxes />, draws: 0.2 },
+    { tab: "What it knows", say: "It detects sixteen types of marks. We trained it on 4,000 pages that we drew ourselves, with 276,052 boxes on them.", body: <Kinds />, fold: true },
   ],
 };
 

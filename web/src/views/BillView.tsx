@@ -5,11 +5,12 @@ import { cn } from "../kit/cn";
 import { api, REPLAY } from "../lib/api";
 import { add, amount, cmp, count, isZero, minus, qty, share } from "../lib/format";
 import { href } from "../lib/router";
+import { packOf } from "../lib/packs";
 import { useLoad } from "../lib/store";
 import { clash, DECISION, KEPT, RESULT, RESULT_HELP, unit, why } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
 import { Button, Empty, Failed, Glyph, Loading, ResultMark, useKeys } from "../ui/bits";
-import { asksMoney, BILL, freight, gapsOf, keptBack, lineName, lineTag, nameOf, pageShort, resultOf, unitWords } from "../ui/file";
+import { asksMoney, BILL, gapsOf, keptBack, lineName, lineTag, nameOf, pageShort, resultOf, unitWords } from "../ui/file";
 import { CaretDown, CaretRight, MagnifyingGlass, UserCheck } from "../ui/icons";
 import { parts, Rolling, TONE, whole as money, type Totals } from "../ui/Money";
 import { Leaves } from "../ui/Ink";
@@ -38,7 +39,7 @@ const EMPTY = "none", APPROVED = "approved", KEEP = "kept", approved = (l: BillL
 /** The answer: how much to pay, how much not, and why. Then every line of the bill under the same four words. */
 export function BillView({ project, questions = 0 }: { project: Project; questions?: number }) {
   const load = useLoad(`bill:${project.id}`, () => api.bill(project.id)), [text, setText] = useState(""), [peeked, setPeeked] = useState<string | null>(null), [open, setOpen] = useState<Record<string, boolean>>({});
-  const find = useRef<HTMLInputElement>(null), body = useRef<HTMLDivElement>(null), wait = useRef(0), lines = load.data?.lines, f = freight(project);
+  const find = useRef<HTMLInputElement>(null), body = useRef<HTMLDivElement>(null), wait = useRef(0), lines = load.data?.lines, kind = packOf(project.pack);
   const whole = load.data?.checks.filter((c) => !c.line_id) ?? [];
   const groups = useMemo(() => {
     const q = text.trim().toLowerCase(), hit = (lines ?? []).filter((l) => !q || `${l.item_no} ${l.description} ${l.reason}`.toLowerCase().includes(q)), used = hit.filter(asksMoney);
@@ -75,7 +76,7 @@ export function BillView({ project, questions = 0 }: { project: Project; questio
       <section aria-labelledby="answer" className="px-7 pt-6 pb-8 narrow:px-4 narrow:pt-4 narrow:pb-6">
         <p className="text-[14.5px] text-ink-2 narrow:hidden">{project.name}</p>
         <h1 id="answer" data-tour="answer" className="mt-1 w-fit text-[34px]/[42px] font-semibold tracking-[-0.03em] narrow:mt-0 narrow:text-[27px]/[34px]">{isZero(project.payable) ? "Nothing is proved yet" : <>The papers back Rs <Rolling>{money(project.payable)}</Rolling></>}</h1>
-        <p className="mt-1 max-w-[760px] text-[15px]/[23px] text-ink-2">{blind ? <>It is not known yet what the {f ? "transporter" : "contractor"} asks for, because no amount was found on the bill.</> : <>The {f ? "transporter" : "contractor"} asks for Rs {money(project.claimed)}.</>} Milaan compared every line with the other papers. An engineer decides what is paid.{project.unsure_lines ? ` The amounts on ${count(project.unsure_lines, "more line")}, about Rs ${money(project.unsure ?? "0")}, are read but not confirmed, so they are not in this sum yet.` : ""}</p>
+        <p className="mt-1 max-w-[760px] text-[15px]/[23px] text-ink-2">{blind ? <>It is not known yet what the {kind.who} asks for, because no amount was found on the bill.</> : <>The {kind.who} asks for Rs {money(project.claimed)}.</>} Milaan compared every line with the other papers. A person in your office decides what to pay.{project.unsure_lines ? ` The amounts on ${count(project.unsure_lines, "more line")}, about Rs ${money(project.unsure ?? "0")}, are read but not confirmed, so they are not in this sum yet.` : ""}</p>
         <p className="mt-2 max-w-[760px] text-[15px]/[23px] text-ink-2">{standing(project, questions, project)}</p>
         {!!loose.length && <section aria-label="Still open on these papers" className="mt-5 max-w-[860px] rounded-[14px] bg-wait-soft px-4 py-3"><h2 className="mb-1 text-[14.5px] font-semibold">Still open on these papers</h2><Open project={project} gaps={loose} /></section>}
         <div data-tour="parts" className="mt-6">
@@ -89,7 +90,7 @@ export function BillView({ project, questions = 0 }: { project: Project; questio
         <div className="min-w-0">
           <div className="mb-2 flex items-center justify-between gap-6 narrow:flex-wrap narrow:gap-y-2"><h2 className="text-[17px]/[24px] font-semibold tracking-[-0.014em]">Every line of the bill</h2>
             <label className="relative flex items-center narrow:w-full"><span className="sr-only">Find a line</span><MagnifyingGlass size={16} className="absolute left-3 text-ink-3" /><input ref={find} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a line" className="field h-[34px] w-[200px] pl-9 narrow:w-full" /></label></div>
-          {!!shown.length && <p className="grid grid-cols-[34px_minmax(0,1fr)_auto_14px] gap-x-3 pt-2 narrow:grid-cols-[34px_minmax(0,1fr)_auto] text-[13px] text-ink-3"><span className="-ml-3 pl-3 text-right">{f ? "Line" : "Item"}</span><span>Work</span><span>Billed, Rs</span></p>}
+          {!!shown.length && <p className="grid grid-cols-[34px_minmax(0,1fr)_auto_14px] gap-x-3 pt-2 narrow:grid-cols-[34px_minmax(0,1fr)_auto] text-[13px] text-ink-3"><span className="-ml-3 pl-3 text-right">{kind.line}</span><span>Work</span><span>Billed, Rs</span></p>}
           {groups.map(([k, ls]) => { const r = k === EMPTY || k === APPROVED ? null : k === KEEP ? "kept" as const : (k as Result), on = isOpen(k), [word, help] = r === "kept" ? KEPT : r ? [RESULT[r], RESULT_HELP[r]] : k === APPROVED ? ["Approved by an engineer", `The papers do not settle ${ls.length === 1 ? "it, so the reason is" : "them, so the reasons are"} written down.`] : blind ? ["No amount found", `Rows of the bill without an amount beside them.`] : ["Nothing asked", `The bill asks no money for ${ls.length === 1 ? "it" : "them"}, so there is nothing to decide.`]; return (
             <section key={k} id={`g-${k}`} className="scroll-mt-3 pt-3" aria-label={word}>
               <button type="button" aria-expanded={on} onClick={() => setOpen((o) => ({ ...o, [k]: !on }))} className="-mx-3 flex w-[calc(100%+24px)] items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[14.5px] hover:bg-hover touch:min-h-11 narrow:flex-wrap narrow:gap-y-0.5">

@@ -29,13 +29,16 @@ export function apply<T>(was: T, c: Change): T {
 const listeners = new Set<() => void>();
 export const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 const changed = () => listeners.forEach((f) => f());
-const KEY = "milaan.replay";
-let B: Base, S: State, steps: Step[], n = 0, did: Did[] = [], events: Entry[] = [], playing: number | null = null, now: string | null = null, timers: ReturnType<typeof setTimeout>[] = [];
-const first = new Map<string, { who: string; text: string }>(), early = new Set<string>(), aside = new Set<string>(), decided = new Map<string, Partial<BillLine>>(), spotted = new Map<string, { who: string; text: string | null }[]>();
-
 class No extends Error { constructor(readonly status: number, readonly code: string, text: string) { super(text); } }
 const same = (a: string, b: string) => { const N = (s: string) => s.replace(/[,\s₹]|^rs\.?/gi, ""); return /^\d*\.?\d+$/.test(N(a)) && /^\d*\.?\d+$/.test(N(b)) ? Number(N(a)) === Number(N(b)) : N(a).toLowerCase() === N(b).toLowerCase(); };
 const NO_CARD = "This online copy runs without a graphics card, so it can't read new papers. The same program reads them on your own machine.";
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+/** One recorded bill, and what the visitor has done to it. */
+function tape(pre: string) {
+const KEY = `milaan.replay${pre}`;
+let B: Base, S: State, steps: Step[], n = 0, did: Did[] = [], events: Entry[] = [], playing: number | null = null, now: string | null = null, timers: ReturnType<typeof setTimeout>[] = [];
+const first = new Map<string, { who: string; text: string }>(), early = new Set<string>(), aside = new Set<string>(), decided = new Map<string, Partial<BillLine>>(), spotted = new Map<string, { who: string; text: string | null }[]>();
 const at = () => now ?? new Date().toISOString();
 const log = (who: string, what: string, about: string, before: string | null, after: string | null) => { events = [...events, { at: at(), who, what, about, before, after, release: B.release.id, seal: "" }]; };
 const lineOf = (l: BillLine): BillLine => ({ ...l, ...decided.get(l.id) });
@@ -105,7 +108,7 @@ function letter(lines: BillLine[], checks: Check[], was: State["note"]): State["
   const say = (c: Check) => [c.title, ...c.steps].filter((x) => x.trim()).map((x) => `${x.trim().replace(/\.+$/, "")}.`).join(" "), t = money(lines, checks), done = lines.filter((l) => l.decision).length, n = lines.length, waits = lines.filter((l) => split(l)[2] > 0n).length;
   const rows = [...lines.flatMap((l) => {
     const held = split(l)[1], why = l.check_ids.flatMap((id) => checks.find((c) => c.id === id && c.result === "hold") ?? []); if (held <= 0n) return [];
-    return [{ name: `Item ${l.item_no}, ${l.description}`, held: rs(fromInt(held)), facts: [...(why.length ? why.map(say) : [`${l.reason}.`]), ...(l.decision === "held" && l.decision_reason ? [`The engineer says: ${l.decision_reason}`] : [])] }];
+    return [{ name: `Item ${l.item_no}, ${l.description}`, held: rs(fromInt(held)), facts: [...(why.length ? why.map(say) : [`${l.reason}.`]), ...(l.decision === "held" && l.decision_reason ? [`The office says: ${l.decision_reason}`] : [])] }];
   }), ...checks.filter((c) => c.line_id === null && c.result === "hold").map((c) => ({ name: "Whole bill", held: rs(c.rupees), facts: [say(c)] }))];
   const top = [...(done < n ? [`DRAFT. An engineer has decided ${done || "none"} of ${n} line${n === 1 ? "" : "s"}.`] : []), `Billed ${rs(t.claimed)}. Backed by the papers ${rs(t.payable)}. Held ${rs(t.held)}.${waits ? ` Still being checked ${rs(t.waiting)} (${waits} line${waits === 1 ? "" : "s"})${toInt(t.waiting_paper) ? `, of which ${rs(t.waiting_paper)} waits for proof that was not found in the file.` : "."}` : ""}`, ...(rows.length ? [] : ["No line is held."])];
   const old = was.text.split("\n"), title = old[0]!, foot = old.at(-1)!, ask = rows.length ? "Please send a corrected bill, or the paper that shows the figure is right, for each line above." : "", e = (x: string) => x.replace(/[&<>"']/g, (k) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[k]!);
@@ -127,10 +130,10 @@ async function sealed(): Promise<Entry[]> {
   return L;
 }
 /** Loaded once. After a reload of the tab the same steps are taken again. */
-const loaded = (async () => { [B, steps] = await Promise.all([file<Base>("base.json"), file<Step[]>("steps.json")]); clean(); did = JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Did[]; did.forEach(redo); })();
+const loaded = (async () => { [B, steps] = await Promise.all([file<Base>(`${pre}base.json`), file<Step[]>(`${pre}steps.json`)]); clean(); did = JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Did[]; did.forEach(redo); })();
 
 /** Has the visitor answered or decided something? The saved Excel file does not know it. */
-export const touched = async () => { await loaded; return did.some((d) => d.do === "answer" || d.do === "decide"); };
+const touched = async () => { await loaded; return did.some((d) => d.do === "answer" || d.do === "decide"); };
 
 /* the file being read, played back from the recording, a little faster than it was */
 const FASTER = 1.6;
@@ -139,7 +142,7 @@ function play() {
   timers = B.film.map((m, i) => setTimeout(() => { if (i === B.film.length - 1) playing = null; changed(); }, (m.t * 1000) / FASTER + 20));
 }
 /** The end at once, for somebody who has seen enough of the film. */
-export function finish() { timers.forEach(clearTimeout); timers = []; playing = null; changed(); }
+function finish() { timers.forEach(clearTimeout); timers = []; playing = null; changed(); }
 const moment = () => (playing === null ? null : [...B.film].reverse().find((m) => (m.t * 1000) / FASTER <= performance.now() - playing!) ?? B.film[0]!);
 function project(): Project {
   const m = moment(); if (!m) return decided.size ? { ...S.project, ...money(S.bill.lines.map(lineOf), S.bill.checks) } : S.project;
@@ -154,16 +157,12 @@ function proof(line: BillLine | null, checks: Check[]) {
 /* questions about the file */
 const plain = (s: string) => s.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 async function ask(question: string): Promise<Answer> {
-  const L = await file<(Answer & { lang: string })[]>("asks.json"), want = plain(question), hit = L.find((a) => plain(a.question) === want);
+  const L = await file<(Answer & { lang: string })[]>(`${pre}asks.json`), want = plain(question), hit = L.find((a) => plain(a.question) === want);
   if (hit) { await new Promise((ok) => setTimeout(ok, 420)); return { ...hit, question }; }
   const W = new Set(want.split(" ")), near = L.map((a) => { const w = new Set(plain(a.question).split(" ")), both = [...w].filter((x) => W.has(x)).length; return [both / (w.size + W.size - both), a] as const; }).sort((a, b) => b[0] - a[0])[0]!;
   throw new No(404, "not_recorded", `This online copy has no graphics card behind it, so it answers saved questions only.${near[0] > 0.34 ? ` The nearest one is: ${near[1].question}` : " Pick one from the list."}`);
 }
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-export async function handle(path: string, init: RequestInit): Promise<Response> {
-  try { return await route(path, init); } catch (e) { if (e instanceof No) return json({ error: e.message, code: e.code }, e.status); throw e; }
-}
 async function route(path: string, init: RequestInit): Promise<Response> {
   await loaded;
   const [, a = "", b = "", c = "", d = ""] = path.split("?")[0]!.split("/").map(decodeURIComponent), post = init.method === "POST", who = new Headers(init.headers).get("X-Person") ?? "", body = post && typeof init.body === "string" ? JSON.parse(init.body) as Record<string, string | boolean | null> : {};
@@ -173,8 +172,8 @@ async function route(path: string, init: RequestInit): Promise<Response> {
   if (a === "release") return json(B.release);
   if (a === "quality") return json(B.quality);
   if (a === "saved" && b) return json({ text: !n && S.questions.some((q) => q.id === steps[0]!.q && q.figure_id === b) ? steps[0]!.text : null });
-  if (a === "saved") return json((await file<(Answer & { lang: string; means: string | null })[]>("asks.json")).map(({ question, lang, means }) => ({ question, lang, means: means ?? null })));
-  if (a === "samples") { if (!post) return json([{ ...B.sample, name: `Watch Milaan read these ${B.sample.pages} pages`, ready: true }]); play(); return json(project(), 201); }
+  if (a === "saved") return json((await file<(Answer & { lang: string; means: string | null })[]>(`${pre}asks.json`)).map(({ question, lang, means }) => ({ question, lang, means: means ?? null })));
+  if (a === "samples") { if (!post) return json((B.film.at(-1)?.t ?? 0) < 5 ? [] : [{ ...B.sample, name: `Watch Milaan read these ${B.sample.pages} pages`, ready: true }]); play(); return json(project(), 201); }
   if (a === "projects" && !b) { if (post) throw new No(409, "online_copy", NO_CARD); const { name, progress, claimed, payable, held, waiting, waiting_paper } = project(); return json([{ ...B.summary, name, progress, claimed, payable, held, waiting, waiting_paper, questions: playing === null ? openQuestions().length : 0 }]); }
   if (a === "spot-checks") {
     if (b === "status") return json(spotStatus());
@@ -192,9 +191,9 @@ async function route(path: string, init: RequestInit): Promise<Response> {
     if (c === "unreadable") return json([]);
     if (c === "ask") return json(await ask(String(body.question)));
     if (c === "record") return json({ ...S.record, events: await sealed() });
-    if (c === "note") { if (d === "sent") keep({ do: "sent", what: "note to the contractor", who, at: at() }); return json(decided.size ? letter(S.bill.lines.map(lineOf), S.bill.checks, S.note) : S.note); }
+    if (c === "note") { if (d === "sent") keep({ do: "sent", what: "letter to the sender", who, at: at() }); return json(decided.size ? letter(S.bill.lines.map(lineOf), S.bill.checks, S.note) : S.note); }
     if (c === "site-plan" || c === "costs") return json(S[c]);
-    if (c === "export.xlsx") { keep({ do: "sent", what: "Excel file", who, at: at() }); return fetch(`${FOLDER}bill.xlsx`); }
+    if (c === "export.xlsx") { keep({ do: "sent", what: "Excel file", who, at: at() }); return fetch(`${FOLDER}${pre}bill.xlsx`); }
   }
   if (a === "lines") {
     if (c === "decision") return json(keep({ do: "decide", line: b, decision: String(body.decision), reason: body.reason as string | null, who, at: at() }));
@@ -205,10 +204,26 @@ async function route(path: string, init: RequestInit): Promise<Response> {
   if (a === "questions" && c === "answer") return json(keep({ do: "answer", q: b, text, who, at: at() }));
   if (a === "papers") { const p = S.project.papers.find((x) => x.id === b); if (!p) throw new No(404, "not_found", "This paper is not in the file."); return json({ ...p, pages: p.page_ids.map((id) => B.pages[id]) }); }
   if (a === "pages") {
-    if (c === "reading") return json((await file<Record<string, PageStory>>("reading.json"))[b]);
+    if (c === "reading") return json((await file<Record<string, PageStory>>(`${pre}reading.json`))[b]);
     const g = B.pages[b]; if (!g) throw new No(404, "not_found", "There is no such page.");
     if (c === "open") throw new No(409, "online_copy", NO_CARD);
     return json({ page: g, rows: S.project.papers.flatMap((p): Row[] => p.rows.filter((r) => r.page_id === b)) });
   }
   throw new No(404, "not_found", "This address does not exist in the online copy.");
+}
+return { route, touched, finish, base: async () => { await loaded; return B; } };
+}
+
+/** tapes.json names the bills of this copy: "" is the first one, and samples/record.py adds the others. */
+const tapes = (async () => { const more = await file<string[]>("tapes.json").catch(() => [""]); return (Array.isArray(more) ? more : [""]).map(tape); })();
+/** The bill an address speaks of: the ids of its pages, lines and questions start with its own. */
+const whose = async (path: string) => { const all = await tapes; for (const t of all) { const B = await t.base(); if (path.includes(B.project.id) || path.startsWith(`/samples/${B.sample.id}`)) return t; } return all[0]!; };
+export const touched = async (pid: string) => (await whose(pid)).touched();
+export const finish = async (pid: string) => (await whose(pid)).finish();
+export async function handle(path: string, init: RequestInit): Promise<Response> {
+  try {
+    const all = await tapes, bare = path.split("?")[0]!;
+    if ((bare === "/projects" || bare === "/samples") && init.method !== "POST") return json((await Promise.all(all.map(async (t) => (await t.route(bare, init)).json() as Promise<unknown[]>))).flat());
+    return await (await whose(decodeURIComponent(path))).route(path, init);
+  } catch (e) { if (e instanceof No) return json({ error: e.message, code: e.code }, e.status); throw e; }
 }

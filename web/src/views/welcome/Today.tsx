@@ -7,7 +7,7 @@ import { Head, Rise, useWide } from "./parts";
 import { lightest } from "./pic";
 import { stem, story, type At } from "./story";
 
-const READS = ["Contractor bills", "Handwritten measurement books", "Price lists", "Work orders", "Earlier bills", "Supplier invoices", "Lab test reports", "Lorry receipts", "Freight bills", "Rate contracts"];
+const READS = ["Handwritten measurement books", "Lorry receipts", "Contractor bills", "Freight bills", "Price lists", "Supplier invoices", "Rate contracts", "Work orders", "Lab test reports", "Earlier bills"];
 /** The kinds of paper it reads pass by with the scroll, after Motion Prompt #094. Where nothing may move, all of them stand there in rows. */
 export function Tape() {
   const at = useRef<HTMLElement>(null), still = useReducedMotion(), p = useOwn(at, 1, 0), x = useTransform(p, (v) => `${(-3 - v * 31).toFixed(3)}%`);
@@ -32,7 +32,7 @@ function Wall({ lit, step, from }: { lit?: MotionValue<number>[]; step: number; 
   return <div role="img" aria-label={`All the pages behind one bill: ${PAPERS.map((p) => p.name.toLowerCase()).join(", ")}`} className="wall">{wall.pages.map((x, i) => { const r = (x.at[2] * wall.w) / (x.at[3] * wall.h), k = PAPERS.findIndex((p) => p.of.includes(x.kind)); return (
     <Move key={i} when={[from + i * step, from + i * step + 0.16]} y={110} turn={i % 2 ? 8 : -8} style={{ flexGrow: r, flexBasis: `calc(var(--tall) * ${r.toFixed(3)})`, aspectRatio: r.toFixed(3) }}><motion.i style={{ ...cut(x.at), ...(lit?.[k] ? { opacity: lit[k] } : {}) }} /></Move>); })}<span aria-hidden="true" className="rest" /></div>;
 }
-const Words = () => <><Head id="today-h" lines={["One bill, a pile", "of papers"]} className="!text-[clamp(41px,min(5.6vw,10svh),100px)]" /><Rise i={1}><p className="lead mt-[min(28px,3.4svh)] max-w-[23em] font-medium">Before a contractor is paid, somebody has to compare all of this by hand, line after line.</p></Rise></>;
+const Words = () => <><Head id="today-h" lines={["One bill, a pile", "of papers"]} className="!text-[clamp(41px,min(5.6vw,10svh),100px)]" /><Rise i={1}><p className="lead mt-[min(28px,3.4svh)] max-w-[23em] font-medium">Before anyone pays, somebody has to compare all the papers by hand, line after line. These are the papers of one school repair bill.</p></Rise></>;
 const Kind = ({ p, on, now, go }: { p: (typeof PAPERS)[number]; on?: MotionValue<number>; now?: boolean; go?: () => void }) => {
   const body = <><motion.span aria-hidden="true" className="absolute inset-0 bg-[var(--sun)]" style={{ opacity: on ?? 0 }} /><span className="relative block text-[22px]/[1.25] font-semibold tracking-[-0.03em] max-[640px]:text-[19px]/[1.25]">{p.name}</span><span className="relative mt-0.5 block">{p.text}</span></>, look = "relative block w-full px-4 py-[clamp(8px,1.3svh,15px)] text-left";
   return <li>{go ? <button type="button" aria-pressed={now} onClick={go} className={look}>{body}</button> : <div className={look}>{body}</div>}</li>;

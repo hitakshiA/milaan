@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Milaan",
   "short_name": "Milaan",
-  "description": "Reads the papers behind a contractor's bill and shows what they prove.",
+  "description": "Checks a bill against the papers that came with it, before you pay.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

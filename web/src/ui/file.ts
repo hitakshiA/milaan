@@ -1,10 +1,11 @@
 /** Small look-ups inside a project file. */
-import type { BillLine, Box, Figure, Gap, Page, PageStory, Paper, PaperKind, Project, Result, Row } from "../types";
+import type { BillLine, Box, Figure, Gap, Page, PageStory, Paper, Project, Result, Row } from "../types";
 import { getPeople, getPerson } from "../lib/api";
 import { isZero } from "../lib/format";
+import { BILL, packOf } from "../lib/packs";
 import { brief, PAPER_SHORT } from "../lib/words";
 
-export const BILL: PaperKind[] = ["running_bill", "freight_bill"];
+export { BILL };
 export const freight = (p: Project | undefined) => p?.pack === "freight";
 export const paperOf = (p: Project | undefined, pageId: string): Paper | undefined => p?.papers.find((x) => x.page_ids.includes(pageId));
 /** The number printed on the page. A paper without printed numbers counts its own pages. */
@@ -33,7 +34,7 @@ export const whereOf = (p: Project, q: { figure_id: string; where?: string }) =>
   for (const x of p.papers) for (const r of x.rows) if (Object.values(r.figures).some((f) => f.id === q.figure_id)) return [x.title.replace(/, pages .*$/, ""), r.item_no && `item ${r.item_no}`, r.description].filter(Boolean).join(", ");
   return "The row around it";
 };
-export const itemWord = (p: Project | undefined) => (freight(p) ? "Line" : "Item");
+export const itemWord = (p: Project | undefined) => packOf(p?.pack).line;
 /** What a line of the bill is known by when its words are not: its number, or the place where it stands. */
 export const lineTag = (p: Project | undefined, l: BillLine) => (l.item_no ? `${itemWord(p)} ${l.item_no}` : l.where ? l.where.replace(/^./, (c) => c.toUpperCase()) : "A line of the bill");
 export const lineName = (p: Project | undefined, l: BillLine) => brief(l.description) || lineTag(p, l);

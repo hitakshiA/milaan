@@ -50,7 +50,7 @@ export function Magnet({ children }: { children: ReactNode }) {
 }
 
 const roomy = ([x, y, w, h]: At, by: number) => ({ left: `${x + w / 2}%`, top: `${y + h / 2}%`, width: `max(${w * (1 + 2 * by)}%, 28px)`, height: `max(${h * (1 + 2.2 * by)}%, 17px)`, x: "-50%", y: "-50%" });      // on a small picture it stays a ring
-/** A pen ring round a figure on a page. */
+/** A pen ring round a number on a page. */
 export function Ring({ at: box, on, delay, when, no = false, by = 0.22 }: { at: At; on?: boolean; delay?: number; when?: Stretch; no?: boolean; by?: number }) {
   const at = useRef<HTMLSpanElement>(null), go = useGo(at, { on, delay, when, seconds: 0.45 }), scale = useTransform(go, (v) => 1.7 - 0.7 * out(v)), opacity = useTransform(go, (v) => held(v * 2.5));
   return <motion.span ref={at} className={cn("penring", no && "no")} style={{ ...roomy(box, by), scale, opacity }} />;

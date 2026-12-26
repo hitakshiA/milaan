@@ -24,16 +24,16 @@ function Typed({ text, from, to }: { text: string; from: number; to: number }) {
   const at = useRef<HTMLParagraphElement>(null), go = useGo(at, { when: [from, to] }), seal = useGo(at, { when: [to, to + 0.06] }), shown = useTransform(go, (v) => text.slice(0, Math.round(v * text.length))), backgroundColor = useTransform(seal, [0, 1], ["#efefef", "#bdeccb"]), pen = useTransform(go, (v) => (v < 1 ? 1 : 0));
   return <motion.p ref={at} className="num mt-5 flex h-16 items-center justify-between px-5 text-[30px] font-semibold tracking-[-0.03em]" style={{ backgroundColor }}><span><span className="sr-only">{text}</span><motion.span aria-hidden="true">{shown}</motion.span><motion.i aria-hidden="true" className="ml-0.5 inline-block h-7 w-[3px] translate-y-1 bg-current" style={{ opacity: pen }} /></span><Tick when={[to + 0.02, to + 0.14]} size={32} className="text-[var(--go)]" /></motion.p>;
 }
-/** One handwritten figure that no sum proves: the product shows the page, marks the place, and a person types what stands there. It happened on the real file. */
+/** One handwritten number that no sum proves: the product shows the page, marks the place, and a person types what stands there. It happened on the real file. */
 export function Wanted() {
   const at = useRef<HTMLDivElement>(null), c = useOwn(at, 0.85, 0.32);
   return (
     <Sheet id="asks" label="asks-h" className="bg-[var(--sun)]"><Top id="asks-h" lines={["When unsure, it asks you"]} className="!text-[clamp(41px,6vw,112px)]" />
       <Runs by={c}><div ref={at} className="mt-[6svh] grid flex-1 grid-cols-12 items-center gap-x-6 gap-y-10 max-[900px]:mt-6 max-[900px]:gap-y-6">
-        <Move when={[0, 0.4]} y={70} turn={-2.2} fade={false} className="col-span-7 max-[900px]:col-span-12"><Paper of={wanted} name="page of the measurement book" alt="A whole handwritten page of the measurement book, with one figure ringed"><Ring at={wanted.at} when={[0.42, 0.56]} by={0.14} /></Paper></Move>
-        <div className="col-span-5 flex flex-col gap-8 max-[900px]:col-span-12 max-[900px]:gap-5"><Up i={1}><p className="lead max-w-[22em] font-medium">When nothing on the papers proves a figure, Milaan rings the place on the page, and a person types what is written there.</p></Up>
+        <Move when={[0, 0.4]} y={70} turn={-2.2} fade={false} className="col-span-7 max-[900px]:col-span-12"><Paper of={wanted} name="page of the measurement book" alt="A whole handwritten page of the measurement book, with one number ringed"><Ring at={wanted.at} when={[0.42, 0.56]} by={0.14} /></Paper></Move>
+        <div className="col-span-5 flex flex-col gap-8 max-[900px]:col-span-12 max-[900px]:gap-5"><Up i={1}><p className="lead max-w-[22em] font-medium">When nothing on the papers proves a number, Milaan rings the place on the page, and a person types what is written there.</p></Up>
           <Up i={2}><div data-ui className="bg-white p-7 max-[900px]:p-5"><p className="text-[21px]/[1.25] font-semibold tracking-[-0.025em]">What is written in the ring?</p><p className="mt-1">Rs {rupees(wanted.rupees)} of the bill depends on this figure.</p><Typed text={wanted.said} from={0.62} to={0.84} /></div></Up>
-          <Up i={3}><p className="max-w-[30em]">If the typed figure doesn't match the ink on the page, a second person has to read the same place before it counts.</p></Up></div></div></Runs>
+          <Up i={3}><p className="max-w-[30em]">If the typed number doesn't match the ink on the page, a second person has to read the same place before it counts.</p></Up></div></div></Runs>
     </Sheet>
   );
 }

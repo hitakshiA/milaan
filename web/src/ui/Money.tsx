@@ -5,7 +5,7 @@ import { add, amount, cmp, minus, share } from "../lib/format";
 import { KEPT } from "../lib/words";
 
 export interface Totals { claimed: string; payable: string; held: string; held_by_person?: string; waiting: string; waiting_paper?: string }
-/** "kept" is what an engineer holds although no paper contradicts it. The contractor has made no mistake there. */
+/** "kept" is what an engineer holds although no paper contradicts it. Whoever sent the bill has made no mistake there. */
 export type PartKey = Result | "kept";
 type Part = [PartKey, string, string];
 /** claimed = payable + held + waiting. Held is split: the papers disagree, or an engineer keeps it back. Waiting is split: a figure somebody can read now, or proof that was not found in the file. If the server's totals leave something over, it is shown, never hidden. */

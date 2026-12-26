@@ -14,7 +14,7 @@ interface Pic extends Omit<HTMLMotionProps<"img">, "src" | "width" | "height" | 
 export function Pic({ name, alt, sizes, first = false, hold = "center", style, ...rest }: Pic) {
   const { w, h, at, tiny } = (made as Made)[name]!;
   return <picture className="contents"><source type="image/avif" srcSet={at.map((k) => `${light(name, k)} ${k}w`).join(", ")} sizes={sizes} />
-    <motion.img src={picture(`${name}.webp`)} width={w} height={h} alt={alt} decoding="async" {...(first ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} {...rest} style={{ backgroundImage: `url(${tiny})`, backgroundSize: "cover", backgroundPosition: hold, ...style }} /></picture>;
+    <motion.img src={picture(`${name}.webp`)} width={w} height={h} alt={alt} decoding="async" {...(first ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} {...rest} style={{ ...(tiny && { backgroundImage: `url(${tiny})`, backgroundSize: "cover", backgroundPosition: hold }), ...style }} /></picture>;
 }
 
 /** Left alone, the browser asks for a picture when it comes into view, and for one that waits behind another only when it is pushed forward. So once the first screen stands, the rest of the page is fetched ahead of the reader, three pictures at a time, the nearest first. Says when the first screen stands. */

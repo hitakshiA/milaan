@@ -12,7 +12,7 @@ import { Pic } from "./pic";
 const SCREENS = [
   { pic: "app-papers", name: "Every paper in its place", text: "The pages came in mixed up. Now they are straight and sorted by kind." },
   { pic: "app-result", name: "The answer comes first", text: "See how much is backed by the papers, how much is on hold and what needs a person." },
-  { pic: "app-proof", name: "Every amount shows its proof", text: "The pages open side by side, with the compared figures ringed on each of them." },
+  { pic: "app-proof", name: "Every amount shows its proof", text: "The pages open side by side, with the compared numbers ringed on each of them." },
   { pic: "app-question", name: "It asks when it can't be sure", text: "You see the handwriting on the page and type what it says." },
   { pic: "app-ask", name: "Ask your questions", text: "Ask in fourteen languages. The page with the answer opens beside it." },
 ];

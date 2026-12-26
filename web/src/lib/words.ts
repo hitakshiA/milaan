@@ -6,7 +6,7 @@ export const PAPER: Record<PaperKind, string> = {
 };
 /** What each kind of paper is, for somebody who has never seen one. */
 export const PAPER_HELP: Record<PaperKind, string> = {
-  agreement: "The price that was agreed for each kind of work.", measurement_book: "What the engineer measured on site, written by hand.", invoice: "What the contractor bought, and for how much.", test_report: "What the laboratory found when it tested the material.", last_bill: "What was already paid before.",
+  agreement: "The price that was agreed for each kind of work.", measurement_book: "What the engineer measured on site, written by hand.", invoice: "What was bought, and for how much.", test_report: "What the laboratory found when it tested the material.", last_bill: "What was already paid before.",
   running_bill: "What the contractor asks to be paid, line by line.", rate_contract: "The price that was agreed for each route.", lorry_receipt: "What each lorry carried, signed when it was handed over.", freight_bill: "What the transporter asks to be paid.", other: "Papers of another kind, such as the certificate that the work is finished.",
 };
 export const PAPER_SHORT: Record<PaperKind, string> = {
@@ -31,7 +31,7 @@ const FIELD: Record<string, string> = {
   invoice_no: "Invoice no.", pipe_no: "Pipe no.", receipt_no: "Receipt no.", agreement_no: "Agreement no.", unit_weight: "Weight per m", cast_on: "Cast on", note: "Text",
   part_total: "Total of the part", book_rate: "Rate in the book", book_amount: "Amount in the book", basis: "Worked out on", welfare_fund: "Welfare fund", deductions_total: "All deductions",
   breadth_1: "Width at one end", breadth_2: "Width at the other end",
-  qty_agreement: "Quantity agreed", agreed_rate: "Rate agreed", agreed_amount: "Amount agreed", qty_last_bill: "Quantity up to last bill", previous_rate: "Rate up to last bill", previous_amount: "Amount up to last bill",
+  qty_agreement: "Quantity agreed", lr_no: "Receipt no.", agreed_rate: "Rate agreed", agreed_amount: "Amount agreed", qty_last_bill: "Quantity up to last bill", previous_rate: "Rate up to last bill", previous_amount: "Amount up to last bill",
   qty_this_bill: "Quantity this bill", qty_upto_date: "Quantity up to date", upto_rate: "Rate up to date", upto_amount: "Amount up to date", grand_total: "Grand total", added: "Added", taken_off: "Taken off", limited: "Limited to",
 };
 /** The other names come from the printed form itself: "3. Admin Apprl. No." arrives as 3_admin_apprl_no. The count in front goes, and a word cut short is written out. A name of 60 letters was cut by the server, mostly inside a word. */

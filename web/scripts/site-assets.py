@@ -13,17 +13,17 @@ from fontTools import subset
 from PIL import Image
 
 STORY, LETTERS, FONTS = Path("src/assets/story"), Path("src/assets/letters"), Path("node_modules/@fontsource-variable")
-WIDTHS, MOST, SCREEN = (800, 1400), 2400, ("app-", "desk-", "page_")
+WIDTHS, MOST, SCREEN = (800, 1400), 2400, ("app-", "fr-", "page_")
 
 
 def picture(path: Path):
-    pic, name, made = Image.open(path).convert("RGB"), path.stem, []
+    pic, name, made = Image.open(path), path.stem, []; clear = "A" in pic.getbands(); pic = pic.convert("RGBA" if clear else "RGB")      # a cut-out keeps its clear ground
     for w in sorted({min(w, pic.width) for w in (*WIDTHS, MOST)}):
         words = name.startswith(SCREEN)      # letters need their colour in full and a little more care than a photograph
         small = pic if w == pic.width else pic.resize((w, round(pic.height * w / pic.width)), Image.LANCZOS)
         small.save(STORY / "small" / f"{name}-{w}.avif", quality=58 if words else 50, subsampling="4:4:4" if words else "4:2:0", speed=5); made.append(w)
     tiny = io.BytesIO(); pic.resize((48, round(pic.height * 48 / pic.width)), Image.LANCZOS).save(tiny, "WEBP", quality=40, method=6)
-    return name, {"w": pic.width, "h": pic.height, "at": made, "tiny": "data:image/webp;base64," + base64.b64encode(tiny.getvalue()).decode()}
+    return name, {"w": pic.width, "h": pic.height, "at": made, "tiny": "" if clear else "data:image/webp;base64," + base64.b64encode(tiny.getvalue()).decode()}
 
 
 SCRIPTS = {"devanagari": ("hi mr ne", 0x900), "bangla": ("bn as", 0x980), "gurmukhi": ("pa", 0xA00), "gujarati": ("gu", 0xA80), "odia": ("or", 0xB00), "tamil": ("ta", 0xB80), "telugu": ("te", 0xC00), "kannada": ("kn", 0xC80), "malayalam": ("ml", 0xD00), "arabic": ("ur", 0x600)}

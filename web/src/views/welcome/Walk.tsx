@@ -9,11 +9,11 @@ import { called, rupees, story, unit } from "./story";
 const { book, bill, agreement, line } = story.agree, U = unit(line.unit), total = fig(book, "total");
 const ROOMS = [
   { say: ["Drop in", "the papers"], text: "Upload phone photos, scans or PDFs in any order. Milaan straightens and sorts them for you.", field: "bg-[var(--pine)] text-white dark" },
-  { say: ["It reads the", "handwriting"], text: "It finds the figures on the page and reads them, whether they are printed or written by hand.", field: "bg-[var(--paper)]" },
-  { say: ["It checks", "the sums"], text: "The sizes must multiply to the quantities beside them, and the quantities must add up to the total. If a figure doesn't fit, Milaan reads it again.", field: "bg-[var(--sun)]" },
+  { say: ["It reads the", "handwriting"], text: "It finds the numbers on the page and reads them, whether they are printed or written by hand.", field: "bg-[var(--paper)]" },
+  { say: ["It checks", "the sums"], text: "The sizes must multiply to the quantities beside them, and the quantities must add up to the total. If a number doesn't fit, Milaan reads it again.", field: "bg-[var(--sun)]" },
   { say: ["You get", "an answer"], text: "Every line of the bill is backed by the papers, on hold, or needs a person. You see the amount and the reason.", field: "bg-[var(--mint)]" },
 ];
-/** The rows of the item, put together from the places of their figures: how many, how long, how high, and what that makes. */
+/** The rows of the item, put together from the places of their numbers: how many, how long, how high, and what that makes. */
 const rows = book.figures.filter((f) => f.key === "quantity").map((q) => { const y = q.at[1] + q.at[3] / 2; return { q, of: book.figures.filter((f) => ["number", "length", "breadth", "depth"].includes(f.key) && Math.abs(f.at[1] + f.at[3] / 2 - y) < 2.4 && f.at[0] < q.at[0]).sort((a, b) => a.at[0] - b.at[0]) }; });
 const inWords = (r: (typeof rows)[number]) => r.of.map((f) => (f.key === "number" ? `${f.text} windows` : `${f.text} m`)).join(" × ");
 

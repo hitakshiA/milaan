@@ -12,11 +12,13 @@ import { Catches } from "./welcome/Catches";
 import { Close, Cost, Faq } from "./welcome/End";
 import { Desk } from "./welcome/Desk";
 import { Engine } from "./welcome/Engine";
+import { Example } from "./welcome/Example";
+import { Fit } from "./welcome/Fit";
 import { Meet } from "./welcome/Meet";
 import { Audit, Ours } from "./welcome/Ours";
 import { Overbill } from "./welcome/Overbill";
 import { jump, Roll } from "./welcome/parts";
-import { Office, People } from "./welcome/People";
+import { Office } from "./welcome/Office";
 import { Tongues, Wanted } from "./welcome/Rooms";
 import { Research } from "./welcome/Research";
 import { Take } from "./welcome/Take";
@@ -25,7 +27,7 @@ import { Walk } from "./welcome/Walk";
 import { Ways } from "./welcome/Ways";
 import { Whole } from "./welcome/Whole";
 
-const LINKS: [string, string][] = [["how", "How it works"], ["engine", "Inside"], ["models", "Our models"], ["catches", "What it catches"], ["research", "Research"], ["who", "Who it is for"], ["cost", "Cost"]];
+const LINKS: [string, string][] = [["how", "How it works"], ["example", "Example"], ["who", "Who it is for"], ["engine", "Inside"], ["models", "Our models"], ["catches", "What it catches"], ["research", "Research"], ["cost", "Cost"]];
 /** The name, the parts of the page and the way in. On a small screen the bar stays at the top of the window and the parts stand in a list under it. */
 function Bar() {
   const [open, setOpen] = useState(false), bar = useRef<HTMLElement>(null), door = useRef<HTMLButtonElement>(null);
@@ -60,7 +62,7 @@ export function Welcome({ theme, to }: { theme: string; to?: string }) {
   return (
     <div ref={at} className={cn("lp", stands && "stands")}>
       <Bar />
-      <main id="main" tabIndex={-1} className="outline-none"><Meet /><Tape /><Ours /><Today /><Audit /><Walk /><Overbill /><Engine q={q} /><Take /><Catches /><Whole /><div className="relative"><Wanted /><Tongues /></div><Research q={q} /><People /><Office /><Desk /><Cost q={q} /><Faq /></main>
+      <main id="main" tabIndex={-1} className="outline-none"><Meet /><Tape /><Ours /><Today /><Audit /><Walk /><Overbill /><Example /><Fit /><Engine q={q} /><Take /><Catches /><Whole /><div className="relative"><Wanted /><Tongues /></div><Research q={q} /><Office /><Desk /><Cost q={q} /><Faq /></main>
       <Close />
       <Ways />
     </div>

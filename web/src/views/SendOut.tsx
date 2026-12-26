@@ -19,7 +19,7 @@ export function SendOut({ project }: { project: Project }) {
   const gaps = gapsOf(project), early = gaps[0]?.kind === "reading" ? gaps[0] : null, note = useLoad(early ? null : `note:${project.id}`, () => api.note(project.id)), bill = useLoad(`bill:${project.id}`, () => api.bill(project.id)), [error, setError] = useState("");
   const lines = bill.data?.lines ?? [], open = lines.filter((l) => !l.decision && (l.result === "ask" || l.result === "cannot_check")), undecided = lines.filter((l) => !l.decision).length, draft = project.draft ?? undecided > 0;
   /** The website has one saved Excel file. Once a visitor has answered or decided something, it is behind what the screens show. */
-  const behind = useLoad(REPLAY ? `record:${project.id}:touched` : null, async () => __REPLAY__ && (await import("../replay/server")).touched()).data;
+  const behind = useLoad(REPLAY ? `record:${project.id}:touched` : null, async () => __REPLAY__ && (await import("../replay/server")).touched(project.id)).data;
   const excel = async () => {
     setError("");
     try { const url = URL.createObjectURL(await api.excel(project.id)), a = Object.assign(document.createElement("a"), { href: url, download: `${project.name.replace(/[^\w ]+/g, "").trim()}${draft || REPLAY ? " (draft)" : ""}.xlsx` }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); refresh(`record:${project.id}`); return true; } catch (e) { setError((e as Error).message); return false; }
@@ -46,19 +46,19 @@ export function SendOut({ project }: { project: Project }) {
   const letter = (
     <div className="rounded-[16px] bg-desk p-6 narrow:rounded-[12px] narrow:p-3"><div className="mx-auto max-w-[760px]">
       <div className="mb-4 flex justify-end gap-2.5"><Button disabled={!note.data} onClick={print}><Printer size={16} />Print</Button><Button variant="primary" disabled={!note.data} onClick={() => void copy()}><Copy size={16} />Copy the text</Button></div>
-      {!note.data ? <Loading what="note" /> : /* The note may hold words read from a page, so no script can run in it. */ <iframe id="note" title="The letter to the contractor" sandbox="allow-same-origin allow-modals" srcDoc={note.data.html} className="h-[640px] w-full rounded-[4px] bg-white shadow-paper narrow:h-[68dvh]" />}</div></div>
+      {!note.data ? <Loading what="note" /> : /* The note may hold words read from a page, so no script can run in it. */ <iframe id="note" title="The letter to the sender of the bill" sandbox="allow-same-origin allow-modals" srcDoc={note.data.html} className="h-[640px] w-full rounded-[4px] bg-white shadow-paper narrow:h-[68dvh]" />}</div></div>
   );
   const sheet = (
     <div className="rounded-[16px] bg-desk p-6 narrow:rounded-[12px] narrow:p-3"><div className="mb-4 flex items-center justify-between gap-4 narrow:flex-col narrow:items-start narrow:gap-3"><p className="text-[14px] text-ink-2">{behind ? "This file was saved before you changed anything, so your answers and decisions are not in it. An installed Milaan writes a new file each time." : "Working formulas, and each line names the paper and the sheet that prove it."}</p><WorkButton run={excel} disabled={!lines.length} done="Saved to your downloads">Save the Excel file</WorkButton></div><Sheet lines={lines} word={itemWord(project)} /></div>
   );
   return (
     <>
-      <Head title="Send the answer" note="A letter for the contractor that explains every amount on hold, and an Excel file for the office. Milaan writes both. You send them." />
+      <Head title="Send the answer" note="A letter to whoever sent the bill, with the reason for every amount on hold, and an Excel file for the office. Milaan writes both. You send them." />
       <div className="px-7 pb-10 narrow:px-4" data-tour="send">
         {!!gaps.length && <section aria-label="Still open" className={cn("mb-5 rounded-[14px] px-4 py-3", draft ? "bg-wait-soft" : "bg-hover")}><h2 className="mb-1 text-[14.5px] font-semibold">{draft ? "This is a draft, and both files say so." : "Every line is decided. This is still open on the papers, and both files say so."}</h2><Open project={project} gaps={gaps} /></section>}
         {!gaps.length && !!lines.length && undecided > 0 && <p className="mb-5 flex items-center gap-4 rounded-[14px] bg-wait-soft px-4 py-3 text-[14.5px] narrow:flex-col narrow:items-start narrow:gap-0.5 narrow:pb-1"><span><b className="font-semibold">This is a draft, and both files say so.</b> {open.length > 0 ? `${count(open.length, "line")} of the bill still ${open.length > 1 ? "wait" : "waits"} for a person or a missing page.` : "An engineer has not decided every line yet."}</span><a className="ml-auto flex shrink-0 items-center gap-1.5 font-medium hover:underline touch:min-h-11 narrow:ml-0" href={href("p", project.id, "bill")}>See the result<ArrowRight size={15} /></a></p>}
         {error && <Problem>{error}</Problem>}
-        <DirectionAwareTabs tabs={[{ id: 0, label: "Letter to the contractor", content: letter }, { id: 1, label: "Excel file", content: sheet }, ...(REPLAY ? [] : [{ id: 2, label: "Everything", content: all }])]} end={<p className="text-[14px] text-ink-2">{rs(project.held).replace(/\.\d\d$/, "")} on hold now</p>} />
+        <DirectionAwareTabs tabs={[{ id: 0, label: "Letter to the sender", content: letter }, { id: 1, label: "Excel file", content: sheet }, ...(REPLAY ? [] : [{ id: 2, label: "Everything", content: all }])]} end={<p className="text-[14px] text-ink-2">{rs(project.held).replace(/\.\d\d$/, "")} on hold now</p>} />
       </div>
     </>
   );

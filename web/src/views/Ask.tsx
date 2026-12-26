@@ -20,7 +20,7 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
   const box = useRef<HTMLInputElement>(null), narrow = useNarrow(), now = busy ? undefined : list[at], silent = !!now?.not_found && near !== now.question, found = silent ? [] : now?.found ?? [], on = found[hit];      // without an answer no page stands beside the question, or it would look like one
   useEffect(() => { kept.set(project.id, { list, at }); }, [project.id, list, at]);
   const pages = useLoad(found.length ? `rows:ask:${[...new Set(found.map((f) => f.page_id))].join()}` : null, async () => Object.fromEntries((await Promise.all([...new Set(found.map((f) => f.page_id))].map((id) => api.page(id)))).map((p) => [p.page.id, p.page])));
-  const saved = useLoad(REPLAY ? "saved" : null, api.saved).data, means = (q: string) => saved?.find((x) => x.question === q)?.means;
+  const saved = useLoad(REPLAY ? `saved:${project.id}` : null, () => api.saved(project.id)).data, means = (q: string) => saved?.find((x) => x.question === q)?.means;
   const put = async (question: string) => {
     if (!question.trim()) return box.current?.focus();
     setBusy(question.trim()); setError("");
@@ -47,7 +47,7 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
     <div className={cn("ideas mx-auto flex min-h-full w-full max-w-[680px] flex-col px-7 narrow:px-4", REPLAY ? "pt-10 pb-12 narrow:pt-5" : "justify-center pb-24")}>
       <h1 className="text-[28px]/[36px] font-semibold tracking-[-0.024em]">Ask the papers</h1><p className="mt-1.5 mb-6 text-[15px]/[23px] text-ink-2">Ask in any of 14 languages. Milaan finds the answer, shows the page it stands on, and says so when the papers don't hold it.</p>
       {composer}<Problem>{error}</Problem>
-      {REPLAY ? <Saved ask={(q) => void put(q)} /> : !!ideas.length && <ul className="mt-2 flex flex-col">{ideas.map((q) => <li key={q}><button type="button" className="link -mx-2 rounded-lg px-2 py-1.5 text-left text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => void put(q)}>{q}</button></li>)}</ul>}
+      {REPLAY ? <Saved of={project.id} ask={(q) => void put(q)} /> : !!ideas.length && <ul className="mt-2 flex flex-col">{ideas.map((q) => <li key={q}><button type="button" className="link -mx-2 rounded-lg px-2 py-1.5 text-left text-[15px] text-ink-2 hover:bg-hover hover:text-ink" onClick={() => void put(q)}>{q}</button></li>)}</ul>}
     </div>
   );
   const answer = (
@@ -61,7 +61,7 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
                   <li key={i} data-on={i === hit} data-knot={i === hit && f.box ? "" : undefined} className={cn("relative rounded-[14px] p-4 transition-colors", i === hit ? "bg-sunk shadow-card" : "hover:bg-hover")}><div className="flex items-baseline justify-between gap-4"><button type="button" className="cover text-left font-medium" aria-pressed={i === hit} onClick={() => setHit(i)}>{page ? pageTitle(project, page) : "Opening page"}</button><small className="shrink-0 text-[13px] text-ink-3">{f.why}</small></div>
                     <q className="mt-2 block text-[14px] text-ink-2">{f.quote}</q></li>); })}</ol><Searched a={now} /></>}</>}</motion.section>}
           {list.length > 1 && !busy && <section className="mt-8 pb-6"><h2 className="text-[14px] font-semibold text-ink-3">Asked before</h2><ul className="mt-1.5">{list.map((a, i) => i !== at && <li key={a.question}><button type="button" className="link -mx-2 flex w-full justify-between gap-4 rounded-lg px-2 py-1.5 text-left hover:bg-hover" onClick={() => { setAt(i); setHit(0); }}>{a.question}<span className="shrink-0 text-ink-3">{a.not_found ? "not found" : a.worked?.shown || `${a.found.length} found`}</span></button></li>)}</ul></section>}
-          {REPLAY && !busy && <div className="pb-8"><Saved ask={(q) => void put(q)} few /></div>}
+          {REPLAY && !busy && <div className="pb-8"><Saved of={project.id} ask={(q) => void put(q)} few /></div>}
         </div>
         <div className="shrink-0 px-7 pt-3 pb-6 narrow:px-3 narrow:pt-2 narrow:pb-2.5">{error && <Problem>{error}</Problem>}{composer}</div>
       </div>
@@ -92,8 +92,8 @@ function Searched({ a }: { a: Answer }) {
 
 const TONGUES: [string, string, string][] = [["English", "en", "English"], ["Hindi", "hi", "हिन्दी"], ["Marathi", "mr", "मराठी"], ["Bengali", "bn", "বাংলা"], ["Tamil", "ta", "தமிழ்"], ["Telugu", "te", "తెలుగు"], ["Gujarati", "gu", "ગુજરાતી"], ["Urdu", "ur", "اردو"], ["Kannada", "kn", "ಕನ್ನಡ"], ["Odia", "or", "ଓଡ଼ିଆ"], ["Malayalam", "ml", "മലയാളം"], ["Punjabi", "pa", "ਪੰਜਾਬੀ"], ["Assamese", "as", "অসমীয়া"], ["Nepali", "ne", "नेपाली"]];
 /** The online copy has no model behind it. These are the questions whose answers were saved. */
-function Saved({ ask, few = false }: { ask: (q: string) => void; few?: boolean }) {
-  const all = useLoad("saved", api.saved).data ?? [], [lang, setLang] = useState("English"), [every, setEvery] = useState(false), have = TONGUES.filter(([l]) => all.some((q) => q.lang === l)), list = all.filter((q) => q.lang === lang || (!q.lang && lang === "English" && !all.some((x) => x.lang && x.question === q.question))), code = TONGUES.find(([l]) => l === lang)![1], most = few ? 6 : 8;
+function Saved({ of, ask, few = false }: { of: string; ask: (q: string) => void; few?: boolean }) {
+  const all = useLoad(`saved:${of}`, () => api.saved(of)).data ?? [], [lang, setLang] = useState("English"), [every, setEvery] = useState(false), have = TONGUES.filter(([l]) => all.some((q) => q.lang === l)), list = all.filter((q) => q.lang === lang || (!q.lang && lang === "English" && !all.some((x) => x.lang && x.question === q.question))), code = TONGUES.find(([l]) => l === lang)![1], most = few ? 6 : 8;
   if (!all.length) return null;
   return (
     <section aria-label="Saved questions" className={few ? "mt-8" : "mt-6"}><div className="flex items-center justify-between gap-4"><h2 className="text-[14px] font-semibold text-ink-3">Questions you can ask here</h2>

@@ -10,7 +10,7 @@ import { Rows, Shot, Slide } from "./Whole";
 const PARTS = [
   { pic: "desk-signin", name: "It opens at the sign-in", text: "It opens in its own window like any desktop app, with a login for each staff member." },
   { pic: "desk-list", name: "Your bills, in one list", text: "Bills are sorted by what they are waiting for. Finished ones move aside, and deleted ones can be brought back for 30 days." },
-  { pic: "desk-people", name: "You say who may do what", text: "Clerks read figures, engineers approve payments, and the history keeps every change." },
+  { pic: "desk-people", name: "You say who may do what", text: "Clerks read numbers, engineers approve payments, and the history keeps every change." },
   { pic: "desk-machine", name: "Status on one page", text: "See which jobs are running, how many wait, how much disk space is left and when the last backup was made. A scanner can save papers straight into a folder that Milaan watches." },
 ];
 const SAYS = "This website plays back a bill that was checked earlier. The app you install runs on your own computer, with your own papers and staff.";

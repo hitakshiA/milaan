@@ -9,18 +9,18 @@ import { ProgressiveBlur } from "../kit/motion-primitives/progressive-blur";
 import { TextShimmer } from "../kit/motion-primitives/text-shimmer";
 import { api, playsSaved, REPLAY, type LivePage } from "../lib/api";
 import { count, day } from "../lib/format";
+import { packOf } from "../lib/packs";
 import { go, href } from "../lib/router";
 import { refresh, useLoad } from "../lib/store";
 import { PAPER, PAPER_HELP, STAGE } from "../lib/words";
 import { Button, finger, Glyph, say, tap, Thumb } from "../ui/bits";
 import { BILL, lineTag, pageNo, paperTitle } from "../ui/file";
 import { CaretDown, Check, Plus, UploadSimple } from "../ui/icons";
-import { FREIGHT_KINDS, KINDS, PageMenu } from "../ui/PageMenu";
+import { PageMenu } from "../ui/PageMenu";
 import { setRightNow } from "../ui/right";
 import { Head } from "../ui/Shell";
 
 const small = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
-const PILE: Record<string, PaperKind[]> = { construction: ["measurement_book", "agreement", "running_bill", "invoice", "test_report"], freight: ["lorry_receipt", "rate_contract", "freight_bill"] };
 
 export function FileView({ project, questions }: { project: Project; questions?: number }) {
   const drop = useDrop(project), running = project.progress.stage !== "done" && STAGE.some(([k]) => k === project.progress.stage), first = !project.papers.length && !running;
@@ -86,7 +86,7 @@ function Sheet({ to, page, name, no, twice }: { to: string; page?: LivePage; nam
 /** What a paper is, said by a person, for a paper that Milaan could not sort. Its own title often gives it away, and then that kind comes first. */
 const HINT: [RegExp, PaperKind][] = [[/measure|\bm\.?\s?b\b|माप/i, "measurement_book"], [/agreement|schedule|tender|work order/i, "agreement"], [/test|cube|certificate/i, "test_report"], [/invoice/i, "invoice"], [/\bbill\b|देयक/i, "running_bill"]];
 function SayKind({ project, paper, from }: { project: Project; paper: Paper; from: LivePage[] }) {
-  const n = paper.page_ids.length, guess = HINT.find(([re]) => re.test(paper.title))?.[1], kinds = (project.pack === "freight" ? FREIGHT_KINDS : KINDS).filter((k) => k !== "other").sort((a, b) => Number(b === guess) - Number(a === guess)), files = [...new Set(from.map((g) => g.name))].map((name) => { const at = from.filter((g) => g.name === name).map((g) => g.number).sort((a, b) => a - b); return `${name}, ${at.length > 1 ? `pages ${at[0]} to ${at.at(-1)}` : `page ${at[0]}`}`; });
+  const n = paper.page_ids.length, guess = HINT.find(([re]) => re.test(paper.title))?.[1], kinds = packOf(project.pack).kinds.filter((k) => k !== "other").sort((a, b) => Number(b === guess) - Number(a === guess)), files = [...new Set(from.map((g) => g.name))].map((name) => { const at = from.filter((g) => g.name === name).map((g) => g.number).sort((a, b) => a - b); return `${name}, ${at.length > 1 ? `pages ${at[0]} to ${at.at(-1)}` : `page ${at[0]}`}`; });
   return (
     <div className="mb-3 flex flex-col items-start gap-1.5"><p className="max-w-[320px] text-[13px]/[18px] [overflow-wrap:anywhere] text-ink-3">From {files.slice(0, 3).join("; ")}{files.length > 3 && ` and ${files.length - 3} more files`}</p>
       <DropdownMenu align="start" width={280} aria-label={`Which paper is ${paper.title}?`} items={kinds.map((k) => ({ label: PAPER[k], description: k === guess ? `Its title says so. ${PAPER_HELP[k]}` : PAPER_HELP[k], onSelect: () => setRightNow(project.id, paper.page_ids[0]!, { kind: k, whole_paper: n > 1 }, `Sorted as: ${PAPER[k].toLowerCase()}. The bill is checked again.`) }))} trigger={({ triggerProps }) => <Button {...triggerProps} size="sm">Say which paper this is{n > 1 && `, for all ${n} pages`}<CaretDown size={13} className="text-ink-3" /></Button>} /></div>
@@ -114,7 +114,7 @@ function Live({ project, pages }: { project: Project; pages: LivePage[] }) {
       <div className="sticky top-6 self-start narrow:contents" role="status"><ThinkingOrb state={stage === "read" ? "searching" : "solving"} size={64} theme="auto" />
         <div className="mt-5 narrow:sticky narrow:top-0 narrow:z-10 narrow:-mx-4 narrow:mt-2 narrow:bg-panel narrow:px-4 narrow:py-3"><TextShimmer as="p" className="text-[17px]/[24px] font-semibold [--base-color:var(--ink-3)] [--base-gradient-color:var(--ink)]" duration={1.8}>{(DOING[stage] ?? (() => "Working"))(done, total)}</TextShimmer></div>
         <ol className="mt-5 flex flex-col gap-2.5 text-[14px] narrow:mt-2">{STAGE.slice(0, 4).map(([k, word], i) => <li key={k} aria-current={i === at ? "step" : undefined} className={cn("flex items-center gap-2.5", i === at ? "font-medium" : "text-ink-3")}><span className={cn("grid size-[18px] place-items-center rounded-full", i < at ? "bg-tie-line text-white" : i === at ? "bg-tie-soft" : "bg-hover")}>{i < at ? <Check size={11} weight="bold" /> : i === at ? <i className="size-1.5 rounded-full bg-tie-line" /> : null}</span>{word}</li>)}</ol>
-        {stuck ? <p role="alert" className="mt-6 rounded-[12px] bg-wait-soft px-3.5 py-3 text-[13.5px]/[19px]"><b className="block font-semibold">The reader does not answer yet.</b>After a start or a change of its size it needs one to five minutes to load. Your papers are safe and wait in the queue. If it stays like this, the person who looks after this machine finds the reason under Settings, This machine.</p> : <p className="mt-6 text-[13.5px]/[19px] text-ink-3">{playsSaved() && "Patram read these sample pages before. Here its readings are played back, and the sums and the checks run live. "}{REPLAY ? "This is a recording, played faster than the real reading." : "You can leave this screen."}</p>}{REPLAY && <Button className="mt-4 self-start" onClick={() => __REPLAY__ && void import("../replay/server").then((m) => { m.finish(); go("p", project.id, "bill"); })}>Go to the result</Button>}</div>
+        {stuck ? <p role="alert" className="mt-6 rounded-[12px] bg-wait-soft px-3.5 py-3 text-[13.5px]/[19px]"><b className="block font-semibold">The reader does not answer yet.</b>After a start or a change of its size it needs one to five minutes to load. Your papers are safe and wait in the queue. If it stays like this, the person who looks after this machine finds the reason under Settings, This machine.</p> : <p className="mt-6 text-[13.5px]/[19px] text-ink-3">{playsSaved() && "Patram read these sample pages before. Here its readings are played back, and the sums and the checks run live. "}{REPLAY ? "This is a recording, played faster than the real reading." : "You can leave this screen."}</p>}{REPLAY && <Button className="mt-4 self-start" onClick={() => __REPLAY__ && void import("../replay/server").then(async (m) => { await m.finish(project.id); go("p", project.id, "bill"); })}>Go to the result</Button>}</div>
       <div ref={box} className="relative narrow:mt-8"><ul className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-5 narrow:grid-cols-[repeat(auto-fill,minmax(92px,1fr))] narrow:gap-4">{pages.map((g) => <LiveSheet key={g.id} g={g} />)}</ul>
         <ProgressiveBlur direction="bottom" className="pointer-events-none sticky bottom-0 -mt-14 h-14" blurIntensity={0.5} /></div>
     </div>
@@ -146,7 +146,7 @@ function First({ project, drop }: { project: Project; drop: ReturnType<typeof us
 
 /** The kinds of paper a file wants, as blank sheets. They spread when files are held over the screen (an idea seen in Aceternity, written anew here). */
 function Pile({ project, over }: { project: Project; over: boolean }) {
-  const kinds = PILE[project.pack] ?? PILE.construction!, mid = (kinds.length - 1) / 2;
+  const kinds = packOf(project.pack).pile, mid = (kinds.length - 1) / 2;
   return (
     <div className="flex flex-col items-center"><div className="relative h-[176px] w-[560px] narrow:-my-5 narrow:w-full narrow:scale-[0.7]" aria-hidden="true">{kinds.map((k, i) => (
       <motion.div key={k} className="absolute top-3 left-1/2 -ml-[56px] flex h-[148px] w-[112px] flex-col justify-between rounded-[6px] bg-white p-3 text-left text-[12.5px]/[16px] font-medium text-[#333] shadow-paper" initial={false} animate={over ? { x: (i - mid) * 108, rotate: (i - mid) * 2, y: -4 } : { x: (i - mid) * 74, rotate: (i - mid) * 5, y: Math.abs(i - mid) * 7 }} transition={{ type: "spring", stiffness: 300, damping: 22 }} style={{ zIndex: i }}>

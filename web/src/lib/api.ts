@@ -155,7 +155,7 @@ export const api = {
   reading: (id: string) => get<PageStory>(`/pages/${e(id)}/reading`),
   ask: (id: string, question: string) => post<Answer>(`/projects/${e(id)}/ask`, { question }),
   /** Only the online copy has these: the questions whose answers were recorded, and what a person typed for the first figure in doubt. */
-  saved: () => get<{ question: string; lang: string; means: string | null }[]>("/saved"),
+  saved: (id: string) => get<{ question: string; lang: string; means: string | null }[]>(`/saved?of=${e(id)}`),
   typed: (figure: string) => get<{ text: string | null }>(`/saved/${e(figure)}`),
   check: (id: string) => get<LineProof>(`/checks/${e(id)}`),
   note: (id: string) => get<{ html: string; text: string }>(`/projects/${e(id)}/note`),
