@@ -210,6 +210,19 @@ def test_other_counts_and_a_failure_end_differently(monkeypatch, tmp_path):
     assert built(monkeypatch, tmp_path / "a", 5) == 0 and built(monkeypatch, tmp_path / "b", 6) == OTHER and OTHER not in (0, 1, 2); code = built(monkeypatch, tmp_path / "c", 5, "job1 failed"); assert isinstance(code, str) and "Not every bill could be built" in code      # Python ends with 1 when it is given words
 
 
+def test_several_computers_share_the_bills(monkeypatch, tmp_path):
+    """Every bill is built by exactly one part, the last computer only counts them, and it stops when one is missing."""
+    import rebuild
+    jobs = [f"job{n}" for n in range(7)]; monkeypatch.setattr(rebuild, "lay", lambda packs, out, to: [(to / j).mkdir(parents=True) for j in jobs] and 7); monkeypatch.setattr(rebuild, "one", lambda a: ((a[1] / a[2] / "build.json").write_text(a[2]) and 0., "")); monkeypatch.setattr("table.make", lambda *a: None); monkeypatch.setattr("table.count", lambda s, r, folder=None: {"right": 5})
+    for n in (1, 2, 3): rebuild.main(tmp_path / f"part{n}", ["loose", f"part={n}/3"])
+    made = [f for n in (1, 2, 3) for f in (tmp_path / f"part{n}").glob("*/*/*/build.json")]; assert sorted(f.read_text() for f in made) == jobs
+    for f in made: to = tmp_path / "all" / Path(*f.parts[-4:]); to.parent.mkdir(parents=True); to.write_text(f.read_text())
+    monkeypatch.setenv("MILAAN_BUILT", str(tmp_path / "all")); monkeypatch.setattr(rebuild, "one", lambda a: 1 / 0)
+    with pytest.raises(SystemExit) as e: rebuild.main(tmp_path / "count", ["loose"])
+    assert e.value.code == 0; to.unlink()
+    with pytest.raises(SystemExit, match="is missing"): rebuild.main(tmp_path / "again", ["loose"])
+
+
 def test_only_other_counts_let_the_step_go_on(monkeypatch, tmp_path):
     from rebuild import OTHER
     r = E.Run([], tmp_path); r.log = open(os.devnull, "w"); (tmp_path / "end.py").write_text("import sys; print('why'); sys.exit(int(sys.argv[1]))"); assert r.do(tmp_path / "end.py", OTHER, ok=(0, OTHER)) == "why\n"

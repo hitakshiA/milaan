@@ -1,5 +1,6 @@
 """The blind tests on city bills once more, from Patram's saved readings to the counted figures: no graphics card and no download.
-usage: rebuild.py OUT [first] [second] [third] [loose] [run ...] [keep]      nothing named: every set and every run whose readings are here. keep: the unpacked readings and the built bills stay (about 2 GB), otherwise only the counts
+usage: rebuild.py OUT [first] [second] [third] [loose] [run ...] [keep] [part=2/12]      nothing named: every set and every run whose readings are here. keep: the unpacked readings and the built bills stay (about 2 GB), otherwise only the counts
+Several computers share the work: each one builds its part (part=2/12 is every twelfth bill, beginning with the second) and counts nothing. Put their OUT folders into one and name it in MILAAN_BUILT: then the bills are taken from there, and only counted. .github/workflows/reproduce.yml does it that way.
 Exit code: 0 the counts are the published ones, 3 every bill was counted and some counts are others, 1 something failed and nothing may be used.
 What happens: the readings (saved/*.tar.xz) are unpacked after their hashes were checked; every bill is built from them, that is proved, laid beside its other papers and checked; the result is compared with the keys typed by eye (keys/).
 A blind run is built with the code as it was frozen before the test (code/*.tar.xz, every file checked against the list of hashes made at the freeze), all others with the code of this folder. The counts go to OUT/counts.
@@ -61,7 +62,8 @@ def one(a: tuple[Path, Path, str]) -> tuple[float, str]:
 
 
 def main(out: Path, names: list[str]) -> None:
-    keep = "keep" in names; names = [n for n in names if n != "keep"]
+    keep = "keep" in names; part = next((n[5:] for n in names if n.startswith("part=")), ""); names = [n for n in names if n != "keep" and not n.startswith("part=")]; ready = os.environ.get("MILAAN_BUILT"); i, share = map(int, part.split("/")) if part else (1, 1)
+    if not 1 <= i <= share: raise SystemExit(f"part={part}: the first number is one of 1 to {share}")
     from table import COUNTS, count, make
     sets = [s for s in RUNS if s in names] or list(RUNS); only = [n for n in names if n not in RUNS]; t0 = time.time(); same = True; plan: dict[str, dict[str, Path]] = {}; J: list[tuple[int, Path, Path, str]] = []
     for s in sets:
@@ -70,12 +72,19 @@ def main(out: Path, names: list[str]) -> None:
         if have != runs and (only or s in names): raise SystemExit(f"{s}: the readings of {sorted(set(runs) - set(have))} are missing. Nothing was counted.")
         for r, (packs, code) in have.items():
             to = out / s / r; n = lay(packs, out, to); script = (frozen(code, out) if code else HERE.parents[1]) / "results/city/read.py"; plan.setdefault(s, {})[r] = to; J += [(len(list(d.glob("page.*.json"))), script, to, d.name) for d in to.iterdir() if d.is_dir()]; print(f"{s} test, {r}: {n} pages", flush=True)
-    J.sort(key=lambda j: -j[0]); bad: list[str] = []; took = 0.; at_once = max(1, (os.cpu_count() or 2) - 1); print(f"\n{len(J)} bills to build, {at_once} at a time, the large ones first", flush=True)
+    J.sort(key=lambda j: (-j[0], str(j[2]), j[3])); J = J[i - 1::share]; bad: list[str] = []; took = 0.; n = os.cpu_count() or 2; at_once = n if n <= 4 else n - 1      # the same order on every computer, so the parts fit together
+    if ready and not part:
+        for _, _, to, job in J:
+            if (b := Path(ready).expanduser() / to.relative_to(out) / job / "build.json").exists(): shutil.copy(b, to / job / "build.json")
+            else: bad.append(f"{b} is missing")
+        print(f"\n{len(J) - len(bad)} of {len(J)} bills taken from {ready}", flush=True); J = []
+    else: print(f"\n{len(J)} bills to build, {at_once} at a time, the large ones first", flush=True)
     with ThreadPoolExecutor(at_once) as ex:
         for n, f in enumerate(as_completed([ex.submit(one, j[1:]) for j in J]), 1):
             sec, say = f.result(); took += sec; bad += [say] if say else []
             if n % 25 == 0 or n == len(J): print(f"  {n} of {len(J)} built after {time.time() - t0:.0f} s", flush=True)
     if bad: raise SystemExit("Not every bill could be built, so nothing was counted.\n" + "\n".join(bad[:5]))
+    if part: print(f"part {part} is built, {time.time() - t0:.0f} s, {took:.0f} s of one processor"); return
     for s, built in plan.items():
         make(out / "counts", s, HERE / "keys" / s, built)
         for r in built:

@@ -1,16 +1,31 @@
-# Counts every published number again from Patram's saved readings, on a machine without a graphics card.
+# Counts every published number again from Patram's saved readings, on machines without a graphics card.
 # Start it under Actions, "Run workflow". It turns green when each number is the published one and every sentence in the texts says the same.
+# Twelve machines build a twelfth of the city bills each, then one counts everything.
 name: reproduce
 on: { workflow_dispatch: {}, push: { branches: [reproduce] } }
 permissions: { contents: read }
 jobs:
-  numbers:
+  bills:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
+    strategy: { matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] } }
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+      - run: uv run -q --with pyarrow --with scipy --with rapidfuzz --with huggingface_hub --with httpx --extra engine python results/city/rebuild.py bills part=${{ matrix.part }}/12
+      - uses: actions/upload-artifact@v7
+        with: { name: "bills-${{ matrix.part }}", path: bills/*/*/*/build.json, if-no-files-found: error, retention-days: 3 }
+  numbers:
+    needs: bills
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: "bills-*", path: built, merge-multiple: true }
       - run: results/reproduce.sh
+        env: { MILAAN_BUILT: "${{ github.workspace }}/built" }
       - if: always()
         uses: actions/upload-artifact@v7
         with:
