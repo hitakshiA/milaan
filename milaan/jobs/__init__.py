@@ -19,6 +19,7 @@ LIVE = ("ENQUEUED", "PENDING", "DELAYED")
 FLOW: Flow
 QUEUES: dict = {}
 SOLVE = "solve"
+LEFT_BEHIND = 3.0     # seconds without a job before saved work counts as left behind
 
 
 class StepFailed(Exception):
@@ -137,7 +138,7 @@ def queue_length() -> dict[str, int]:
 
 class Alive:
     """A lock in Postgres for this process and its version. It goes away by itself when the process dies."""
-    def __init__(self, url: str, executor: str, role: str = "all"): self.url, self.executor, self.role, self.c, self.unowned = url, executor, role, None, set()
+    def __init__(self, url: str, executor: str, role: str = "all"): self.url, self.executor, self.role, self.c, self.unowned = url, executor, role, None, {}
 
     @staticmethod
     def _key(kind: str, name: str) -> int: return int(sha(f"milaan/{kind}/{name}")[:15], 16)
@@ -164,7 +165,7 @@ class Alive:
 
 
 def sweep(alive: Alive) -> None:
-    """Finds jobs whose process is gone and work that has no job. Work counts as left behind only when no live job of any version is still busy with its file or its bill, and when it had no job one sweep earlier too: a file that was just saved gets its job a moment later."""
+    """Finds jobs whose process is gone and work that has no job. Work counts as left behind only when no live job of any version is still busy with its file or its bill, and when it has had no job for a few seconds: a file that was just saved gets its job a moment later. Only the work that was left behind is started, never the rest of its bill: another server may be handing that out at this moment."""
     alive.check(); me, version = alive.executor, alive.version
     jobs = DBOS.list_workflows(status=list(LIVE), load_input=False, load_output=False)
     gone = {v for v in {w.app_version for w in jobs} if v and v != version and alive.dead("version", v)}
@@ -172,23 +173,22 @@ def sweep(alive: Alive) -> None:
     if old: DBOS.delete_workflows(old); log("old_jobs_taken_over", adopted=len(old), version=version)
     lost = {w.executor_id for w in jobs if w.status == "PENDING" and w.app_version == version and w.executor_id and w.executor_id != me and alive.dead("executor", w.executor_id)}
     if lost: DBOS.recover_workflows(sorted(lost)); log("lost_jobs_taken_over", recovered=len(lost), version=version)
-    before, alive.unowned = alive.unowned, set()
+    before, alive.unowned, now = alive.unowned, {}, time.time()
     for customer in FLOW.store.customers():
         files, pages, solve = FLOW.waiting(customer)
         if not (files or pages or solve): continue
         busy = {i.removeprefix(customer + "/").rsplit(":", 1)[0] for i in (w.workflow_id for w in DBOS.list_workflows(status=list(LIVE), load_input=False, load_output=False)) if i.startswith(customer + "/")}      # asked after waiting(): a job that ended before this has already made the next ones
         pages = [g for g in pages if f"prepare:{g['file_id']}" not in busy]; solve = [p for p in solve if not any(b.startswith(f"solve:{p['project_id']}:") for b in busy)]
-        want = {customer + "/" + file_id(f): lambda f=f: start_files(customer, f["project_id"]) for f in files} | {customer + "/" + page_id(g): lambda g=g: start_reads(customer, g["project_id"]) for g in pages} | {customer + "/" + solve_id(p["project_id"], p["input_seq"]): lambda p=p: start_solve(customer, p["project_id"], p["input_seq"]) for p in solve}
+        want = {customer + "/" + file_id(f): (f"prepare-{f['lane']}", prepare_file, f["project_id"], f["id"]) for f in files} | {customer + "/" + page_id(g): (f"read-{g['lane']}", read_page, g["project_id"], g["id"]) for g in pages} | {customer + "/" + solve_id(p["project_id"], p["input_seq"]): (SOLVE, solve_project, p["project_id"]) for p in solve}
         if not want: continue
         have = {w.workflow_id: w.status for w in DBOS.list_workflows(workflow_ids=list(want), load_input=False, load_output=False)}
         broken = [i for i, st in have.items() if st not in LIVE and not i.split("/", 1)[1].startswith("solve:")]   # ended, yet the work is still marked as open
+        if broken: files, pages, _ = FLOW.waiting(customer); left = {customer + "/" + i for i in [*map(file_id, files), *map(page_id, pages)]}; broken = [i for i in broken if i in left]     # asked once more: a job that ended a moment ago has done its work
         if broken: DBOS.delete_workflows(broken)
-        done = set()
-        for wid, start in want.items():
-            f = next((x for x in files + pages if wid.endswith(f":{x['id']}:{x['tries']}")), None); group = (f["project_id"], wid.split("/", 1)[1].split(":")[0]) if f else wid
+        for wid, (queue, job, *what) in want.items():
             if wid in have and wid not in broken: continue
-            if wid not in broken and wid not in before: alive.unowned.add(wid); continue
-            if group not in done: done.add(group); start()
+            if wid not in broken and now - before.get(wid, now) < LEFT_BEHIND: alive.unowned[wid] = before.get(wid, now); continue
+            _start(queue, wid, job, customer, *what)
 
 
 class Runner:

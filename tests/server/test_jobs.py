@@ -77,6 +77,18 @@ def test_a_server_with_another_reader_leaves_the_pages_alone(proc, tmp_path):
     finally: q.kill()
 
 
+def test_only_work_left_behind_is_started(monkeypatch):
+    """Three pages are open when a server looks round. The job of one ends at that moment, the job of the second broke, and another server has just saved the third and is about to give it a job. Only the second one is started here."""
+    from types import SimpleNamespace as New
+    from milaan import jobs
+    page = lambda id: {"id": id, "project_id": "p", "file_id": "file_" + id, "lane": "bulk", "tries": 0}; ended, broken, fresh = map(page, ("ended", "broken", "fresh")); have = {"demo/read:ended:0": "SUCCESS", "demo/read:broken:0": "ERROR"}; asked, started, dropped = [], [], []
+    monkeypatch.setattr(jobs, "FLOW", New(store=New(customers=lambda: ["demo"]), waiting=lambda customer: ([], asked.pop(0), [])), raising=False)
+    monkeypatch.setattr(jobs, "DBOS", New(list_workflows=lambda workflow_ids=(), **_: [New(workflow_id=i, status=have[i]) for i in workflow_ids if i in have], delete_workflows=dropped.extend)); monkeypatch.setattr(jobs, "_start", lambda queue, wid, job, *what: started.append((queue, wid, what)))
+    me = New(check=lambda: None, executor="two", version="v", unowned={}); asked[:] = [[ended, broken], [broken, fresh]]; jobs.sweep(me); assert dropped == ["demo/read:broken:0"] and started == [("read-bulk", "demo/read:broken:0", ("demo", "p", "broken"))]
+    started.clear(); asked[:] = [[fresh]]; jobs.sweep(me); assert not started and list(me.unowned) == ["demo/read:fresh:0"]                        # a moment without a job is normal
+    me.unowned["demo/read:fresh:0"] -= jobs.LEFT_BEHIND; asked[:] = [[fresh]]; jobs.sweep(me); assert [w for _, w, _ in started] == ["demo/read:fresh:0"] and not me.unowned      # a few seconds are not
+
+
 def test_same_name_twice_is_refused(proc):
     import pytest
     p = proc().start()
