@@ -1,6 +1,6 @@
 """Gets the real sample papers from the public server of the city of Bengaluru, one request a second. No login is needed.
 usage: python samples/fetch.py [sample id]        The city's server mostly answers only inside India.
-We do not hand these pages out ourselves: they belong to the city, and no licence to copy them is given. Every file is compared with the hash we worked with."""
+We do not hand out the original pages: they belong to the city, and no licence to copy them is given. Copies with personal details covered are in school-bill/. Every file is compared with the hash we worked with."""
 import hashlib, json, ssl, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 HERE = Path(__file__).resolve().parent

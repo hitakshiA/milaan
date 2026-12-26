@@ -41,5 +41,6 @@ Initial public release.
 - Amounts show their paise wherever there are any, so that a sum reads the same on every screen. When no proof was found for a line, it says so and no longer claims that a page is missing. The form for a missing row keeps its fields in the same order.
 - An unclear total on the bill isn't quoted as a fact in an answer.
 - The history says what was downloaded, and calls papers saved before the result what they are.
+- Two complete bills to try Milaan with are in the repository: a real one with personal details covered (`samples/school-bill`) and an invented one.
 
 **Measured.** Evaluated on 72 random Bengaluru running bills across three blind tests (40, 12, and 20 bills), plus CORD, OHR-Bench, UoS Data Rescue, Sarvam Indic OCR Bench, damaged pages, and hidden instructions. All numbers are in [docs/RESULTS.md](docs/RESULTS.md), `results/reproduce.sh` recounts them from saved readings, and [the two-page paper](docs/milaan-paper.pdf) describes the method.

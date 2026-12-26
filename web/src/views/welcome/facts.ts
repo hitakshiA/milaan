@@ -3,9 +3,9 @@ export interface Test { name: string; what: string; figures: number; accepted: n
 export const TESTS: Test[] = [
   { name: "One school bill, 43 pages", what: "Measurement book, bill and price list of one school. Used to build Milaan, so not a blind test.", figures: 569, accepted: 456, all: 592, wrong: 7 },
   { name: "200 shop receipts", what: "Public receipts (CORD v2) the reader had never seen, scored once.", figures: 1832, accepted: 1433, all: 1433, wrong: 4 },
-  { name: "40 city bills, first blind test", what: "Drawn at random from 9,119 public job files, read with frozen code and scored once.", figures: 2263, accepted: 854, all: 958, wrong: 47 },
+  { name: "40 city bills, first blind test", what: "Drawn at random from 9,119 public job files, read with frozen code and scored once. Its faults were repaired before the next test.", figures: 2263, accepted: 854, all: 958, wrong: 47 },
   { name: "12 new city bills, second blind test", what: "Drawn the same way after repairs; code frozen, scored once.", figures: 685, accepted: 314, all: 381, wrong: 3 },
-  { name: "20 more city bills, third blind test", what: "Read by released and tuned Patram. Most errors are right digits in the wrong column.", figures: 1229, accepted: 573, all: 612, wrong: 40 },
+  { name: "20 more city bills, third blind test", what: "Read by released and tuned Patram. None of the 40 errors is a misread digit; most are right numbers in the wrong column.", figures: 1229, accepted: 573, all: 612, wrong: 40 },
   { name: "14 loose book pages", what: "Poor handwriting, with no bill beside them. Read again after repairs, so not a blind test.", figures: 398, accepted: 166, all: 166, wrong: 0 },
 ];
 
@@ -72,7 +72,7 @@ export const DROPPED: [string, string][] = [
 ];
 export const LIMITS: [string, string][] = [
   ["Loose, badly written book pages", "Of 398 figures on 14 such pages, 29% are not seen even after our repairs. They go to a person, which costs time."],
-  ["Clearing bills without review", "On 72 city bills it cleared under 1% of the money without a person. Part of the rest waits for papers that are not in the file. It shows where to look, and a person still completes the check."],
+  ["Clearing bills without review", "Milaan leaves money it can't prove to a person. On 72 city bills under 1% cleared on its own, and most of the rest waited for proof that was not found in the file. It shows what is missing and where to look."],
   ["Odia and Telugu print", "42% and 67% of characters are right on clean printed pages. You can ask in both languages, though papers need a person."],
   ["Saying no in a very large archive", "With the right page taken out of 8,561, the search said \"not here\" for only 34 of 100 questions. Among 210 pages it was 81, in the sample bill files 35 of 38."],
   ["Who typed the answer keys", "An AI model typed the city-bill answer keys from page images and sums checked them, with no clerk review. The school bill key was checked line by line."],
