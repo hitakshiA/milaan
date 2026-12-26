@@ -76,3 +76,7 @@ Add `milaan/store/<next number>.sql` and raise `VERSION` in `milaan/store/__init
 3. When a model changed: `python deploy/lock_weights.py REPO`, look at the difference, test again.
 4. `milaan release --note "..."` on a machine with the models writes the exact build into `deploy/releases/`.
 5. Tag it.
+
+## The history of this repository
+
+Milaan was begun on 23 December 2026. For the first three days the work was saved as dated copies on the machines it ran on, and git started with *Milaan 0.9.0* on 26 December. The commits before it were put together afterwards from those copies. Each of them carries the time at which its files were last saved, so a file can appear later than it was first written, and an early commit on its own may not run. The commits from 0.9.0 on are the ones made at the time. Two things were taken out of them: a first set of sample pictures that was replaced half an hour later, and the account name of the computer in the file headers of one pack.
