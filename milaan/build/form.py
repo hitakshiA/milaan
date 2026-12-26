@@ -23,7 +23,9 @@ FIRST = re.compile(r"^\W*(\d{1,3}(?:\s*\.\s*\d)?)\s*[.):/\]]*\W*$")
 OPENS = re.compile(r"^\W*(\d{1,2})\s*[.)]+\s*(?=[^\W\d_]{3})")
 ITEM = re.compile(r"^\W*it[ea]m\W{0,3}(?:n[o0]\b|num\w*)?\W{0,4}(\d{1,3})(?:\s*[./]\s*(\d{1,2})(?=\W))?\s*[^\w\s]{0,3}\s*[^\w\s]{0,2}\s*", re.I)
 VERB = re.compile(r"^\W*(providing|provinding|supplying|supply (?:and|of|&)|dismantling|demolish\w*|earth ?work|filling|loading|water ?proof\w*|cement concrete|painting|removing|construct\w*|fixing|laying|excavat\w*)", re.I)
+WORK = re.compile(r"^.{0,24}?\b(?:providing|supply(?:ing)?|dismantling|demolishing|excavat(?:ion|ing)|filling|painting|removing|constructing|construction|laying)\b.{0,12}\b(?:and|of|with|for|in)\b(?:\W+\w+){3}", re.I)
 NAMED = re.compile(r"^\W*n[o0]\W{0,3}(\d{1,2})\W{0,3}(?=(?:providing|provinding|supply|supplying|dismantling|demolish|earth ?work|filling|loading|painting|removing|construct|fixing|laying|excavat|cement concrete))", re.I)      # "No. 3 Supplying and fixing of steel boards"
+LEAD = re.compile(r"^\W*(?:(?:sl|sr|s|item|itm|it)\b\W*)?n[o0]\b\W*(?=\d)", re.I)      # "Sl. No. 1)"
 TIMES = re.compile(r"^\W*\d{1,3}\s*[xX×]\s*\d{1,3}\b")                                    # "1x1" beside a street name: one board there, not an item that starts
 SIGNED = re.compile(r"certif|satisf|has not been claimed|contractor has|departmental issue|purchased|no dues|dues from", re.I)      # what stands above the signatures
 MEAN = re.compile(r"^\W*(\d+\.\d+)\s*\+\s*(\d+\.\d+)\W*$")
@@ -72,7 +74,7 @@ def _numbers(looks: list[str]) -> dict[str, float]:
     """What a hand-written "7)" may stand for: it is often read as 7., 71, 77 or 87."""
     out: dict[str, float] = {}
     for t in looks:
-        m = FIRST.match(tidy(t).translate(DEVANAGARI))
+        m = FIRST.match(LEAD.sub("", tidy(t).translate(DEVANAGARI)))
         if not m:
             continue
         d = re.sub(r"\D", "", m[1]); d = d.lstrip("0")
@@ -148,14 +150,15 @@ def _titles(rows: list[tuple[View, int, int, object]]) -> list[tuple[int, dict[s
         looks = [l["text"] for n in ("item_no", "date") if n in r.cells for l in r.cells[n].looks if l["text"]]; N = _numbers(looks); w = tidy(r.text("description"))
         if not N and (m := OPENS.match(w.translate(DEVANAGARI)) or NAMED.match(w.translate(DEVANAGARI))):
             N = {norm_item(m[1]): 1.}; looks = [m[1]]; w = NAMED.sub("", w)
-        if len(re.findall(r"[^\W\d_]{3,}", w)) < 2 or not N and not VERB.match(w) or SIGNED.search(w):
+        ended = any(_ends(q) for _, _, _, q in rows[max(0, k - 3):k]); new = VERB.match(w) or ended and WORK.match(w) and not any(n in r.cells for n in (*SIZES, "quantity"))      # "24th main supply and fixing of ..." below a rate: the number in front of it was misread
+        if len(re.findall(r"[^\W\d_]{3,}", w)) < 2 or not N and not new or SIGNED.search(w):
             continue
         for _, _, _, q in rows[k + 1:k + 5]:                  # the sentence goes on over the next lines
             t = tidy(q.text("description")); stray = "quantity" in q.cells and not (len(t) > 30 and not any(n in q.cells and _vals(_spot(q.cells[n])) for n in SIZES))      # a loose stroke beside a line of words is no figure
             if any(n in q.cells for n in ("item_no", "date", "label", "rate")) or stray or NOT_DONE.search(w):
                 break
             w += " " + t
-        out.append((k, N, OPENS.sub("", w), looks, any(_ends(q) for _, _, _, q in rows[max(0, k - 3):k])))
+        out.append((k, N, OPENS.sub("", w), looks, ended))
     return out
 
 

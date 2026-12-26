@@ -49,3 +49,14 @@ def test_contents_read_under_depth_go_back_to_the_quantity():
 def test_a_real_depth_stays_where_it_is():
     for rows in ([_photo(k, "1", "1", whole=("1",)) for k in range(5)], [_photo(k, "0.15", "0.15", "0.15", "1") for k in range(5)], [_photo(k, "2", "6", "6", "1x3") for k in range(5)]):
         _one_column_on(rows); assert all("depth" in r.cells for r in rows)
+
+
+def test_an_item_number_with_words_in_front_and_a_heading_with_a_misread_start():
+    rows = [row(0, date="Sl. No. 1)", description=f"KSRB 2.1: {STEEL}"), *(row(k + 1, description=w, number="1x1", quantity="1") for k, w in enumerate(STREETS)), row(6, label="Net qty", quantity="4.00"), row(7, rate="@ Rs 7858.50/nos", quantity="31434.00"),
+            row(8, description="24th main supply and fixing of reflective boards with a single arrow on the road"), row(9, description="Lake road junction", number="1x1", quantity="1")]
+    T = _titles([(v, 0, k, r) for v in book(*rows) for k, r in enumerate(rows)]); assert [(k, n) for k, n, *_ in T] == [(0, {"1": 1.}), (7, {})]
+
+
+def test_the_same_words_opened_by_no_rate_stay_part_of_the_text():
+    rows = [row(0, description=f"No. 3 {STEEL}"), row(1, description="24th main supply and fixing of reflective boards with a single arrow on the road"), row(2, description="Lake road junction", number="1x1", quantity="1")]
+    assert [k for k, *_ in _titles([(v, 0, k, r) for v in book(*rows) for k, r in enumerate(rows)])] == [0]

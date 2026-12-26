@@ -44,24 +44,26 @@ class LedRow:
 
 def spread(tb: str, full: bool = False) -> list[tuple[bool, list[str]]]:
     """A table as Patram writes it -> rows of cells with every span laid out. True: a row of headings. full: a value that reaches over several cells stands in each of them, not only in the first."""
-    out: list[tuple[bool, list[str]]] = []; hold: dict[int, tuple[int, str]] = {}
+    out: list[tuple[bool, list[str]]] = []; hold: dict[int, tuple[int, str, bool]] = {}; wide = 0
     for tr in re.findall(r"<tr[^>]*>(.*?)(?:</tr>|(?=<tr)|$)", tb, re.S):
-        row: list[str] = []; C = re.findall(r"<t([dh])([^>]*)>(.*?)(?:</t[dh]>|(?=<t[dh])|$)", tr, re.S); head = bool(C) and all(k == "h" for k, *_ in C)
+        row: list[str] = []; C = re.findall(r"<t([dh])([^>]*)>(.*?)(?:</t[dh]>|(?=<t[dh])|$)", tr, re.S); head = bool(C) and all(k == "h" for k, *_ in C); span = sum(min(20, int(m[1])) if (m := re.search(r'colspan="?(\d+)', a)) else 1 for _, a, _ in C)
+        if C and not head and span >= wide > 1:               # headings end with the head of the table: a row that fills the whole width has no room for one that was written a line too tall
+            hold = {c: h for c, h in hold.items() if not h[2]}
 
         def wait() -> None:
             while len(row) in hold:
-                n, t = hold[len(row)]; c = len(row); row.append(t)
+                n, t, top = hold[len(row)]; c = len(row); row.append(t)
                 if n > 1:
-                    hold[c] = (n - 1, t)
+                    hold[c] = (n - 1, t, top)
                 else:
                     del hold[c]
         for _, a, t in C:
             wait(); t = re.sub(r"<[^>]*>", " ", t).strip(); m = re.search(r'colspan="?(\d+)', a); q = re.search(r'rowspan="?(\d+)', a); n = min(20, int(m[1])) if m else 1
             for k in range(n):
                 if q and int(q[1]) > 1:
-                    hold[len(row)] = (int(q[1]) - 1, t if head or full else "")
+                    hold[len(row)] = (int(q[1]) - 1, t if head or full else "", head)
                 row.append(t if head or full or not k else "")
-        wait(); out.append((head, row))
+        wait(); wide = max(wide, len(row)) if head else wide; out.append((head, row))
     return out
 
 
