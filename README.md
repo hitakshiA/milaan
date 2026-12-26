@@ -41,7 +41,7 @@ These are practice papers with three planted mistakes. [Try them yourself](demo/
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Live&nbsp;demo</b></td><td>Your own page, read by our Patram on a graphics card while you watch<br><a href="https://huggingface.co/spaces/AkashMnd/Milaan">Hugging&nbsp;Face&nbsp;Space</a></td></tr>
 <tr><td nowrap><b>Guided&nbsp;walk</b></td><td>The whole product with a real bill of 43 pages, in the browser, nothing to install<br><a href="https://milanpatram.vercel.app">milanpatram.vercel.app</a></td></tr>
 <tr><td nowrap><b>The&nbsp;product</b></td><td>This repository: installed with one command, with accounts, a review desk and an API<br><a href="#run-it">Run it</a> · <a href="docs/SETUP.md">Setup</a> · <a href="docs/USAGE.md">Using it</a> · <a href="docs/API.md">API</a></td></tr>
-<tr><td nowrap><b>Paper</b></td><td>The method and the results on two pages<br><a href="docs/milaan-paper.pdf">PDF</a></td></tr>
+<tr><td nowrap><b>Write&#8209;up</b></td><td>Two pages: the problem, the method, the results and what comes next<br><a href="docs/milaan-paper.pdf">PDF,&nbsp;2&nbsp;pages</a></td></tr>
 <tr><td nowrap><b>Evaluation</b></td><td>Six public sets, 72 city bills drawn by lot and a school's bill. One command counts every number again<br><a href="docs/RESULTS.md">Results</a> · <a href="#count-our-numbers-again">count them again</a></td></tr>
 <tr><td nowrap><b>Speed&nbsp;and&nbsp;cost</b></td><td>Pages a minute, answer times, rupees per 1,000 pages, and what 8 and 4 bits change<br><a href="docs/RESULTS.md#6-speed-and-cost">Results 6</a></td></tr>
 <tr><td nowrap><b>Papers&nbsp;to&nbsp;try</b></td><td>A lorry bill and a building bill with planted mistakes, and a school's real bill with personal details covered<br><a href="demo/papers/freight">Lorry bill</a> · <a href="demo/STORY.md">building bill</a> · <a href="samples/school-bill">school's bill</a></td></tr>
@@ -85,7 +85,7 @@ The whole product with one school's papers in it, recorded, so it opens without 
 | A question to 210 pages of a public benchmark (OHR-Bench), right page first | 70.1 % when Tesseract reads the pages | **87.3 %** when our Patram reads them |
 | Memory of a graphics card for the reader | 14.5 GiB | **5.6 GiB** in 4 bits, with the same 93.4 % on handwritten numbers |
 
-Everything runs on your own machine, so no page leaves the building. The numbers can be [counted again with one command](#count-our-numbers-again), and the [two-page paper](docs/milaan-paper.pdf) has the method.
+Everything runs on your own machine, so no page leaves the building. The numbers can be [counted again with one command](#count-our-numbers-again), and the [two-page write-up](docs/milaan-paper.pdf) has the method.
 
 ---
 
@@ -380,7 +380,7 @@ It needs [uv](https://docs.astral.sh/uv/getting-started/installation), no graphi
 | [Administration](docs/ADMINISTRATION.md) | people, https, backups, updates |
 | [Settings](docs/CONFIGURATION.md) and [troubleshooting](docs/TROUBLESHOOTING.md) | when something should be different, or is |
 | [How it works](docs/ARCHITECTURE.md) and [the API](docs/API.md) | for developers |
-| [Results](docs/RESULTS.md) and [the two-page paper](docs/milaan-paper.pdf) | every test, with its method |
+| [Results](docs/RESULTS.md) and [the two-page write-up](docs/milaan-paper.pdf) | every test, with its method |
 | [Data and licences](docs/DATA.md) | every source, and what was kept out of training |
 | [Timing your own bills](docs/TRIAL.md) | a one-page plan for a trial in an office |
 
