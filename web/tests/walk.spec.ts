@@ -54,7 +54,7 @@ test("open a bill, a proof, answer a question, the line changes, send it out", a
   expect(file.suggestedFilename()).toMatch(/\.xlsx$/);
   if (process.env.KEEP_XLSX) await file.saveAs(process.env.KEEP_XLSX);
   await go(page, "History");
-  await expect(page.locator(".record li").first()).toContainText("sent out");
+  await expect(page.locator(".record li").first()).toContainText("downloaded");
 });
 
 test("typed answers: Enter saves, a wrong answer goes to a second person, ? means can't read", async ({ page }) => {
