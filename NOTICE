@@ -23,7 +23,7 @@ Sample papers
 - The papers of the school in Koramangala belong to the Bruhat Bengaluru Mahanagara Palike (job 147-17-000088, bill 142606). They are public on its
   server without a login. We found no open licence for them, so the Apache License does not cover them. The original scans are not
   part of this repository; samples/fetch.py gets them from the city. The repository does hold pictures made from some of these pages, for the
-  website (web/src/assets/story) and the paper (docs/paper), with names, signatures, telephone numbers and addresses covered. docs/DATA.md says
+  website (web/src/assets/story), the README (docs/media) and the paper (docs/paper), with names, signatures, telephone numbers and addresses covered. docs/DATA.md says
   why they are shown and how to have them taken down. The readings in samples/readings hold no names of people.
 - results/city/saved holds what Milaan read on other public bills of the same city. Every word that could name a person, a firm or a street was
   replaced (results/city/mask.py), and no page pictures are included.
