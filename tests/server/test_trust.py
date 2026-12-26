@@ -4,8 +4,11 @@ from decimal import Decimal
 import pytest
 from conftest import N
 from milaan import release
+from milaan.jobs import policy
 from milaan.jobs.policy import judge, same_text, stop_rule
+from milaan.rules.ask import in_ring
 from milaan.settings import Settings
+from milaan.types import Box, Figure, Paper, Row, State
 
 
 def test_shadow_mode_only_says_what_it_would_pay(server):
@@ -18,6 +21,15 @@ def test_one_bill_never_pays_more_than_the_cap_by_itself(server, cap, paid):
     c = server.as_(f"clerk@{server.customer('live', cap)}"); pid = c.full(); x = c.lines(pid); assert {i for i, v in x.items() if v["decision"]} == paid and all(x[i]["decided_by"] == "milaan" for i in paid)
     q = next(q for q in c.get(f"/projects/{pid}/questions") if q["options"]); c.post(f"/questions/{q['id']}/answer", {"text": "0.10"}); y = c.lines(pid)   # one more line passes now, and the sum still counts
     assert sum(Decimal(v["claimed_amount"]) for v in y.values() if v["decided_by"] == "milaan") <= Decimal(cap)
+
+
+def test_a_spot_check_asks_only_for_a_number_that_stands_in_its_ring():
+    """An item number is read from the heading and marked over the whole row, so nobody could find it in the ring."""
+    box = lambda a, b: Box(page_id="g", x0=a, y0=.4, x1=b, y1=.43); fig = lambda k, t, b: Figure(id=f"r.{k}", field=k, text=t, box=b, state=State.ACCEPT)
+    row = lambda *F: [Paper(id="p", project_id="x", kind="measurement_book", title="Book", page_ids=["g"], rows=[Row(id="r", paper_id="p", page_id="g", order=1, kind="measurement", figures={f.field: f for f in F})])]
+    whole, cell = fig("item_no", "12", box(.02, .98)), fig("quantity", "21.69", box(.7, .78))
+    assert policy.pick(row(whole), "g", "salt") is None and {policy.pick(row(whole, cell), "g", str(n)).id for n in range(20)} == {"r.quantity"}
+    assert in_ring("quantity") == "What quantity is written in the ring?" and in_ring("breadth") == "What width is written in the ring?" and in_ring("upto_amount") == "What is written in the ring?"
 
 
 def spot_all(server, cu, wrong=()):

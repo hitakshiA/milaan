@@ -171,7 +171,7 @@ function TheMachine() {
         <Say ok={!m.failed}>{m.failed ? `${count(m.failed, "page")} could not be read. Open the bill, and turn or add the page again.` : "No page has failed."}</Say>
         <Say ok={!full}>{size(m.disk_free)} of {size(m.disk_total)} free on the disk.</Say>
         <Say ok={!old}>{m.last_backup ? `Last backup: ${clock(m.last_backup)}.` : "No backup was made yet. Run ./milaan.sh backup on the machine."}</Say></ul></Block>
-      <Block title="Work"><dl><Row name="Pages waiting">{m.waiting}</Row><Row name="Jobs in the queue">{queue}</Row><Row name="Time for one page, in the middle">{m.seconds_per_page == null ? "not measured yet" : `${m.seconds_per_page} seconds`}</Row><Row name="Running since">{clock(m.up_since)}</Row></dl></Block>
+      <Block title="Work"><dl><Row name="Pages waiting">{m.waiting}</Row><Row name="Jobs in the queue">{queue}</Row><Row name="Typical time for one page">{/saved/i.test(m.engine) ? "saved readings, no model here" : m.seconds_per_page == null ? "not measured yet" : `${m.seconds_per_page} seconds`}</Row><Row name="Running since">{clock(m.up_since)}</Row></dl></Block>
       <Block title="What it holds"><dl><Row name="Bills">{m.bills}</Row><Row name="Pages">{m.pages}</Row><Row name="Papers as they came in">{size(m.bytes)}</Row><Row name="Database">{size(m.database_bytes)}</Row></dl></Block>
       <Block title="Version" note="Weights, prompts, rules and code together have one number."><dl><Row name="Milaan">{m.version}</Row><Row name="Exact build">{m.release}</Row><Row name="Database">{m.database}</Row></dl></Block>
     </>
