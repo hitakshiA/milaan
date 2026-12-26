@@ -34,10 +34,10 @@ Jobs were drawn at random from the public Bengaluru city archive, and the code w
 | | Read right | Accepted | Accepted and wrong | Not seen |
 |---|---|---|---|---|
 | **First blind test**, 40 bills, 1,629 of 1,659 pages read | 58.5 % (46 to 70) | 37.7 % (27 to 48) | 47 of 958, 4.9 % (1.9 to 9.2) | 36.6 % |
-| The 40 bills after the repairs | 73.5 % (63 to 82) | 47.1 % (35 to 58) | 7 of 1,259, 0.6 % (0.1 to 1.3) | 22.3 % |
+| The 40 bills after the repairs | 73.4 % (62 to 82) | 47.1 % (35 to 58) | 7 of 1,258, 0.6 % (0.1 to 1.3) | 22.4 % |
 | **Second blind test**, 12 bills, 348 pages, 11 of them with a key | 78.2 % (61 to 90) | 45.8 % (23 to 68) | 3 of 381, 0.8 % (0.0 to 2.4) | 10.9 % |
 | **Third blind test**, 20 bills, 682 of 685 pages read, both copies of Patram | 59.7 % (45 to 72) | 46.6 % (31 to 60) | 40 of 612, 6.5 % (2.0 to 10.1) | 31.2 % |
-| The 20 bills after the repairs | 63.0 % (46 to 77) | 47.4 % (31 to 61) | 15 of 602, 2.5 % (0.6 to 5.5) | 30.2 % |
+| The 20 bills after the repairs | 63.0 % (46 to 77) | 47.4 % (31 to 61) | 15 of 602, 2.5 % (0.6 to 5.5) | 30.1 % |
 
 Before the first test, we defined failure as more than 1 % of accepted figures being wrong, or even one hold unsupported by the documents. The first test failed both criteria. The second met the first limit and missed the other, because one of its two holds was not supported. That hold withheld no money. The third failed both again. The "after the repairs" rows do not predict results on new bills, because we inspected these bills while fixing the faults.
 
@@ -69,10 +69,10 @@ Bills are mostly typed and measurement books mostly handwritten, which explains 
 | Accepted / wrong | A sum | A second paper | Agreeing readings, typed figures only |
 |---|---|---|---|
 | First blind test | 796 / 29 | 115 / 2 | 47 / 16 |
-| The 40 bills after the repairs | 1,120 / 5 | 114 / 2 | 25 / 0 |
+| The 40 bills after the repairs | 1,120 / 5 | 113 / 2 | 25 / 0 |
 | Second blind test | 348 / 1 | 16 / 2 | 17 / 0 |
 | Third blind test | 540 / 33 | 61 / 5 | 11 / 2 |
-| The 20 bills after the repairs | 536 / 8 | 56 / 5 | 10 / 2 |
+| The 20 bills after the repairs | 535 / 8 | 57 / 5 | 10 / 2 |
 
 In the first test, agreement was wrong in a third of its cases (16 of 47). We tightened the rule afterwards, and in the second and third blind tests together 2 of 28 were wrong. Samples this small cannot show that the rule is safe, which is why it no longer decides anything about money. In the third test, errors passed through sums because a product still holds when length and breadth swap.
 
@@ -149,11 +149,11 @@ The gain on single numbers is 23.0 points (18.4 to 27.8 when whole pages are res
 
 | | Read right | Accepted | Accepted and wrong |
 |---|---|---|---|
-| Our tuned copy, 40 bills | 73.5 % | 47.1 % | 7 of 1,259 (0.6 %) |
+| Our tuned copy, 40 bills | 73.4 % | 47.1 % | 7 of 1,258 (0.6 %) |
 | Patram 1.5 as published, 40 bills | 75.8 % | 52.0 % | 12 of 1,369 (0.9 %) |
-| Both, joined, 40 bills | **76.7 %** | **55.0 %** | 14 of 1,457 (1.0 %) |
+| Both, joined, 40 bills | **76.5 %** | **54.9 %** | 14 of 1,456 (1.0 %) |
 
-Our tuning adds no gain on these documents. The published model reads 2.3 points more figures right (0.7 to 4.2), and both together read 0.9 points more than it alone (0.4 to 1.5).
+Our tuning adds no gain on these documents. The published model reads 2.3 points more figures right (0.7 to 4.2), and both together read 0.8 points more than it alone (0.3 to 1.4).
 
 We then ran the same comparison on unseen bills. The third blind test read every page with both copies and scored all three modes once, with the code and answer keys frozen beforehand:
 
@@ -180,8 +180,8 @@ With the published copy Milaan raised no hold at all, although four supported on
 | Figures found in the right line | First test, 40 bills after repairs, both copies | Second blind test, 12 bills, our copy | Third blind test, 20 bills, both copies |
 |---|---|---|---|
 | One plain reading of the whole page | 82.3 % | 86.9 % | 84.8 % |
-| Milaan | 79.7 % | 81.0 % | 67.9 % |
-| Milaan, with second scans looked up on the first scan | 80.0 % | 82.2 % | 74.9 % |
+| Milaan | 79.5 % | 81.0 % | 67.9 % |
+| Milaan, with second scans looked up on the first scan | 79.9 % | 82.2 % | 74.9 % |
 
 The plain reading finds more, because it takes in every line, also where Milaan finds no table. Milaan also puts a page aside when it is a second scan of a paper it already has. In the third test this concerns four pages with 139 figures, and 93 of them stand in the right line of the first scan. A plain reading cannot say which of its figures are wrong, though. In the third test 15 of 100 figures would be wrong or missing, with nothing to point at them and no heading or place on the page to check them by. Milaan accepts 46.6 % of the figures there, 6.5 % of them wrong or under a wrong heading, and asks a reviewer about others that decide money. Using the lines that only the plain reading finds is the clearest way to more coverage.
 

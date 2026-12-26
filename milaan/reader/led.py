@@ -42,12 +42,12 @@ class LedRow:
         c = self.cells.get(role); return next((l["text"] for l in c.looks if l["text"]), "") if c else ""
 
 
-def spread(tb: str, full: bool = False) -> list[tuple[bool, list[str]]]:
-    """A table as Patram writes it -> rows of cells with every span laid out. True: a row of headings. full: a value that reaches over several cells stands in each of them, not only in the first."""
+def spread(tb: str, full: bool = False, ends: bool = True) -> list[tuple[bool, list[str]]]:
+    """A table as Patram writes it -> rows of cells with every span laid out. True: a row of headings. full: a value that reaches over several cells stands in each of them, not only in the first. ends: headings end with the head of the table."""
     out: list[tuple[bool, list[str]]] = []; hold: dict[int, tuple[int, str, bool]] = {}; wide = 0
     for tr in re.findall(r"<tr[^>]*>(.*?)(?:</tr>|(?=<tr)|$)", tb, re.S):
         row: list[str] = []; C = re.findall(r"<t([dh])([^>]*)>(.*?)(?:</t[dh]>|(?=<t[dh])|$)", tr, re.S); head = bool(C) and all(k == "h" for k, *_ in C); span = sum(min(20, int(m[1])) if (m := re.search(r'colspan="?(\d+)', a)) else 1 for _, a, _ in C)
-        if C and not head and span >= wide > 1:               # headings end with the head of the table: a row that fills the whole width has no room for one that was written a line too tall
+        if ends and C and not head and span >= wide > 1:               # headings end with the head of the table: a row that fills the whole width has no room for one that was written a line too tall
             hold = {c: h for c, h in hold.items() if not h[2]}
 
         def wait() -> None:
@@ -72,6 +72,7 @@ def _counting(r: list[str]) -> bool:
     n = [int(c) for c in r if re.fullmatch(r"\d{1,2}", c)]; return len(n) >= 4 and len(n) >= len([c for c in r if c]) - 1 and all(0 < b - a < 3 for a, b in zip(n, n[1:]))
 
 
+LISTED = re.compile(r">\s*\d{1,3}\s*[xX×]\s*\d{1,3}\s*<")      # a cell with "1x1" in it
 PRINTED = ("date", "description", *FIGS)                       # columns 1 to 8 of the printed measurement form
 
 
@@ -99,21 +100,22 @@ def _own_page(roles: list[str | None]) -> list[str | None]:
 
 def body(text: str, ours: list[str | None]) -> tuple[list[dict[str, str]], list[str | None]]:
     """The rows of the largest table in a reading, each as role -> text."""
-    T = [spread(t) for t in re.findall(r"<table[^>]*>(.*?)(?:</table>|$)", text, re.S)]; T = [t for t in T if t]
+    counts = len(LISTED.findall(text)) > 3                    # a list of counted things. The repairs below were made for such pages; on pages with sizes they took away more than they gave
+    T = [spread(t, ends=counts) for t in re.findall(r"<table[^>]*>(.*?)(?:</table>|$)", text, re.S)]; T = [t for t in T if t]
     if not T:
         return [], []
     t = max(T, key=lambda t: sum(len(r) for _, r in t)); roles: list[str | None] = []; first = 0; form = "quantity" in ours and sum(k in ours for k in SIZES) > 2
-    if form and (top := next((i for i, (_, r) in enumerate(t) if len({k for c in r if c and (k := role_of(c))}) > 4), 0)) > 4:
+    if form and counts and (top := next((i for i, (_, r) in enumerate(t) if len({k for c in r if c and (k := role_of(c))}) > 4), 0)) > 4:
         t = t[top:]                                           # what is printed above the form, "Name of work" and "Date of commencement", was written into the table
     for i, (head, r) in enumerate(t[:5]):
-        if form and first and (N := _by_number(r, roles)):
+        if form and counts and first and (N := _by_number(r, roles)):
             first = i + 1; roles = N; continue
         R = [role_of(re.sub(r"^dimensions\s*", "", c, flags=re.I)) for c in r]
         if _counting(r):
             first = i + 1; continue
         if head or sum(x in NUMBERS for x in R) >= 3 and not any(re.search(r"\d\.\d", c) for c in r) or first == i and sum(map(bool, R)) > 1 and not any(re.search(r"\d", c) for c in r):      # the last: the upper one of two rows of headings, "Full description | Dimensions | Contents"
             first = i + 1; roles = [R[c] if c < len(R) and R[c] else roles[c] if c < len(roles) else None for c in range(max(len(R), len(roles)))]
-    if form and roles[-4:] == ["breadth", "quantity", "reference", "depth"]:      # "Dimensions" was written over three columns, with four headings under it: the fourth one fell behind the last column
+    if form and counts and roles[-4:] == ["breadth", "quantity", "reference", "depth"]:      # "Dimensions" was written over three columns, with four headings under it: the fourth one fell behind the last column
         roles[-4:] = FIGS[2:]
     roles = _own_page(roles); own = [r for i, r in enumerate(ours) if r and r not in ours[:i]]
     if form:
