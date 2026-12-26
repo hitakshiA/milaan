@@ -57,14 +57,19 @@ class PatramEngine:
         return Search(self.helpers)
 
     def prepare(self, project_id: str, file_name: str, data: bytes, out_dir: str, cache=None) -> list[Page]:
+        from .reader.look import wait_for
         from .reader.prepare import prepare
-        return prepare(project_id, file_name, data, out_dir, self.patram.with_cache(cache) if cache is not None else self.patram)
+        wait_for(self.urls); return prepare(project_id, file_name, data, out_dir, self.patram.with_cache(cache) if cache is not None else self.patram)
 
     def read(self, page: Page, urgent: bool = False, cache=None) -> PageReads:
         if page.quality == "private":
             return PageReads(page_id=page.id, release=self.release()["step_ids"]["read"], reads=[])
         import cv2
+        from .reader.look import wait_for
         from .reader.page import Reading
+        for urls in (self.urls, self.second, [self.helpers] if self.helpers else []):
+            if urls:
+                wait_for(urls)
         im = cv2.imread(page.image_url)
         if im is None:
             raise ValueError("the picture of this page can't be opened")

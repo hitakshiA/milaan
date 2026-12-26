@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 import cv2
 import numpy as np
-from .look import Job, Patram
+from .look import Job, Patram, away
 from .point import points
 from .prompts import PAGE, POINT
 from .table import rulings
@@ -20,11 +20,18 @@ WHOLE = (0., 1.)
 HEADS = {"Contents": r"cont|tents?\b|\bents\b|>\s*7\s*</td><td>\s*8\s*<|>\s*6\s*</td><td>\s*7\s*<", "Full description": r"descr|full|work", "Reference to last Measurement": r"\bre[fl]|last|meas|ference"}      # also what a fold leaves of them, and the printed numbers of the columns below
 
 
+def _sure(patram: Patram, J: list[Job]) -> list:
+    L = patram.many(J)
+    if any(away(l) for l in L):                               # not asked is not the same as one page in the photo
+        raise ConnectionError("Patram did not answer")
+    return L
+
+
 def _ask(im: np.ndarray, patram: Patram, Q: list[tuple[str, float, float]]) -> list[list[float]]:
     """Where these headings stand, each looked for in a part of the width. Asked for a heading that is not there, Patram may point all the same: so the place it points at is read, and must say that heading."""
     small = lambda q: cv2.resize(q, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if (k := LONG / max(q.shape[:2])) < 1 else q; h, w = im.shape[:2]
-    A = patram.many([Job(small(im[:, int(a * w):max(int(a * w) + 8, int(b * w))]), POINT.format(t), 120, False) for t, a, b in Q]); P = [(i, a + (b - a) * x, y) for i, ((_, a, b), l) in enumerate(zip(Q, A)) if l.finish != "error" for x, y in points(l.text)]
-    near = [im[int(max(0, y - .08) * h):int((y + .08) * h) + 8, int(max(Q[i][1], x - .09) * w):int(min(Q[i][2], x + .09) * w) + 8] for i, x, y in P]; T = patram.many([Job(small(q), PAGE, 110, False) for q in near])
+    A = _sure(patram, [Job(small(im[:, int(a * w):max(int(a * w) + 8, int(b * w))]), POINT.format(t), 120, False) for t, a, b in Q]); P = [(i, a + (b - a) * x, y) for i, ((_, a, b), l) in enumerate(zip(Q, A)) if l.finish != "error" for x, y in points(l.text)]
+    near = [im[int(max(0, y - .08) * h):int((y + .08) * h) + 8, int(max(Q[i][1], x - .09) * w):int(min(Q[i][2], x + .09) * w) + 8] for i, x, y in P]; T = _sure(patram, [Job(small(q), PAGE, 110, False) for q in near])
     return [[x for (j, x, _), l in zip(P, T) if j == i and re.search(HEADS[t], l.text, re.I)] for i, (t, _, _) in enumerate(Q)]
 
 

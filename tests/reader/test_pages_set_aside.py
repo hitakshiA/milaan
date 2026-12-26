@@ -21,5 +21,5 @@ def test_it_is_set_aside_and_nothing_more_is_asked(tmp_path):
 
 
 def test_a_normal_page_goes_on(tmp_path):
-    for v in (ASIDE - .5, None):
+    for v in (ASIDE - .5, None):                              # None: Patram would not take the picture at all
         a = Asked(v); a.many = a.ask = lambda *x: []; p, = prepare("p", "a.png", page(), str(tmp_path), a); assert p.quality == "ok"

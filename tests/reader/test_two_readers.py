@@ -64,7 +64,7 @@ def test_a_clerks_mistake_needs_certain_figures():
 
 def test_the_second_look_is_marked_and_kept_away_from_the_rest(monkeypatch):
     import milaan.reader.page as P
-    monkeypatch.setenv("MILAAN_PATRAM", "http://one"); monkeypatch.setenv("MILAAN_PATRAM_2", "http://two"); monkeypatch.delenv("MILAAN_HELPERS", raising=False); monkeypatch.setattr("cv2.imread", lambda f: object()); seen = []
+    monkeypatch.setenv("MILAAN_PATRAM", "http://one"); monkeypatch.setenv("MILAAN_PATRAM_2", "http://two"); monkeypatch.delenv("MILAAN_HELPERS", raising=False); monkeypatch.setattr("cv2.imread", lambda f: object()); monkeypatch.setattr("milaan.reader.look.wait_for", lambda urls: None); seen = []
     class Reading:
         def __init__(self, page_id, im, patram, finder): self.urls = patram.urls; seen.append(patram.key)
         def run(self): return [{"by": "patram", "kind": "page", "text": self.urls[0]}]

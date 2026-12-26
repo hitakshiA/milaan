@@ -6,7 +6,7 @@ import { ArrowRight } from "./icons";
 /** Where a person can close an open point, and what that is called. */
 const way = (p: Project, g: Gap): [string, string] | null =>
   g.page_id ? ["Open the page", href("p", p.id, "page", g.page_id)] : g.line_id ? ["Open the line", href("p", p.id, "bill", g.line_id)]
-  : g.kind === "questions" ? ["Answer them", href("p", p.id, "questions")] : g.kind === "unreadable" ? ["Look again", href("p", p.id, "questions")]
+  : g.kind === "questions" ? [g.n === 1 ? "Answer it" : "Answer them", href("p", p.id, "questions")] : g.kind === "unreadable" ? ["Look again", href("p", p.id, "questions")]
   : g.kind === "not_read" || g.kind === "no_bill" ? ["See the papers", href("p", p.id, "file")] : null;
 
 /** What is still open on a bill, one point a line, each with the way to it. */

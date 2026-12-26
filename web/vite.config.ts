@@ -26,6 +26,7 @@ export default defineConfig({
   publicDir: mock ? "mock/public" : replay ? "replay/public" : "public",
   esbuild: { jsx: "automatic" },
   define: { __MOCK__: JSON.stringify(mock), __REPLAY__: JSON.stringify(replay), __BUILD__: JSON.stringify(build) },
-  build: { chunkSizeWarningLimit: 900, outDir: replay ? "dist-replay" : undefined },
+  // letters stay files of their own: the server lets a page load them from its own address, not from inside a style sheet
+  build: { assetsInlineLimit: (file: string) => (file.endsWith(".woff2") ? false : undefined), chunkSizeWarningLimit: 900, outDir: replay ? "dist-replay" : undefined },
   server: { proxy: mock ? undefined : { "/api": { target: process.env.MILAAN_API ?? "http://127.0.0.1:8000", changeOrigin: true } } },
 });

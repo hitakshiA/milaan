@@ -588,7 +588,7 @@ def measured_vs_billed(ctx: Papers, line: Line):
         return
     if not line.segs:
         why = "the measurement book is not in the file" if not ctx.of(K.MEASUREMENT_BOOK) else f"the measurement book we have holds no rows for {line.name}" + (f", but it has {len(ctx.unplaced)} row{'s' * (len(ctx.unplaced) > 1)} without an item number" if ctx.unplaced else "")
-        yield finding("", Judge({"book": Op(None, "book total", missing=why, here=bool(ctx.unplaced) or line.nameless), "quantity": q}, lambda v: Effect(), ctx.s), "", lambda v: [], cannot="No measurement stands behind this line")
+        yield finding("", Judge({"book": Op(None, "book total", missing=why, here=bool(ctx.unplaced) or line.nameless), "quantity": q}, lambda v: Effect(), ctx.s), "", lambda v: [], cannot="The rows of the measurement book have no item number" if ctx.unplaced and not ctx.book else "No measurement stands behind this line")
         return
     parts = [(o, r) for _, ps in ends(ctx, line) for o, r in ps]
     ops = {f"b{i}": o for i, (o, _) in enumerate(parts)} | {"quantity": q, "upto": ctx.claim(line, "upto_quantity"), "before": ctx.claim(line, "previous_quantity"), **ctx.rates(line)}

@@ -33,6 +33,31 @@ class Job:
     tag: dict = field(default_factory=dict)
 
 
+def refused(e: Exception) -> bool:
+    """The server looked at this picture and will not take it. Every other fault means the server is not there, or not ready."""
+    return isinstance(e, httpx.HTTPStatusError) and e.response.status_code in (400, 413, 422)
+
+
+def away(l: Look) -> bool:
+    """No answer, because nobody was there to answer. That says nothing about the page."""
+    return l.finish == "error" and not l.text.startswith("refused")
+
+
+def wait_for(urls: list[str], most: float = 3600., every: float = 2.) -> None:
+    """Until one of these servers has loaded its model. That takes minutes after a start, and papers may be added before: they wait."""
+    end = time.time() + most
+    while True:
+        for u in urls:
+            try:
+                if httpx.get(u.rstrip("/") + "/health", timeout=5).status_code == 200:
+                    return
+            except httpx.HTTPError:
+                pass
+        if time.time() > end:
+            raise ConnectionError("the model server does not answer")
+        time.sleep(every)
+
+
 def jpeg(im: np.ndarray, quality: int = 94) -> bytes:
     return cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes()
 
@@ -103,7 +128,10 @@ class Patram:
                 T = [(x["token"], x["logprob"], [(a["token"], a["logprob"]) for a in x["top_logprobs"]]) for x in lp]
                 return Look(re.sub(r"<img$", "<img/>", c["message"]["content"].strip()), variants(T) if T else [], math.exp(sum(p for _, p, _ in T) / len(T)) if T else 0., c["finish_reason"], round(time.time() - t0, 3), d["usage"]["completion_tokens"])
             except (httpx.HTTPError, KeyError, ValueError) as e:
-                last = repr(e)[:160]; time.sleep(.5 * 2 ** turn)
+                last = repr(e)[:160]
+                if refused(e):
+                    last = "refused: " + last; break
+                time.sleep(.5 * 2 ** turn)
         return Look(last, finish="error", seconds=round(time.time() - t0, 3))
 
     def _stream(self, u: str, body: dict, t0: float) -> Look:
@@ -119,7 +147,7 @@ class Patram:
         return Look(txt.strip(), finish=fin, seconds=round(time.time() - t0, 3), tokens=n)
 
     def lean(self, pictures: list[np.ndarray], question: str, a: str, b: str) -> list[float | None]:
-        """How far Patram leans to answer a rather than b, for every picture, in log odds. It may say nothing else. None when it could not be asked."""
+        """How far Patram leans to answer a rather than b, for every picture, in log odds. It may say nothing else. None when it will not take the picture. A server that is not there is an error: a page must not count as upright, or as no bank paper, because nobody answered."""
         def one(im: np.ndarray) -> float | None:
             j = jpeg(im, 88); k = hashlib.sha256(j + f"|{question}|{a}|{b}|{self.model}|{self.key}".encode()).hexdigest()[:40]
             if self.cache is not None and (got := self.cache.get(k)):
@@ -132,9 +160,11 @@ class Patram:
                     if self.cache is not None:
                         self.cache.put(k, {"lean": v})
                     return v
-                except (httpx.HTTPError, KeyError, ValueError, IndexError, TypeError):
+                except (httpx.HTTPError, KeyError, ValueError, IndexError, TypeError) as e:
+                    if refused(e):
+                        return None
                     time.sleep(.5 * 2 ** turn)
-            return None
+            raise ConnectionError("Patram did not answer")
         self.calls += len(pictures); return list(self.pool.map(one, pictures))
 
     def many(self, jobs: list[Job]) -> list[Look]:
