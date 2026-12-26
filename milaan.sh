@@ -164,7 +164,7 @@ update() {
 }
 finish_update() {
   step "The models"; models; step "The programs"; slow "building" dc --progress quiet build -q || die "The new version could not be built. The old one still runs."; good "built $(cat VERSION)"; step "Start"
-  slow "starting, two to five minutes" dc --progress quiet up -d --wait --wait-timeout 1200 || die "The new version did not start. To go back: put the files of version $2 here again, then ./milaan.sh restore $1"
+  slow "starting, two to five minutes" dc --progress quiet up -d --wait --wait-timeout 1200 || die "The new version did not start. Try once more with ./milaan.sh setup --yes, which also builds a repaired version after another git pull. To go back: put the files of version $2 here again, then ./milaan.sh restore $1"
   dc exec -T api python -m milaan.api verify | sed 's/^/  /'; docker image prune -f >/dev/null; step "Updated from $2 to $(cat VERSION). The backup from before is $1"
 }
 

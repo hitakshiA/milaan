@@ -45,7 +45,7 @@ The seals lie on the same machine as the database. They prove something against 
 
 makes a backup, fetches the new version, starts it and verifies it. The [changelog](../CHANGELOG.md) says what is new. If the new version does not start, the last line tells you how to go back.
 
-Bills that are being read during an update are not lost: pages that are done stay, the others are read again.
+Bills that are being read during an update are not lost: pages that are done stay, the others are read again. A bill that was checked before keeps its result until something on it changes, such as a paper, an answer or an item. Then it is checked with the new rules, and the history says so.
 
 ## People
 

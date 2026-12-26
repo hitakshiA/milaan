@@ -87,3 +87,10 @@ def test_the_search_says_so_when_no_paper_has_the_thing():
     for q, w in (("What does the coffee machine cost?", "coffee"), ("What is the total cost of the telescope?", "telescope"), ("How much was spent on the swimming pool?", "swimming"), ("कॉफी मशीन की कीमत क्या है?", "कॉफी")):
         a = S.ask(P, [], q); assert a.not_found and w in a.text and a.worked is None, (q, a.text)
     a = S.ask(P, [], "What does the machine cut granite cost?"); assert not a.not_found and "500" in a.text
+
+
+def test_the_total_of_a_bill_is_its_money():
+    """Nobody means the sum of the quantities, and with a row missing the answer is only a part."""
+    for q in ("What is the total of the bill?", "What is the bill total?", "Total of the running bill?", "How much is the bill?", "How much does the contractor ask for?", "What does the bill come to?", "बिल का कुल कितना है?", "बिलाची एकूण बेरीज किती?"):
+        a = ask(q); assert a.worked and a.worked.value == D(1500) and a.worked.unit in ("Rs", "rs", "₹") or "1,500.00" in a.text, (q, a.text)
+    assert ask("What is the total quantity of item 3 in the measurement book?").worked.value == D(18)

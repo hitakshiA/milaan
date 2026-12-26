@@ -89,3 +89,10 @@ def test_a_line_held_by_an_engineer_is_not_told_as_a_fault_of_the_contractor(cle
     if x is None: return
     engineer.post(f"/lines/{x['id']}/decision", {"decision": "held", "reason": "wait for the book"}); p = clerk.get(f"/projects/{pid}"); assert Decimal(p["held_by_person"]) > 0 and Decimal(p["held_by_person"]) <= Decimal(p["held"])
     text = clerk.get(f"/projects/{pid}/note")["text"]; assert "No paper contradicts this line." in text and "more:" not in text and "Item , " not in text
+
+
+def test_a_bill_from_an_older_version_shows_its_open_points_in_the_list(server, clerk):
+    """Its summary was written before open points were kept. The list writes it once more, and a finished bill does not look settled."""
+    pid = clerk.full(); g = bill_of(clerk.get(f"/projects/{pid}"))["page_ids"][0]; clerk.post(f"/pages/{g}", {"rows_missing": True}, None); clerk.done(pid)
+    server.sql("update project set summary = (summary::jsonb - 'open_points' - 'draft')::text where id = %s", pid)
+    one = next(p for p in clerk.get("/projects") if p["id"] == pid); assert one["draft"] and any("row is missing" in t for t in one["open_points"])

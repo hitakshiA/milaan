@@ -30,7 +30,7 @@ class Office:
     # ---- the list
 
     def bills(self, customer: str, show: str = "open", q: str = "", order: str = "new", needs: str = "", skip: int = 0, most: int = 1000) -> list[dict]:
-        with self.f.store.tx(customer) as c: bare = [r["id"] for r in c.execute("select id from project where summary is null and state_no > 0")]
+        with self.f.store.tx(customer) as c: bare = [r["id"] for r in c.execute("select id from project where (summary is null or summary::jsonb->'open_points' is null) and state_no > 0")]
         for pid in bare:                                                    # solved before the list kept its own notes
             v = self.f.view(customer, pid)
             with self.f.store.tx(customer) as c: note_down(c, v)
@@ -122,7 +122,7 @@ class Office:
         if item:
             row = next((r for r in mine if r.id == item["row_id"]), None)
             if row is None or row.kind not in ("bill_line", "measurement"): raise Problem(404, "not_found", "There is no such row on this page.")
-            if item["item_no"] and norm_item(item["item_no"]) not in {norm_item(r.item_no) for p in v.solved.papers if p.kind in (PaperKind.AGREEMENT, PaperKind.RUNNING_BILL) for r in p.rows if r.item_no and r.kind in ("rate_line", "bill_line")}: raise Problem(422, "no_such_item", "Neither the agreement nor the bill has such an item.")
+            if item["item_no"] and norm_item(item["item_no"]) not in {norm_item(r.item_no) for p in v.solved.papers if p.kind in (PaperKind.AGREEMENT, PaperKind.RUNNING_BILL) for r in p.rows if r.item_no and r.kind in ("rate_line", "bill_line")}: raise Problem(422, "no_such_item", "Neither the agreement nor the bill has such an item. If its row is missing on the page of the agreement, type it there first.")
         with self.f.records.tx(cu) as b:
             c = b.c; p = self.f.awake(c.execute("select * from project where id = %s for update", (pid,)).fetchone()); rows = c.execute("select * from page where id = any(%s) order by number", (many,)).fetchall()
             def write(what, x, before=None, after=None): b.write(pid, who["login"], what, f"page {x['id']}", self.f.rid, p["trace_id"], before=before, after=after)

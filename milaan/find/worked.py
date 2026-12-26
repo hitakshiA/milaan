@@ -64,6 +64,7 @@ _MEASURED = r"measur\w*|\bbook\b|\bmb\b|मोज[ऀ-ॿ]*|माप[ऀ-ॿ]*|
 _AGREED = r"\bagree\w*\b|\bcontract\b|\btender\w*\b|\bestimat\w*\b|\bsanction\w*\b|\border\w*\b|करार[ऀ-ॿ]*|अनुबंध|निविदा|\bkarar\w*\b|\banubandh\b"
 _BILLED = r"\bbill\w*\b|\bclaim\w*\b|\bcharg\w*\b|बिल[ऀ-ॿ]*|देयक[ऀ-ॿ]*|\bdeyak\w*\b"
 _OPEN = r"\bopen\b|\bnot (?:yet )?(?:proven|proved|sure|settled)\b|\bunproven\b|\bunsettled\b|\bdoubtful\b|\bstill (?:to be )?(?:checked|open)\b"
+_ASKED = r"\bhow much (?:is|was) (?:the |this |our )?(?:\w+ )?bill\s*\??$|\bhow much (?:is|was|does|did|do|has) (?:(?:the|this|our|they|he|she|it) ?)?(?:contractor |bill |builder )?(?:ask(?:ing|ed)?(?: for)?|claim(?:ed|ing|s)?|bill(?:ed|ing)?|charg(?:e|es|ed|ing))\s*\??$|\bbill (?:come|amount|add)s?(?: up)? to\s*\??$"      # the whole bill, asked without the word total
 _WHICH = r"\bwhich\b|\blist\b|\bshow\b|\bwhat all\b|\bany\b|\bis there\b|\bare there\b|कौन|किन|कोणत|कोणती|\bkaun\w*\b|\bkonat\w*\b|\bkonti\b"
 COUNTED = {"items": r"\bitems?\b|मद|बाब[ऀ-ॿ]*|\bmad\b|\bbab\w*\b", "rows": r"\b(?:rows?|lines?|entries|entry|measurements)\b|पंक्ति[ऀ-ॿ]*|ओळी|नोंदी", "pages": r"\bpages?\b|\bsheets?\b|\bleaves\b|पन्ने|पृष्ठ[ऀ-ॿ]*|पाने|\bpanne\b|\bpane\b", "papers": r"\bpapers?\b|\bdocuments?\b|\bfiles?\b|\binvoices?\b|\bbills\b|\bbooks\b|\breports?\b|\breceipts?\b|बीजक[ऀ-ॿ]*|रिपोर्ट|अहवाल[ऀ-ॿ]*|कागज[ऀ-ॿ]*|कागद[ऀ-ॿ]*|दस्तावेज[ऀ-ॿ]*|\bkagaz\b|\bkagad\w*\b"}
 UNIT = {"cum": r"\bcum\b|\bcubic met\w+|\bcu\.? ?m\b|घन ?मी[ऀ-ॿ]*", "sqm": r"\bsq\.? ?m\w*\b|\bsquare met\w+|चौ\.? ?मी[ऀ-ॿ]*|वर्ग ?मी[ऀ-ॿ]*", "m": r"\brmt\b|\brunning met\w+|\bmet(?:re|er)s?\b|(?<!घन )(?<!वर्ग )(?<!चौ )मीटर", "kg": r"\bkgs?\b|\bkilo\w*|किलो[ऀ-ॿ]*", "mt": r"\btonnes?\b|\btons?\b|टन", "nos": r"\bnos\b|\bpieces\b|नग"}
@@ -85,6 +86,8 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
     said = [k for k, p in (("invoice", r"invoice|बीजक|इनवॉइस|\bbijak\b"), ("test", r"\btests?\b|\bcubes?\b|चाचणी|परीक्षण|जांच|क्यूब"), ("receipt", r"\breceipts?\b|\blr\b|पावती|बिल्टी|रसीद"), ("agreement", _AGREED), ("book", _MEASURED), ("bill", _BILLED)) if has(p)]; named = said; said = [k for k in said if k in have or k in ("bill", "book", "agreement")]
     n = re.search(rf"(?:{_OVER}|{_UNDER})\s*(?:rs\.?|₹|rupees)?\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*(?:rs\.?|₹|rupees|रुपय[ऀ-ॿ]*|रुपए|\w{{0,6}})?\s*(?:{_OVER}|{_UNDER})", t); limit = (("above" if over else "below"), Decimal((n[1] or n[2]).replace(",", ""))) if n and (over or under) else None
     what = "strength" if strong else "rate" if rate else "amount" if money else size if size and not (qty and not has(_HIGH) and not has(_LOW)) else "weight" if weight and "receipt" in said + list(have) else "quantity"
+    if "bill" in have and has(_ASKED) and not (many or rate or qty or unit or size or over or under or diff):
+        return Plan("sum", "amount", "bill", [], [], None, firm=True)
     if not many and not rate and not qty and {"bill", "agreement"} <= set(said) & have and not has(_WHICH) and has(_GAP):      # one total against the other, not item by item
         return Plan("gap", "amount", "bill", against="agreed")
     # compare two papers
@@ -108,7 +111,7 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
         op = "sum"                                            # "the quantity of item 26" is its total, not one of its rows
     if op is None:
         return None
-    rest = re.sub("|".join(f"(?:{p})" for p in (_ALL, _MANY, _HIGH, _LOW, _MEAN, _OVER, _UNDER, _DIFF, _WHICH, _MEASURED, _AGREED, _BILLED, *COUNTED.values(), *UNIT.values(), *SIZE.values())), " ", q.translate(W.DIGITS).lower())
+    rest = re.sub("|".join(f"(?:{p})" for p in (r"\brunning (?=(?:account )?bill)", _ALL, _MANY, _HIGH, _LOW, _MEAN, _OVER, _UNDER, _DIFF, _WHICH, _MEASURED, _AGREED, _BILLED, *COUNTED.values(), *UNIT.values(), *SIZE.values())), " ", q.translate(W.DIGITS).lower())
     left = [w for w in dict.fromkeys(W.content(rest)) if w not in EMPTY and len(w) > 2 and not re.search(r"\d", w) and w not in W.SAME.get("total", "").split()]; ab = _about(left, papers)
     if not many and unheard(left, papers):                    # "the coffee machine" where the file knows machines but no coffee: a sum over the machines would be proven, and the wrong answer
         return None
@@ -120,6 +123,8 @@ def plan(q: str, papers: list[Paper]) -> Plan | None:
         on = {"strength": "test", "rate": "agreement" if "agreement" in have else "bill", "amount": "bill"}.get(what) or ("book" if what in SIZE or "book" in have and qty and not has(_BILLED) else "bill" if "bill" in have else next(iter(sorted(have)), None))
     if on not in have:
         on = next((k for k in ("bill", "invoice", "book", "agreement", "receipt") if k in have), None)
+    if op == "sum" and what == "quantity" and not (qty or unit or size or many or ab) and on in ("bill", "invoice", "last bill"):
+        what = "amount"                                       # "the total of the bill" is its money. Its quantities are of different things and have no sum
     if on is None:
         return None
     if left and not ab and not many:                          # it speaks of something no item of this file speaks of: the search must say so, not a sum over everything
