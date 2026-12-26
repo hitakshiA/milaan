@@ -11,6 +11,7 @@ First: `./milaan.sh check`. It looks at everything Milaan needs and says what to
 | **The reader does not start: "No available memory for the cache blocks"** | something else is on the card, or the share is too small | `nvidia-smi` shows who uses the card. Then a slightly larger `PATRAM_SHARE` in `.env` |
 | **The reader does not start: "out of memory"** | the share is too large, the small models no longer fit | a smaller `PATRAM_SHARE`, or `./milaan.sh setup --size 4bit` |
 | **Pages wait and nothing happens** | the reader is still loading (two to five minutes after a start), or has stopped | `./milaan.sh status`, then `./milaan.sh logs patram` |
+| **"Milaan is starting again"** | the programs restart after an update or a change of the reader's size | wait a minute and press the button again. Nothing was saved twice |
 | **"This copy can't read new papers"** | it runs without a graphics card (`./milaan.sh try`) | open a sample, or install it on a machine with a card |
 | **A page was refused as too small** | the figures have fewer dots than can be read | photograph it again, closer. One sheet to a photo |
 | **A page is taken for the wrong paper** | an unusual form | open the page and choose the right one. The bill is worked out again at once |

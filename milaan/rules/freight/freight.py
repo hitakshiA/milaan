@@ -27,6 +27,9 @@ class Trip:
     agreed: Row | None = None
     receipt: tuple[Paper, Row | None] | None = None
     unit: str | None = None
+    agreed_link: None = None
+    place: str = ""
+    nameless = False
 
     @property
     def name(self) -> str:

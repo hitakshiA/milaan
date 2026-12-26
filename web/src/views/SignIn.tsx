@@ -1,5 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from "react";
-import { changePassword, getPerson, isNew, setUp, signIn, signInWith, signOut } from "../lib/api";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { api, changePassword, getPerson, isNew, MOCK, setUp, signIn, signInWith, signOut } from "../lib/api";
+import { refresh, useLoad } from "../lib/store";
 import { Button, Problem } from "../ui/bits";
 import { Mark } from "../ui/Shell";
 import { Tape } from "../ui/Tape";
@@ -30,8 +31,11 @@ export function SignIn({ onDone }: { onDone: () => void }) {
 function First({ onDone, have }: { onDone: () => void; have: () => void }) {
   const [office, setOffice] = useState(""), [name, setName] = useState(""), [login, setLogin] = useState(""), [password, setPassword] = useState("");
   const f = useForm(async () => { if (!office.trim() || !name.trim() || !login.trim()) throw new Error("Fill in all four fields."); try { await setUp({ office, name, login, password }); } catch (x) { if ((x as { code?: string }).code === "already_set_up") have(); throw x; } }, onDone);
+  const load = useLoad(MOCK ? null : "health", api.canRead);
+  useEffect(() => { if (load.data !== false) return; const t = setInterval(() => refresh("health"), 6000); return () => clearInterval(t); }, [load.data]);
   return (
-    <Page title="Set up Milaan" note="Milaan runs on this machine and is ready. Make the first account. It is yours, and it can add the others.">
+    <Page title="Set up Milaan" note={`Milaan runs on this machine${load.data ? ", and its reader is ready" : ""}. Make the first account. It is yours, and it can add the others.`}>
+      {load.data === false && <p role="status" className="mt-5 rounded-[12px] bg-wait-soft px-3.5 py-3 text-[14px]/[20px]"><b className="font-semibold">The reader is still loading its model.</b> That takes one to five minutes after a start. You can make the account now. Papers you add wait until it answers.</p>}
       <form className="mt-7 flex flex-col gap-4" onSubmit={f.send}>
         <Field first label="Name of the office" value={office} set={setOffice} auto="organization" /><Field label="Your name" value={name} set={setName} auto="name" />
         <Field label="Sign-in name" hint="Small letters and digits, or an e-mail address. Nothing is ever sent to it." value={login} set={setLogin} auto="username" /><Field label="Password" hint="At least 10 characters. A few words in a row are fine." type="password" value={password} set={setPassword} auto="new-password" />

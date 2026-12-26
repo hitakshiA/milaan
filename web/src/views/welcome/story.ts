@@ -25,6 +25,8 @@ export const story = data as unknown as Story;
 const files = import.meta.glob<string>("../../assets/story/*.{jpg,webp}", { eager: true, import: "default" });
 export const picture = (name: string) => files[`../../assets/story/${name}`]!;
 
+export const stem = (file: string) => file.replace(/\.\w+$/, "");
+
 /** Whole rupees, as on the page. */
 export const rupees = (s: string | null) => amount(s).replace(/\.00$/, "");
 export const WORD: Record<string, "pay" | "hold" | "ask"> = { pass: "pay", note: "pay", hold: "hold", ask: "ask", cannot_check: "ask" };

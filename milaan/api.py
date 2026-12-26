@@ -109,6 +109,21 @@ class Named(BaseModel):
 class BillChange(BaseModel):
     name: Name | None = None
     done: bool | None = None
+    why: str | None = Field(None, max_length=1000)   # needed to finish a bill that still has open points
+
+
+class TypedIn(BaseModel):
+    """A row that stands on the page and not among those that Milaan read."""
+    item_no: str = Field("", max_length=40)
+    description: str = Field("", max_length=1000)
+    unit: str = Field("", max_length=40)
+    figures: dict[str, Annotated[str, Field(max_length=40)]] = Field(min_length=1, max_length=20)      # field -> as it is written: {"quantity": "12.50"}
+    box: tuple[float, float, float, float] | None = None      # left, top, right, bottom, as shares of the page
+
+
+class ItemSaid(BaseModel):
+    row_id: str
+    item_no: str = Field(max_length=40)      # "" lets Milaan decide again
 
 
 class PageChange(BaseModel):
@@ -117,6 +132,9 @@ class PageChange(BaseModel):
     out: bool | None = None                  # true: this page does not belong here
     whole_paper: bool = False                # the same for every page of its paper
     rows_missing: bool | None = None         # true: a row of this page is not among those that Milaan shows
+    add_row: TypedIn | None = None           # type such a row
+    drop_row: str | None = None              # take a typed row out again
+    item: ItemSaid | None = None             # which item of the agreement a row belongs to
 
 
 class Remark(BaseModel):
@@ -244,7 +262,7 @@ def create_app(s: Settings) -> FastAPI:
     @app.post("/api/projects/{pid}")
     def change_project(pid: str, b: BillChange, who=Who):
         if b.name is not None: office.rename(who, pid, b.name)
-        if b.done is not None: office.finish(who, pid, b.done)
+        if b.done is not None: office.finish(who, pid, b.done, b.why)
         return answer(whole(flow.view(who["customer_id"], pid)))
 
     @app.delete("/api/projects/{pid}")
@@ -291,7 +309,7 @@ def create_app(s: Settings) -> FastAPI:
         cu = who["customer_id"]; flow.project(cu, pid)
         with store.tx(cu) as c: G = c.execute("select g.id, g.number, g.tries, g.body, g.status, g.problem, f.name from page g join file f on f.id = g.file_id where g.project_id = %s order by f.at, f.id, g.number", (pid,)).fetchall()
         now = jobs.reading_now(cu, [g for g in G if g["status"] == "waiting"])
-        return answer([{"id": g["id"], "number": g["number"], "name": g["name"], "state": "reading" if g["id"] in now else g["status"], "image_url": f"/api/pages/{g['id']}/image?v={g['tries']}", "problem": g["problem"], **{k: json.loads(g["body"]).get(k) for k in ("width", "height", "said_kind", "rows_missing")}} for g in G])
+        return answer([{"id": g["id"], "number": g["number"], "name": g["name"], "state": "reading" if g["id"] in now else g["status"], "image_url": f"/api/pages/{g['id']}/image?v={g['tries']}", "problem": g["problem"], **{k: json.loads(g["body"]).get(k) for k in ("width", "height", "said_kind", "rows_missing", "typed_rows")}} for g in G])
 
     @app.post("/api/projects/{pid}/files")
     def add_files(pid: str, files: list[UploadFile] = File(), lane: Literal["urgent", "bulk"] = "bulk", who=Who):
@@ -372,6 +390,11 @@ def create_app(s: Settings) -> FastAPI:
     @app.get("/api/projects/{pid}/questions")
     def questions(pid: str, who=Who): return answer([show(q) for q in flow.view(who["customer_id"], pid).questions()])
 
+    @app.get("/api/projects/{pid}/unreadable")
+    def unreadable(pid: str, who=Who):
+        """Figures that the person who looked could not read. Anybody else can look again, with the same answer route."""
+        return answer([q if q.crop_url else show(q) for q in flow.view(who["customer_id"], pid).given_up()])
+
     @app.post("/api/questions/{qid}/answer")
     def give_answer(qid: str, b: Said, who=Who):
         cu = who["customer_id"]; a = flow.answer(who, qid, b.text); ok = jobs.solve_now(cu, a["project"], a["seq"])
@@ -400,7 +423,7 @@ def create_app(s: Settings) -> FastAPI:
     @app.post("/api/pages/{id}")
     def fix_page(id: str, b: PageChange, who=Who):
         """A person puts a page right: turns it, says which paper it is, or leaves it out."""
-        cu = who["customer_id"]; x = office.fix_page(who, id, b.turn, b.kind, b.out, b.whole_paper, b.rows_missing)
+        cu = who["customer_id"]; x = office.fix_page(who, id, b.turn, b.kind, b.out, b.whole_paper, b.rows_missing, b.add_row and b.add_row.model_dump(), b.drop_row, b.item and b.item.model_dump())
         if x["read"]: jobs.start_reads(cu, x["project"])
         done = jobs.solve_now(cu, x["project"], x["seq"]); return answer({"project": x["project"], "pending": not done, "read_again": x["read"]}, 200 if done else 202)
 
@@ -447,18 +470,23 @@ def create_app(s: Settings) -> FastAPI:
     def sent_out(who: dict, v, what: str) -> None:
         with records.tx(who["customer_id"]) as b: b.write(v.project["id"], who["login"], "exported", f"result {v.project['state_no']}", flow.rid, v.project["trace_id"], after=what)
 
+    def finished(v):
+        """Nothing goes out while the papers are still being read: a letter about no bill would look like a result."""
+        if not v.ready: raise Problem(409, "not_ready", v.gaps()[0].text + " What goes out is written from the result.")
+        return v
+
     @app.get("/api/projects/{pid}/export.xlsx")
     def export(pid: str, who=Who):
-        v = flow.view(who["customer_id"], pid); data = workbook(v, s.public_url); sent_out(who, v, f"Excel file sha256:{sha(data)}")
+        v = finished(flow.view(who["customer_id"], pid)); data = workbook(v, s.public_url); sent_out(who, v, f"Excel file sha256:{sha(data)}")
         return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f'attachment; filename="milaan-{pid}.xlsx"', "Cache-Control": "no-store"})
 
     @app.get("/api/projects/{pid}/note")
-    def note(pid: str, who=Who): return answer(make_note(flow.view(who["customer_id"], pid)))      # a look at it; nothing is sent
+    def note(pid: str, who=Who): return answer(make_note(finished(flow.view(who["customer_id"], pid))))      # a look at it; nothing is sent
 
     @app.post("/api/projects/{pid}/note/sent")
     def note_sent(pid: str, who=Who):
         """The screen says so when the note is copied or printed. The record keeps which text it was."""
-        v = flow.view(who["customer_id"], pid); n = make_note(v); sent_out(who, v, f"note to the contractor sha256:{sha(n['text'])}"); return answer(n)
+        v = finished(flow.view(who["customer_id"], pid)); n = make_note(v); sent_out(who, v, f"note to the contractor sha256:{sha(n['text'])}"); return answer(n)
 
     @app.get("/api/projects/{pid}/record")
     def record(pid: str, who=Who):
@@ -494,7 +522,7 @@ def create_app(s: Settings) -> FastAPI:
     @app.get("/api/start")
     def start():
         """What the first screen has to know before anybody is signed in."""
-        return answer({"auth": s.auth, "setup": s.auth == "token" and accounts.nobody_yet()})
+        return answer({"auth": s.auth, "setup": s.auth == "token" and accounts.nobody_yet(), "saved": s.engine.startswith("milaan.saved_engine:")})
 
     def let_in(got: dict, keep: bool, status: int = 200) -> Response:
         out = answer({k: x for k, x in got.items()}, status); out.set_cookie("milaan_token", got["token"], max_age=(30 * 24 if keep else 12) * 3600, httponly=True, samesite="strict", path="/api", secure=s.public_url.startswith("https")); return out

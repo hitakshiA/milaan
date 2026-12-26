@@ -1,18 +1,19 @@
 /** Stands in for the server in sample mode (VITE_MOCK=1). Same routes and shapes as milaan/docs/API.md.
  *  To see other states: ?mockfail=bill makes every route holding "bill" fail, ?mockslow=1 answers slowly, ?mockempty=1 has no projects, ?mockodd=questions sends something no screen understands, ?mockstart=setup is a new installation, ?mockstart=token asks for a password. */
-import type { Answer, BillLine, Check, Checklist, Event as Entry, Figure, Found, Page, PageStory, Quality, Paper, PaperKind, Project, Question, Result, Row } from "../types";
+import type { Answer, BillLine, Check, Checklist, Event as Entry, Figure, Found, Gap, Page, PageStory, Quality, Paper, PaperKind, Project, Question, Result, Row } from "../types";
 import { add, amount, cmp, fromInt, isZero, minus, rs, toInt } from "../lib/format";
 import { workbook } from "./xlsx";
 import type { Remark } from "../lib/api";
 import raw from "../../mock/db.json";
 
-type BaseLine = Omit<BillLine, "version" | "payable_amount" | "result" | "reason" | "check_ids"> & { project_id: string };
+type BaseLine = Omit<BillLine, "version" | "payable_amount" | "result" | "reason" | "check_ids" | "asks" | "link" | "link_hint" | "where"> & { project_id: string };
 type Q = Question & { project_id: string; where: string; second_person: boolean; first_answer_by?: string | null; first_text?: string | null };
 interface Effect { right: string; figures: string[]; line: string; checks: Record<string, Partial<Check>>; measured: Record<string, string> }
 const db = structuredClone(raw) as unknown as { projects: Pick<Project, "id" | "name" | "pack" | "checklist">[]; papers: Paper[]; pages: Page[]; checks: Check[]; lines: BaseLine[]; questions: Q[]; effects: Record<string, Effect> };
 const RELEASE = "r0007";
-for (const p of db.papers) p.page_numbers ??= [];
-for (const q of db.questions) { q.applies_to ??= []; q.labels ??= []; q.where ??= ""; }
+for (const p of db.papers) { p.page_numbers ??= []; for (const r of p.rows) r.said_item ??= null; }
+for (const g of db.pages) { g.typed_rows ??= []; g.said_items ??= {}; g.rows_missing ??= false; }
+for (const q of db.questions) { q.applies_to ??= []; q.labels ??= []; q.where ??= ""; q.field ??= q.figure_id.split(".").at(-1)!; q.unit ??= ""; q.given_up_by ??= null; }
 const look = new URLSearchParams(location.search);
 const progress: Record<string, Project["progress"]> = {};
 const answered: Record<string, number> = {};
@@ -50,24 +51,32 @@ const total = (cs: Check[], ...rs: Result[]) => add(...cs.filter((c) => rs.inclu
 function line(l: BaseLine): BillLine {
   const cs = of(l.id), top = cs[0], more = cs.filter((c) => c.result === top?.result).length - 1, open = top?.result === "ask" || top?.result === "cannot_check";
   const { project_id: _, ...rest } = l;
-  return { ...rest, version: `${l.claimed_qty}/${l.measured_qty}/${cs.map((c) => c.result).join()}`, payable_amount: open && !l.decision ? null : l.decision === "accepted_with_reason" ? l.claimed_amount : minus(l.claimed_amount!, total(cs, "hold", "ask", "cannot_check")), result: top?.result ?? "pass", reason: !top || top.result === "pass" ? "All checks agree" : top.title + (more ? `, and ${more} more` : ""), check_ids: cs.map((c) => c.id) };
+  return { ...rest, asks: !isZero(l.claimed_amount), link: false, link_hint: null, where: "", version: `${l.claimed_qty}/${l.measured_qty}/${cs.map((c) => c.result).join()}`, payable_amount: open && !l.decision ? null : l.decision === "accepted_with_reason" ? l.claimed_amount : minus(l.claimed_amount!, total(cs, "hold", "ask", "cannot_check")), result: top?.result ?? "pass", reason: !top || top.result === "pass" ? "All checks agree" : top.title + (more ? `, and ${more} more` : ""), check_ids: cs.map((c) => c.id) };
 }
 function money(project: string) {
-  let claimed = "0", held = "0", waiting = "0", waiting_paper = "0";
+  let claimed = "0", held = "0", waiting = "0", waiting_paper = "0", held_by_person = "0";
   for (const l of db.lines.filter((x) => x.project_id === project)) {
     const cs = of(l.id); claimed = add(claimed, l.claimed_amount);
     if (l.decision === "accepted_with_reason") continue;
     const h = total(cs, "hold");
-    if (l.decision === "held" && isZero(h)) { held = add(held, l.claimed_amount); continue; }
+    if (l.decision === "held" && isZero(h)) { held = add(held, l.claimed_amount); held_by_person = add(held_by_person, l.claimed_amount); continue; }
     held = add(held, h); waiting = add(waiting, total(cs, "ask", "cannot_check")); if (cs.some((c) => c.result === "cannot_check")) waiting_paper = add(waiting_paper, total(cs, "ask", "cannot_check"));
   }
-  return { claimed: add(claimed), payable: minus(minus(claimed, held), waiting), held, waiting, waiting_paper };
+  return { claimed: add(claimed), payable: minus(minus(claimed, held), waiting), held, waiting, waiting_paper, held_by_person };
 }
+/** The open points of a bill, in the words of jobs/flow.py. */
+function gaps(id: string): Gap[] {
+  const at = progressOf(id), g = (kind: string, text: string, draft: boolean, n: number, more: Partial<Gap> = {}): Gap => ({ kind, text, draft, n, page_id: null, line_id: null, ...more });
+  if (at.stage !== "done" || !pagesOf(id)) return [g("reading", at.stage !== "done" ? "The papers are still being read, so there is no result yet." : "There are no papers in this bill yet, so there is no result.", true, at.total - at.done)];
+  const L = db.lines.filter((l) => l.project_id === id), todo = L.filter((l) => !l.decision), short = db.papers.filter((p) => p.project_id === id).flatMap((p) => p.page_ids).filter((x) => db.pages.find((y) => y.id === x)?.rows_missing), q = queue(id).length, lost = gone.filter((x) => x.project_id === id).length;
+  return [...(todo.length ? [g("undecided", `An engineer has decided ${L.length - todo.length || "none"} of ${L.length} lines.`, true, todo.length, { line_id: todo[0]!.id })] : []), ...short.map((x) => g("row_missing", "A row is missing in what was read on a page of the bill.", true, 1, { page_id: x })), ...(q ? [g("questions", `${q} figures are still unclear and wait for a person.`, false, q)] : []), ...(lost ? [g("unreadable", `${lost} figure${lost > 1 ? "s" : ""} could not be read by the person who looked. Somebody else can look again.`, false, lost)] : [])];
+}
+const gone: Q[] = [];
 const done = { stage: "done", done: 0, total: 0 };
 const front = (p: Paper) => p.kind === "measurement_book" || p.kind === "lorry_receipt";
 const pagesOf = (project: string) => db.papers.filter((p) => p.project_id === project).flatMap((p) => p.page_ids).length;
 const progressOf = (id: string) => progress[id] ?? { ...done, done: pagesOf(id), total: pagesOf(id) };
-const project = (p: (typeof db.projects)[number]): Project => ({ ...p, release: RELEASE, papers: db.papers.filter((x) => x.project_id === p.id), progress: progressOf(p.id), done_at: state[p.id]?.done ?? null, gone_at: state[p.id]?.gone ?? null, unsure: "0", unsure_lines: 0, ...money(p.id) });
+const project = (p: (typeof db.projects)[number]): Project => ({ ...p, release: RELEASE, papers: db.papers.filter((x) => x.project_id === p.id), progress: progressOf(p.id), done_at: state[p.id]?.done ?? null, gone_at: state[p.id]?.gone ?? null, unsure: "0", unsure_lines: 0, ...money(p.id), gaps: gaps(p.id), draft: gaps(p.id).some((g) => g.draft) });
 const state: Record<string, { done?: string | null; gone?: string | null }> = {}, notes: Record<string, Remark[]> = {};
 const queue = (id: string) => db.questions.filter((q) => q.project_id === id).sort((a, b) => Number(a.second_person) - Number(b.second_person) || cmp(b.rupees, a.rupees));
 const publicQ = ({ project_id: _, first_text: __, ...q }: Q) => q;
@@ -81,7 +90,7 @@ async function answer(q: Q, who: string, text: string | null) {
     await log(q.project_id, who, "answered", `${q.where}. Does not match the ink, second person asked`, null, text);
     return { settled: [], changed_lines: [], second_person: true };
   }
-  db.questions = db.questions.filter((x) => x !== q);
+  db.questions = db.questions.filter((x) => x !== q); if (gone.includes(q)) gone.splice(gone.indexOf(q), 1); if (text === null) gone.push({ ...q, given_up_by: who });
   answered[q.project_id] = (answered[q.project_id] ?? 0) + 1;
   const settled: string[] = [], was = line(target);
   for (const id of effect.figures) {
@@ -121,7 +130,7 @@ function addUp(papers: Paper[], question: string): Answer | null {
   const sum = add(...L.map((r) => r.figures.amount!.value ?? "0")), rows = L.map((r) => { const f = r.figures.amount!; return { page_id: r.page_id, paper_id: bill.id, figure_id: f.id, box: f.box, label: `Item ${r.item_no}, ${r.description}`, text: f.text ?? "", value: f.value, state: f.state }; });
   const open = rows.filter((r) => r.state !== "accept").length, shown = `Rs ${Number(sum).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
   return { question, found: rows.map((r) => ({ page_id: r.page_id, paper_id: r.paper_id, box: r.box, quote: `${r.label}: ${r.text}`, p: 0.95, why: "used in the sum" })), not_found: false, text: `${shown}, from ${rows.length} lines${open ? "" : ", every figure proven"}.`, linked: [bill.id], best: null, needed: null,
-    steps: [{ name: "Understood", text: "Add up every amount in the bill." }, { name: "Worked out", text: `${rows.length} figures added up by plain arithmetic, to the last paisa` }], worked: { status: open ? "partly" : "proven", value: sum, unit: "Rs", shown, proven: rows.length - open, open, rows } };
+    steps: [{ name: "Understood", text: "Add up every amount in the bill." }, { name: "Worked out", text: `${rows.length} figures added up by plain arithmetic, to the last paisa` }], worked: { status: open ? "partly" : "proven", value: sum, unit: "Rs", shown, proven: rows.length - open, open, rows, part: "" } };
 }
 function ask(id: string, question: string): Answer {
   const papers = db.papers.filter((p) => p.project_id === id), rows = papers.flatMap((p) => p.rows), hits: Found[] = [];
@@ -242,7 +251,7 @@ export async function handle(path: string, init: RequestInit): Promise<Response>
   if (a === "pages" && c === "open") return fail(409, "not_set_aside", "This page is not set aside.");
   if (a === "pages" && c === "reading") return json(story(b));
   if (a === "projects" && !b) {
-    if (!post) return json(look.has("mockempty") ? [] : shown(path).map((p) => { const { papers, checklist: _, release: __, ...rest } = project(p), first = [...papers].sort((a, b) => Number(front(b)) - Number(front(a))).flatMap((x) => x.page_ids); return { ...rest, questions: queue(p.id).length, undecided: 0, pages: first.length, cover: first.slice(0, 3).map((g) => db.pages.find((x) => x.id === g)!.image_url) }; }));
+    if (!post) return json(look.has("mockempty") ? [] : shown(path).map((p) => { const { papers, checklist: _, release: __, ...rest } = project(p), first = [...papers].sort((a, b) => Number(front(b)) - Number(front(a))).flatMap((x) => x.page_ids); return { ...rest, open_points: rest.gaps.map((g) => g.text), questions: queue(p.id).length, undecided: 0, pages: first.length, cover: first.slice(0, 3).map((g) => db.pages.find((x) => x.id === g)!.image_url) }; }));
     const id = `new-${db.projects.length}`, pack = String(body.pack);
     db.projects.push({ id, name: String(body.name), pack, checklist: NEED[pack]!.map(([kind, needed_for]): Checklist => ({ kind, needed_for, state: "paper_missing", paper_ids: [] })) });
     await log(id, who, "created", String(body.name));
@@ -260,16 +269,17 @@ export async function handle(path: string, init: RequestInit): Promise<Response>
     if (!p) return fail(404, "no_project", "This project file does not exist.");
     const now = new Date().toISOString();
     if (init.method === "DELETE") { (state[b] ??= {}).gone = now; await log(b, who, "put_in_bin", "project", null, null); changed(); return json({ id: b, days: 30 }); }
-    if (!c && post) { if (body.name) { await log(b, who, "renamed", "project", p.name, String(body.name)); p.name = String(body.name); } if (typeof body.done === "boolean") { (state[b] ??= {}).done = body.done ? now : null; await log(b, who, body.done ? "finished" : "taken_up_again", "project"); } changed(); return json(project(p)); }
+    if (!c && post) { if (body.name) { await log(b, who, "renamed", "project", p.name, String(body.name)); p.name = String(body.name); } if (body.done && gaps(b).length && !String(body.why ?? "").trim()) return fail(409, "still_open", `${gaps(b).map((g) => g.text).join(" ")} To finish this bill anyway, write down why.`); if (typeof body.done === "boolean") { (state[b] ??= {}).done = body.done ? now : null; await log(b, who, body.done ? "finished" : "taken_up_again", "project"); } changed(); return json(project(p)); }
     if (c === "restore") { (state[b] ??= {}).gone = null; await log(b, who, "taken_from_bin", "project"); changed(); return json({ id: b }); }
     if (c === "notes" && !post) return json(notes[b] ?? []);
     if (c === "notes") { const n: Remark = { id: `n${now}`, line_id: (body.line_id as string) || null, page_id: (body.page_id as string) || null, text: String(body.text), who, at: now }; (notes[b] ??= []).push(n); await log(b, who, "noted", n.line_id ? `line ${n.line_id}` : "project", null, n.text); return json(n, 201); }
     if (c === "bundle.zip") { await log(b, who, "exported", "everything as one zip"); return new Response(new Blob(["PK"])); }
     if (!c) return json(project(p));
-    if (c === "pages") return json(project(p).papers.flatMap((x) => x.page_ids.map((g) => { const y = db.pages.find((z) => z.id === g)!; return { id: g, number: y.number, name: x.title, state: "read", image_url: y.image_url, width: y.width, height: y.height }; })));
+    if (c === "pages") return json(project(p).papers.flatMap((x) => x.page_ids.map((g) => { const y = db.pages.find((z) => z.id === g)!; return { id: g, number: y.number, name: x.title, state: "read", image_url: y.image_url, width: y.width, height: y.height, rows_missing: y.rows_missing, typed_rows: y.typed_rows }; })));
     if (c === "files") return upload(b, (init.body as FormData).getAll("files") as File[], who);
     if (c === "bill") return json({ lines: db.lines.filter((l) => l.project_id === b).map(line), checks: db.checks.filter((x) => x.id.startsWith(`${b}-`)) });
     if (c === "questions") return json(queue(b).map(publicQ));
+    if (c === "unreadable") return json(gone.filter((x) => x.project_id === b).map(publicQ));
     if (c === "ask") return json(ask(b, String(body.question)));
     if (c === "site-plan") return json(sitePlan(b));
     if (c === "costs") return json({ pages: db.pages.filter((g) => db.papers.some((x) => x.page_ids.includes(g.id) && project(p).papers.some((y) => y.id === x.id))).length, pages_reused: 0, machine_seconds_per_page: 2.4, tokens_per_page: 2100, cost_per_page: 0.0022, currency: "USD" });
@@ -300,11 +310,24 @@ export async function handle(path: string, init: RequestInit): Promise<Response>
     return json({ line: l ? line(l) : null, checks: [x], figures: figs, pages: Object.fromEntries(db.pages.filter((g) => ids.has(g.id)).map((g) => [g.id, g])) });
   }
   if (a === "questions" && c === "answer") {
-    const q = db.questions.find((x) => x.id === b);
+    const q = db.questions.find((x) => x.id === b) ?? gone.find((x) => x.id === b);
     if (!q) return fail(409, "already_answered", "Someone has already answered this question.");
     if (q.second_person && q.first_answer_by === who) return fail(409, "needs_other_person", "You answered this one already. A second person must look at it.");
     const r = await answer(q, who, body.cannot_read ? null : String(body.text));
     const next = queue(q.project_id).find((x) => x.first_answer_by !== who); return json({ ...r, next: next ? publicQ(next) : null });
+  }
+  if (a === "pages" && post && !c) {
+    const g = db.pages.find((x) => x.id === b), paper = db.papers.find((p) => p.id === g?.paper_id), change = body as unknown as { rows_missing?: boolean; add_row?: { item_no: string; description: string; unit: string; figures: Record<string, string>; box: number[] | null }; drop_row?: string };
+    if (!g || !paper) return fail(404, "not_found", "There is no such page.");
+    const name = `page ${b}`;
+    if (typeof change.rows_missing === "boolean") { g.rows_missing = change.rows_missing; await log(paper.project_id, who, change.rows_missing ? "row_missing" : "rows_complete", name); }
+    if (change.add_row) {
+      const { box, figures: typed, ...rest } = change.add_row, id = `${b}.p${g.typed_rows.length + 1}`, wrong = Object.entries(typed).find(([, v]) => !/^[\d.,]+$/.test(v)); if (wrong) return fail(422, "not_a_number", `Type a number for ${wrong[0].replace(/_/g, " ")}, as it is written on the page.`);
+      const row: Row = { id, paper_id: paper.id, page_id: b, order: paper.rows.length, basis: null, kind: "bill_line", item_no: rest.item_no || null, said_item: null, description: rest.description, slip: "none", slip_text: null, should_be: null, figures: Object.fromEntries(Object.entries(typed).map(([k, v]) => [k, { id: `${id}.${k}`, field: k, text: v, value: v.replace(/,/g, ""), unit: rest.unit || null, state: "accept", read_by: "person", candidates: [], proofs: [{ kind: "person", text: `${who} typed it from the page`, figures: [] }], blocker: null, box: box ? { page_id: b, x0: box[0]!, y0: box[1]!, x1: box[2]!, y1: box[3]! } : null } as unknown as Figure])) };
+      paper.rows.push(row); g.typed_rows.push({ id, kind: "bill_line", ...rest, figures: typed, box, who, at: new Date().toISOString() }); await log(paper.project_id, who, "row_typed", name, null, Object.values(typed).join(" "));
+    }
+    if (change.drop_row) { g.typed_rows = g.typed_rows.filter((r) => r.id !== change.drop_row); paper.rows = paper.rows.filter((r) => r.id !== change.drop_row); await log(paper.project_id, who, "row_taken_out", name); }
+    changed(); return json({ pending: false, read_again: false });
   }
   if (a === "papers") { const p = db.papers.find((x) => x.id === b); return p ? json(p) : fail(404, "no_paper", "This paper is not in the file."); }
   if (a === "pages") { const g = db.pages.find((x) => x.id === b); return g ? json({ page: g, rows: db.papers.find((p) => p.id === g.paper_id)!.rows.filter((r) => r.page_id === b) }) : fail(404, "no_page", "This page is not in the file."); }

@@ -26,7 +26,7 @@ export type ProofKind =
   | "second_paper" // another paper says the same
   | "in_words" // the same paper writes the figure out in words
   | "pdf_text" // the file holds the figure as computer text, nothing was read from a picture
-  | "alike" // typed, not handwritten, and every separate look read the same. A measured rule and no proof: never used for handwriting, never enough for money
+  | "alike" // typed, not handwritten, and every separate look read the same. A measured rule and no proof (links.proved): never used for handwriting, never enough for money
   | "person" // a person looked at the ink
 ;
 
@@ -74,6 +74,7 @@ export interface Row {
   basis: string | null; // what a total of a book is: gross, deductions, net, limited ("Qty Ltd to"), other_book (measured in a book that is named here), direct (one figure, no sizes: "50.0 m @ 474.13")
   kind: string; // measurement, total, part_total, book_rate, book_amount, brought_forward, carried_forward, rate_line, invoice_line, pipe_line, material_line, test_line, bill_line, heading, note, struck_out
   item_no: string | null; // item of the agreement it belongs to
+  said_item: string | null; // the item of the agreement that a person named for a line of the bill
   description: string;
   figures: Record<string, Figure>;
   slip: ClerkSlip;
@@ -94,6 +95,19 @@ export type PaperKind =
   | "other"
 ;
 
+/** A row that Milaan left out, as a person typed it from the page. */
+export interface TypedRow {
+  id: string;
+  kind: string; // bill_line, measurement, rate_line, invoice_line
+  item_no: string | null;
+  description: string;
+  unit: string | null;
+  figures: Record<string, string>; // field -> the figure as it is written
+  box: number[] | null; // where it stands: left, top, right, bottom, as shares of the page
+  who: string;
+  at: string;
+}
+
 export interface Page {
   id: string;
   paper_id: string | null;
@@ -108,6 +122,8 @@ export interface Page {
   marks: Record<string, unknown>[]; // {"kind": "stamp|signature|tick|struck_out", "box": Box}
   said_kind: PaperKind | null; // what a person said this paper is. It counts more than any word on it
   rows_missing: boolean; // a person said that Milaan left out a row of this page
+  typed_rows: TypedRow[]; // rows that a person typed because Milaan left them out
+  said_items: Record<string, string[]>; // row -> [item number, who said it]: a row whose number could not be read or matched
 }
 
 export interface Paper {
@@ -167,12 +183,18 @@ export interface BillLine {
   decided_by: string | null;
   decision: string | null; // paid, held, accepted_with_reason
   decision_reason: string | null;
+  asks: boolean; // the bill asks for money here, as far as anybody can tell. A row without an amount and without a quantity needs no decision
+  link: boolean; // nobody knows yet which item of the agreement this is: a person can say it
+  link_hint: string | null; // the one item of the agreement with exactly the same rate
+  where: string; // "row 3, page 2" of the bill: what a line without a number and without words is known by
   version: string; // changes whenever anything on this line changes. A decision names the version that was on the screen
 }
 
 export interface Question {
   id: string;
   figure_id: string;
+  field: string; // which figure is asked for: quantity, rate, amount ... The screen names the column
+  unit: string; // its unit, when the paper gives one
   crop_url: string; // the ink, cut out
   context_url: string; // the row around it
   text: string; // "What is written in the ring?" The screen never shows our guess first.
@@ -184,6 +206,7 @@ export interface Question {
   where: string; // a short place: "measurement book, page 42, row 5"
   second_person: boolean; // the first answer did not match the ink; somebody else must read it
   first_answer_by: string | null; // who gave it. Never what they wrote
+  given_up_by: string | null; // this person looked and could not read it. Somebody else can look again
 }
 
 /** One search hit. */
@@ -223,6 +246,7 @@ export interface Worked {
   proven: number;
   open: number;
   rows: WorkedRow[];
+  part: string; // why this is not the whole: a row is missing on a page it was worked out from
 }
 
 export interface Answer {
@@ -235,6 +259,16 @@ export interface Answer {
   best: number | null; // how well the best piece answers, and how well it must
   needed: number | null;
   worked: Worked | null; // set when the answer was worked out and not found
+}
+
+/** Something that is still open on a bill, whatever has been decided about its lines. It is told on every screen and in every file that goes out. */
+export interface Gap {
+  kind: string; // reading, no_bill, not_read, undecided, row_missing, amount_unread, questions, unreadable, page_note
+  text: string; // one or two plain sentences
+  draft: boolean; // with it, what goes out is a draft
+  n: number;
+  page_id: string | null;
+  line_id: string | null;
 }
 
 export interface Checklist {
@@ -263,10 +297,13 @@ export interface Project {
   claimed: string;
   payable: string;
   held: string;
+  held_by_person: string; // the part of it that no paper contradicts: an engineer holds it until it is checked
   waiting: string; // money behind open questions and missing papers
   waiting_paper: string; // the part of it that waits for a paper
   unsure: string; // amounts that were read but not confirmed yet; they are in none of the sums above
   unsure_lines: number; // lines of the bill whose amount is not confirmed yet
+  gaps: Gap[]; // what is still open, the most serious first
+  draft: boolean; // what goes out now would be a draft
 }
 
 /** One line of the record. Each carries the seal of the one before, so an edit breaks the chain. */
@@ -374,10 +411,10 @@ export interface Unseen {
   name: string;
   bills: number;
   pages: number; // pages typed by eye
-  figures: number;
+  figures: number; // figures of these pages in the key
   right: number;
   accepted: number; // of the figures in the key
-  all_accepted: number; // with the accepted ones that are not in the key; those were looked up on the page
+  all_accepted: number; // with the accepted ones that are not in the key. Those were looked up on the page
   wrong: number; // among all accepted
   unseen: number;
 }

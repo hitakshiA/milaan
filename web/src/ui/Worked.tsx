@@ -8,12 +8,14 @@ import { pageShort } from "./file";
 const FEW = 12;
 
 /** An answer that was worked out: the figure first, then every row that went into it. A row opens its place on the page. */
-export function Worked({ sum, text, pages, project, on, pick }: { sum: Sum; text: string; pages: Record<string, Page> | undefined; project: Project; on: number; pick: (i: number) => void }) {
+export function Worked({ sum, text: told, pages, project, on, pick }: { sum: Sum; text: string; pages: Record<string, Page> | undefined; project: Project; on: number; pick: (i: number) => void }) {
   const [all, setAll] = useState(false), rows = all ? sum.rows : sum.rows.slice(0, FEW), left = sum.rows.length - rows.length, counted = !sum.rows.some((r) => r.figure_id);
+  const text = sum.part && told.startsWith(sum.part) ? told.slice(sum.part.length).trim() : told;      // said above, in a place of its own
   const rest = sum.shown && text.startsWith(`${sum.shown}, `) ? text.slice(sum.shown.length + 2) : sum.shown && text.startsWith(`${sum.shown} `) ? text.slice(sum.shown.length + 1) : text, words = rest.charAt(0).toUpperCase() + rest.slice(1);      // the figure stands above in large type already
   return (
     <div className="mt-3">
       {sum.shown && <p className="num text-[34px]/[42px] font-semibold tracking-[-0.028em] whitespace-normal" data-testid="worked">{sum.shown}</p>}
+      {!!sum.part && <p className="mt-2 rounded-[12px] bg-wait-soft px-3.5 py-2.5 text-[14.5px]/[21px]" data-testid="part"><b className="font-semibold">This is not the whole.</b> {sum.part}</p>}
       <p className={cn("text-[15px]/[23px] text-ink-2", sum.shown && "mt-1")}>{words}</p>
       {!!sum.rows.length && <>
         {!counted && <p className="mt-3 flex items-center gap-4 text-[14px] font-medium"><span className="inline-flex items-center gap-1.5 text-tie"><Glyph result="pass" />{sum.proven} proved</span>{sum.open > 0 && <span className="inline-flex items-center gap-1.5 text-wait"><Glyph result="ask" />{sum.open} not clear yet</span>}</p>}

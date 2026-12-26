@@ -4,7 +4,8 @@ import { cn } from "../../kit/cn";
 
 import { held, Move, Passing, Pin, useOwn } from "./clock";
 import { Head, Rise, useWide } from "./parts";
-import { picture, story, type At } from "./story";
+import { lightest } from "./pic";
+import { stem, story, type At } from "./story";
 
 const READS = ["Contractor bills", "Handwritten measurement books", "Price lists", "Work orders", "Earlier bills", "Supplier invoices", "Lab test reports", "Lorry receipts", "Freight bills", "Rate contracts"];
 /** The kinds of paper it reads pass by with the scroll, after Motion Prompt #094. Where nothing may move, all of them stand there in rows. */
@@ -19,7 +20,7 @@ const PAPERS = [
   { name: "The agreement", of: ["agreement"], text: "The price that was agreed for each kind of work." },
   { name: "The reports", of: ["test_report", "other"], text: "What the laboratory found, and when the work was finished." },
 ];
-const { wall } = story, sheet = picture(wall.image), N = wall.pages.length, FIRST = 0.3, EACH = 0.24, SOFT = 0.04;
+const { wall } = story, sheet = lightest(stem(wall.image), devicePixelRatio > 1.4 ? 2400 : 1400), N = wall.pages.length, FIRST = 0.3, EACH = 0.24, SOFT = 0.04;
 /** One page out of the picture that holds them all, whole, at the size of its place. */
 const cut = ([l, t, w, h]: At) => ({ backgroundImage: `url(${sheet})`, backgroundSize: `${10000 / w}% ${10000 / h}%`, backgroundPosition: `${(100 * l) / (100 - w)}% ${(100 * t) / (100 - h)}%` });
 /** How much one kind of paper is in the light: it comes, stays and goes with the scroll. The last one stays. */

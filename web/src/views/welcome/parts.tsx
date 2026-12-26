@@ -3,7 +3,8 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type
 import { cn } from "../../kit/cn";
 import { Plus } from "../../ui/icons";
 import { held, Move, out, useGo, type Stretch } from "./clock";
-import { picture, type At, type Cut, type Page } from "./story";
+import { Pic } from "./pic";
+import { picture, stem, type At, type Cut, type Page } from "./story";
 
 export const EXPO = [0.16, 1, 0.3, 1] as const, IN_OUT = [0.76, 0, 0.24, 1] as const;
 
@@ -57,11 +58,11 @@ export function Ring({ at: box, on, delay, when, no = false, by = 0.22 }: { at: 
 export const fig = (s: Page, key: string) => s.figures.find((f) => f.key === key)!;
 
 /** A whole page of the file, never a piece of one. A click opens it at full size. */
-export function Paper({ of, alt, name, className, style, first = false, children }: { of: Cut; alt: string; name: string; className?: string; style?: CSSProperties; first?: boolean; children?: ReactNode }) {
+export function Paper({ of, alt, name, className, style, first = false, wide = "55vw", children }: { of: Cut; alt: string; name: string; wide?: string; className?: string; style?: CSSProperties; first?: boolean; children?: ReactNode }) {
   const big = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false), shut = () => big.current?.close();
   useEffect(() => { if (open) big.current?.showModal(); }, [open]);
   return (
-    <div className={cn("sheet relative bg-white", className)} style={style}><img className="block h-auto w-full" src={picture(of.image)} width={of.w} height={of.h} alt={alt} draggable={false} {...(first ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} />{children}
+    <div className={cn("sheet relative bg-white", className)} style={style}><Pic name={stem(of.image)} first={first} sizes={`(max-width: 900px) 92vw, ${wide}`} className="block h-auto w-full" alt={alt} draggable={false} />{children}
       <button type="button" className="absolute inset-0 cursor-zoom-in" aria-label={`Open the ${name} at full size`} onClick={() => setOpen(true)} />
       {open && <dialog ref={big} className="lp-zoom" aria-label={name} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) shut(); }}><div className="flex items-center justify-between gap-6 px-5 py-3"><p className="font-semibold first-letter:uppercase">{name}</p><button type="button" className="go sm" onClick={shut}>Close</button></div>
         <div className="overflow-auto"><img className="block h-auto w-full min-w-[1000px]" src={picture(of.image)} width={of.w} height={of.h} alt={alt} /></div></dialog>}</div>

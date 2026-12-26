@@ -6,7 +6,8 @@ import type { Quality } from "../../types";
 import { TONGUES, TUNED } from "./facts";
 import { During, Grow, held, Move, Passing, Pin, useClock, useOwn, Wipe, type Stretch } from "./clock";
 import { Cross, fig, Head, Paper, Ring, Rise, Tick, useWide } from "./parts";
-import { picture, story } from "./story";
+import { Pic } from "./pic";
+import { stem, story } from "./story";
 
 type Box = [number, number, number, number];
 const seen = data as unknown as { marks: { kind: string; at: Box }[]; looks: Record<string, { how: string; text: string | null }[]> };
@@ -61,7 +62,7 @@ function Machine({ q, flow, when }: { q?: Quality; flow: MotionValue<number>; wh
   const [lots] = useState<Lot[]>(() => [{ n: q?.real.reduce((s, r) => s + r.accepted, 0) ?? 454, color: "#bdeccb" }, { n: q?.asked ?? 97, color: "#ffdf85" }, { n: q?.unseen ?? 16, color: MISS }]), { stage, sheet } = useFlow(lots, flow);
   return <><p className="sr-only">Every figure of a bill goes through four steps: {GATES.map((k) => `${k.name}: ${k.text}`).join(" ")} At the end it is proved, a person is asked, or its line stays open.</p>
     <div ref={stage} aria-hidden="true" className="relative flex min-h-0 flex-1 items-stretch gap-[3.4%] max-[1200px]:gap-[2%] max-[1000px]:flex-col max-[1000px]:gap-9 max-[640px]:gap-5"><canvas ref={sheet} className="pointer-events-none absolute inset-0 z-10" />
-      <div data-from className="relative w-[9%] shrink-0 self-center max-[1000px]:w-[42%] max-[1000px]:self-start"><img src={picture(book.image)} width={book.w} height={book.h} alt="" loading="lazy" className="block h-auto w-full" /><p className="absolute top-full mt-3 w-[84%] text-[16px]/[1.3] max-[1000px]:top-0 max-[1000px]:left-full max-[1000px]:mt-0 max-[1000px]:ml-4 max-[1000px]:w-[9.5em]">Each dot is one figure of a real bill.</p></div>
+      <div data-from className="relative w-[9%] shrink-0 self-center max-[1000px]:w-[42%] max-[1000px]:self-start"><Pic name={stem(book.image)} sizes="(max-width: 1000px) 42vw, 9vw" alt="" className="block h-auto w-full" /><p className="absolute top-full mt-3 w-[84%] text-[16px]/[1.3] max-[1000px]:top-0 max-[1000px]:left-full max-[1000px]:mt-0 max-[1000px]:ml-4 max-[1000px]:w-[9.5em]">Each dot is one figure of a real bill.</p></div>
       {GATES.map((k, i) => <div key={k.name} data-gate className={cn("relative grow max-[1000px]:basis-auto", k.look.split(" ").filter((x) => x.startsWith("basis")).join(" "))}><Move when={when(i)} y={70} fade={false} className={cn("flex h-full flex-col justify-between gap-6 px-5 py-6 max-[1200px]:gap-3 max-[1200px]:px-3.5 max-[1200px]:py-4 max-[1000px]:px-5 max-[1000px]:py-5 max-[640px]:grid max-[640px]:grid-cols-[7em_1fr] max-[640px]:gap-3 max-[640px]:px-4 max-[640px]:py-3.5", k.look.replace(/ ?basis-\S+/, ""))}><p className="text-[clamp(24px,2.2vw,38px)]/[1.05] font-semibold tracking-[-0.045em]">{k.name}</p><div><p className="text-[17px]/[1.4] [@media(max-height:699px)]:text-[16px]/[1.3]">{k.text}</p><p className="mt-3 text-[16px]/[1.35] font-semibold [@media(max-height:699px)]:mt-2 [@media(max-height:699px)]:text-[16px]/[1.25]">{k.from}</p></div></Move></div>)}
       <div className="relative flex w-[21%] shrink-0 flex-col justify-center gap-[2.4svh] max-[1000px]:w-full max-[640px]:gap-4">{lots.map((l, k) => <div key={l.color}><div className="max-[640px]:flex max-[640px]:items-baseline max-[640px]:gap-3"><p className="text-[clamp(22px,1.9vw,30px)]/[1.1] font-semibold tracking-[-0.04em]">{ENDS[k]![0]}</p><p className="mt-1 mb-2.5 text-[16px]/[1.35]">{ENDS[k]![1]}</p></div><div data-lot /></div>)}</div></div></>;
 }

@@ -2,7 +2,7 @@
 from __future__ import annotations
 from decimal import Decimal
 from ..engine import CheckOut
-from ..types import BillLine, Check, Checklist, Paper, PaperKind, Result
+from ..types import BillLine, Check, Checklist, Paper, PaperKind, Result, State
 from .base import RULES, Finding, Line, Papers, Rule, plain, read
 from .judge import ZERO, num
 from .num import rupees
@@ -10,6 +10,7 @@ from .settings import DEFAULT, Settings
 from .settle import settle_bill, settle_line
 from . import construction  # noqa: F401  (registers its rules)
 from . import freight  # noqa: F401
+from .construction.agreement import same_rate
 from .freight.freight import Freight, shared
 
 SMALL = Rule("small_differences", "1", "running_bill", "Do many small differences add up?", (), "The notes on a line stay under the limit.", "Differences spread over several lines.", lambda *a: [], lambda *a: False)
@@ -111,7 +112,11 @@ def _line(ctx: Papers, line: Line, fs: list[Finding], pack: str) -> BillLine:
         measured = num(sum(signed(row, p.options[0][0]) if row is not None else p.options[0][0] for p, row in parts)) if parts and all(p.proven for p, _ in parts) else None
         agreed = proven(rates["agreed_rate"])
     lr = line.figs.get("lr_no"); waits = None if not open_ or not (claimed is None or waiting) else "paper" if any(_paper_gone(f) for f in open_) else "person"
-    return BillLine(id=line.row.id, item_no=line.row.item_no or (lr.text if lr and lr.text else ""), description=line.row.description, unit=line.unit or "",
+    there = lambda f: f is not None and f.state != State.BLANK and not (f.state == State.ACCEPT and f.value == 0)
+    a, q = line.figs.get("amount"), line.figs.get("quantity"); asks = there(a) or (a is None or a.state == State.BLANK) and there(q)
+    lost = pack == "construction" and asks and bool(ctx.agreed_rows) and not (line.agreed and line.agreed_link and (line.agreed_link.certain or line.agreed_link.figures)); hint = same_rate(ctx, line) if lost else None
+    words = line.row.description if line.row.description.strip() or not (line.agreed and line.agreed_link and line.agreed_link.certain) else line.agreed.description      # the bill gives only a number: the agreement's own words
+    return BillLine(id=line.row.id, item_no=line.row.item_no or (lr.text if lr and lr.text else ""), description=words, unit=line.unit or "", where=line.place, asks=asks, link=lost, link_hint=hint.item_no if hint else None,
                     claimed_qty=proven(ctx.claim(line, "quantity")), measured_qty=measured, claimed_rate=proven(ctx.claim(line, "rate")), agreed_rate=agreed,
                     claimed_amount=claimed, read_amount=num(seen[0][0]) if seen else None, payable_amount=payable, waiting_amount=waiting, waits_for=waits, result=result, reason=_reason(fs, result), check_ids=[f.id for f in fs])
 

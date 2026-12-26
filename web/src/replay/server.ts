@@ -30,7 +30,7 @@ const listeners = new Set<() => void>();
 export const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 const changed = () => listeners.forEach((f) => f());
 const KEY = "milaan.replay";
-let B: Base, S: State, steps: Step[], n = 0, did: Did[] = [], events: Entry[] = [], playing: number | null = null, now: string | null = null;
+let B: Base, S: State, steps: Step[], n = 0, did: Did[] = [], events: Entry[] = [], playing: number | null = null, now: string | null = null, timers: ReturnType<typeof setTimeout>[] = [];
 const first = new Map<string, { who: string; text: string }>(), early = new Set<string>(), aside = new Set<string>(), decided = new Map<string, Partial<BillLine>>(), spotted = new Map<string, { who: string; text: string | null }[]>();
 
 class No extends Error { constructor(readonly status: number, readonly code: string, text: string) { super(text); } }
@@ -99,7 +99,7 @@ function split(l: BillLine): [bigint, bigint, bigint] {
 }
 function money(lines: BillLine[], checks: Check[]) {
   const L = lines.map(split), pay = sum(L.map((x) => x[0])), wait = sum(L.map((x) => x[2])), whole = least(most(pay, 0n), sum(checks.filter((c) => c.line_id === null && c.result === "hold").map((c) => toInt(c.rupees))));
-  return { claimed: fromInt(sum(L.flat())), payable: fromInt(pay - whole), held: fromInt(sum(L.map((x) => x[1])) + whole), waiting: fromInt(wait), waiting_paper: fromInt(sum(L.map((x, i) => (lines[i]!.waits_for === "paper" ? x[2] : 0n)))) };
+  return { claimed: fromInt(sum(L.flat())), payable: fromInt(pay - whole), held: fromInt(sum(L.map((x) => x[1])) + whole), waiting: fromInt(wait), waiting_paper: fromInt(sum(L.map((x, i) => (lines[i]!.waits_for === "paper" ? x[2] : 0n)))), held_by_person: fromInt(sum(L.map((x, i) => (lines[i]!.decision === "held" && lines[i]!.result !== "hold" ? x[1] : 0n)))) };
 }
 function letter(lines: BillLine[], checks: Check[], was: State["note"]): State["note"] {
   const say = (c: Check) => [c.title, ...c.steps].filter((x) => x.trim()).map((x) => `${x.trim().replace(/\.+$/, "")}.`).join(" "), t = money(lines, checks), done = lines.filter((l) => l.decision).length, n = lines.length, waits = lines.filter((l) => split(l)[2] > 0n).length;
@@ -135,9 +135,11 @@ export const touched = async () => { await loaded; return did.some((d) => d.do =
 /* the file being read, played back from the recording, a little faster than it was */
 const FASTER = 1.6;
 function play() {
-  clean(); did = []; sessionStorage.removeItem(KEY); playing = performance.now();
-  B.film.forEach((m, i) => setTimeout(() => { if (i === B.film.length - 1) playing = null; changed(); }, (m.t * 1000) / FASTER + 20));
+  timers.forEach(clearTimeout); clean(); did = []; sessionStorage.removeItem(KEY); playing = performance.now();
+  timers = B.film.map((m, i) => setTimeout(() => { if (i === B.film.length - 1) playing = null; changed(); }, (m.t * 1000) / FASTER + 20));
 }
+/** The end at once, for somebody who has seen enough of the film. */
+export function finish() { timers.forEach(clearTimeout); timers = []; playing = null; changed(); }
 const moment = () => (playing === null ? null : [...B.film].reverse().find((m) => (m.t * 1000) / FASTER <= performance.now() - playing!) ?? B.film[0]!);
 function project(): Project {
   const m = moment(); if (!m) return decided.size ? { ...S.project, ...money(S.bill.lines.map(lineOf), S.bill.checks) } : S.project;
@@ -187,6 +189,7 @@ async function route(path: string, init: RequestInit): Promise<Response> {
     if (c === "files") throw new No(409, "online_copy", NO_CARD);
     if (c === "bill") return json(m ? { lines: [], checks: [] } : { lines: S.bill.lines.map(lineOf), checks: S.bill.checks });
     if (c === "questions") return json(m ? [] : openQuestions().sort((x, y) => (x.id === steps[n]?.q ? -1 : y.id === steps[n]?.q ? 1 : 0)));
+    if (c === "unreadable") return json([]);
     if (c === "ask") return json(await ask(String(body.question)));
     if (c === "record") return json({ ...S.record, events: await sealed() });
     if (c === "note") { if (d === "sent") keep({ do: "sent", what: "note to the contractor", who, at: at() }); return json(decided.size ? letter(S.bill.lines.map(lineOf), S.bill.checks, S.note) : S.note); }

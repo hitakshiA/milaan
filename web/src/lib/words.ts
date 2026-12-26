@@ -15,7 +15,7 @@ export const PAPER_SHORT: Record<PaperKind, string> = {
 };
 export const RESULT: Record<Result, string> = { pass: "Papers agree", hold: "On hold", ask: "Needs a person", cannot_check: "Page missing", note: "Papers agree" };
 export const RESULT_HELP: Record<Result, string> = {
-  pass: "Every paper says the same.", hold: "The papers disagree.", ask: "Some handwriting is unclear, so a person has to read it.",
+  pass: "Every paper says the same.", hold: "The papers disagree.", ask: "Something on the papers is unclear, so a person has to look.",
   cannot_check: "A page that is needed is not in the pile.", note: "Every paper says the same. There is a small remark.",
 };
 export const PROOF: Record<ProofKind, string> = {
@@ -49,6 +49,8 @@ export const brief = (s: string) => {
 const UNIT: Record<string, string> = { sqm: "sq m", cum: "cubic m", mtr: "m", rmt: "m", mt: "tonne" }; export const unit = (u: string) => UNIT[u.toLowerCase()] ?? u;
 export const SIZES = ["number", "length", "breadth", "depth", "unit_weight"];
 
+/** Money that an engineer holds although no paper contradicts it. */
+export const KEPT = ["Held by an engineer", "No paper contradicts it. The engineer waits for something first."] as const;
 /** The reason of a line without the counting behind it. */
 export const why = (reason: string) => reason.replace(/\. Still open: .*$/, "").replace(/, and \d+ more$/, "");
 /** Two papers that count in different units, as the check says it. */

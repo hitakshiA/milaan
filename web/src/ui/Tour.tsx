@@ -29,7 +29,7 @@ const STOPS: Stop[] = [
   { to: ({ p }) => ["p", p.id, "questions"], at: "type", title: "When it isn't sure, it asks you", text: () => <>Milaan never guesses. Type the number you see in the ring{REPLAY && <Hint />} and press Save. Watch the amount at the top: one answer can set a whole line free.</>, type: true, card: "low" },
   { to: ({ p, asked }) => ["p", p.id, "ask", ...(asked ? [asked.question] : [])], at: "answer", title: "Ask the papers in your language", text: ({ asked }) => <>{asked ? `This question is in ${asked.lang}. ` : ""}Milaan takes questions in 14 languages. The answer always comes with the page it stands on. If the papers don't say it, Milaan tells you so.</>, tall: true },
   { to: ({ p }) => ["p", p.id, "send"], at: "send", title: "Send the answer", text: () => "The contractor gets a letter that explains every amount on hold. The office gets an Excel file with working formulas. Who did what, and when, is kept in the history." },
-  { to: () => ["quality"], at: "trade", title: "How do we know it is right?", text: () => "We tested it on 52 more city bills, on pages we damaged on purpose, on hidden instructions inside papers, and in 14 languages. Every result is here, the weak ones too." },
+  { to: () => ["quality"], at: "trade", title: "How do we know it is right?", text: () => "We tested it on 72 city bills it had never seen, on pages we damaged on purpose, on hidden instructions inside papers, and in 14 languages. Every result is here, the weak ones too." },
   { to: () => ["research"], at: "", title: "What it took to build this", text: () => "Here is how we know it works: every test, what Patram taught us, what we threw away and what still fails. Scroll on, or go back and try the bill yourself.", skip: () => !REPLAY },
 ];
 

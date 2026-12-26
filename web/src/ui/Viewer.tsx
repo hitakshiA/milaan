@@ -12,7 +12,7 @@ interface View { z: number; x: number; y: number }
 
 const union = (bs: Box[]) => bs.reduce((a, b) => ({ ...a, x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
 
-interface Props { className?: string; over?: ReactNode; lead?: string[]; /** What has to be in sight beside the marks. */ around?: Box[]; page: Page; title: string; marks: Mark[]; rows?: Box[]; active?: string | null; onPick?: (id: string) => void; start?: "marks" | "page"; /** On a phone, in place of the title. */ head?: ReactNode }
+interface Props { className?: string; over?: ReactNode; lead?: string[]; /** What has to be in sight beside the marks. */ around?: Box[]; page: Page; title: string; marks: Mark[]; rows?: Box[]; active?: string | null; onPick?: (id: string) => void; start?: "marks" | "page"; /** On a phone, in place of the title. */ head?: ReactNode; /** Set while a person marks a place: the next drag draws a box and gives it here, left, top, right and bottom as shares of the page. */ draw?: (box: number[]) => void; /** A place that a person marked. */ area?: number[] | null }
 
 /** One page on the desk. On a phone it has a part of the screen, and a button opens it over the whole of it. */
 export function Viewer(p: Props) {
@@ -23,10 +23,10 @@ export function Viewer(p: Props) {
       <DialogTitle className="sr-only">{p.title}</DialogTitle><Desk {...p} head={undefined} className={undefined} close={() => setOpen(false)} /></DialogPopup></DialogPortal></Dialog></>;
 }
 
-function Desk({ page, title, marks, rows = [], active, onPick, start = "marks", lead = [], around = [], over, className, head, grow, close }: Props & { grow?: () => void; close?: () => void }) {
+function Desk({ page, title, marks, rows = [], active, onPick, start = "marks", lead = [], around = [], over, className, head, draw, area, grow, close }: Props & { grow?: () => void; close?: () => void }) {
   const slim = !!grow || !!close, pane = useRef<HTMLDivElement>(null), hands = useRef(new Map<number, { x: number; y: number; free: boolean }>());
   const [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View>({ z: 0.4, x: 0, y: 0 }), [glide, setGlide] = useState(false);
-  const { src, failed } = usePicture(page.image_url);
+  const { src, failed } = usePicture(page.image_url), [pen, setPen] = useState<{ id: number; from: [number, number]; to: [number, number] } | null>(null);
 
   useLayoutEffect(() => {
     const el = pane.current!, see = new ResizeObserver(([r]) => setSize({ w: r!.contentRect.width, h: r!.contentRect.height }));
@@ -83,18 +83,22 @@ function Desk({ page, title, marks, rows = [], active, onPick, start = "marks", 
   };
   // One hand moves the page, two fingers also zoom it. A finger that comes down on a ring picks it, unless it starts to move.
   const hold = (e: PointerEvent, id: number) => { hands.current.get(id)!.free = true; e.currentTarget.setPointerCapture(id); };
+  const spot = (e: PointerEvent): [number, number] => { const r = pane.current!.getBoundingClientRect(), at = (v: number, len: number) => Math.min(1, Math.max(0, v / (view.z * len))); return [at(e.clientX - r.left - view.x, page.width), at(e.clientY - r.top - view.y, page.height)]; };
+  const drawn = pen ? [Math.min(pen.from[0], pen.to[0]), Math.min(pen.from[1], pen.to[1]), Math.max(pen.from[0], pen.to[0]), Math.max(pen.from[1], pen.to[1])] : area;
   const down = (e: PointerEvent) => {
+    if (draw) { if (e.button) return; e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); const p = spot(e); return setPen({ id: e.pointerId, from: p, to: p }); }
     const ring = !!(e.target as HTMLElement).closest("button"), h = hands.current; if (e.button || (ring && e.pointerType === "mouse") || h.size > 1) return;
     h.set(e.pointerId, { x: e.clientX, y: e.clientY, free: false });
     if (h.size === 2) [...h.keys()].forEach((id) => hold(e, id)); else if (!ring) hold(e, e.pointerId);
   };
   const move = (e: PointerEvent) => {
+    if (pen) { if (e.pointerId === pen.id) setPen({ ...pen, to: spot(e) }); return; }
     const h = hands.current, a = h.get(e.pointerId), b = [...h].find(([id]) => id !== e.pointerId)?.[1], x = e.clientX, y = e.clientY; if (!a || (!a.free && Math.hypot(x - a.x, y - a.y) < 8)) return;
     if (!a.free) hold(e, e.pointerId);
     if (b) { const r = pane.current!.getBoundingClientRect(); pan((x - a.x) / 2, (y - a.y) / 2); zoom(Math.hypot(x - b.x, y - b.y) / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), (x + b.x) / 2 - r.left, (y + b.y) / 2 - r.top, false); } else pan(x - a.x, y - a.y);
     h.set(e.pointerId, { x, y, free: true });
   };
-  const up = (e: PointerEvent) => { hands.current.delete(e.pointerId); };
+  const up = (e: PointerEvent) => { if (pen && e.pointerId === pen.id) { setPen(null); if (drawn && drawn[2]! - drawn[0]! > 0.01 && drawn[3]! - drawn[1]! > 0.004) draw?.(drawn); return; } hands.current.delete(e.pointerId); };
   const place = (b: Box): CSSProperties => ({ left: `${b.x0 * 100}%`, top: `${b.y0 * 100}%`, width: `${(b.x1 - b.x0) * 100}%`, height: `${(b.y1 - b.y0) * 100}%` });
 
   return (
@@ -108,12 +112,13 @@ function Desk({ page, title, marks, rows = [], active, onPick, start = "marks", 
           {close && <IconButton label="Close" onClick={close}><X size={19} /></IconButton>}
         </span>}
       </figcaption>
-      <div className="pane relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden active:cursor-grabbing" ref={pane} tabIndex={0} role="group" aria-label={`${title}. Arrow keys move the page, plus and minus zoom, 0 shows the whole width.`} onKeyDown={press} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div className={cn("pane relative min-h-0 flex-1 touch-none overflow-hidden", draw ? "cursor-crosshair" : "cursor-grab active:cursor-grabbing")} ref={pane} tabIndex={0} role="group" aria-label={`${title}. Arrow keys move the page, plus and minus zoom, 0 shows the whole width.`} onKeyDown={press} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {failed ? <p className="p-8 text-ink-2" role="alert">The picture of this page could not be loaded.</p> : !src ? <Loading what="page picture" rows={5} /> : (
           <div className="paper" data-glide={glide} style={{ width: page.width, height: page.height, transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`, "--z": view.z } as CSSProperties}>
             <img src={src} alt={`Picture of ${title}`} width={page.width} height={page.height} draggable={false} />
             {over}
             {rows.map((b, i) => <span key={i} className="band" style={place(b)} />)}
+            {drawn && <span className="mark open pointer-events-none" data-on="true" data-testid="area" style={place({ page_id: page.id, x0: drawn[0]!, y0: drawn[1]!, x1: drawn[2]!, y1: drawn[3]! })} />}
             {marks.map((m) => <button key={m.id} className={`mark ${m.tone}`} data-fig={m.id} data-on={m.id === active} style={place(m.box)} aria-label={`${m.label}. Show it larger.`} onClick={() => onPick?.(m.id)}><span>{m.label}</span></button>)}
           </div>
         )}

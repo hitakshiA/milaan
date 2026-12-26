@@ -64,4 +64,4 @@ for repo in LOCK["search"]: fine &= folder(repo, W / "search" / repo.split("/")[
 folder(LOCK["indian"], W / "search" / LOCK["indian"].split("/")[1], must=False)
 if ONLY_LOOK: sys.exit(0 if fine else 1)
 if not mark.exists() or mark.read_text().strip() != now: mark.write_text(now + "\n")                                                                 # newer than weights.json: then the names of what runs are written again
-shutil.rmtree(W / ".cache", ignore_errors=True); print("all models are here")
+shutil.rmtree(W / ".cache", ignore_errors=True); print("the models are here")

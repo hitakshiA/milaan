@@ -1,0 +1,21 @@
+/* Made by scripts/site-assets.py. The letters of the first page. Fonts under the SIL Open Font License, see licences.txt. */
+@font-face { font-family: "Site Devanagari"; font-weight: 100 800; font-display: swap; src: url(./devanagari.woff2) format("woff2"); unicode-range: U+20,U+A0,U+901,U+906,U+907,U+915,U+91A,U+91F,U+920,U+924,U+926,U+928,U+92A,U+92B,U+92D,U+92E,U+92F,U+930,U+932,U+936,U+939,U+93E,U+93F,U+940,U+941,U+947,U+948,U+94B,U+94D,U+964,U+200C,U+200D; }
+.lp.stands :is([lang=hi], [lang=mr], [lang=ne]) { font-family: "Site Devanagari", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Bangla"; font-weight: 100 800; font-display: swap; src: url(./bangla.woff2) format("woff2"); unicode-range: U+20,U+A0,U+964,U+982,U+985,U+987,U+995,U+99B,U+99C,U+99D,U+99F,U+9A4,U+9A6,U+9A8,U+9AC,U+9AE,U+9AF,U+9B0,U+9B2,U+9B8,U+9BC,U+9BE,U+9BF,U+9C0,U+9C7,U+9F0,U+200C,U+200D; }
+.lp.stands :is([lang=bn], [lang=as]) { font-family: "Site Bangla", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Gurmukhi"; font-weight: 100 800; font-display: swap; src: url(./gurmukhi.woff2) format("woff2"); unicode-range: U+20,U+A0,U+964,U+A02,U+A08,U+A15,U+A1C,U+A1F,U+A26,U+A2A,U+A2B,U+A2C,U+A30,U+A32,U+A38,U+A39,U+A3C,U+A3E,U+A40,U+A47,U+A48,U+A70,U+200C,U+200D; }
+.lp.stands :is([lang=pa]) { font-family: "Site Gurmukhi", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Gujarati"; font-weight: 100 800; font-display: swap; src: url(./gujarati.woff2) format("woff2"); unicode-range: U+20,U+A0,U+964,U+A82,U+A87,U+A97,U+A9B,U+A9C,U+A9F,U+AA4,U+AA6,U+AA8,U+AAB,U+AB0,U+AB2,U+AB6,U+AB8,U+ABE,U+ABF,U+AC0,U+AC1,U+AC7,U+ACB,U+ACD,U+200C,U+200D; }
+.lp.stands :is([lang=gu]) { font-family: "Site Gujarati", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Odia"; font-weight: 100 800; font-display: swap; src: url(./odia.woff2) format("woff2"); unicode-range: U+20,U+A0,U+964,U+B06,U+B07,U+B13,U+B15,U+B1A,U+B1F,U+B21,U+B23,U+B24,U+B26,U+B30,U+B32,U+B3C,U+B3E,U+B3F,U+B47,U+B4D,U+200C,U+200D; }
+.lp.stands :is([lang=or]) { font-family: "Site Odia", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Tamil"; font-weight: 100 800; font-display: swap; src: url(./tamil.woff2) format("woff2"); unicode-range: U+20,U+A0,U+B8E,U+B9F,U+BA4,U+BA9,U+BAE,U+BAF,U+BB0,U+BB2,U+BB4,U+BB5,U+BB8,U+BBF,U+BC8,U+BCD,U+200C,U+200D; }
+.lp.stands :is([lang=ta]) { font-family: "Site Tamil", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Telugu"; font-weight: 100 800; font-display: swap; src: url(./telugu.woff2) format("woff2"); unicode-range: U+20,U+A0,U+C02,U+C0E,U+C17,U+C1F,U+C24,U+C2B,U+C30,U+C32,U+C38,U+C3F,U+C41,U+C46,U+C47,U+C48,U+C4B,U+C4D,U+200C,U+200D; }
+.lp.stands :is([lang=te]) { font-family: "Site Telugu", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Kannada"; font-weight: 100 800; font-display: swap; src: url(./kannada.woff2) format("woff2"); unicode-range: U+20,U+A0,U+964,U+C8E,U+C95,U+C9F,U+CA1,U+CA6,U+CA8,U+CB0,U+CB2,U+CB7,U+CB8,U+CB9,U+CBE,U+CBF,U+CC1,U+CC6,U+CC8,U+CCD,U+200C,U+200D; }
+.lp.stands :is([lang=kn]) { font-family: "Site Kannada", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Malayalam"; font-weight: 100 800; font-display: swap; src: url(./malayalam.woff2) format("woff2"); unicode-range: U+20,U+A0,U+D02,U+D0E,U+D15,U+D1F,U+D23,U+D24,U+D28,U+D2E,U+D2F,U+D30,U+D31,U+D32,U+D33,U+D38,U+D3E,U+D3F,U+D41,U+D46,U+D48,U+D4D,U+D7D,U+200C,U+200D; }
+.lp.stands :is([lang=ml]) { font-family: "Site Malayalam", "Anek Devanagari Variable", sans-serif; }
+@font-face { font-family: "Site Arabic"; font-weight: 100 900; font-display: swap; src: url(./arabic.woff2) format("woff2"); unicode-range: U+20,U+A0,U+61F,U+626,U+627,U+62F,U+631,U+632,U+634,U+641,U+644,U+648,U+679,U+6A9,U+6C1,U+6CC,U+6D2,U+200C,U+200D; }
+.lp.stands :is([lang=ur]) { font-family: "Site Arabic", "Anek Devanagari Variable", sans-serif; }

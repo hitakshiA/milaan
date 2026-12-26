@@ -588,7 +588,7 @@ def measured_vs_billed(ctx: Papers, line: Line):
         return
     if not line.segs:
         why = "the measurement book is not in the file" if not ctx.of(K.MEASUREMENT_BOOK) else f"the measurement book we have holds no rows for {line.name}" + (f", but it has {len(ctx.unplaced)} row{'s' * (len(ctx.unplaced) > 1)} without an item number" if ctx.unplaced else "")
-        yield finding("", Judge({"book": Op(None, "book total", missing=why, here=bool(ctx.unplaced)), "quantity": q}, lambda v: Effect(), ctx.s), "", lambda v: [], cannot="No measurement stands behind this line")
+        yield finding("", Judge({"book": Op(None, "book total", missing=why, here=bool(ctx.unplaced) or line.nameless), "quantity": q}, lambda v: Effect(), ctx.s), "", lambda v: [], cannot="No measurement stands behind this line")
         return
     parts = [(o, r) for _, ps in ends(ctx, line) for o, r in ps]
     ops = {f"b{i}": o for i, (o, _) in enumerate(parts)} | {"quantity": q, "upto": ctx.claim(line, "upto_quantity"), "before": ctx.claim(line, "previous_quantity"), **ctx.rates(line)}
@@ -658,7 +658,7 @@ def item_billed_twice(ctx: Papers, line: Line):
     parts = [(o, r) for _, ps in ends(ctx, line) for o, r in ps]
     ops = {f"b{i}": o for i, (o, _) in enumerate(parts)} | {f"l{i}": ctx.claim(l, "quantity") for i, l in enumerate(above)} | {"quantity": ctx.claim(line, "quantity"), **ctx.rates(line)}
     if not parts:
-        ops["b0"] = Op(None, "book total", missing=f"no measurement stands behind {line.name}")
+        ops["b0"] = Op(None, "book total", missing=f"no measurement stands behind {line.name}", here=line.nameless)
 
     def total(v):
         book = sum((signed(r, v[f"b{i}"]) if r is not None else Fraction(v[f"b{i}"]) for i, (_, r) in enumerate(parts)), Fraction(0))

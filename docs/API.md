@@ -6,6 +6,8 @@ Everything the screens do goes through these routes, so anything a person can do
 
 **Figures are strings**, never floats: `"477.20"`. Money always adds up: `claimed = payable + held + waiting`.
 
+**Open points.** `gaps` of a project lists what is still open, whatever was decided about the lines: papers still being read, lines without a decision, pages that could not be read, a row that is missing, amounts that are not confirmed, questions. `draft` is true while one of them keeps what goes out a draft. `held_by_person` is the part of `held` that no paper contradicts: an engineer holds it.
+
 **Waiting has a reason.** `waits_for` of a line is `paper` when something is not in the file and no answer can replace it, or `person` when every paper is there and a figure has to be read. `waiting_paper` of a project is the part of `waiting` that hangs on missing papers.
 
 **An accepted figure says why.** `proofs` names what proves it: `row_product`, `page_sum`, `carry`, `amount`, `second_paper`, `in_words`, `person`, `pdf_text`, or `alike` (typed, several looks agree, no sum). `alike` is the second tier and no proof: money that depends on such a figure waits for a person. `unit_seen` says whether a look at that line alone shows the same unit.
@@ -24,13 +26,13 @@ Everything the screens do goes through these routes, so anything a person can do
 | `POST /samples/{id}` | opens one as a new file | `Project`, 201. 404 `no_sample` while its papers are not on this machine |
 | `GET /projects/{pid}` | checklist, papers, progress, money | `Project` |
 | `POST /projects/{pid}/files` | adds scans, photos, PDFs (form field `files`, repeated). `?lane=urgent` goes ahead of the queue. The same papers sent twice give the same job | `{job_id, pages, files}`, 202 |
-| `POST /projects/{pid}` `{name}` or `{done}` | gives a bill another name, marks it as finished or takes it up again | `Project` |
+| `POST /projects/{pid}` `{name}` or `{done, why}` | gives a bill another name, marks it as finished or takes it up again. A bill that still has open points (`gaps`) needs a reason in `why`; it goes into the history | `Project`. 409 `still_open` without a reason, `still_reading` |
 | `DELETE /projects/{pid}` | puts a bill in the bin. It is deleted for good after `MILAAN_BIN_DAYS` | `{id, days}` |
 | `DELETE /projects/{pid}?for_good=true` | administrator: deletes a bill that is in the bin, with its pages and readings. Its sealed history stays | `{id, files_removed}`. 409 `not_in_bin` |
 | `POST /projects/{pid}/restore` | takes a bill out of the bin | `{id}` |
 | `GET /projects/{pid}/notes` | what people wrote down about the bill | `[{id, line_id, text, who, at}]` |
 | `POST /projects/{pid}/notes` `{text, line_id, page_id}` | adds a note to the bill, to one line, or to a page on which something is missing. After a note on a page nothing on the bill is approved by itself | the note, 201 |
-| `GET /projects/{pid}/bundle.zip` | everything in one file: the papers as they came in, the Excel file, the note, all figures and the sealed history. A file with a covered page stays out; an administrator can add `?covered=true` | file |
+| `GET /projects/{pid}/bundle.zip` | everything in one file: the papers as they came in, the Excel file, the note, all figures and the sealed history. While the papers are still being read it holds only the papers, the history and `RESULT PENDING.txt`. A file with a covered page stays out; an administrator can add `?covered=true` | file |
 | `GET /projects/{pid}/events` | server-sent events, see below | stream |
 | `GET /projects/{pid}/pages` | every page and whether it is waiting, being read, read, set aside or left out | `[{id, number, name, state, problem, said_kind, image_url, width, height}]` |
 
@@ -42,7 +44,7 @@ Everything the screens do goes through these routes, so anything a person can do
 | `GET /pages/{id}` | one page with its rows | `{page, rows}` |
 | `GET /pages/{id}/reading` | how the page was read: every step, and what every look at a figure said | `PageStory`. 409 `not_read` before that |
 | `GET /pages/{id}/image` | the straightened picture. `?w=1600` smaller, `?original=1` as it was sent. A page that was set aside comes back covered | picture |
-| `POST /pages/{id}` `{turn, kind, out, whole_paper, rows_missing}` | a person puts a page right: turns it by 90, 180 or 270 degrees and has it read again, says which paper it is (`kind`, empty: Milaan decides), leaves it out, or says that a row of it was not read (`rows_missing`) | `{project, pending, read_again}` |
+| `POST /pages/{id}` `{turn, kind, out, whole_paper, rows_missing, add_row, drop_row, item}` | a person puts a page right: turns it by 90, 180 or 270 degrees and has it read again, says which paper it is (`kind`, empty: Milaan decides), leaves it out, or says that a row of it was not read (`rows_missing`). `add_row` `{item_no, description, unit, figures: {field: "as written"}, box}` types such a row; it is checked like any other and the history says who typed it. `drop_row` takes a typed row out again. `item` `{row_id, item_no}` says which item of the agreement a row belongs to, an empty number lets Milaan decide again | `{project, pending, read_again}`. 422 `not_a_number`, `no_such_item`, `no_rows_here` |
 | `POST /pages/{id}/open` | reads a page after all that was set aside as a bank or identity paper | 202 `{id, state}`. 409 `not_set_aside` |
 | `GET /figures/{id}/crop` | the ink of one figure. `?pad=0.02` more around it, `?row=1` its whole row | picture |
 
@@ -62,6 +64,7 @@ If the papers change after a decision, the decision falls away and the line is u
 | Route | Does | Returns |
 |---|---|---|
 | `GET /projects/{pid}/questions` | what a person has to look at, the most useful question first | `[Question]` |
+| `GET /projects/{pid}/unreadable` | figures that the person who looked could not read. Somebody else can answer them with the route below | `[Question]` with `given_up_by` |
 | `POST /questions/{qid}/answer` `{text}` or `{cannot_read: true}` | one answer. Everything that depends on it is proved again | `{settled, next, changed_lines, second_person}`. 202 with `pending: true` if that takes over a minute. 409 `already_answered` |
 
 `second_person: true` means that the typed figure does not fit the ink. It is kept, but not used, and somebody else gets the same question without hearing of the first answer. It counts when two people agree or an engineer says so.
@@ -76,8 +79,8 @@ If the papers change after a decision, the decision falls away and the line is u
 
 | Route | Does | Returns |
 |---|---|---|
-| `GET /projects/{pid}/export.xlsx` | the bill in Excel, with live sums, and links to the pages when `MILAAN_PUBLIC_URL` is an address other machines can open | file |
-| `GET /projects/{pid}/note` | one page to the contractor: each held line and why | `{html, text}` |
+| `GET /projects/{pid}/export.xlsx` | the bill in Excel, with live sums, and links to the pages when `MILAAN_PUBLIC_URL` is an address other machines can open | file. 409 `not_ready` while the papers are still being read |
+| `GET /projects/{pid}/note` | one page to the contractor: each held line and why. It starts with DRAFT and the reasons while a line is undecided, a page or an amount is unread, or a row is missing | `{html, text}`. 409 `not_ready` |
 | `POST /projects/{pid}/note/sent` | says that it was copied or printed; the record keeps the hash of the text | `{html, text}` |
 | `GET /projects/{pid}/site-plan` | which measurements to check again at the site: the riskiest, and some by chance | `SitePlan` |
 | `GET /projects/{pid}/record` | everything that was done, and whether the chain is whole | `{events: [Event], sealed, problem}` |
@@ -101,7 +104,7 @@ If the papers change after a decision, the decision falls away and the line is u
 
 | Route | Does | Returns |
 |---|---|---|
-| `GET /start` | before anybody is signed in: which kind of sign-in, and whether the first account is still to be made | `{auth, setup}` |
+| `GET /start` | before anybody is signed in: which kind of sign-in, whether the first account is still to be made, and whether this is the edition that only plays saved readings | `{auth, setup, saved}` |
 | `POST /setup` `{office, name, login, password}` | the first office and its administrator. Works once | token and person, 201. 409 `already_set_up` |
 | `POST /sign-in` `{login, password, keep}` | signs in for 12 hours, or for 30 days with `keep`. Six wrong passwords for one name lock it for 15 minutes | `{token, ends_at, login, name, role, is_admin, must_change}`. 401 `wrong_password`, 429 `too_many_tries` |
 | `POST /session` | sets the cookie for the person in the header | `{login, name, role, is_admin, must_change}` |

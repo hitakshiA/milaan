@@ -71,7 +71,7 @@ test("typed answers: Enter saves, a wrong answer goes to a second person, ? mean
   await expect.poll(total).toBe(many - 1);
   await expect(input).toBeFocused();
   await page.keyboard.press("?");
-  await expect(page.getByTestId("outcome")).toContainText("nobody can read it so far"); await expect.poll(total).toBe(many - 1);                  // the next question has come and taken the focus, or it would close the menu
+  await expect(page.getByTestId("outcome")).toContainText("you could not read it"); await expect.poll(total).toBe(many - 1);                  // the next question has come and taken the focus, or it would close the menu
   await as(page, "engineer@demo");
   for (let i = 0; i < 4 && !(await page.getByText("A second person has to read this one").count()); i++) { await page.getByRole("button", { name: "Skip" }).click(); await page.waitForTimeout(150); }
   await expect(page.locator("main")).toContainText("A second person has to read this one");
@@ -187,6 +187,38 @@ test("an installed copy has no pages that advertise it, and a fault in one scree
 
 test("whoever steps from line to line with the keyboard stays on the button", async ({ page }) => {
   await open(page, "p/w12/bill/w12-2"); const next = page.getByRole("button", { name: "Next line" }), before = page.getByRole("button", { name: "Line before" });
-  await next.focus(); await page.keyboard.press("Enter"); await expect(page).not.toHaveURL(/bill\/w12-2$/); await expect(next).toBeFocused();
+  await next.focus(); await page.keyboard.press("Enter"); await expect(page).not.toHaveURL(/bill\/w12-2$/); await expect(page.getByTestId("proof-detail")).toBeVisible(); await expect(next).toBeFocused();
   await before.focus(); await page.keyboard.press("Enter"); await expect(page).toHaveURL(/bill\/w12-2$/); await expect(before).toBeFocused();
+});
+
+test("a row that was left out: marked on the page, typed, and taken out again", async ({ page }) => {
+  await open(page, "p/w12/file"); await page.getByRole("link", { name: /RA Bill 3.*open page 1/ }).first().click();
+  const box = page.getByTestId("missing-rows"); await box.getByRole("button", { name: "A row is missing", exact: true }).click(); await expect(box.getByRole("heading", { name: "A row is missing in this list" })).toBeVisible();
+  await box.getByRole("button", { name: "Type the missing row" }).click(); await box.getByLabel("Item no.").fill("99"); await box.getByLabel("The words of the row").fill("Name board on two poles");
+  await box.getByLabel("Quantity", { exact: false }).first().fill("two"); await box.getByRole("button", { name: "Add this row" }).click(); await expect(box.getByRole("alert")).toContainText("Type a number for");
+  await box.getByLabel("Quantity", { exact: false }).first().fill("2.00"); await box.getByRole("button", { name: "Mark it on the page" }).click();
+  const pane = page.locator(".pane").first(), at = (await pane.boundingBox())!; await page.mouse.move(at.x + 120, at.y + 200); await page.mouse.down(); await page.mouse.move(at.x + 420, at.y + 240, { steps: 4 }); await page.mouse.up();
+  await expect(page.getByTestId("area")).toBeVisible(); await expect(box.getByText("Marked.")).toBeVisible(); await box.getByRole("button", { name: "Add this row" }).click();
+  await expect(box.getByText("Typed by")).toBeVisible(); await expect(page.getByRole("rowheader", { name: /Name board on two poles/ })).toBeVisible();
+  await page.goto("/#/p/w12/send"); await expect(page.getByTestId("open-points")).toContainText("A row is missing"); await page.getByTestId("open-points").getByRole("link", { name: "Open the page" }).click();
+  await box.getByRole("button", { name: "Take it out" }).click(); await expect(box.getByText("Typed by")).toHaveCount(0); await box.getByRole("button", { name: "Every row is there now" }).click(); await expect(box.getByRole("heading", { name: "Is every row of the page in this list?" })).toBeVisible();
+});
+
+test("a bill with open points is finished only with a reason, and the list says so", async ({ page }) => {
+  await open(page, ""); await page.getByRole("button", { name: /^More for/ }).first().click(); await page.getByRole("menuitem", { name: "Mark as finished" }).click();
+  const box = page.getByRole("dialog", { name: "This bill still has open points" }); await expect(box).toContainText("An engineer has decided"); await box.getByRole("button", { name: "Finish it anyway" }).click(); await expect(box.getByRole("alert")).toContainText("Write down why");
+  await box.getByLabel("Why is it finished anyway?").fill("The contractor took it back"); await box.getByRole("button", { name: "Finish it anyway" }).click(); await expect(box).toHaveCount(0);
+  await page.getByRole("radio", { name: "Finished" }).or(page.getByRole("button", { name: "Finished" })).first().click(); await expect(page.getByText("with open points")).toBeVisible();
+});
+
+test("numbers nobody could read stay in sight, and can be looked at again", async ({ page }) => {
+  await open(page, "p/w12/questions"); const next = page.getByRole("button", { name: "I can't read it" }), end = page.getByRole("heading", { name: /nobody could read so far|You have read your part/ }); await expect(next).toBeVisible();
+  await expect(async () => { if (!(await end.count())) await next.click({ timeout: 400 }); await expect(end).toBeVisible({ timeout: 150 }); }).toPass({ timeout: 25_000, intervals: [50] });
+  await expect(page.getByText("Nothing is unclear any more")).toHaveCount(0);
+  await as(page, "engineer@demo"); const look = page.getByRole("button", { name: "Look at them again" }).or(page.getByRole("button", { name: "Look at it again" })); if (await look.count()) { await look.click(); await expect(next).toBeVisible(); }
+});
+
+test("nothing leaves while the papers are being read", async ({ page }) => {
+  await open(page, ""); await page.getByRole("button", { name: "New bill" }).first().click(); await page.getByLabel("What was the work?").fill("Test road"); await page.getByRole("button", { name: "Start" }).click();
+  await page.waitForURL(/#\/p\/[^/]+/); const id = page.url().split("/p/")[1]!.split("/")[0]!; await page.goto(`/#/p/${id}/send`); await expect(page.getByRole("heading", { name: "Nothing to send yet" })).toBeVisible(); await expect(page.getByRole("button", { name: "Copy the text" })).toHaveCount(0);
 });

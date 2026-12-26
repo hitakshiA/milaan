@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import data from "../../assets/story/models.json";
-import weather from "../../assets/story/weather.webp";
 import { cn } from "../../kit/cn";
 import { ArrowUpRight } from "../../ui/icons";
 import { Full, Runs, Top, Tuned } from "./charts";
@@ -9,7 +8,8 @@ import { During, Grow, held, Move, out, Passing, Pin, useClock } from "./clock";
 import { Command } from "./End";
 import { OTHERS } from "./facts";
 import { Fold, useSmall, useWide } from "./parts";
-import { picture, type At } from "./story";
+import { Pic } from "./pic";
+import { type At } from "./story";
 
 export const HUB = "https://huggingface.co/hitakshiA/";
 const { rows, at } = data.weather as { at: At; rows: string[][] }, found = data.found as unknown as { kind: keyof typeof KIND; at: At }[];
@@ -31,7 +31,7 @@ function Row({ cells, i }: { cells: string[]; i: number }) {
 function Typed() {
   const c = useClock()!, top = useTransform(c, (v) => `${at[1] + (at[3] / rows.length) * Math.min(rows.length - 1, Math.max(0, (v - T0) / STEP))}%`), opacity = useTransform(c, (v) => (v > T0 - 0.05 ? 1 : 0));
   return (
-    <div className="relative flex h-full items-center max-[900px]:block"><Move when={[0, 0.3]} y={60} fade={false} className="relative h-full shrink-0 max-[900px]:h-auto max-[900px]:w-[78%] max-[640px]:w-[64%]"><img src={weather} width={1100} height={1589} alt="A full 1904 handwritten weather log page" className="block h-full w-auto max-[900px]:h-auto max-[900px]:w-full" loading="lazy" />
+    <div className="relative flex h-full items-center max-[900px]:block"><Move when={[0, 0.3]} y={60} fade={false} className="relative h-full shrink-0 max-[900px]:h-auto max-[900px]:w-[78%] max-[640px]:w-[64%]"><Pic name="weather" sizes="(max-width: 900px) 78vw, 32vw" alt="A full 1904 handwritten weather log page" className="block h-full w-auto max-[900px]:h-auto max-[900px]:w-full" />
       <motion.span aria-hidden="true" className="absolute outline-3 outline-offset-2 outline-[var(--night)]" style={{ left: `${at[0]}%`, top: `${at[1]}%`, width: `${at[2]}%`, height: `${at[3]}%`, opacity }} />
       <motion.span aria-hidden="true" className="absolute bg-[var(--sun)] mix-blend-multiply" style={{ left: `${at[0]}%`, width: `${at[2]}%`, height: `${at[3] / rows.length}%`, top, opacity }} /></Move>
       <div data-ui className="relative -ml-[15%] shrink-0 self-center bg-[var(--night)] p-[clamp(18px,1.9vw,32px)] text-white max-[900px]:-mt-24 max-[900px]:ml-auto max-[900px]:w-fit"><table className="num text-[clamp(17px,min(1.55vw,3svh),29px)]/[1.2] font-medium tracking-[-0.02em]"><caption className="sr-only">What the model typed for seven rows of the page</caption><tbody>{rows.map((r, i) => <Row key={i} cells={r} i={i} />)}</tbody></table></div></div>
@@ -41,7 +41,7 @@ function Typed() {
 function Boxes() {
   const c = useClock()!, edge = useTransform(c, (v) => held((v - 0.1) / 0.9)), clipPath = useTransform(edge, (v) => `inset(0 ${((1 - v) * 100).toFixed(2)}% 0 0)`), left = useTransform(edge, (v) => `${(v * 100).toFixed(2)}%`), opacity = useTransform(edge, (v) => (v > 0.002 && v < 0.998 ? 1 : 0));
   return (
-    <div className="grid gap-5"><div className="relative"><img src={picture("page_21f1_16.webp")} width={1600} height={1016} alt="A full measurement book page with boxes drawn around each figure the model found." className="block h-auto w-full" loading="lazy" />
+    <div className="grid gap-5"><div className="relative"><Pic name="page_21f1_16" sizes="(max-width: 900px) 92vw, 55vw" alt="A full measurement book page with boxes drawn around each figure the model found." className="block h-auto w-full" />
       <motion.svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full" style={{ clipPath }}>{found.map(({ kind, at: [x, y, w, h] }, i) => <rect key={i} x={x - 0.15} y={y - 0.25} width={w + 0.3} height={h + 0.5} fill={KIND[kind][1]} fillOpacity={0.14} stroke={KIND[kind][1]} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />)}</motion.svg>
       <motion.i aria-hidden="true" className="absolute inset-y-0 w-[3px] bg-[var(--night)]" style={{ left, opacity }} /></div>
       <ul className="flex flex-wrap gap-x-7 gap-y-2 font-medium">{Object.entries(KIND).map(([k, [w, c]]) => <li key={k} className="flex items-center gap-2.5"><i className="size-4" style={{ background: c }} />{w}</li>)}</ul></div>

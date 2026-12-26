@@ -28,12 +28,22 @@ def money(line: BillLine) -> tuple[Decimal, Decimal, Decimal]:
     return supported - wait, claimed - supported, wait
 
 
+def asks(line: BillLine) -> bool:
+    """Does the bill ask for money on this line, as far as anybody can tell? A row without an amount and without a quantity needs no decision about money."""
+    return bool(line.claimed_amount) if line.claimed_amount is not None else line.asks
+
+
+def by_person(line: BillLine) -> bool:
+    """Held by an engineer, although no paper contradicts it."""
+    return line.decision == "held" and line.result != Result.HOLD
+
+
 def totals(lines: list[BillLine], checks: list[Check]) -> dict[str, Decimal]:
-    pay = held = wait = paper = ZERO
-    for x in lines: p, h, w = money(x); pay += p; held += h; wait += w; paper += w if x.waits_for == "paper" else ZERO
+    pay = held = wait = paper = mine = ZERO
+    for x in lines: p, h, w = money(x); pay += p; held += h; wait += w; paper += w if x.waits_for == "paper" else ZERO; mine += h if by_person(x) else ZERO
     whole = min(max(pay, ZERO), sum((c.rupees for c in checks if c.line_id is None and c.result == Result.HOLD), ZERO))   # an advance not recovered, for example
     unsure = [x.read_amount for x in lines if x.claimed_amount is None and x.read_amount and x.read_amount > 0]
-    return {"claimed": pay + held + wait, "payable": pay - whole, "held": held + whole, "waiting": wait, "waiting_paper": paper, "unsure": sum(unsure, ZERO), "unsure_lines": len(unsure)}
+    return {"claimed": pay + held + wait, "payable": pay - whole, "held": held + whole, "held_by_person": mine, "waiting": wait, "waiting_paper": paper, "unsure": sum(unsure, ZERO), "unsure_lines": len(unsure)}
 
 
 def line_hash(x: BillLine) -> str:

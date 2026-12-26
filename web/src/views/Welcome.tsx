@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { go, href } from "../lib/router";
 import { useLoad } from "../lib/store";
+import { cn } from "../kit/cn";
 import { Mark } from "../ui/Shell";
-import "./welcome/scripts";
 import "./welcome/page.css";
+import "../assets/letters/letters.css";
+import { useAhead } from "./welcome/pic";
 import { Catches } from "./welcome/Catches";
 import { Close, Cost, Faq } from "./welcome/End";
 import { Desk } from "./welcome/Desk";
@@ -48,12 +50,12 @@ function usePlace(ready: boolean) {
 }
 /** The first page, for somebody who has never heard of a measurement book. Each field has the colour of an answer. It is always light: the colours carry the meaning. */
 export function Welcome({ theme, to }: { theme: string; to?: string }) {
-  const q = useLoad("quality", api.quality).data, place = usePlace(!!q);
+  const q = useLoad("quality", api.quality).data, place = usePlace(!!q), at = useRef<HTMLDivElement>(null), stands = useAhead(at);
   useEffect(() => { const d = document.documentElement.dataset; d.theme = "light"; return () => { d.theme = theme; }; }, [theme]);
   // An address can name a part of the page. The fields above it take their final height first.
   useEffect(() => { if (!to || place.current) return; const f = () => document.getElementById(to)?.scrollIntoView({ behavior: "auto" }), a = requestAnimationFrame(f), b = setTimeout(f, 350); return () => { cancelAnimationFrame(a); clearTimeout(b); }; }, [to, !q, place]);
   return (
-    <div className="lp">
+    <div ref={at} className={cn("lp", stands && "stands")}>
       <Bar />
       <main id="main" tabIndex={-1} className="outline-none"><Meet /><Tape /><Today /><Walk /><Overbill /><Engine q={q} /><Take /><Catches /><Whole /><div className="relative"><Wanted /><Tongues /></div><Research q={q} /><People /><Office /><Desk /><Cost q={q} /><Faq /></main>
       <Close />

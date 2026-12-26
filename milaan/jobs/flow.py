@@ -11,14 +11,17 @@ import threading
 import pypdfium2 as pdfium
 from PIL import Image
 from ..engine import CheckOut, PageReads, PersonAnswer
+from ..by_person import put_right
 from ..links import norm_item
 from ..record import Records
 from ..rules.ask import in_ring
+from ..rules.construction.running_bill import money_field
+from ..rules.num import rupees
 from ..settings import Settings
 from ..store import Store, dumps, notice, sha
 from ..store.blobs import PDF, Blobs
 from ..store.watch import log, span
-from ..types import Answer, BillLine, Check, Figure, Page, Paper, Progress, Project, Question, Result, Row, State
+from ..types import Answer, BillLine, Check, Figure, Gap, Page, Paper, PaperKind, Progress, Project, Question, Result, Row, State
 from . import policy
 from .gist import note_down
 from .policy import Problem
@@ -46,19 +49,63 @@ class View:
     """What the screens show: the last result, with people's decisions on top."""
     project: dict; solved: Solved; lines: list[BillLine]; checks: list[Check]; progress: Progress; open_pages: int; failed: list[str]; answered: set[str]; state: dict | None; said: dict[str, dict] = field(default_factory=dict)   # question -> its last answer
     apart: set[str] = field(default_factory=set)          # figures of a page question whose rows are not all the same
+    unread: dict[str, dict] = field(default_factory=dict)  # figure -> the answer of a person who could not read it
 
     def summary(self) -> dict:
         p = self.project
-        return {"id": p["id"], "name": p["name"], "pack": p["pack"], "release": p["release"], "done_at": p["done_at"] and p["done_at"].isoformat(), "gone_at": p["gone_at"] and p["gone_at"].isoformat(), **policy.totals(self.lines, self.checks), "progress": self.progress}
+        return {"id": p["id"], "name": p["name"], "pack": p["pack"], "release": p["release"], "done_at": p["done_at"] and p["done_at"].isoformat(), "gone_at": p["gone_at"] and p["gone_at"].isoformat(), **policy.totals(self.lines, self.checks), "progress": self.progress, "gaps": (gaps := self.gaps()), "draft": any(g.draft for g in gaps)}
 
     def questions(self) -> list[Question]:
         """What is open now. A page question whose rows differ becomes one question per row. Those that wait for a second person come last."""
         out = []
         for q in self.solved.questions:
-            if self.apart & set(q.applies_to): out += [Question(id=single(i), figure_id=i, crop_url=q.crop_url, context_url=q.context_url, text="What is written in the ring?", rupees=q.rupees, settles=1, where=q.where) for i in q.applies_to]
+            if self.apart & set(q.applies_to): out += [Question(id=single(i), figure_id=i, field=q.field, unit=q.unit, crop_url=q.crop_url, context_url=q.context_url, text=in_ring(q.field) if q.field else "What is written in the ring?", rupees=q.rupees, settles=1, where=q.where) for i in q.applies_to]
             else: out.append(q)
         out = [q.model_copy(update={"second_person": True, "first_answer_by": self.said[q.id]["who"]}) if self.said.get(q.id, {}).get("kind") == "waits" else q for q in out if q.figure_id not in self.answered]
         return sorted(out, key=lambda q: q.second_person)
+
+    def given_up(self) -> list[Question]:
+        """Figures that a person looked at and could not read. They are closed as questions, but not settled: somebody else can look again."""
+        out = []
+        for i, a in self.unread.items():
+            f, r, p = self.solved.figures.get(i, (None, None, None))
+            if f is None or f.state != State.CANNOT_READ: continue
+            g = f.box.page_id if f.box else r.page_id if r else p.page_ids[0]; pic = f"/api/pages/{g}/image?w=1600"
+            out.append(Question(id=single(i), figure_id=i, field=f.field, unit=f.unit or "", crop_url="" if f.box else pic, context_url="" if f.box else pic, text=in_ring(f.field) if f.box else f"What does the paper say for \u201c{f.field.replace('_', ' ')}\u201d?", rupees=policy.ZERO, settles=1, where=p.title + (f", page {p.page_ids.index(g) + 1}" if g in p.page_ids else ""), given_up_by=a["who"]))
+        return out
+
+    @property
+    def ready(self) -> bool:
+        """There is a result, and it is about all the papers that came in."""
+        return self.state is not None and self.progress.stage == "done"
+
+    def gaps(self) -> list[Gap]:
+        """What is still open on this bill, the most serious first. Decisions about lines do not close these: a row that was never read has no line to decide about."""
+        if not self.ready:
+            busy = self.progress.stage != "done"
+            return [Gap(kind="reading", draft=True, n=self.progress.total - self.progress.done, text="The papers are still being read, so there is no result yet." if busy else "There are no papers in this bill yet, so there is no result.")]
+        out: list[Gap] = []; P = self.solved.papers; asked = [x for x in self.lines if policy.asks(x)]; s = lambda n: "" if n == 1 else "s"
+        if not self.lines: out.append(Gap(kind="no_bill", draft=True, text="No line of a bill was found in these papers."))
+        done = sum(1 for x in asked if x.decision)
+        if done < len(asked): out.append(Gap(kind="undecided", draft=True, n=len(asked) - done, line_id=next(x.id for x in asked if not x.decision), text=f"An engineer has decided {done or 'none'} of {len(asked)} line{s(len(asked))}{'' if len(asked) == len(self.lines) else ' that ask' + ('s' if len(asked) == 1 else '') + ' for money'}."))
+        if self.failed: out.append(Gap(kind="not_read", draft=True, n=len(self.failed), text=f"{len(self.failed)} page{s(len(self.failed))} or file{s(len(self.failed))} could not be read."))
+        for p in P:
+            bill = p.kind in (PaperKind.RUNNING_BILL, PaperKind.FREIGHT_BILL)
+            for g in p.page_ids:
+                if g in p.short_pages: out.append(Gap(kind="row_missing" if bill else "page_note", draft=bill, n=1, page_id=g, text=f"A row is missing in what was read on page {p.page_ids.index(g) + 1} of {p.title}." + (self._short_by(p) if bill else " Nothing is held for what that page lacks.")))
+        dark = [x for x in asked if x.claimed_amount is None]
+        if dark: out.append(Gap(kind="amount_unread", draft=True, n=len(dark), line_id=dark[0].id, text=f"The amount of {len(dark)} line{s(len(dark))} is not confirmed yet, so {'it is' if len(dark) == 1 else 'they are'} not in the sums."))
+        q, gone = len(self.questions()), len(self.given_up())
+        if q: out.append(Gap(kind="questions", n=q, text=f"{q} figure{s(q)} {'is' if q == 1 else 'are'} still unclear and wait{'s' if q == 1 else ''} for a person."))
+        if gone: out.append(Gap(kind="unreadable", n=gone, text=f"{gone} figure{s(gone)} could not be read by the person who looked. Somebody else can look again."))
+        return sorted(out, key=lambda g: not g.draft)
+
+    def _short_by(self, bill: Paper) -> str:
+        """How much the missing row is worth, when the bill writes its own total and every amount that was read is known."""
+        f = money_field(bill, "total"); had = [x.claimed_amount for x in self.lines if policy.asks(x)]
+        if f is None or f.state != State.ACCEPT or f.value is None or None in had: return ""
+        gap = f.value - sum(had, policy.ZERO)
+        return f" The bill writes {rupees(f.value)} as its total, and the rows that were read come to {rupees(sum(had, policy.ZERO))}. {rupees(gap)} is not in the sums." if gap > 0 else ""
 
 
 def single(figure_id: str) -> str: return f"figure:{figure_id}"
@@ -300,8 +347,7 @@ class Flow:
             with self.store.tx(customer) as c: rows = {r["id"]: r["body"] for r in c.execute("select id, body from page where project_id = %s", (pid,))}
             pages = [read_after_all(rows[i]) if k else Page(**json.loads(rows[i])) for i, k, _ in s["pages"]]
             reads = [self.reads(customer, i, k) for i, k, _ in s["pages"]]
-            papers = self.engine.assemble(pid, s["pack"], pages, reads, [PersonAnswer(**a) for a in s["answers"]]); short = {g.id for g in pages if g.rows_missing}
-            return [p.model_copy(update={"short_pages": [i for i in p.page_ids if i in short]}) if short.intersection(p.page_ids) else p for p in papers]
+            return put_right(self.engine.assemble(pid, s["pack"], pages, reads, [PersonAnswer(**a) for a in s["answers"]]), pages)
         return self._run(customer, p, "assemble", {"project": pid, "pack": s["pack"], "pages": s["pages"], "answers": s["answers"]}, work)
 
     def reads(self, customer: str, page_id: str, key: str | None) -> PageReads:
@@ -383,7 +429,8 @@ class Flow:
         done = {r["figure_id"] for r in c.execute("select figure_id from answer where project_id = %s and seq > %s and kind = 'answer'", (p["id"], st["input_seq"] if st else 0))}
         said = {r["question_id"]: r for r in c.execute("select distinct on (question_id) question_id, kind, who from answer where project_id = %s order by question_id, seq desc", (p["id"],))}
         apart = {r["figure_id"] for r in c.execute("select figure_id from answer where project_id = %s and kind = 'differs'", (p["id"],))}
-        return View(p, solved, lines, checks, prog, left, failed, done, st, said, apart)
+        unread = {r["figure_id"]: r for r in c.execute("select * from (select distinct on (figure_id) figure_id, text, who from answer where project_id = %s and kind = 'answer' order by figure_id, seq desc) x where text is null", (p["id"],))}
+        return View(p, solved, lines, checks, prog, left, failed, done, st, said, apart, unread)
 
     def view(self, customer: str, pid: str) -> View:
         with self.store.tx(customer) as c:
@@ -402,12 +449,12 @@ class Flow:
         cu = who["customer_id"]; pid = self.owner(cu, "question", qid)
         with self.records.tx(cu) as b:
             c = b.c; p = self.awake(c.execute("select * from project where id = %s for update", (pid,)).fetchone()); v = self._view(c, cu, p)
-            q = next((q for q in v.questions() + v.solved.questions if q.id == qid), None)
+            q = next((q for q in v.questions() + v.solved.questions + v.given_up() if q.id == qid), None)
             last = c.execute("select * from answer where project_id = %s and question_id = %s order by seq desc limit 1", (pid, qid)).fetchone()
             if last:
                 if last["who"] == who["login"] and last["text"] == text: return {"project": pid, "seq": last["seq"], "before_no": last["before_no"], "kind": last["kind"]}   # the same click twice
                 if last["kind"] == "waits" and last["who"] == who["login"] and who["role"] != "engineer": raise Problem(409, "needs_other_person", "You answered this one already. A second person must look at it.")
-                looked_at = q is not None and (last["seq"] <= p["solved_seq"] or last["kind"] != "answer")   # solved with that answer, and the figure is still open
+                looked_at = q is not None and (last["seq"] <= p["solved_seq"] or last["kind"] != "answer" or last["text"] is None)   # solved with that answer, and the figure is still open
                 if last["who"] != who["login"] and who["role"] != "engineer" and not looked_at: raise Problem(409, "already_answered", f"{last['who']} has already answered this. An engineer can correct it.")
             elif q is None: raise Problem(409, "question_closed", "This question is no longer open.")
             many = (q.applies_to or [q.figure_id]) if q else [r["figure_id"] for r in c.execute("select distinct figure_id from answer where project_id = %s and question_id = %s", (pid, qid))]

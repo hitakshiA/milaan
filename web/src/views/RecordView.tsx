@@ -9,12 +9,12 @@ import { brief, fieldName, PAPER_SHORT, RESULT } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
 import { Empty, Failed, finger, IconButton, Loading } from "../ui/bits";
 import { Spine } from "../ui/Spine";
-import { itemWord, nameOf, pageTitle, paperOf } from "../ui/file";
+import { lineTag, nameOf, pageTitle, paperOf } from "../ui/file";
 import { ArrowRight, CaretDown, LockSimple, SealCheck } from "../ui/icons";
 import { Notes } from "../ui/Notes";
 import { Head, Mark } from "../ui/Shell";
 
-const WHAT: Record<string, string> = { read: "Read", solved: "Proved numbers on", answered: "Gave an answer for", decided: "Decided", exported: "Sent out", shadow: "Would have approved", renamed: "Gave another name to", finished: "Finished", taken_up_again: "Took up again", put_in_bin: "Put in the bin", taken_from_bin: "Took out of the bin", deleted_for_good: "Deleted for good", page_turned: "Turned", paper_named: "Sorted", page_left_out: "Left out", page_put_back: "Put back", row_missing: "Missed a row on", rows_complete: "Found every row on", noted: "Wrote a note on", release_changed: "Changed the program version for", uploaded: "Added", added: "Added", checked: "Checked", created: "Opened", read_failed: "Could not read", set_aside: "Set aside, not read,", opened: "Opened", read_anyway: "Asked to read after all" };
+const WHAT: Record<string, string> = { read: "Read", solved: "Proved numbers on", answered: "Gave an answer for", decided: "Decided", exported: "Sent out", shadow: "Would have approved", renamed: "Gave another name to", finished: "Finished", taken_up_again: "Took up again", put_in_bin: "Put in the bin", taken_from_bin: "Took out of the bin", deleted_for_good: "Deleted for good", page_turned: "Turned", paper_named: "Sorted", page_left_out: "Left out", page_put_back: "Put back", row_missing: "Missed a row on", row_typed: "Typed a row on", row_taken_out: "Took a typed row out of", item_named: "Said which item it is, on", rows_complete: "Found every row on", noted: "Wrote a note on", release_changed: "Changed the program version for", uploaded: "Added", added: "Added", checked: "Checked", created: "Opened", read_failed: "Could not read", set_aside: "Set aside, not read,", opened: "Opened", read_anyway: "Asked to read after all" };
 const NAMES: Record<string, string> = { ...PAPER_SHORT, ...RESULT, paid: "Approved", held: "Held", accepted_with_reason: "Approved with a reason" };
 const SEALED = /(?:\b(\w+):)?\b([0-9a-f]{64})\b/g, OF: Record<string, string> = { sha256: "Fingerprint of the file", papers: "Fingerprint of the papers", check: "Fingerprint of the check", questions: "Fingerprint of the questions" };
 /** The value of a line in words. Fingerprints are kept behind its lock. */
@@ -39,7 +39,7 @@ export function RecordView({ project }: { project: Project }) {
     if (kind === "result") return `the result${+id > 1 ? `, version ${id}` : ""}`;
     if (kind === "file") return files.get(e.about) ?? "a file";
     if (kind === "page") return paperOf(project, id) ? pageTitle(project, { id, number: 1 }) : "a page";
-    if (kind === "line") { const l = bill.data?.lines.find((x) => x.id === id); return l ? `${itemWord(project).toLowerCase()} ${l.item_no}, ${brief(l.description)}` : "a line of the bill"; }
+    if (kind === "line") { const l = bill.data?.lines.find((x) => x.id === id); return l ? [lineTag(project, l).replace(/^./, (c) => c.toLowerCase()), brief(l.description)].filter(Boolean).join(", ") : "a line of the bill"; }
     if (kind) return `${kind === "figure" ? "" : `${kind.split(" ")[0]} numbers, the first in `}${figures.get(id) ?? "a number"}${more.replace(/^, does not match the ink, a/, "; it does not match the ink, so a").replace(/^, the/, "; the")}`;
     return e.about;
   };

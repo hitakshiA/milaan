@@ -10,14 +10,27 @@ from ..num import half_up, rupees, show
 STAGE = "agreement"
 
 
+def same_rate(ctx: Papers, line: Line) -> Row | None:
+    """The one item of the agreement that has exactly the rate of this line. A hint for a person, never a match by itself: two kinds of work can cost the same."""
+    mine = line.figs.get("rate")
+    if not proved(mine) or not mine.value: return None
+    have = [r for r in ctx.agreed_rows if r.item_no and (f := fig(r, "rate", "agreed_rate")) and f.value == mine.value]
+    return have[0] if len({r.item_no for r in have}) == 1 else None
+
+
 @rule("item_in_agreement", "1", STAGE, "Is this item in the agreement?", [K.AGREEMENT],
       not_when="The agreement is not in the file (the rate check says so), or the line claims nothing.",
       blind_to="Whether an extra item was approved in a letter we were not given.",
       skip=lambda ctx, line: not ctx.agreed_rows or bool(line.agreed) or claims_nothing(ctx, line))
 def item_in_agreement(ctx: Papers, line: Line):
-    yield plain("", Result.CANNOT_CHECK, "This item is not in the agreement we have",
-                [f"The bill claims {line.name}: {line.row.description}.", "No line of the agreement has this number, or these words and this unit.",
-                 "An extra item needs its own approval and rate. That paper is not in the file."], [line.paper.id, *[p.id for p in ctx.of(K.AGREEMENT)]])
+    papers = [line.paper.id, *[p.id for p in ctx.of(K.AGREEMENT)]]
+    if line.nameless:      # nothing to look for: that says something about the reading, and nothing about the contractor
+        k = same_rate(ctx, line); yield plain("", Result.CANNOT_CHECK, "This line could not be linked to an item of the agreement",
+                [f"No item number and no words were read in {line.name.removeprefix('the line in ')}, so there was nothing to look for in the agreement.", *([f"One item of the agreement has exactly the same rate: item {k.item_no}{', ' + k.description[:80] if k.description.strip() else ''}."] if k else []), "A person can say which item it is."], papers, route="look")
+        return
+    yield plain("", Result.CANNOT_CHECK, "This item was not found in the agreement we have",
+                [f"The bill claims {line.name}" + (f": {line.row.description}." if line.row.description.strip() and line.row.item_no else "."), "No line that was read in the agreement has this number, or these words and this unit.", *([f"One item of the agreement has exactly the same rate: item {k.item_no}."] if (k := same_rate(ctx, line)) else []),
+                 *([f"The agreement was not read in full: {gap}."] if (gap := ctx.short(K.AGREEMENT)) else []), "If it is an extra item, it needs its own approval and rate, and that paper is not in the file."], papers)
 
 
 @rule("rate_vs_agreement", "1", STAGE, "Is the rate in the bill the agreed rate?", [K.AGREEMENT, K.RUNNING_BILL],

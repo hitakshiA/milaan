@@ -25,6 +25,10 @@ ready() { [ -f .env ] || die "Milaan is not set up here yet. Run: ./milaan.sh se
 url() { local u; u=$(val MILAAN_PUBLIC_URL); printf '%s' "${u:-http://localhost:$(val WEB_PORT)}"; }
 running() { ready; [ -n "$(dc ps -q --status running api 2>/dev/null)" ] || die "Milaan is stopped. Start it first: ./milaan.sh start"; }
 TB= TR=; trap 'rm -rf ${TB:+"$TB"} ${TR:+"$TR"}' EXIT                                          # half-made copies never stay behind
+slow() {                                                                                      # a long step says that it is still at work, and shows what it wrote only when it fails
+  local what=$1 log p from=$SECONDS said=0; shift; log=$(mktemp); printf '  ...    %s\n' "$what"; "$@" >"$log" 2>&1 & p=$!; trap 'kill '"$p"' 2>/dev/null; rm -f '"$log"'; exit 130' INT TERM
+  while kill -0 "$p" 2>/dev/null; do sleep 1; if [ $(((SECONDS - from) / 60)) -gt $said ]; then said=$(((SECONDS - from) / 60)); printf '         still at work, %s min\n' "$said"; fi; done
+  trap - INT TERM; if wait "$p"; then rm -f "$log"; else tail -40 "$log" >&2; rm -f "$log"; return 1; fi; }
 health() { dc exec -T api python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/api/health', timeout=5).read().decode())" 2>/dev/null; }
 
 # ---------- does this machine have what it needs?
@@ -67,29 +71,38 @@ setup() {
   local share=58; [ $fits = 4bit ] || share=$(((CARD - 12000) * 100 / CARD)); [ $share -le 75 ] || share=75; [ "$SIZE" != both ] || share=40; put PATRAM_SHARE "0.$share"
   if [ $fits = full ]; then put PATRAM_LENGTH 16384; put PATRAM_BATCH 8192; else put PATRAM_LENGTH 10240; put PATRAM_BATCH 4096; fi
   good "Saved in $HERE/.env"
+  if [ -n "$was" ] && [ "$was" != "$SIZE" ] && [ -n "$(dc ps -q --status running patram 2>/dev/null)" ]; then look "The reader changes from $was to $SIZE. The old one works until the new one is here, then no page is read for two to five minutes. Papers that come in wait in the queue, and nothing is lost."; fi
   step "3 of 5  The models (9 to 20 GB the first time, each file is checked)"; models
-  step "4 of 5  The programs"; dc --progress quiet build -q && good "built"
+  step "4 of 5  The programs"; slow "building the screens, the server and the reader (about 3 minutes the first time, seconds after that)" dc --progress quiet build -q || die "The programs could not be built. The reason stands above."; good "built"
   step "5 of 5  Start (the reader needs two to five minutes)"
   if [ -z "$(val MILAAN_USER)" ] && [ "$(id -u)" != 0 ]; then                                  # Milaan works as the person who installs it, so that the watched folder and the backups are theirs. An older installation is handed over
     if docker volume inspect milaan_data >/dev/null 2>&1; then dc stop api worker >/dev/null 2>&1 || true; in_data 'chown -R "$1" /data' "$(id -u):$(id -g)" </dev/null; fi; put MILAAN_USER "$(id -u):$(id -g)"
   fi; start_all
   step "Milaan runs on $(url)"
   if health | grep -q '"database": true'; then dc exec -T api python -m milaan.api check | sed 's/^/  /' || true; fi
-  printf '\nOpen that address and make the first account. It is yours, and it can add the others.\n'
+  in_use || true
+  if start_says '"setup":true'; then printf '\nOpen that address and make the first account. It is yours, and it can add the others.\n'; else printf '\nEverybody signs in as before.\n'; fi
   have curl && open_it quiet || true
 }
 
 models_tool() { docker run --rm --user "$(id -u):$(id -g)" -v "$(val WEIGHTS):/w" -v "$HERE/deploy:/deploy:ro" -v "$HERE/helpers:/helpers:ro" -e HF_TOKEN -e MILAAN_READER="$(val MILAAN_READER)" -e HF_HUB_OFFLINE=0 -e HF_HUB_DISABLE_TELEMETRY=1 -e HF_HOME=/tmp/hf --entrypoint python milaan-helpers "$@"; }
 models() {                                                                                    # in a container, so this machine needs no Python packages
-  docker build -q -t milaan-helpers helpers >/dev/null
+  slow "building the program that fetches and checks them (about 5 minutes the first time, seconds after that)" docker build -q -t milaan-helpers helpers || die "It could not be built. The reason stands above."
   local w s; w=$(val WEIGHTS); s=$(val MILAAN_READER)
   models_tool /deploy/fetch.py /w
   if [ "$s" = build ] && [ ! -f "$w/patram/tuned" ]; then models_tool /deploy/merge_adapter.py /w/base /w/adapter /w/patram; rm -f "$w/weights.json"; fi
   if [ ! -f "$w/weights.json" ] || [ "$w/reader" -nt "$w/weights.json" ]; then models_tool /helpers/name_weights.py /w "$s" >/dev/null; fi
-  good "all models are in $w"
+  put WEIGHTS_ID "$(sums "$w/weights.json" | cut -c1-16)"                                        # deploy/compose.yaml hands it to the reader, so other weights always mean a fresh start of it
+  if [ -f "$w/search/Param2-Embedding-1.4B/config.json" ]; then good "all models are in $w"; else good "the models that Milaan needs are in $w"; look "One is left out: BharatGen's Param2-Embedding-1.4B, the second search model. Without it the search is weak in Gujarati, Kannada, Malayalam, Punjabi and Odia. It needs HF_TOKEN, see docs/SETUP.md"; fi
 }
 
-start_all() { dc --progress quiet up -d --wait --wait-timeout 1200 || { dc ps; die "Something did not start. See why: ./milaan.sh logs patram     (or: helpers, api, worker, web, postgres)"; }; good "everything runs"; }
+start_says() { dc exec -T api python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/api/start', timeout=5).read().decode().replace(' ', ''))" 2>/dev/null | grep -q "$1"; }
+in_use() {                                                                                    # which reader answers this minute, asked of the reader itself and not of the choice in .env
+  local id want got since; id=$(dc ps -q --status running patram 2>/dev/null | head -1); want=$(val WEIGHTS_ID); [ -n "$id" ] || return 0
+  got=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$id" | sed -n 's/^MILAAN_WEIGHTS_ID=//p'); since=$(docker inspect -f '{{.State.StartedAt}}' "$id" | cut -c1-16 | tr T ' ')
+  if [ -n "$want" ] && [ "$got" != "$want" ]; then wrong "the reader still runs with other weights than the ones chosen ($(val MILAAN_READER)). Load them: ./milaan.sh start"; return 1; fi
+  if dc exec -T patram curl -sf http://127.0.0.1:8000/v1/models >/dev/null 2>&1; then good "reader     $(val MILAAN_READER), loaded at $since UTC and answering"; else look "reader     $(val MILAAN_READER), started at $since UTC and still loading. Pages wait until it answers"; fi; }
+start_all() { slow "starting. The reader loads its model into the card, which takes two to five minutes" dc --progress quiet up -d --wait --wait-timeout 1200 || { dc ps; die "Something did not start. See why: ./milaan.sh logs patram     (or: helpers, api, worker, web, postgres)"; }; good "everything runs"; }
 
 status() {
   ready; step "$(url)"
@@ -102,6 +115,7 @@ except urllib.error.HTTPError as e: h = json.load(e)
 w, q = h.get("waiting_seconds"), sum(h["queue"].values())
 print(f"\n  {h['readers']} readers, {q} jobs in the queue" + (f", the oldest page waits {round(w / 60)} minutes" if w else "") + ("" if h["can_read"] else ". Nothing can be read now. See why: ./milaan.sh logs worker"))
 PY
+  in_use || true
   local b; b=$(dc exec -T api cat /data/last_backup 2>/dev/null || true); [ -n "$b" ] || b=$(d=$(val BACKUPS); ls -1t "${d:-$HERE/backups}"/milaan-*.tar 2>/dev/null | head -1 || true); echo "  Last backup: ${b:-none yet. Make one with ./milaan.sh backup}"
 }
 
@@ -149,8 +163,8 @@ update() {
   exec bash "$HERE/milaan.sh" _finish_update "$copy" "$was"                                   # the new version of this very file does the rest
 }
 finish_update() {
-  step "The models"; models; step "The programs"; dc --progress quiet build -q && good "built $(cat VERSION)"; step "Start"
-  dc --progress quiet up -d --wait --wait-timeout 1200 || die "The new version did not start. To go back: put the files of version $2 here again, then ./milaan.sh restore $1"
+  step "The models"; models; step "The programs"; slow "building" dc --progress quiet build -q || die "The new version could not be built. The old one still runs."; good "built $(cat VERSION)"; step "Start"
+  slow "starting, two to five minutes" dc --progress quiet up -d --wait --wait-timeout 1200 || die "The new version did not start. To go back: put the files of version $2 here again, then ./milaan.sh restore $1"
   dc exec -T api python -m milaan.api verify | sed 's/^/  /'; docker image prune -f >/dev/null; step "Updated from $2 to $(cat VERSION). The backup from before is $1"
 }
 
@@ -162,7 +176,7 @@ nightly() {
 
 # ---------- the evaluation, with this installation's own Patram
 measure() {                                                                                   # reads the public test sets anew and counts everything; `measure city` the city bills too. The two doors to the models are open only while it runs, and only on this machine
-  running; have uv || die "uv is missing. It brings the right Python: https://docs.astral.sh/uv/getting-started/installation"
+  running; have uv || die "This one command also needs uv, which brings the right Python: https://docs.astral.sh/uv/getting-started/installation. The product itself runs without it."
   local p h two=; p=$(val MEASURE_PATRAM_PORT); h=$(val MEASURE_HELPERS_PORT); p=${p:-8000} h=${h:-8100}; [ "$(val MILAAN_READER)" != both ] || two=http://127.0.0.1:$p/second      # the second copy of Patram: pages that the product reads with both are read with both here
   trap 'dc --profile measure rm -sf measure >/dev/null 2>&1 || true' EXIT; dc --progress quiet --profile measure up -d --no-deps measure
   for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:$p/v1/models" && { [ -z "$two" ] || curl -sf -o /dev/null "$two/v1/models"; } && break; sleep 1; done
@@ -178,7 +192,9 @@ try_it() {                                                                      
   step "2 of 3  Screens"; if [ ! -f web/dist/index.html ] || [ -n "$(find web/src web/public web/index.html web/package.json -newer web/dist/index.html -print -quit)" ]; then (cd web && npm ci --no-audit --no-fund --silent && npm run build --silent -- --logLevel error >/dev/null); fi
   step "3 of 3  Sample papers"
   if [ ! -d samples/papers/school ]; then echo "  The best sample is a real school bill. Its papers are public and stay with the city of Bengaluru, so they are fetched from there (12 MB). That server mostly answers only inside India."; case $(ask "Fetch them now?" yes) in y*|Y*) uv run -q python samples/fetch.py school || look "Not today. The other samples work without it.";; esac; fi
-  echo; echo "Open http://localhost:$port   (Ctrl-C stops it). New papers can't be read here: that needs a graphics card and ./milaan.sh setup"; exec uv run -q milaan demo --port "$port"
+  echo; echo "  This edition shows the sample papers with readings that Patram made before. It reads no new papers, also on a machine with a graphics card: for that there is ./milaan.sh setup"
+  (for _ in $(seq 240); do if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then printf '\n%sOpen http://localhost:%s%s   (Ctrl-C stops it)\n' "$B" "$port" "$N"; exit; fi; sleep 0.5; done) &
+  exec uv run -q milaan demo --port "$port"
 }
 
 office() {
@@ -205,7 +221,7 @@ ${B}Milaan $(cat VERSION 2>/dev/null)${N}
   ./milaan.sh verify           is every paper still there, is the history untouched, are the models the right ones?
   ./milaan.sh update           a backup, then the new version
 
-  ./milaan.sh measure          the evaluation of docs/RESULTS.md again, with the Patram of this machine. About 10 GB of public test sets, several hours
+  ./milaan.sh measure          the evaluation of docs/RESULTS.md again, with the Patram of this machine. Needs uv, about 10 GB of public test sets and several hours
 
   ./milaan.sh password NAME    a new first password for somebody who can't sign in any more
   ./milaan.sh office "Ward 14" "Asha Rao" asha      a further office on this machine and its administrator

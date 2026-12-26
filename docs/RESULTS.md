@@ -1,6 +1,6 @@
 # Results
 
-All tests were run in December 2026. `results/reproduce.sh` repeats them without a graphics card by taking the saved Patram readings, rebuilding and checking every bill, and comparing each count with [`results/numbers.json`](../results/numbers.json). On your own installation, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills as well.
+All tests were run in December 2026. `results/reproduce.sh` (it needs [uv](https://docs.astral.sh/uv/getting-started/installation)) repeats them without a graphics card by taking the saved Patram readings, rebuilding and checking every bill, and comparing each count with [`results/numbers.json`](../results/numbers.json). On your own installation, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills as well.
 
 On 26 December we ran `./milaan.sh measure` on a new installation with our tuned copy. Of the figures on the held-out receipts, 77.8 % were accepted instead of 78.2 %, and 4 accepted figures were wrong, as before. Of 575 handwritten numbers, 536 were read right instead of 537. The Hindi, Marathi and English pages were read anew too, with results within .7 points of the published ones. The search pages were also read anew, but their count was lost with the machine. The damaged pages were not finished in that run, and `measure city` has not been run from start to end. [`results/fresh`](../results/fresh/2026-12-26-tuned/README.md) has the report.
 

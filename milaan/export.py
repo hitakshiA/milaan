@@ -13,7 +13,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter as L
 from openpyxl.worksheet.hyperlink import Hyperlink
 from .jobs.flow import View
-from .jobs.policy import money, totals
+from .jobs.policy import asks, by_person, money, totals
 from .links import canon
 from .types import Figure, PaperKind, Proof, Result, State
 
@@ -120,7 +120,7 @@ def workbook(v: View, base: str) -> bytes:
     head(B, ["Item", "Description", "Unit", "Quantity billed", "Quantity measured", "Rate billed", "Rate agreed", "Amount billed", "Quantity x rate", "Most the papers allow", "What the papers say", "Why", "Decision", "Decided by", "Reason given", "Backed by the papers", "Held", "Waiting", "Proof", "Money still open"],
          [8, 34, 8, 12, 12, 11, 11, 14, 14, 14, 14, 36, 20, 18, 30, 14, 14, 14, 34, 14])
     for r, x in enumerate(v.lines, 2):
-        words(B, r, 1, x.item_no); words(B, r, 2, x.description); words(B, r, 3, x.unit)
+        words(B, r, 1, x.item_no); words(B, r, 2, x.description or (f"(no number and no words read: {x.where})" if not x.item_no and x.where else "")); words(B, r, 3, x.unit)
         measured = x.measured_qty if x.result != Result.ASK else None      # as on the screen: not shown while a figure behind it is open
         for col, val, says in ((4, x.claimed_qty, open_(x, BILL, "quantity")), (5, measured, "" if x.result in (Result.PASS, Result.NOTE) else "open"), (6, x.claimed_rate, open_(x, BILL, "rate")), (7, x.agreed_rate, open_(x, AGREED, "rate")), (8, x.claimed_amount, open_(x, BILL, "amount"))):
             if val is None and says: words(B, r, col, says)
@@ -140,7 +140,7 @@ def workbook(v: View, base: str) -> bytes:
         if box: link(B, r, 19, base, box.page_id, pages.get(box.page_id, "page"))
     end = max(len(v.lines) + 1, 2)
 
-    head(C, ["Item", "Check", "Result", "What we found", "Steps", "Money", "Page"], [8, 34, 14, 40, 70, 14, 34]); of = {x.id: x.item_no for x in v.lines}
+    head(C, ["Item", "Check", "Result", "What we found", "Steps", "Money", "Page"], [8, 34, 14, 40, 70, 14, 34]); of = {x.id: x.item_no or x.where or "no number" for x in v.lines}
     for r, x in enumerate(v.checks, 2):
         words(C, r, 1, of.get(x.line_id or "", "whole bill")); words(C, r, 2, x.rule.replace("_", " ")); words(C, r, 3, SAID[x.result] if x.result != Result.PASS else "agrees"); words(C, r, 4, clean(x.title)); words(C, r, 5, clean("\n".join(x.steps))); number(C, r, 6, x.rupees, True)
         box = next((v.solved.figures[f][0].box for f in x.figures if f in v.solved.figures and v.solved.figures[f][0].box), None)
@@ -166,16 +166,21 @@ def workbook(v: View, base: str) -> bytes:
         words(S, r, 1, name, True); formula(S, r, 2, f).alignment = Alignment(horizontal="left")
     words(S, 2, 1, state_of(v), True); words(S, 7, 1, "Of this, approved by an engineer", True); formula(S, 7, 2, f'ROUND(SUMIFS(Bill!P2:P{end},Bill!M2:M{end},"approved*"),2)').alignment = Alignment(horizontal="left")
     for r, (a, b) in enumerate((("Release", v.project["release"]), ("Result number", v.project["state_no"]), ("Not in this file", "answers and decisions that came after this result. Milaan writes a new file each time."), ("Trace", v.project["trace_id"]), ("Papers missing", ", ".join(x.kind.replace("_", " ") for x in v.solved.out.checklist if x.state == "paper_missing") or "none"),
-                                ("Pages not read", "; ".join(v.failed) or "none"), ("Blue numbers", "read from the papers; everything black is worked out by a formula in this file"),
+                                ("Pages not read", "; ".join(v.failed) or "none"), ("Still open", " ".join(g.text for g in v.gaps()) or "nothing"), ("Blue numbers", "read from the papers; everything black is worked out by a formula in this file"),
                                 ("Figures marked open", "no sum and no person has confirmed them yet. What Milaan reads there is left out, so that it does not lead the person who is asked."), ("Page names", f"open the page in Milaan at {site}, with its marks." if site else "are names only, because this copy of Milaan has no address that another machine can open."), ("", FOOT)), 8): words(S, r, 1, a); words(S, r, 2, b)
     wb.calculation.fullCalcOnLoad = True; out = io.BytesIO(); wb.save(out); return out.getvalue()
 
 
 def state_of(v: View) -> str:
-    """Draft or decided. Stands at the top of everything that goes out."""
-    n, done = len(v.lines), sum(1 for x in v.lines if x.decision)
-    if n and done == n: return f"Decided. An engineer has decided all {n} lines."
-    return f"DRAFT. An engineer has decided {done or 'none'} of {n} line{'s' if n != 1 else ''}."
+    """Draft or decided. Stands at the top of everything that goes out, with what keeps it a draft."""
+    if why := [g.text for g in v.gaps() if g.draft]: return "DRAFT. " + " ".join(why)
+    n = sum(map(asks, v.lines)); return f"Decided. An engineer has decided all {n} lines{'' if n == len(v.lines) else ' that ask for money'}." if n != 1 else "Decided. An engineer has decided the line that asks for money."
+
+
+def called(x) -> str:
+    """What a line is known by outside Milaan: its number and words, or its place on the bill when neither could be read."""
+    words_ = x.description.strip()
+    return f"Item {x.item_no}, {words_}" if x.item_no and words_ else f"Item {x.item_no}" if x.item_no else words_ or (f"The line in {x.where} of the bill" if x.where else "A line of the bill without a number")
 
 
 def say(c) -> str:
@@ -189,15 +194,17 @@ def note(v: View) -> dict[str, str]:
     for x in v.lines:
         _, held, _ = money(x)
         if held <= 0: continue
-        why = [by[i] for i in x.check_ids if i in by and by[i].result == Result.HOLD]
-        facts = [clean(say(c)) for c in why] or [clean(x.reason) + "."]
+        why = [by[i] for i in x.check_ids if i in by and by[i].result == Result.HOLD]; open_ = [by[i] for i in x.check_ids if i in by and by[i].result in (Result.ASK, Result.CANNOT_CHECK)]
+        facts = [clean(say(c)) for c in why] or (["No paper contradicts this line. The engineer holds it until this is settled:"] + [clean(say(c)) for c in open_] if open_ else ["No paper contradicts this line. It is held by the engineer."] if by_person(x) else [clean(x.reason) + "."])
         if x.decision == "held" and x.decision_reason: facts.append(f"The engineer says: {x.decision_reason}")
-        rows.append((f"Item {x.item_no}, {x.description}", held, facts))
+        rows.append((called(x), held, facts))
     for c in v.checks:
         if c.line_id is None and c.result == Result.HOLD: rows.append(("Whole bill", c.rupees, [clean(say(c))]))
     t = totals(v.lines, v.checks); waiting = sum(1 for x in v.lines if money(x)[2] > 0); title = f"Note on the bill: {v.project['name']}"
     top = [f"Billed {rupees(t['claimed'])}. Backed by the papers {rupees(t['payable'])}. Held {rupees(t['held'])}." + (f" Still being checked {rupees(t['waiting'])} ({waiting} line{'s' if waiting != 1 else ''})" + (f", of which {rupees(t['waiting_paper'])} waits for a paper that is not in the file." if t["waiting_paper"] else ".") if waiting else "")]
-    if any(x.decision is None for x in v.lines): top.insert(0, state_of(v))
+    gaps = v.gaps()
+    if any(g.draft for g in gaps): top.insert(0, state_of(v))
+    elif more := [g.text for g in gaps]: top.append("Still open on the papers: " + " ".join(more) + " The sums can change when that is settled.")
     if not rows: top.append("No line is held.")
     ask = "Please send a corrected bill, or the paper that shows the figure is right, for each line above." if rows else ""
     text = "\n".join([title, "", *top, "", *(line for i, (n, h, f) in enumerate(rows, 1) for line in (f"{i}. {n}: {rupees(h)} held", *("   " + x for x in f), "")), *([ask, ""] if ask else []), FOOT])

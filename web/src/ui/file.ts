@@ -1,7 +1,8 @@
 /** Small look-ups inside a project file. */
-import type { Box, Figure, Page, PageStory, Paper, PaperKind, Project, Row } from "../types";
+import type { BillLine, Box, Figure, Gap, Page, PageStory, Paper, PaperKind, Project, Result, Row } from "../types";
 import { getPeople, getPerson } from "../lib/api";
-import { PAPER_SHORT } from "../lib/words";
+import { isZero } from "../lib/format";
+import { brief, PAPER_SHORT } from "../lib/words";
 
 export const BILL: PaperKind[] = ["running_bill", "freight_bill"];
 export const freight = (p: Project | undefined) => p?.pack === "freight";
@@ -33,6 +34,17 @@ export const whereOf = (p: Project, q: { figure_id: string; where?: string }) =>
   return "The row around it";
 };
 export const itemWord = (p: Project | undefined) => (freight(p) ? "Line" : "Item");
+/** What a line of the bill is known by when its words are not: its number, or the place where it stands. */
+export const lineTag = (p: Project | undefined, l: BillLine) => (l.item_no ? `${itemWord(p)} ${l.item_no}` : l.where ? l.where.replace(/^./, (c) => c.toUpperCase()) : "A line of the bill");
+export const lineName = (p: Project | undefined, l: BillLine) => brief(l.description) || lineTag(p, l);
+/** Does the bill ask for money here? A row without an amount and without a quantity needs no decision. Recordings made before the server said so count such a row as unused. */
+export const asksMoney = (l: BillLine) => (l.claimed_amount !== null ? !isZero(l.claimed_amount) : l.asks ?? false);
+/** The word a line stands under. "Page missing" is said only when a page is missing: a line that waits for somebody who knows which item it is waits for a person. */
+export const resultOf = (l: BillLine): Result => (l.result === "cannot_check" && l.waits_for === "person" ? "ask" : l.result);
+/** Held by an engineer, although no paper contradicts it. */
+export const keptBack = (l: BillLine) => l.decision === "held" && l.result !== "hold";
+/** What is still open, whatever was decided about the lines. */
+export const gapsOf = (p: Project): Gap[] => p.gaps ?? [];
 /** The same place for a narrow list: "Book p. 42, row 1". */
 export const whereShort = (p: Project, q: { figure_id: string; where?: string }) => whereOf(p, q).replace(/^Measurement book, page /, "Book p. ").replace(/^Agreement[^,]*, page /, "Agreement p. ");
 /** A person by name, as far as this screen knows it. The demo names its people clerk@demo. */

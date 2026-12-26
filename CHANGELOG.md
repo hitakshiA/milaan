@@ -20,4 +20,14 @@ Initial public release.
 
 **Search.** Answers questions in fourteen languages with a page passage.
 
+**After the first outside review.** A reviewer who had never seen Milaan installed it, brought public papers and wrote down 14 obstacles. All of them led to changes:
+
+- A bill with a missing row, an unread figure or an undecided line stays a draft everywhere: on the screen, in the letter, the Excel file and the zip. It can be finished only with a reason.
+- A row that the reader left out can be typed on the page, marked in the picture and taken out again.
+- A line whose item can't be found says so and offers the items to choose from. It is no longer worded as a claim against the contractor, and money that an engineer keeps back is counted apart from conflicts between papers.
+- Answers to questions about totals name the rows and pages that are missing in them. When the papers don't answer, no page is shown as the answer.
+- Questions name the column and the unit, and figures that nobody could read can be looked at again.
+- Nothing but the papers leaves while they are still being read.
+- Setup shows its progress, says what it left out, and reports ready only when the reader of the chosen size answers.
+
 **Measured.** Evaluated on 72 random Bengaluru running bills across three blind tests (40, 12, and 20 bills), plus CORD, OHR-Bench, UoS Data Rescue, Sarvam Indic OCR Bench, damaged pages, and hidden instructions. All numbers are in [docs/RESULTS.md](docs/RESULTS.md), `results/reproduce.sh` recounts them from saved readings, and [the two-page paper](docs/milaan-paper.pdf) describes the method.

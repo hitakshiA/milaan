@@ -84,6 +84,7 @@ class Row(BaseModel):
     basis: str | None = None         # what a total of a book is: gross, deductions, net, limited ("Qty Ltd to"), other_book (measured in a book that is named here), direct (one figure, no sizes: "50.0 m @ 474.13")
     kind: str                        # measurement, total, part_total, book_rate, book_amount, brought_forward, carried_forward, rate_line, invoice_line, pipe_line, material_line, test_line, bill_line, heading, note, struck_out
     item_no: str | None = None       # item of the agreement it belongs to
+    said_item: str | None = None     # the item of the agreement that a person named for a line of the bill
     description: str = ""
     figures: dict[str, Figure] = {}
     slip: ClerkSlip = ClerkSlip.NONE
@@ -104,6 +105,19 @@ class PaperKind(StrEnum):
     OTHER = "other"
 
 
+class TypedRow(BaseModel):
+    """A row that Milaan left out, as a person typed it from the page."""
+    id: str
+    kind: str                        # bill_line, measurement, rate_line, invoice_line
+    item_no: str | None = None
+    description: str = ""
+    unit: str | None = None
+    figures: dict[str, str] = {}     # field -> the figure as it is written
+    box: list[float] | None = None   # where it stands: left, top, right, bottom, as shares of the page
+    who: str = ""
+    at: str = ""
+
+
 class Page(BaseModel):
     id: str
     paper_id: str | None
@@ -118,6 +132,8 @@ class Page(BaseModel):
     marks: list[dict] = []           # {"kind": "stamp|signature|tick|struck_out", "box": Box}
     said_kind: PaperKind | None = None   # what a person said this paper is. It counts more than any word on it
     rows_missing: bool = False       # a person said that Milaan left out a row of this page
+    typed_rows: list[TypedRow] = []  # rows that a person typed because Milaan left them out
+    said_items: dict[str, list[str]] = {}    # row -> [item number, who said it]: a row whose number could not be read or matched
 
 
 class Paper(BaseModel):
@@ -177,12 +193,18 @@ class BillLine(BaseModel):
     decided_by: str | None = None
     decision: str | None = None      # paid, held, accepted_with_reason
     decision_reason: str | None = None
+    asks: bool = True                # the bill asks for money here, as far as anybody can tell. A row without an amount and without a quantity needs no decision
+    link: bool = False               # nobody knows yet which item of the agreement this is: a person can say it
+    link_hint: str | None = None     # the one item of the agreement with exactly the same rate
+    where: str = ""                  # "row 3, page 2" of the bill: what a line without a number and without words is known by
     version: str = ""                 # changes whenever anything on this line changes. A decision names the version that was on the screen
 
 
 class Question(BaseModel):
     id: str
     figure_id: str
+    field: str = ""                  # which figure is asked for: quantity, rate, amount ... The screen names the column
+    unit: str = ""                   # its unit, when the paper gives one
     crop_url: str                    # the ink, cut out
     context_url: str                 # the row around it
     text: str                        # "What is written in the ring?" The screen never shows our guess first.
@@ -194,6 +216,7 @@ class Question(BaseModel):
     where: str = ""                  # a short place: "measurement book, page 42, row 5"
     second_person: bool = False      # the first answer did not match the ink; somebody else must read it
     first_answer_by: str | None = None  # who gave it. Never what they wrote
+    given_up_by: str | None = None   # this person looked and could not read it. Somebody else can look again
 
 
 class Found(BaseModel):
@@ -233,6 +256,7 @@ class Worked(BaseModel):
     proven: int = 0
     open: int = 0
     rows: list[WorkedRow] = []
+    part: str = ""                   # why this is not the whole: a row is missing on a page it was worked out from
 
 
 class Answer(BaseModel):
@@ -245,6 +269,16 @@ class Answer(BaseModel):
     best: float | None = None        # how well the best piece answers, and how well it must
     needed: float | None = None
     worked: Worked | None = None     # set when the answer was worked out and not found
+
+
+class Gap(BaseModel):
+    """Something that is still open on a bill, whatever has been decided about its lines. It is told on every screen and in every file that goes out."""
+    kind: str                        # reading, no_bill, not_read, undecided, row_missing, amount_unread, questions, unreadable, page_note
+    text: str                        # one or two plain sentences
+    draft: bool = False              # with it, what goes out is a draft
+    n: int = 0
+    page_id: str | None = None
+    line_id: str | None = None
 
 
 class Checklist(BaseModel):
@@ -273,10 +307,13 @@ class Project(BaseModel):
     claimed: Decimal = Decimal(0)
     payable: Decimal = Decimal(0)
     held: Decimal = Decimal(0)
+    held_by_person: Decimal = Decimal(0)  # the part of it that no paper contradicts: an engineer holds it until it is checked
     waiting: Decimal = Decimal(0)    # money behind open questions and missing papers
     waiting_paper: Decimal = Decimal(0)  # the part of it that waits for a paper
     unsure: Decimal = Decimal(0)     # amounts that were read but not confirmed yet; they are in none of the sums above
     unsure_lines: int = 0            # lines of the bill whose amount is not confirmed yet
+    gaps: list[Gap] = []             # what is still open, the most serious first
+    draft: bool = False              # what goes out now would be a draft
 
 
 class Event(BaseModel):

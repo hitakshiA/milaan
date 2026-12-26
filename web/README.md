@@ -18,6 +18,8 @@ There are three builds of the same code. `npm run build:site` needs a recording 
 
 Other states of the sample file: put one of these before the `#` in the address. `?mockfail=bill` makes calls to that route fail, `?mockslow=1` shows loading, `?mockempty=1` has no bills, `?mockodd=questions` sends something no screen understands.
 
+After a change of a picture or a question in `src/assets/story`, `uv run scripts/site-assets.py` makes the light copies the website loads.
+
 | Folder | What is in it |
 |---|---|
 | `src/views` | one file for each screen, `welcome/` for the page of the website |

@@ -16,6 +16,7 @@ x-milaan: &milaan
     MILAAN_PATRAM_2: ${MILAAN_PATRAM_2:-}      # a second copy of Patram that reads every page as well. setup --size both sets it
     MILAAN_HELPERS: ${MILAAN_HELPERS:-http://helpers:8100}
     MILAAN_WEIGHTS: ${MILAAN_WEIGHTS:-/weights/weights.json}
+    MILAAN_WEIGHTS_ID: ${WEIGHTS_ID:-}         # the server names the weights in every result, so it starts anew with them too
     MILAAN_BIN_DAYS: ${BIN_DAYS:-}
     MILAAN_MAX_FILE_MB: ${MAX_FILE_MB:-}
     MILAAN_MAX_PAGES: ${MAX_PAGES:-}
@@ -81,6 +82,7 @@ services:
     command: ["--gpu-memory-utilization", "${PATRAM_SHARE:-0.75}", "--max-model-len", "${PATRAM_LENGTH:-16384}", "--max-num-batched-tokens", "${PATRAM_BATCH:-8192}"]      # the rest of the card is for the small models
     volumes: ["${WEIGHTS:-./releases}/patram:/model:ro"]
     networks: [models]
+    environment: { MILAAN_WEIGHTS_ID: "${WEIGHTS_ID:-}" }      # milaan.sh writes it from weights.json. Other weights in the same folder change nothing that Docker can see, and the old reader would run on
     ipc: host
     deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }] } } }
     healthcheck: { test: [CMD, curl, -sf, "http://127.0.0.1:8000/health"], interval: 10s, start_period: 300s, retries: 6 }
@@ -95,6 +97,7 @@ services:
     image: milaan-helpers
     build: { context: ../helpers }
     command: null                 # its own, not the one of Patram above
+    environment: {}               # another size of the reader is no reason to start these again
     volumes: ["${WEIGHTS:-./releases}:/weights:ro"]
     healthcheck: { test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/health', timeout=3)"], interval: 15s, start_period: 180s, retries: 6 }
 

@@ -215,7 +215,7 @@ class Search:
         return sorted(out, key=lambda h: (-h.score, h.i))
 
     def ask(self, papers: list[Paper], reads: list[PageReads], question: str) -> Answer:
-        X = self.index(papers, reads); A = Asked.of(question); best = needed = None; no = lambda t, F=(): Answer(question=question, found=list(F), not_found=True, text=t, steps=A.steps, best=best, needed=needed)
+        X = self.index(papers, reads); A = Asked.of(question); best = needed = None; no = lambda t, F=(): Answer(question=question, found=[f.model_copy(update={"why": "closest page, not an answer"}) for f in F], not_found=True, text=t, steps=A.steps, best=best, needed=needed)
         if not X.P:
             return no("Nothing could be read on the papers of this file yet, so there is nothing to search.")
         lost = [x for x in W.names(question) if not X.knows(x)] or [x for x in A.ids if x not in X.all and x not in X.own] or [x for x in W.codes(question) if not any(x in t for t in X.tf)]

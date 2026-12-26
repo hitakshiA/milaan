@@ -36,7 +36,7 @@ def test_quality(clerk):
 def test_projects(clerk, ward):
     p = clerk.get(f"/projects/{ward}"); Project(**p); no_floats(p)
     assert p["progress"] == {"stage": "done", "done": 26, "total": 26} and len(p["papers"]) == 11 and all(c["state"] == "present" for c in p["checklist"])
-    row = next(x for x in clerk.get("/projects") if x["id"] == ward); assert set(row) == {"id", "name", "pack", "claimed", "payable", "held", "waiting", "waiting_paper", "unsure", "unsure_lines", "progress", "questions", "undecided", "cover", "pages", "lines", "at", "done_at", "gone_at"} and row["questions"] == len(clerk.get(f"/projects/{ward}/questions")) and row["pages"] == 26
+    row = next(x for x in clerk.get("/projects") if x["id"] == ward); assert set(row) == {"id", "name", "pack", "claimed", "payable", "held", "held_by_person", "waiting", "waiting_paper", "unsure", "unsure_lines", "progress", "questions", "undecided", "draft", "open_points", "cover", "pages", "lines", "at", "done_at", "gone_at"} and row["questions"] == len(clerk.get(f"/projects/{ward}/questions")) and row["pages"] == 26
     assert row["claimed"] == "1036562.86" and Decimal(row["claimed"]) == Decimal(row["payable"]) + Decimal(row["held"]) + Decimal(row["waiting"])
 
 

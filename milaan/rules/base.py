@@ -88,10 +88,16 @@ class Line:
     segs: list[Segment] = field(default_factory=list)
     own: tuple[Segment, Row] | None = None      # the total of the book that is this line's, where one number has several totals
     maybe: str | None = None       # an item of the book that has the same price, and nothing else speaks for it
+    place: str = ""                # "row 3, page 2": what it is known by when it has neither a number nor words
 
     @property
     def name(self) -> str:
-        return f"item {self.row.item_no}" if self.row.item_no else f"\"{self.row.description[:40]}\""
+        return f"item {self.row.item_no}" if self.row.item_no else f"\"{self.row.description[:40]}\"" if self.row.description.strip() else f"the line in {self.place}" if self.place else "this line"
+
+    @property
+    def nameless(self) -> bool:
+        """Neither a number nor words were read: nothing can be looked for, on any paper. A person can say what the line is."""
+        return not self.row.item_no and not self.row.description.strip()
 
     @property
     def words(self) -> str:
@@ -166,6 +172,8 @@ class Papers:
                 a = match_items([r], self.agreed_rows).get(r.id)
                 b = by_id.get(a.right) if a and a.certain else None; taken = b is not None and norm_item(r.item_no) and norm_item(b.item_no) and norm_item(r.item_no) != norm_item(b.item_no) and any(m.right == b.id and norm_item(x.item_no) == norm_item(b.item_no) for x in rows if (m := agreed.get(x.id)))
                 a = a if b is not None and not taken else None      # item 10 of the agreement is item 10 of the bill. Item 3, in much the same words, is other work at another price
+            if r.said_item and (b := next((x for x in self.agreed_rows if x.item_no and norm_item(x.item_no) == norm_item(r.said_item)), None)):
+                a = ItemMatch(r.id, b.id, True, "what a person said", ())
             ar, lr = by_id.get(a.right) if a else None, by_id.get(l.right) if l else None
             item = norm_item(r.item_no)
             if a and a.certain and ar.item_no and norm_item(ar.item_no) != item and not (own and item):
@@ -174,7 +182,7 @@ class Papers:
             if k and same:                         # price and quantity of the line stand in the book under this number
                 item, segs = k, self.book.get(k, segs)
             q = fig(r, "quantity"); total = own_total(segs, q.value if q else None)
-            out.append(Line(r, self.bill, item, figs(r), ar, a, lr, l, segs, total, None if segs else k))
+            out.append(Line(r, self.bill, item, figs(r), ar, a, lr, l, segs, total, None if segs else k, self.where(r)))
         return out
 
     def short(self, *kinds: PaperKind) -> str | None:
@@ -249,7 +257,7 @@ class Papers:
         if not self.agreed_rows:
             return Op(None, label, missing="the agreement is not in the file")
         if not line.agreed:
-            return Op(None, label, missing=f"{line.name} is not in the agreement we have")
+            return Op(None, label, missing=f"{line.name} was not found in the agreement we have", here=line.nameless)
         if not line.agreed_link.certain and not line.agreed_link.figures:
             return Op(None, label, missing=f"it is not clear which agreement line {line.name} is", here=True)
         return Op(fig(line.agreed, *names), label, missing=f"the agreement does not show the {names[0].replace('_', ' ')} for {line.name}", paper=self.owner[line.agreed.id].id)

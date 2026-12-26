@@ -103,7 +103,7 @@ Patram cannot tell which of its readings are wrong, and when asked to locate a f
 results/reproduce.sh
 ```
 
-This command needs no graphics card and takes about 15 minutes on 16 processor cores; `results/reproduce.sh quick` takes about 5 minutes and does not rebuild the city bills. It uses the saved Patram readings to rebuild and check every test bill, compares each count with [results/numbers.json](results/numbers.json), and checks the sentences with a test result in this page, `docs/RESULTS.md`, the paper and the website against the counts. On an installed system, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills as well. Dataset details and licences are in [docs/DATA.md](docs/DATA.md).
+This command needs [uv](https://docs.astral.sh/uv/getting-started/installation), but no graphics card and no installed Milaan. It takes about 15 minutes on 16 processor cores; `results/reproduce.sh quick` takes about 5 minutes and does not rebuild the city bills. It uses the saved Patram readings to rebuild and check every test bill, compares each count with [results/numbers.json](results/numbers.json), and checks the sentences with a test result in this page, `docs/RESULTS.md`, the paper and the website against the counts. On an installed system, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills as well. Dataset details and licences are in [docs/DATA.md](docs/DATA.md).
 
 ## What it does not do
 

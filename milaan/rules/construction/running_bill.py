@@ -157,7 +157,7 @@ def every_row_read(ctx: Papers):
     for p in ctx.all:
         for i in p.short_pages:
             yield plain(i, Result.CANNOT_CHECK, "A row is missing in what was read", [f"Somebody compared {ctx.page(p, i)} of {ctx.title(p)} with what Milaan read, and a row is missing."] + (["What this bill claims in all is more than the lines shown here."] if p.kind == K.RUNNING_BILL else ["Nothing is held because this paper seems to say too little."] if p.kind == K.MEASUREMENT_BOOK else [])
-                        + ["Turn the page upright or add a sharper picture of it. When every row is there, say so in the menu of the page."], [p.id], route="look")
+                        + ["Open the page and type the row, or add a sharper picture of it. When every row is there, say so on the page."], [p.id], route="look")
 
 
 @rule("paid_before_vs_last_bill", "1", STAGE, "Is the amount already billed what the last bill says?", [K.RUNNING_BILL, K.LAST_BILL],

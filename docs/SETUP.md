@@ -63,7 +63,7 @@ You can re-run setup at any time; completed steps are skipped and interrupted st
 HF_TOKEN=hf_... ./milaan.sh setup --size published
 ```
 
-Run setup again with a different size to switch. The previous model stays in the model folder, so switching back takes a minute.
+Run setup again with a different size to switch. Milaan stops reading for a few minutes while the new model loads; papers that are being read wait and go on by themselves. Setup says it is ready only when the reader that answers is the size you asked for. The previous model stays in the model folder, so switching back needs no download.
 
 Accuracy and speed for each size are in [RESULTS.md](RESULTS.md).
 

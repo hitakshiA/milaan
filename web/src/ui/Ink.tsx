@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Figure, Page } from "../types";
+import type { Box, Figure, Page, Row } from "../types";
 import { cn } from "../kit/cn";
 import { api } from "../lib/api";
 import { useLoad, usePicture } from "../lib/store";
@@ -11,12 +11,21 @@ import { Viewer } from "./Viewer";
 export function OnPage({ figure, url, where, className }: { figure: string; url: string; where: string; className?: string }) {
   const known = !url.includes("/pages/"), id = known ? figure.split(".")[0]! : url.split("/")[3]!, [near, setNear] = useState(false), load = useLoad(`page:${id}`, () => api.page(id));
   const ready = !!load.data; useEffect(() => { if (!ready) return; const t = setTimeout(() => setNear(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100); return () => clearTimeout(t); }, [ready]);
-  const box = known ? load.data?.rows.flatMap((r) => Object.values(r.figures)).find((f) => f.id === figure)?.box : null;
+  const box = known && load.data ? tight(load.data.rows, figure) : null;
   if (load.error && !load.data) return <p className="py-16 text-center font-medium text-hold" role="alert">This page could not be loaded.</p>;
   return (
     <div className={cn("onpage w-full overflow-hidden", className)} data-tour="ring">{!load.data ? <span className="skeleton block h-full" /> : known && !box ? <Cutout url={url} />
       : <Viewer page={load.data.page} title={where} start="page" marks={box ? [{ id: figure, label: "The number to read", box, tone: "open" }] : []} active={near ? figure : null} onPick={() => setNear(!near)} />}</div>
   );
+}
+/** The ring for one figure. A row whose cells were not told apart gives all its figures the box of the whole row, and then the ring would hold several numbers: it is narrowed to the column in which the same figure stands in the other rows. */
+function tight(rows: Row[], id: string): Box | null {
+  const row = rows.find((r) => Object.values(r.figures).some((f) => f.id === id)), f = row && Object.values(row.figures).find((x) => x.id === id), b = f?.box;
+  if (!b) return null;
+  const w = b.x1 - b.x0, rest = Object.values(row!.figures).filter((x) => x !== f && x.box && x.box.x0 >= b.x0 - 0.01 && x.box.x1 <= b.x1 + 0.01), others = rows.filter((r) => r !== row && r.kind === row!.kind).flatMap((r) => { const o = r.figures[f!.field]?.box; return o && o.x1 - o.x0 < 0.5 * w && o.x0 >= b.x0 - 0.02 && o.x1 <= b.x1 + 0.02 ? [o] : []; });
+  if (w < 0.2 || (!rest.length && w < 0.35) || !others.length) return b;
+  const mid = (xs: number[]) => xs.sort((p, q) => p - q)[xs.length >> 1]!, x0 = Math.min(mid(others.map((o) => o.x0)), ...others.map((o) => o.x0)), x1 = Math.max(mid(others.map((o) => o.x1)), ...others.map((o) => o.x1));
+  return x1 - x0 < w ? { ...b, x0: Math.max(b.x0, x0 - 0.008), x1: Math.min(b.x1, x1 + 0.008) } : b;
 }
 /** Only for a figure whose place is not in the rows of its page. */
 function Cutout({ url }: { url: string }) {

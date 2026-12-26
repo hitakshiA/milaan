@@ -7,11 +7,13 @@ import csv, io, json, os, re, secrets, shutil, tempfile, time, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from PIL import Image
+from .by_person import TYPED, NotANumber, typed_row
 from .export import note as make_note, workbook
 from .inbox import trouble
 from .jobs.flow import Flow
 from .jobs.gist import note_down
 from .jobs.policy import Problem, totals
+from .links import norm_item
 from .store import dumps, notice, plain, sha
 from .settings import VERSION
 from .store.watch import fault, log
@@ -40,7 +42,7 @@ class Office:
         with self.f.store.tx(customer) as c: rows = c.execute(sql, {**say, "most": most, "skip": skip}).fetchall()
         out = []
         for p in rows:
-            s = json.loads(p["summary"]) if p["summary"] else {**totals([], []), "questions": 0, "undecided": 0, "pages": 0, "lines": 0, "cover": []}
+            s = json.loads(p["summary"]) if p["summary"] else {**totals([], []), "questions": 0, "undecided": 0, "draft": True, "open_points": [], "pages": 0, "lines": 0, "cover": []}
             if not s["cover"]:
                 with self.f.store.tx(customer) as c: s["cover"] = [r["id"] for r in c.execute("select g.id from page g join file f on f.id = g.file_id where g.project_id = %s and g.status <> 'out' order by f.at, f.id, g.number limit 3", (p["id"],))]
             prog = Progress(stage="read", done=p["sheets_done"], total=p["sheets"]) if p["sheets_done"] < p["sheets"] else Progress(stage="prepare", done=p["files_done"], total=p["files"]) if p["files_done"] < p["files"] else Progress(stage="solve", done=0, total=1) if p["input_seq"] > p["solved_seq"] else Progress(stage="done", done=p["sheets"], total=p["sheets"])
@@ -61,8 +63,15 @@ class Office:
 
     def rename(self, who: dict, pid: str, name: str) -> None: self._say(who, pid, "renamed", None, name, "update project set name = %s where id = %s and name <> %s", name, pid, name)
 
-    def finish(self, who: dict, pid: str, done: bool) -> None:
-        self._say(who, pid, "finished" if done else "taken_up_again", None, None, f"update project set done_at = {'now()' if done else 'null'} where id = %s and gone_at is null and done_at is {'null' if done else 'not null'}", pid)
+    def finish(self, who: dict, pid: str, done: bool, why: str | None = None) -> None:
+        """Done or taken up again. A bill with open points is finished only with a reason, and both go into the history: "finished" on the list must not hide that a row is missing."""
+        after = None
+        if done and (p := self.f.project(who["customer_id"], pid))["gone_at"] is None and p["done_at"] is None and (gaps := self.f.view(who["customer_id"], pid).gaps()):
+            if gaps[0].kind == "reading" and gaps[0].n: raise Problem(409, "still_reading", "Some pages are still being read. Finish this bill when they are done.")
+            told = " ".join(g.text for g in gaps); why = " ".join((why or "").split())
+            if not why: raise Problem(409, "still_open", f"{told} To finish this bill anyway, write down why.")
+            after = f"{why} (still open: {told})"; self.remark(who, pid, f"Finished with open points: {why}")
+        self._say(who, pid, "finished" if done else "taken_up_again", None, after, f"update project set done_at = {'now()' if done else 'null'} where id = %s and gone_at is null and done_at is {'null' if done else 'not null'}", pid)
 
     def bin(self, who: dict, pid: str) -> None: self._say(who, pid, "put_in_bin", None, None, "update project set gone_at = now(), gone_by = %s where id = %s and gone_at is null", who["login"], pid)
 
@@ -91,8 +100,8 @@ class Office:
 
     # ---- pages a person puts right
 
-    def fix_page(self, who: dict, page_id: str, turn: int = 0, kind: str | None = None, out: bool | None = None, whole: bool = False, missing: bool | None = None) -> dict:
-        """Turn a page, say which paper it is, or leave it out. Returns what has to happen next: read it again, or only solve again."""
+    def fix_page(self, who: dict, page_id: str, turn: int = 0, kind: str | None = None, out: bool | None = None, whole: bool = False, missing: bool | None = None, add: dict | None = None, drop: str | None = None, item: dict | None = None) -> dict:
+        """Turn a page, say which paper it is, leave it out, type a row that Milaan missed, or say which item a row belongs to. Returns what has to happen next: read it again, or only solve again."""
         cu = who["customer_id"]
         if kind and kind not in set(PaperKind): raise Problem(422, "no_such_kind", "There is no such kind of paper.")
         with self.f.store.tx(cu) as c: g = c.execute("select * from page where id = %s", (page_id,)).fetchone()
@@ -100,7 +109,20 @@ class Office:
         pid = g["project_id"]; many = [page_id]
         if whole: many = next((p.page_ids for p in self.f.view(cu, pid).solved.papers if page_id in p.page_ids), many)
         if turn and g["status"] in ("aside", "waiting"): raise Problem(409, "page_busy", "This page can't be turned now. Wait until it is read." if g["status"] == "waiting" else "This page is set aside. Read it first.")
-        new = self._turned(cu, g, turn) if turn else None
+        new = self._turned(cu, g, turn) if turn else None; typed = None; mine = []
+        if add or item:
+            v = self.f.view(cu, pid); paper = next((p for p in v.solved.papers if page_id in p.page_ids), None); mine = [r for r in paper.rows if r.page_id == page_id] if paper else []
+            if paper is None or not v.ready: raise Problem(409, "still_reading", "This page has no result yet. Wait until it is read.")
+        if add:
+            if paper.kind not in TYPED: raise Problem(422, "no_rows_here", "A row can't be typed on this kind of paper. Say first which paper this is.")
+            old = json.loads(g["body"]).get("typed_rows") or []; n = max([int(x["id"].rpartition(".p")[2]) for x in old], default=0) + 1
+            if len(old) >= 60: raise Problem(422, "too_many_rows", "This page has 60 typed rows already. Add a sharper picture of it instead.")
+            try: typed = typed_row(page_id, paper.kind, n, who["login"], **{k: add.get(k) or d for k, d in (("item_no", ""), ("description", ""), ("unit", ""), ("figures", {}), ("box", None))})
+            except NotANumber as e: raise Problem(422, "not_a_number", f"Type a number for {str(e).replace('_', ' ')}, as it is written on the page.") from None
+        if item:
+            row = next((r for r in mine if r.id == item["row_id"]), None)
+            if row is None or row.kind not in ("bill_line", "measurement"): raise Problem(404, "not_found", "There is no such row on this page.")
+            if item["item_no"] and norm_item(item["item_no"]) not in {norm_item(r.item_no) for p in v.solved.papers if p.kind in (PaperKind.AGREEMENT, PaperKind.RUNNING_BILL) for r in p.rows if r.item_no and r.kind in ("rate_line", "bill_line")}: raise Problem(422, "no_such_item", "Neither the agreement nor the bill has such an item.")
         with self.f.records.tx(cu) as b:
             c = b.c; p = self.f.awake(c.execute("select * from project where id = %s for update", (pid,)).fetchone()); rows = c.execute("select * from page where id = any(%s) order by number", (many,)).fetchall()
             def write(what, x, before=None, after=None): b.write(pid, who["login"], what, f"page {x['id']}", self.f.rid, p["trace_id"], before=before, after=after)
@@ -112,6 +134,18 @@ class Office:
                     if was != (kind or None): body["said_kind"] = kind or None; c.execute("update page set body = %s where id = %s", (dumps(body), x["id"])); write("paper_named", x, before=was, after=kind or "Milaan decides")
                 if missing is not None and x["id"] == page_id and bool((body := json.loads(x["body"])).get("rows_missing")) != missing:
                     body["rows_missing"] = missing; c.execute("update page set body = %s where id = %s", (dumps(body), page_id)); write("row_missing" if missing else "rows_complete", x)
+                if x["id"] == page_id and (typed or drop or item):
+                    body = json.loads(c.execute("select body from page where id = %s", (page_id,)).fetchone()["body"]); T = body.get("typed_rows") or []; I = body.get("said_items") or {}
+                    if typed: T = [*T, typed.model_dump()]; write("row_typed", x, after=" ".join([f"item {typed.item_no}:" if typed.item_no else "", typed.description, *(f"{k.replace('_', ' ')} {t}" for k, t in typed.figures.items())]).strip())
+                    if drop:
+                        gone = next((t for t in T if t["id"] == drop), None)
+                        if gone is None: raise Problem(404, "not_found", "There is no such typed row on this page.")
+                        T = [t for t in T if t is not gone]; I.pop(drop, None); write("row_taken_out", x, before=" ".join([f"item {gone.get('item_no')}:" if gone.get("item_no") else "", gone.get("description", ""), *(f"{k.replace('_', ' ')} {t}" for k, t in gone["figures"].items())]).strip())
+                    if item:
+                        was = (I.pop(item["row_id"], None) or [None])[0]
+                        if item["item_no"]: I[item["row_id"]] = [item["item_no"].strip(), who["login"]]
+                        write("item_named", x, before=was, after=f"row {[r.id for r in mine].index(row.id) + 1}{f', {row.description[:60].strip()}' if row.description.strip() else ''}: " + (f"item {item['item_no'].strip()}" if item["item_no"] else "Milaan decides"))
+                    body["typed_rows"], body["said_items"] = T, I; c.execute("update page set body = %s where id = %s", (dumps(body), page_id))
                 if out is not None and (x["status"] == "out") != out and x["status"] != "waiting":
                     back = "aside" if json.loads(x["body"]).get("quality") == "private" and not x["read_key"] else "read" if x["read_key"] else "failed" if x["problem"] else "waiting"
                     c.execute("update page set status = %s where id = %s", ("out" if out else back, x["id"])); write("page_left_out" if out else "page_put_back", x)
@@ -124,7 +158,8 @@ class Office:
         for name in ("image_blob", "original_blob"):
             p = self.f.blobs.path(g[name]); b = io.BytesIO()
             with Image.open(p) as im: up = im.transpose(how); up.save(b, im.format, **({"quality": 95} if im.format == "JPEG" else {})); kept[name] = (self.f.blobs.put(cu, b.getvalue(), p.suffix), up.size, sha(b.getvalue()))
-        w, h = kept["image_blob"][1]; body = {**json.loads(g["body"]), "width": w, "height": h, "quality": "ok", "quality_reason": None}
+        w, h = kept["image_blob"][1]; body = {**json.loads(g["body"]), "width": w, "height": h, "quality": "ok", "quality_reason": None, "said_items": {}}      # after another reading the rows are other rows
+        for t in body.get("typed_rows") or []: t["box"] = None
         return kept["image_blob"][2], kept["image_blob"][0], kept["original_blob"][0], dumps(body)
 
     # ---- notes
@@ -147,7 +182,7 @@ class Office:
     def bundle(self, who: dict, pid: str, covered: bool = False) -> Path:
         """A zip: the files as they came in, the Excel file, the note, every figure, and the sealed history. A file with a page that was set aside (a bank or identity paper) stays out, unless an administrator asks for it."""
         if covered and not who["is_admin"]: raise Problem(403, "not_admin", "Only an administrator can take covered pages out of Milaan.")
-        cu = who["customer_id"]; v = self.f.view(cu, pid); events, problem = self.f.records.events(cu, pid); n = make_note(v)
+        cu = who["customer_id"]; v = self.f.view(cu, pid); events, problem = self.f.records.events(cu, pid); n = make_note(v) if v.ready else None
         with self.f.store.tx(cu) as c: files = c.execute("select name, blob, sha, exists (select 1 from page g where g.file_id = f.id and g.status = 'aside') hidden from file f where project_id = %s order by at, id", (pid,)).fetchall()
         fd, tmp = tempfile.mkstemp(suffix=".zip"); taken: set[str] = set(); lines = io.StringIO(); w = csv.writer(lines)
         w.writerow(["paper", "row", "figure", "text", "state", "read by", "proved by"])
@@ -160,8 +195,10 @@ class Office:
                 stem, dot, end = f["name"].rpartition("."); name, k = f["name"], 2
                 while name.lower() in taken: name, k = f"{stem or end} ({k}){dot and '.' + end}", k + 1
                 taken.add(name.lower()); z.write(self.f.blobs.path(f["blob"]), f"papers/{name}")
-            z.writestr("result.xlsx", workbook(v, self.f.s.public_url)); z.writestr("note to the contractor.html", n["html"]); z.writestr("note to the contractor.txt", n["text"]); z.writestr("figures.csv", "\ufeff" + lines.getvalue())
-            z.writestr("history.json", json.dumps({"bill": v.project["name"], "sealed": problem is None, "problem": problem, "events": events}, ensure_ascii=False, indent=1)); z.writestr("result.json", json.dumps(plain({"lines": v.lines, "checks": v.checks, **totals(v.lines, v.checks)}), ensure_ascii=False, indent=1))
+            if n is None: z.writestr("RESULT PENDING.txt", v.gaps()[0].text + " This zip holds the papers as they came in and the history so far. Take it out again when the bill is checked.\n")
+            else: z.writestr("result.xlsx", workbook(v, self.f.s.public_url)); z.writestr("note to the contractor.html", n["html"]); z.writestr("note to the contractor.txt", n["text"]); z.writestr("figures.csv", "\ufeff" + lines.getvalue())
+            z.writestr("history.json", json.dumps({"bill": v.project["name"], "sealed": problem is None, "problem": problem, "events": events}, ensure_ascii=False, indent=1))
+            if n: z.writestr("result.json", json.dumps(plain({"lines": v.lines, "checks": v.checks, **totals(v.lines, v.checks), "open_points": v.gaps()}), ensure_ascii=False, indent=1))
         return Path(tmp)
 
     # ---- the office and its machine

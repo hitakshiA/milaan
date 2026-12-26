@@ -262,6 +262,15 @@ def _name(u: str) -> str:
 
 def carry_out(P: Plan, papers: list[Paper], q: str = "", check=None) -> Answer | None:
     """The answer, with every row that went into it. None when this file has nothing the plan could work on."""
+    a = _carry_out(P, papers, q, check)
+    if a is None or a.worked is None or P.what in ("papers", "pages", "open"): return a
+    on = {r.paper_id for r in a.worked.rows} | {f.paper_id for f in a.found}; short = [f"page {p.page_ids.index(g) + 1} of {p.title}" for p in papers if p.id in on for g in p.page_ids if g in p.short_pages]
+    if not short: return a
+    kind = {"sum": "a part of the total", "count": "a count of the rows that were read", "average": "the average of the rows that were read"}.get(P.op, "worked out from the rows that were read"); why = f"A row is missing in what was read on {' and '.join(short[:3])}, so this is {kind} and not the whole."
+    return a.model_copy(update={"text": f"{why} {a.text}", "worked": a.worked.model_copy(update={"status": "partly", "part": why})})
+
+
+def _carry_out(P: Plan, papers: list[Paper], q: str, check) -> Answer | None:
     steps = [Step(name="Understood", text=P.told() + ".")]
     if P.op == "count":
         return _count(P, papers, q, steps)

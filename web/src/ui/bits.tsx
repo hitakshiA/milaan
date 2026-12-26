@@ -21,7 +21,7 @@ export const tap = () => (finger() ? "Tap" : "Click");
 /** Shape and word first, colour last. */
 const LOOK: Record<Result, [typeof Info, string]> = { pass: [CheckCircle, "text-tie"], hold: [PauseCircle, "text-hold"], ask: [Question, "text-wait"], cannot_check: [MinusCircle, "text-ink-3"], note: [Info, "text-tie"] };
 const CHECK: Partial<Record<Result, string>> = { pass: "Agrees", note: "A remark", hold: "Disagrees", ask: "Not clear yet", cannot_check: "Can't be compared" };
-export const Glyph = ({ result, size = 16 }: { result: Result; size?: number }) => { const [Icon, tone] = LOOK[result]; return <Icon className={cn("shrink-0", tone)} size={size} weight="fill" aria-hidden="true" />; };
+export const Glyph = ({ result, size = 16 }: { result: Result | "kept"; size?: number }) => { const [Icon, tone] = LOOK[result === "kept" ? "hold" : result]; return <Icon className={cn("shrink-0", tone)} size={size} weight="fill" aria-hidden="true" />; };
 export const ResultMark = ({ result, word = true, check = false, className }: { result: Result; word?: boolean; check?: boolean; className?: string }) => (
   <span className={cn("result inline-flex items-center gap-1.5 font-medium whitespace-nowrap", LOOK[result][1], className)} title={RESULT_HELP[result]}><Glyph result={result} /><span className={word ? undefined : "sr-only"}>{(check && CHECK[result]) || RESULT[result]}</span></span>
 );

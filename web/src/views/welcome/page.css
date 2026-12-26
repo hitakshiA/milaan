@@ -37,7 +37,9 @@
 .lp .blink { animation: lp-blink 1s steps(1) infinite; } @keyframes lp-blink { 50% { opacity: 0; } }
 
 /* A question is set in the letters of its language. */
-.lp :is([lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"]) { font-family: "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable", "Anek Gujarati Variable", "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", sans-serif; word-spacing: 0.12em; } .lp [lang="ur"] { font-family: "Noto Sans Arabic Variable", sans-serif; letter-spacing: 0; line-height: 1.5 !important; }
+.lp :is([lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"]) { word-spacing: 0.12em; } .lp [lang="ur"] { letter-spacing: 0; line-height: 1.5 !important; }
+/* The files with these letters (assets/letters) wait until the first screen stands. */
+.lp:not(.stands) :is([lang="hi"], [lang="mr"], [lang="ne"], [lang="bn"], [lang="as"], [lang="ta"], [lang="te"], [lang="gu"], [lang="kn"], [lang="ml"], [lang="pa"], [lang="or"], [lang="ur"]) { font-family: sans-serif; }
 
 /* The papers it reads. */
 .lp .tape { overflow: clip; background: var(--pine); color: #fff; } .lp .tape ul { display: flex; width: max-content; }

@@ -47,7 +47,7 @@ export function Steps({ run, saved }: { run: Run; saved: boolean }) {
   ];
   const gap = 0.42;
   return <>
-    <p className="mt-3 max-w-[72ch] text-[16px]/[25px] text-ink-2">The papers went through six steps, each with its own model or method. These are the counts for this file.{saved && " It ran once, in about seven minutes, on one graphics card in our own cloud account. The result was saved, so this website needs no graphics card."}</p>
+    <p className="mt-3 max-w-[72ch] text-[16px]/[25px] text-ink-2">The papers went through six steps, each with its own model or method. These are the counts for this file, for every number found on its pages. The accuracy tables count only the numbers of a typed answer key, so their totals differ.{saved && " It ran once, in about seven minutes, on one graphics card in our own cloud account. The result was saved, so this website needs no graphics card."}</p>
     <ol className="mt-7 grid grid-cols-6 gap-x-4 gap-y-7 @max-[880px]:grid-cols-3 @max-[520px]:mt-4 @max-[520px]:grid-cols-1 @max-[520px]:gap-y-3">{STEPS.map((s, i) => <li key={s.name}>
       <span className="block h-1.5 overflow-hidden rounded-full bg-press"><motion.span className="block h-full origin-left rounded-full bg-tie-line" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.2 + i * gap, duration: gap, ease: "linear" }} /></span>
       <motion.div className="@max-[520px]:grid @max-[520px]:grid-cols-[1fr_auto] @max-[520px]:items-baseline @max-[520px]:gap-x-3 @max-[520px]:pt-1.5" initial={{ opacity: 0.28 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * gap, duration: 0.35 }}>

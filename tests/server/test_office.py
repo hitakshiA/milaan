@@ -25,7 +25,7 @@ def test_the_list_finds_a_bill_by_what_is_written_on_its_papers(server, clerk):
 def test_name_done_bin_and_back(server, clerk, clerk2):
     pid = clerk.full(name="Old name"); clerk.post(f"/projects/{pid}", {"name": "  New   name "}); assert clerk.get(f"/projects/{pid}")["name"] == "New name"
     clerk.post(f"/projects/{pid}", {"name": "   "}, 422)
-    clerk.post(f"/projects/{pid}", {"done": True}); assert "New name" not in names(clerk, q="new name") and names(clerk, show="done", q="new name") == ["New name"]
+    clerk.post(f"/projects/{pid}", {"done": True}, 409); clerk.post(f"/projects/{pid}", {"done": True, "why": "settled on paper"}); assert "New name" not in names(clerk, q="new name") and names(clerk, show="done", q="new name") == ["New name"]
     clerk.post(f"/projects/{pid}", {"done": False}); assert names(clerk, q="new name") == ["New name"]
     assert clerk.http.delete(f"/projects/{pid}").json()["days"] == 30
     assert names(clerk, q="new name") == [] and names(clerk, show="bin", q="new name") == ["New name"] and clerk.get(f"/projects/{pid}")["gone_at"]

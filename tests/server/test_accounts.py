@@ -29,7 +29,7 @@ def web(make): p = make(); Tab(p.base)("POST", "/setup", FIRST, 201); return p
 
 
 def test_from_an_empty_machine_to_a_working_office(make):
-    web = make(); new = Tab(web.base); assert new("GET", "/start") == {"auth": "token", "setup": True}; new("GET", "/projects", status=401)
+    web = make(); new = Tab(web.base); assert new("GET", "/start") == {"auth": "token", "setup": True, "saved": False}; new("GET", "/projects", status=401)
     first = FIRST
     assert new("POST", "/setup", {**first, "password": "short"}, 422)["code"] == "short_password" and new("POST", "/setup", {**first, "login": "a b"}, 422)["code"] == "bad_login"
     got = new("POST", "/setup", first, 201); assert got["login"] == "asha" and got["is_admin"] and got["role"] == "engineer"

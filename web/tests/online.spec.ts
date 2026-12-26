@@ -5,7 +5,7 @@ import type * as Lib from "../src/lib/api";
 // The online copy has no server: src/replay/server.ts answers from a recording that is not in the repository. Here a small recording is made from the stand-in server's drawn sample.
 const PID = "w12", LINE = "w12-1";
 /** Only the installed product has screens for these. */
-const HIDDEN = ["change", "bin", "binForGood", "restore", "notes", "addNote", "bundle", "fixPage", "office", "changeOffice", "people", "addPerson", "changePerson", "keys", "addKey", "dropKey", "endOthers", "system"];
+const HIDDEN = ["change", "bin", "binForGood", "restore", "notes", "addNote", "bundle", "fixPage", "office", "changeOffice", "people", "addPerson", "changePerson", "keys", "addKey", "dropKey", "endOthers", "system", "canRead"];
 /** The online copy says in words that it cannot read new papers. */
 const REFUSED: Record<string, unknown[]> = { create: ["A bill", "civil_works"], upload: [PID, [], false], openPage: ["mb48"] };
 
@@ -50,7 +50,7 @@ test("the screen says when the saved Excel file is behind what the visitor did",
 test("the online copy answers every address the screens ask for", async () => {
   const lib = await load(), api = lib.api as unknown as Record<string, (...x: unknown[]) => Promise<unknown>>, bill = await lib.api.bill(PID), [q] = await lib.api.questions(PID), [spot] = await lib.api.spots();
   expect(lib.getPeople().map((p) => p.name)).toEqual(["Clerk", "Second clerk", "Engineer"]); expect(lib.getPerson().name).toBe("Clerk");
-  const CALLS: Record<string, unknown[]> = { projects: [], samples: [], project: [PID], pages: [PID], bill: [PID], line: [LINE], check: [bill.checks[0]!.id], questions: [PID], paper: [bill.checks.flatMap((c) => c.papers)[0]], page: ["mb48"], reading: ["mb48"], ask: [PID, "What is held?"], saved: [], typed: [q!.figure_id], note: [PID], noteSent: [PID], record: [PID], sitePlan: [PID], costs: [PID], spots: [], spotStatus: [], spotAnswer: [spot!.id, "1"], release: [], quality: [], excel: [PID], answer: [q!.id, { text: "1" }], openSample: ["one"] };
+  const CALLS: Record<string, unknown[]> = { projects: [], samples: [], project: [PID], pages: [PID], bill: [PID], line: [LINE], check: [bill.checks[0]!.id], questions: [PID], paper: [bill.checks.flatMap((c) => c.papers)[0]], page: ["mb48"], reading: ["mb48"], ask: [PID, "What is held?"], saved: [], typed: [q!.figure_id], note: [PID], noteSent: [PID], record: [PID], sitePlan: [PID], costs: [PID], spots: [], spotStatus: [], spotAnswer: [spot!.id, "1"], unreadable: [PID], release: [], quality: [], excel: [PID], answer: [q!.id, { text: "1" }], openSample: ["one"] };
   for (const name of Object.keys(api).filter((k) => !HIDDEN.includes(k) && k !== "decide")) {
     if (REFUSED[name]) { await expect(api[name]!(...REFUSED[name]), name).rejects.toMatchObject({ code: "online_copy" }); continue; }
     expect(CALLS[name], `api.${name} is new: replay/server.ts has to answer it, or the online copy must not offer it`).toBeDefined(); await api[name]!(...CALLS[name]!);

@@ -99,6 +99,7 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
         p = row_of[i][0] if i in row_of else next(p for p in ctx.all if any(x.id == i for x in p.fields.values())); g = row_of[i][1].page_id if i in row_of else max((g for g in p.page_ids if i.startswith(g)), key=len, default=p.page_ids[0]); u = f"/api/pages/{g}/image?w=1600"
         return {"crop_url": u, "context_url": u}
 
+    x_unit = lambda i: figure[i].unit or ""
     found: list[tuple[tuple, float, str, Question]] = []
     asked: set[str] = set()
     # One page question instead of many: the same size, the same two or three likely readings, on several rows of one page.
@@ -126,12 +127,12 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
         asked |= set(ids)
         found.append(((False, *order(by_line)), hangs, first, Question(
             id=f"page:{page}:{field}:{first}", figure_id=first, crop_url=_crop(first, "0.005"), context_url=f"/api/pages/{page}/image?w=1600",
-            text=f"On {ctx.page(p, page)}, {len(ids)} rows have the same doubt. Is the {field} {' or '.join(texts)}?", rupees=half_up(Decimal(str(hangs))), settles=len(ids), options=list(texts), applies_to=[first, *sorted(set(ids) - {first})], where=place(first)[0])))
+            text=f"On {ctx.page(p, page)}, {len(ids)} rows have the same doubt. Is the {field} {' or '.join(texts)}?", rupees=half_up(Decimal(str(hangs))), settles=len(ids), field=field, unit=x_unit(first), options=list(texts), applies_to=[first, *sorted(set(ids) - {first})], where=place(first)[0])))
     for i, x in figure.items():
         if i in asked:
             continue
         hangs = hang(risk[i])
-        found.append(((faint(i), *order(gain[i])), hangs, i, Question(id=f"figure:{i}", figure_id=i, **pictures(i), text=ask(i),
+        found.append(((faint(i), *order(gain[i])), hangs, i, Question(id=f"figure:{i}", figure_id=i, **pictures(i), text=ask(i), field=x.field, unit=x.unit or "",
                                                 rupees=half_up(Decimal(str(hangs))), settles=max(1, round(settles[i])), where=", ".join(place(i)))))
     found += homeless(ctx, out, place) if out and pack == "construction" else []
     found.sort(key=lambda q: (q[0], -round(q[1], 2), q[2]))
@@ -151,7 +152,7 @@ def homeless(ctx, out: CheckOut, place) -> list[tuple[tuple, float, str, Questio
                 head = x
             if r.id in lost and head is not None and head.box is not None and head.state != State.ACCEPT:
                 fig[head.id] = head; under[head.id].append(r)
-        got += [(((False, -float(most), 0., 0.)), float(most), i, Question(id=f"figure:{i}", figure_id=i, crop_url=_crop(i, "0.01"), context_url=f"/api/pages/{x.box.page_id}/image?w=1600", text="Which item of the bill do these measurements belong to?",
+        got += [(((False, -float(most), 0., 0.)), float(most), i, Question(id=f"figure:{i}", figure_id=i, crop_url=_crop(i, "0.01"), context_url=f"/api/pages/{x.box.page_id}/image?w=1600", field="item_no", text="Which item of the bill do these measurements belong to?",
                  rupees=most, settles=len(under[i]), options=[l.item_no for l in bare], labels=[l.description for l in bare], where=", ".join(place(i)))) for i, x in fig.items()]
     return got
 
