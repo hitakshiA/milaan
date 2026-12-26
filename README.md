@@ -4,7 +4,7 @@
 
 ## Pay only what the papers prove
 
-Milaan checks a contractor's bill against the engineer's handwritten measurements, line by line.<br>It reads them with BharatGen's Patram 1.5, which we fine-tuned, on one graphics card in your own office.
+Milaan reads the papers behind a bill, handwriting included, and checks every amount before the money moves.<br>It starts with public works, where the proof is a handwritten book. The reader is BharatGen's Patram 1.5, fine-tuned by us.
 
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
 [![Model: fine-tuned from Patram 1.5](https://img.shields.io/badge/model-fine--tuned_from_Patram_1.5-0f6146?logo=huggingface)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
@@ -12,7 +12,7 @@ Milaan checks a contractor's bill against the engineer's handwritten measurement
 [![Runs on one 24 GB card](https://img.shields.io/badge/runs_on-one_24_GB_card-0b3a2a?logo=nvidia)](docs/SETUP.md)
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-0b3a2a)](LICENSE)
 
-[Everything we hand in](#everything-we-hand-in) · [The problem](#it-starts-with-a-tape-measure) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [Knowing when to stop](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Run it](#run-it) · [For the judges](#for-the-judges)
+[Everything we hand in](#everything-we-hand-in) · [The problem](#it-starts-with-a-tape-measure) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [Knowing when to stop](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Other trades](#more-than-construction) · [Run it](#run-it) · [For the judges](#for-the-judges)
 
 </div>
 
@@ -248,6 +248,16 @@ The pass mark was strict: at most 1 % wrong figures and not one unsupported hold
 
 ---
 
+## More than construction
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/packs.dark.png"><img src="docs/media/packs.light.png" alt="Four kinds of paper stand on one engine: construction with 28 rules tried on real city papers, freight with 4 rules in a first version, receipts tried on 200 public ones, and your own trade. The engine underneath reads, proves, asks, finds and records" width="100%"></picture></p>
+
+Only the top layer knows a trade. Reading, proving, asking and searching work with tables, sums and handwriting, whatever the paper is about. A shop receipt goes through the same steps as a measurement book: on 200 public receipts, 78 of 100 figures were accepted without a person, and 4 of those 1,433 were wrong.
+
+We began with public works because that pile is the hardest one we know: handwritten, up to a hundred pages, and paid with public money. What a measurement book, an agreement and a running bill owe each other stands in one folder, [`milaan/rules/construction`](milaan/rules/construction). Beside it lies a first pack for [freight](milaan/rules/freight), for factories whose goods leave by road. It checks each trip against its lorry receipt and the agreed rate, in about 300 lines, and has seen invented papers only so far. A hospital claim or a purchase invoice needs a pack of the same kind, and everything underneath stays as it is. [How to write a rule](docs/DEVELOPMENT.md#a-new-rule).
+
+---
+
 ## Run it
 
 ### Have a look, on any laptop
@@ -255,8 +265,8 @@ The pass mark was strict: at most 1 % wrong figures and not one unsupported hold
 You need [uv](https://docs.astral.sh/uv/getting-started/installation) and [Node 22 or newer](https://nodejs.org), and no graphics card.
 
 ```bash
-git clone https://github.com/hitakshiA/milaan && cd milaan
-./milaan.sh try
+git clone https://github.com/hitakshiA/milaan
+cd milaan && ./milaan.sh try
 ```
 
 This opens `http://localhost:8080` with sample bills. Patram's readings are saved ones; proofs, rules, review questions, search and the Excel export run live on your machine.
@@ -347,7 +357,7 @@ It needs [uv](https://docs.astral.sh/uv/getting-started/installation), no graphi
 - **It can't see the wall.** Milaan checks papers. Whether the wall stands is for somebody with boots to find out, and the site list says where to look first.
 - **It won't empty your desk.** Most of the money on a real bill stays open until a reviewer answers the questions (24 to 42 on the median bill in each blind test). On the school bill, 53 answers simulated from the key raise the cleared share from 22 to 52 %.
 - **Some things are missed.** Footnotes on measurement book pages and pages without ruled lines often are, and pages too blurred to read are returned.
-- **It knows one trade.** Milaan is built for Indian public-works running bills, so another trade needs its own rule pack.
+- **It knows one trade well.** The construction rules were tried on real papers. The freight rules have seen invented ones only, and any other trade needs its own pack.
 - **Not built yet:** e-mail intake, single sign-on, second-factor login, a phone app and links to accounting programs. Papers come in through the browser, a watched folder or the API.
 
 ## Read more
