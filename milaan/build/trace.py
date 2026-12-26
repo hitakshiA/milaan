@@ -15,6 +15,7 @@ UNSEEN = "only the reading of the whole page has it, no look at one place shows 
 UNSURE = "one of the numbers it was worked out with was seen only in the reading of the whole page"
 TWICE = "the same writing was taken for the number in another column too"
 MEANS = {"qty_this_bill": "size", "quantity": "size", "qty_upto_date": "size", "rate": "rate", "amount": "money", "upto_amount": "money"}
+TIMES, ORDINAL = re.compile(r"\d{1,3}\s*[xX×]\s*\d{1,3}"), re.compile(r"\s?(?:st|nd|rd|th)\b", re.I)
 TALL = .05                                                    # a figure is never higher than a twentieth of the page: such a box is a guess
 
 
@@ -25,6 +26,7 @@ class Seen:
     box: Box
     used: int = 0
     line: bool = False                                        # only the line is known, not the place in it
+    sort: str = ""                                            # "times": a part of "1x1"; "th": a part of "1st". Both hold a 1, and neither is the 1 of another column
 
     @property
     def cx(self) -> float:
@@ -47,19 +49,22 @@ def seen(reads: list[dict]) -> tuple[dict[object, list[Seen]], list[tuple[Box, s
         if len(T) > 1:                                        # a look at a few lines, written down as a table: the line is known, the place in it is not
             h = (b["y1"] - b["y0"]) / len(T)
             for i, row in enumerate(T):
-                for _, v in amounts(re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", row)).strip()):
+                row = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", row)).strip(); to = 0
+                for s, v in amounts(row):
+                    i0 = max(0, row.find(s, to)); to = i0 + len(s)
                     q = Box(page_id=b["page_id"], x0=b["x0"], y0=round(b["y0"] + i * h, 5), x1=b["x1"], y1=round(b["y0"] + (i + 1) * h, 5))
                     if not any(_on(s.box, q) > .5 for s in E[v]):
-                        E[v].append(Seen(v, q, line=True))
+                        E[v].append(Seen(v, q, line=True, sort=_sort(row, i0, to)))
             continue
         for c in r.get("candidates", [])[1:]:                 # what this look also thought possible
             if c["p"] >= .04:
                 maybe += [(v, Box(**b)) for _, v in amounts(re.sub(r"<[^>]*>", " ", c["text"].translate(DEVANAGARI)))]
         for s, v in A:
             i = max(0, t.find(s, at)); at = i + len(s); w = b["x1"] - b["x0"]
-            x0, x1 = (b["x0"], b["x1"]) if len(A) == 1 and len(t) < len(s) + 8 else (b["x0"] + w * max(0, i - .6) / n, b["x0"] + w * min(n, at + .6) / n); cx, cy = (x0 + x1) / 2, (b["y0"] + b["y1"]) / 2
+            alone = TIMES.fullmatch(t) or len(A) == 1 and len(t) < len(s) + 8
+            x0, x1 = (b["x0"], b["x1"]) if alone else (b["x0"] + w * max(0, i - .6) / n, b["x0"] + w * min(n, at + .6) / n); cx, cy = (x0 + x1) / 2, (b["y0"] + b["y1"]) / 2
             if not any(q.box.x0 - .012 <= cx <= q.box.x1 + .012 and q.box.y0 - .004 <= cy <= q.box.y1 + .004 for q in E[v]):
-                E[v].append(Seen(v, Box(page_id=b["page_id"], x0=round(x0, 5), y0=b["y0"], x1=round(x1, 5), y1=b["y1"])))
+                E[v].append(Seen(v, Box(page_id=b["page_id"], x0=round(x0, 5), y0=b["y0"], x1=round(x1, 5), y1=b["y1"]), sort=_sort(t, i, at)))
     for v, S in E.items():                                    # a line gives way to a tight look at the same line that says the same, then to one near it that had the figure as its second thought
         tight = [s for s in S if not s.line]; over = lambda s, q: s.box.x0 - .01 <= q.cx <= s.box.x1 + .01 and max(s.box.y0 - q.cy, q.cy - s.box.y1) < .4 * (s.box.y1 - s.box.y0)
         E[v] = S = [s for s in S if not s.line or not any(over(s, q) for q in tight)]
@@ -69,6 +74,28 @@ def seen(reads: list[dict]) -> tuple[dict[object, list[Seen]], list[tuple[Box, s
                 if q is not None:
                     s.box, s.line = q, False
     return E, near
+
+
+def _sort(t: str, i: int, j: int) -> str:
+    return "times" if any(m.start() <= i < m.end() for m in TIMES.finditer(t)) else "th" if ORDINAL.match(t[j:]) else ""
+
+
+def _times(f: Figure | None) -> bool:
+    return f is not None and bool(TIMES.fullmatch((f.text or "").strip()))
+
+
+def _wide(b: Box | None) -> bool: return b is not None and b.x1 - b.x0 > .5
+
+
+def _lines(L: list, E: dict) -> float:
+    """A page without a grid of ours: its rows were only shared out evenly over the sheet. Where every row has a "1x1", those that were seen say how high the first and the last row stand. Gives the height of one row, or 0."""
+    R = sorted({id(r): r for f, r in L if r is not None and f.field == "number" and _times(f) and _wide(f.box)}.values(), key=lambda r: r.order); Y = sorted({round(s.cy, 3) for S in E.values() for s in S if s.sort == "times"})
+    if len(R) < 4 or len(Y) < .6 * len(R): return 0.
+    step = (Y[-1] - Y[0]) / (len(R) - 1)
+    for i, r in enumerate(R):
+        for f in r.figures.values():
+            if _wide(f.box): f.box = f.box.model_copy(update={"y0": round(max(0., Y[0] + (i - .5) * step), 5), "y1": round(min(1., Y[0] + (i + .5) * step), 5)})
+    return step
 
 
 def _on(a: Box, b: Box) -> float:
@@ -87,15 +114,23 @@ def trace(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
                 if id(f) not in done and f.field not in WORDS and f.field != "item_no" and f.value is not None and f.read_by == "patram" and page in reads:
                     done.add(id(f)); P[page].append((f, r))
     for page, L in P.items():
-        E, near = seen(reads[page]); by: dict[object, list[tuple[Figure, object]]] = defaultdict(list)
+        E, near = seen(reads[page]); step = _lines(L, E); by: dict[object, list[tuple[Figure, object]]] = defaultdict(list)
         for f, r in L:
             by[f.value].append((f, r))
+        def off(f: Figure, r, s: Seen) -> bool:               # the figure is there, but it is another one: the 1 of "1x1" or "1st", or it stands left of the number of pieces, or in the row below
+            n = r.figures.get("number") if r is not None and f.field in ("length", "breadth", "depth", "quantity") else None
+            return s.sort != ("times" if _times(f) else "") or _times(n) and n.box is not None and not _wide(n.box) and (s.cx <= (n.box.x0 + n.box.x1) / 2 or step > 0 and abs(s.cy - (n.box.y0 + n.box.y1) / 2) > .6 * step)
+        def beside(f: Figure, r) -> None:                     # its own place is not known: the line is marked, right of the number
+            n = r.figures.get("number") if r is not None else None
+            if n is not None and n is not f and n.box is not None and _times(n) and not _wide(n.box): f.box = f.box.model_copy(update={"x0": n.box.x1, "x1": .97, "y0": round(max(0., n.box.y0 - .006), 5), "y1": round(min(1., n.box.y1 + .006), 5)})
         for v, F in by.items():
-            S = E.get(v, []); rest = []
+            S = E.get(v, []); rest = []; F.sort(key=lambda x: not _times(x[0]))
             for f, r in F:                                    # its box shows it
                 b = f.box; C = [s for s in S if b is not None and b.y1 - b.y0 < TALL and (_on(s.box, b) > .45 or b.x0 - .01 <= s.cx <= b.x1 + .01 and b.y0 - .003 <= s.cy <= b.y1 + .003)]
                 if C:
-                    s = min(C, key=lambda s: (s.used, abs(s.cx - (b.x0 + b.x1) / 2) + 3 * abs(s.cy - (b.y0 + b.y1) / 2))); s.used += 1; f.box = s.box
+                    s = min(C, key=lambda s: (_wide(b) and off(f, r, s), s.used, abs(s.cx - (b.x0 + b.x1) / 2) + 3 * abs(s.cy - (b.y0 + b.y1) / 2)))
+                    if _wide(b) and off(f, r, s): beside(f, r); continue
+                    s.used += 1; f.box = s.box
                 else:
                     rest.append((f, r))
             free = sorted((s for s in S if not s.used), key=lambda s: (s.cy, s.cx)); far = lambda f, s: 9. if f.box is None else max(0., abs(s.cx - (f.box.x0 + f.box.x1) / 2) - (f.box.x1 - f.box.x0) / 2) + 3 * max(0., abs(s.cy - (f.box.y0 + f.box.y1) / 2) - (f.box.y1 - f.box.y0) / 2)
@@ -108,11 +143,14 @@ def trace(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
             for f, r in sorted(rest, key=lambda x: min((far(x[0], s) for s in free), default=9.)):
                 C = [s for s in free if not s.used and far(f, s) < (.5 if rare else .06)]
                 if C:
-                    s = min(C, key=lambda s: far(f, s)); s.used += 1; f.box = s.box; continue
+                    s = min(C, key=lambda s: (_wide(f.box) and off(f, r, s), far(f, s)))
+                    if _wide(f.box) and off(f, r, s): beside(f, r); continue
+                    s.used += 1; f.box = s.box; continue
                 b = f.box
                 if b is not None and b.y1 - b.y0 < TALL and any(_on(q, b) > .5 and any(close(str(v), a) for a, _ in amounts(t)) for q, t in near):
                     continue                                  # the place is known, and the looks at it differ a little from what the sums call for
-                _unseen(f, r, L)
+                line = _wide(b); _unseen(f, r, L)
+                if line: beside(f, r)
     for r in (r for p in papers for r in p.rows):
         _sums_need_ink(r)
 
