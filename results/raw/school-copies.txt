@@ -1,0 +1,45 @@
+samples/school-bill, the covered copies, uploaded to a normal installation (4-bit reader, one RTX PRO 6000) on 26 December 2026, commit 80382a4. Nobody had answered a question yet.
+{'stage': 'done', 'done': 43, 'total': 43} {'claimed': '1901288', 'payable': '89375', 'held': '1621', 'waiting': '1810292', 'waiting_paper': '314095', 'draft': True}
+  gap undecided True An engineer has decided none of 28 lines that ask for money.
+  gap amount_unread True The amount of 1 line is not confirmed yet, so it is not in the sums.
+  gap questions False 127 figures are still unclear and wait for a person.
+36 lines
+   1 4308 ask paper It is not yet clear that nothing was measured twice, and 1 more. Still open: one measurement can't be checked
+   2 1488 ask paper The measured total is still unclear. Still open: the page with these measurements is missing
+   3 18521 cannot_check paper The page with these measurements is missing
+   4 10724 cannot_check paper The page with these measurements is missing
+   5 2423 cannot_check paper The page with these measurements is missing
+   6 134918 ask paper The measured total is still unclear. Still open: the page with these measurements is missing
+   7 43674 ask person The measured total is still unclear. Still open: one measurement can't be checked
+   8 33583 cannot_check paper The page with these measurements is missing
+   9 1621 hold None Billed in a different unit than agreed: Rs 1,621. Still open: the page with these measurements is missing
+   10 174100 ask person Some measurements behind this are still unclear, and 5 more
+   11 53525 cannot_check paper The page with these measurements is missing, and 1 more
+   12 5886 cannot_check paper The page with these measurements is missing
+   13 26235 ask person Some measurements behind this are still unclear, and 2 more
+   14 48719 cannot_check paper The page with these measurements is missing
+   15 248792 ask person Some measurements behind this are still unclear, and 6 more
+   16 49717 ask person A number in the measurements is still unclear, and 2 more
+   17 108376 ask person Some measurements behind this are still unclear, and 6 more
+   18 77640 ask person Some measurements behind this are still unclear, and 1 more
+   19 12177 pass None All papers agree
+   20 14450 ask person A number in the measurements is still unclear
+   21 93209 ask person Some measurements behind this are still unclear, and 2 more. Still open: one measurement can't be checked
+   22 77198 note None The book gives no concreting dates
+   23 40340 ask person A number in this line is still unclear, and 3 more
+   24 53551 ask person Some measurements behind this are still unclear, and 3 more
+   25 73776 ask person Some measurements behind this are still unclear, and 3 more
+   26 307529 ask person Some measurements behind this are still unclear, and 2 more
+   27 184808 ask person Some measurements behind this are still unclear, and 3 more
+   28 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   29 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   30 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   31 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   32 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   33 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   34 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   35 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+   36 None ask paper A number in this line is still unclear, and 1 more. Still open: no measurement stands behind this line
+problems: [] states: {'read': 43} said: {None: 43}
+questions 127
+figures 915 {'cannot_read': 17, 'review': 226, 'accept': 672}
