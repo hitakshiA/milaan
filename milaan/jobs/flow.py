@@ -213,10 +213,10 @@ class Flow:
         """p: the project as it was read together with the result that is shown. Asked for once more here, a result published in between would say "done" about the old result, which can still be empty."""
         f = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from file where project_id = %s", (pid,)).fetchone()
         g = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from page where project_id = %s and status <> 'out'", (pid,)).fetchone()
-        p = p or c.execute("select input_seq, solved_seq from project where id = %s", (pid,)).fetchone()
+        now = c.execute("select input_seq, solved_seq from project where id = %s", (pid,)).fetchone(); solved = (p or now)["solved_seq"]     # what came in is asked for after the counts: a page counted above may have come in since p was read
         if g["done"] < g["total"]: return Progress(stage="read", **g)
         if f["done"] < f["total"]: return Progress(stage="prepare", **f)
-        return Progress(stage="solve", done=0, total=1) if p["input_seq"] > p["solved_seq"] else Progress(stage="done", done=g["total"], total=g["total"])
+        return Progress(stage="solve", done=0, total=1) if now["input_seq"] > solved else Progress(stage="done", done=g["total"], total=g["total"])
 
     # ---- prepare and read
 
