@@ -110,6 +110,13 @@ def test_urgent_page_moves_an_unfinished_file_to_the_fast_lane(proc):
     until(lambda: any(x.startswith("urgent") and "ra-3" in x for x in p.calls()), 30); assert sum(1 for x in p.calls() if x.startswith("bulk")) < WANT / 2
 
 
+def test_a_file_made_urgent_while_its_pages_are_made(proc):
+    """The pages come out a moment after the clerk sent the file again as urgent. They go to the fast lane too."""
+    p = proc(FAKE_SECONDS="0.01").start(code="import milaan.fake_engine as f, time\nold = f.FakeEngine.prepare\ndef slow(self, *a):\n    made = list(old(self, *a)); time.sleep(2); return made\nf.FakeEngine.prepare = slow")
+    c = p.as_("clerk@demo"); pid = c.project(); one = [x for x in demo_files() if x[0] == "ra-3.pdf"]; c.add(pid, one); until(lambda: p.sql("select 1 from dbos.workflow_status where name = 'prepare_file' and status = 'PENDING'")); assert not p.sql("select 1 from page")
+    c.add(pid, one, lane="urgent"); c.done(pid); assert p.calls() and all(x.startswith("urgent") for x in p.calls())
+
+
 def test_api_process_does_not_read(proc, tmp_path):
     """On AWS the small web box runs with role api; reading waits for the GPU machine."""
     from conftest import Proc

@@ -240,11 +240,12 @@ class Flow:
             made = json.loads(raw); shut = 0
             with self.records.tx(customer) as b:
                 c = b.c; c.execute("select 1 from project where id = %s for update", (pid,))
+                lane = c.execute("select lane from file where id = %s", (fid,)).fetchone()["lane"]     # as it is now: the file may have been sent again as urgent while its pages were made
                 self._refs(c, customer, pid, "page", [m["page"]["id"] for m in made])
                 for m in made:
                     aside = m["page"].get("quality") == "private"
                     new = c.execute("insert into page (customer_id, id, project_id, file_id, number, body, image_sha, image_blob, original_blob, lane, status) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) on conflict do nothing",
-                                    (customer, m["page"]["id"], pid, fid, m["page"]["number"], dumps(m["page"]), m["sha"], m["image"], m["original"], f["lane"], "aside" if aside else "waiting")).rowcount
+                                    (customer, m["page"]["id"], pid, fid, m["page"]["number"], dumps(m["page"]), m["sha"], m["image"], m["original"], lane, "aside" if aside else "waiting")).rowcount
                     if aside and new: shut += 1; b.write(pid, "milaan", "set_aside", f"page {m['page']['id']}", self.rid, project["trace_id"])
                 if shut: c.execute("update project set input_seq = input_seq + 1 where id = %s", (pid,))
                 c.execute("update file set status = 'ready', pages = %s where id = %s", (len(made), fid)); notice(c, customer, pid, "progress", self._progress(c, pid))

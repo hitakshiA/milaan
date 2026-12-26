@@ -10,7 +10,7 @@ Initial public release.
 
 **Proof.** Sums, supporting documents, and reviewers decide which reading is accepted. A page closes once it adds up or a reviewer checks every row. A product counts only when each figure appears in its own cell, and one crop never fills two unrelated columns.
 
-**Rules.** Checks measurement book quantities, agreement prices, earlier bills, sums, units, dates, invoices, and test reports, plus experimental freight rules.
+**Rules.** A works bill is checked against measurement book quantities, agreement prices, earlier bills, sums, units, dates, invoices, and test reports. A transport bill is checked trip by trip against its lorry receipts and the rate contract.
 
 **Office.** Includes browser account setup, user roles, and API keys. Bills support search, filters, completion, trash, and notes. Reviewers can rotate, sort, exclude, or redact pages, and each decision records the exact line version shown.
 
