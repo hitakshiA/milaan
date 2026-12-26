@@ -174,7 +174,9 @@ def workbook(v: View, base: str) -> bytes:
 def state_of(v: View) -> str:
     """Draft or decided. Stands at the top of everything that goes out, with what keeps it a draft."""
     if why := [g.text for g in v.gaps() if g.draft]: return "DRAFT. " + " ".join(why)
-    n = sum(map(asks, v.lines)); return f"Decided. An engineer has decided all {n} lines{'' if n == len(v.lines) else ' that ask for money'}." if n != 1 else "Decided. An engineer has decided the line that asks for money."
+    n = sum(map(asks, v.lines)); more = "".join(" " + g.text for g in v.gaps() if g.kind in ("questions", "unreadable"))
+    if not n: return "Checked. No line of this bill asks for money." + more
+    return (f"Decided. An engineer has decided all {n} lines{'' if n == len(v.lines) else ' that ask for money'}." if n != 1 else "Decided. An engineer has decided the line that asks for money.") + more
 
 
 def called(x) -> str:

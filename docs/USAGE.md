@@ -21,7 +21,7 @@ Click a line to see the two papers beside each other, with the figures ringed. W
 
 **5. Decide.** An engineer approves or holds each line. **Milaan never pays anybody**, and "backed by the papers" is not an order to pay: it can't see whether the wall was built. To approve against the papers a reason is needed, and it is kept.
 
-**6. Send the answer.** A letter to the contractor explains every amount on hold. The Excel file has the whole bill with working formulas. Both say on their first line whether everything was decided or whether it is a draft. It stays a draft while a line is undecided, a figure or a page is unread, or a row is missing, and the screen lists these points with a link to each. While the papers are still being read, only the papers themselves can be saved.
+**6. Send the answer.** A letter to the contractor explains every amount on hold. The Excel file has the whole bill with working formulas. Both say on their first line whether everything was decided or whether it is a draft. It stays a draft while a line is undecided, a page or the amount of a line is unread, or a row is missing, and the screen lists these points with a link to each. Other figures may still be unclear when every line is decided. Then the first line says how many. While the papers are still being read, only the papers themselves can be saved.
 
 ## Ask the papers
 

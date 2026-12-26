@@ -373,6 +373,8 @@ def _against_total(L: list[Line], papers: list[Paper], on: str) -> list[str]:
     s = sum((l.value for l in L if l.value is not None), Decimal(0)); t = next((p.fields["total"] for p in papers if p.kind in KINDS[on] and "total" in p.fields), None)
     if t is None or t.value is None:
         return []
+    if t.state != State.ACCEPT:
+        return ["The total written on the bill is still unclear, so it is not compared."]
     return [f"The bill writes the same total."] if abs(t.value - s) < 1 else [f"The bill itself writes {money(t.value, 'amount')} as its total."]
 
 

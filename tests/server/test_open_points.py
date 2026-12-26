@@ -96,3 +96,15 @@ def test_a_bill_from_an_older_version_shows_its_open_points_in_the_list(server, 
     pid = clerk.full(); g = bill_of(clerk.get(f"/projects/{pid}"))["page_ids"][0]; clerk.post(f"/pages/{g}", {"rows_missing": True}, None); clerk.done(pid)
     server.sql("update project set summary = (summary::jsonb - 'open_points' - 'draft')::text where id = %s", pid)
     one = next(p for p in clerk.get("/projects") if p["id"] == pid); assert one["draft"] and any("row is missing" in t for t in one["open_points"])
+
+
+def test_a_bill_without_a_single_amount_stays_a_draft():
+    """A bill whose amounts were not found once went out as "Decided", with a letter about nothing."""
+    from types import SimpleNamespace as N
+    from milaan.export import state_of
+    from milaan.jobs.flow import View
+    line = lambda i, amount: N(id=f"l{i}", item_no=str(i), description="Swing", claimed_amount=amount, asks=False, decision=None)
+    def of(*amounts):
+        v = View.__new__(View); v.__dict__.update(lines=[line(i, a) for i, a in enumerate(amounts, 1)], checks=[], failed=[], solved=N(papers=[], questions=[], figures={}), apart=set(), said={}, answered={}, unread={}, state={"at": 1}, progress=N(stage="done", total=1, done=1), project={"name": "Park"}); return v
+    v = of(None, None); assert [g.kind for g in v.gaps()] == ["no_amounts"] and v.gaps()[0].draft and state_of(v).startswith("DRAFT. 2 rows of the bill were read, but no amount")
+    assert state_of(of(Decimal(0), Decimal(0))) == "Checked. No line of this bill asks for money."      # it says so itself

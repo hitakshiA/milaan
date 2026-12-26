@@ -5,6 +5,7 @@ import type { Answer, Project } from "../types";
 import { cn } from "../kit/cn";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../kit/affectui/resizable";
 import { api, REPLAY } from "../lib/api";
+import { href } from "../lib/router";
 import { useLoad } from "../lib/store";
 import { Button, Empty, Failed, finger, Loading, Problem, useKeys, useNarrow } from "../ui/bits";
 import { pageTitle } from "../ui/file";
@@ -33,6 +34,7 @@ export function Ask({ project, first }: { project: Project; first?: string }) {
   const inv = project.papers.find((p) => p.kind === "invoice" && p.number), pipe = project.papers.flatMap((p) => p.rows).find((r) => r.slip === "copied_wrong" && r.figures.pipe_no?.state === "accept")?.figures.pipe_no?.text, lr = project.papers.find((p) => p.kind === "lorry_receipt")?.number;
   const item = project.papers.filter((p) => p.kind === "invoice").flatMap((p) => p.rows).find((r) => r.item_no)?.item_no, book = project.papers.find((p) => p.kind === "measurement_book")?.rows.find((r) => r.item_no)?.item_no;
   const ideas = [project.papers.some((p) => /bill$/.test(p.kind)) && "What is the total amount of the bill?", book && project.papers.some((p) => p.kind === "running_bill") && "Which items are billed above the measured quantity?", project.papers.some((p) => p.kind === "agreement") && "बिल की कुल रकम कितनी है?", pipe && `Where else is pipe ${pipe}?`, inv && `Which papers mention ${inv.number}?`, item && `Which invoice covers item ${item}?`, lr && `Where is receipt ${lr}?`, !item && book && `Where is item ${book} measured?`].filter((x): x is string => !!x).slice(0, 6);
+  if (!project.papers.length && project.progress.stage !== "done" && project.progress.total) return <Empty title="The papers are still being read"><p>You can ask about them as soon as they are read. Milaan shows how far it is under Papers.</p><Button href={href("p", project.id, "file")}>Watch the reading</Button></Empty>;
   if (!project.papers.length) return <Empty missing title="There are no papers yet"><p>Add papers first. Then ask about any number, name or item in them.</p></Empty>;
   const composer = (
     <form className={cn("flex items-center gap-2 rounded-[18px] bg-raised py-1.5 pr-1.5 pl-5 shadow-card transition-shadow focus-within:shadow-[0_0_0_1.5px_var(--tie-line)]")} onSubmit={(e: FormEvent) => { e.preventDefault(); void put(text); }}>

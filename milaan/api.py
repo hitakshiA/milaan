@@ -283,7 +283,7 @@ def create_app(s: Settings) -> FastAPI:
     @app.get("/api/projects/{pid}/bundle.zip")
     def bundle(pid: str, who=Who, covered: bool = False):
         """Everything about one bill in one file: the papers, the Excel file, the note, all figures and the sealed history."""
-        p = office.bundle(who, pid, covered); sent_out(who, flow.view(who["customer_id"], pid), f"everything as one zip{', covered pages too' if covered else ''} sha256:{sha(p.read_bytes())}")
+        v = flow.view(who["customer_id"], pid); p = office.bundle(who, pid, covered); sent_out(who, v, f"{'everything as one zip' if v.ready else 'the papers and the history, before there was a result'}{', covered pages too' if covered else ''} sha256:{sha(p.read_bytes())}")
         return FileResponse(p, media_type="application/zip", filename=f"milaan-{pid}.zip", headers={"Cache-Control": "no-store"}, background=BackgroundTask(p.unlink, missing_ok=True))
 
     @app.post("/api/projects")
@@ -468,7 +468,7 @@ def create_app(s: Settings) -> FastAPI:
     def ask(pid: str, b: Asked, who=Who): return answer(flow.ask(who["customer_id"], pid, b.question.strip()))
 
     def sent_out(who: dict, v, what: str) -> None:
-        with records.tx(who["customer_id"]) as b: b.write(v.project["id"], who["login"], "exported", f"result {v.project['state_no']}", flow.rid, v.project["trace_id"], after=what)
+        with records.tx(who["customer_id"]) as b: b.write(v.project["id"], who["login"], "exported", f"result {v.project['state_no']}" if v.ready else f"project {v.project['id']}", flow.rid, v.project["trace_id"], after=what)
 
     def finished(v):
         """Nothing goes out while the papers are still being read: a letter about no bill would look like a result."""

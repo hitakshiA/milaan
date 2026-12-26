@@ -86,6 +86,9 @@ class View:
             return [Gap(kind="reading", draft=True, n=self.progress.total - self.progress.done, text="The papers are still being read, so there is no result yet." if busy else "There are no papers in this bill yet, so there is no result.")]
         out: list[Gap] = []; P = self.solved.papers; asked = [x for x in self.lines if policy.asks(x)]; s = lambda n: "" if n == 1 else "s"
         if not self.lines: out.append(Gap(kind="no_bill", draft=True, text="No line of a bill was found in these papers."))
+        elif not asked and (blind := [x for x in self.lines if x.claimed_amount is None]):      # a bill that asks for nothing would say so with a zero. Rows without any amount only mean that the amounts were not found
+            g = next((r.page_id for p in P if p.kind in (PaperKind.RUNNING_BILL, PaperKind.FREIGHT_BILL) for r in p.rows if r.id == blind[0].id), None)
+            out.append(Gap(kind="no_amounts", draft=True, n=len(blind), page_id=g, line_id=blind[0].id, text=f"{len(blind)} row{s(len(blind))} of the bill {'was' if len(blind) == 1 else 'were'} read, but no amount beside {'it' if len(blind) == 1 else 'any of them'}. So it is not known what this bill asks for. Look at its pages and type the rows with their amounts."))
         done = sum(1 for x in asked if x.decision)
         if done < len(asked): out.append(Gap(kind="undecided", draft=True, n=len(asked) - done, line_id=next(x.id for x in asked if not x.decision), text=f"An engineer has decided {done or 'none'} of {len(asked)} line{s(len(asked))}{'' if len(asked) == len(self.lines) else ' that ask' + ('s' if len(asked) == 1 else '') + ' for money'}."))
         if self.failed: out.append(Gap(kind="not_read", draft=True, n=len(self.failed), text=f"{len(self.failed)} page{s(len(self.failed))} or file{s(len(self.failed))} could not be read."))

@@ -18,7 +18,7 @@ import { Head } from "../ui/Shell";
 import { Sure, type Step } from "../ui/Sure";
 import { difference, standing } from "./BillView";
 
-const stage = (p: ProjectSummary) => (p.progress.stage === "done" ? (isZero(p.claimed) ? "No bill that can be read in the pile yet" : p.questions ? `${count(p.questions, "number")} for a person to read` : "Checked") : `${STAGE.find(([k]) => k === p.progress.stage)?.[1] ?? p.progress.stage}, ${p.progress.done} of ${count(p.progress.total, p.progress.stage === "prepare" ? "file" : "page")}`);
+const stage = (p: ProjectSummary) => (p.progress.stage === "done" ? (isZero(p.claimed) ? (p.open_points?.some((t) => t.includes("no amount beside")) ? "No amount was found on the bill" : "No bill that can be read in the pile yet") : p.questions ? `${count(p.questions, "number")} for a person to read` : "Checked") : `${STAGE.find(([k]) => k === p.progress.stage)?.[1] ?? p.progress.stage}, ${p.progress.done} of ${count(p.progress.total, p.progress.stage === "prepare" ? "file" : "page")}`);
 
 const SHOW: { value: Show; label: string }[] = [{ value: "open", label: "Open" }, { value: "done", label: "Finished" }, { value: "bin", label: "Bin" }];
 const NEEDS: Record<Needs, string> = { "": "All of them", person: "Needs a person to read", paper: "Needs a missing paper", engineer: "Ready for an engineer" };
@@ -69,7 +69,7 @@ function Row({ p, show, person, ask }: { p: ProjectSummary; show: Show; person: 
     ...(person.is_admin ? [{ label: "Delete for good", icon: <Trash size={17} />, danger: true, divider: true, onSelect: () => ask({ title: `Delete “${p.name}” for good?`, text: "Its papers, readings and answers are deleted now. This can't be undone. Only its history stays, and copies in old backups or in the inbox folder.", yes: "Delete for good", danger: true, run: async () => { await api.binForGood(p.id); done("Deleted"); } }) }] : [])] : [
     { label: "Change the name", icon: <PencilSimple size={17} />, onSelect: () => ask({ title: "Change the name", field: { label: "What was the work?", value: p.name, empty: "Write a name.", max: 200 }, yes: "Save", run: async (name) => { await api.change(p.id, { name }); done("Saved"); } }) },
     show === "done" ? { label: "Take up again", icon: <ArrowUUpLeft size={17} />, onSelect: () => now(api.change(p.id, { done: false }), "Back in the open bills") } : { label: "Mark as finished", icon: <CheckCircle size={17} />, onSelect: finish },
-    { label: "Save everything as a zip", description: "Papers, Excel file, letter, history", icon: <DownloadSimple size={17} />, onSelect: () => void zip().catch((e: Error) => say(e.message)) },
+    { label: "Save everything as a zip", description: p.progress.stage === "done" ? "Papers, Excel file, letter, history" : "The papers and the history so far", icon: <DownloadSimple size={17} />, onSelect: () => void zip().catch((e: Error) => say(e.message)) },
     { label: "Put in the bin", icon: <Trash size={17} />, danger: true, divider: true, onSelect: () => ask({ title: `Put “${p.name}” in the bin?`, text: "You can take it out again until it is deleted.", yes: "Put in the bin", danger: true, run: async () => { const r = await api.bin(p.id); done(`In the bin. It is deleted after ${count(r.days, "day")}.`); } }) }];
   return <DropdownMenu align="end" width={270} aria-label={`Change ${p.name}`} items={items} trigger={({ triggerProps }) => <IconButton {...triggerProps} label="More" aria-label={`More for ${p.name}`} className="relative z-10 -my-1 -mr-1.5"><DotsThree size={20} weight="bold" /></IconButton>} />;
 }

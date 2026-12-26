@@ -35,5 +35,10 @@ Initial public release.
 - Lines of a counted book no longer get lost where a printed column line was not found, where the reader wrote the head of the form lower down, or where a quantity is missing. Such a line stays and becomes a question. When a photo shows a second page only in part, the quantity "can't be checked"; it is no longer held as claimed too high.
 - Pages with a printed number of their own are not reordered to make a sum fit.
 - On pages where our own grid finds no table, the ring for a quantity stays in its row and right of the number. The 1 of "1x1" or "1st" is no longer taken for it.
+- A bill whose rows were read but not one amount stays a draft and says so. Before, its letter and Excel file looked decided, about zero rupees.
+- When every line is decided, the first line of the Excel file also says how many figures are still unclear.
+- "I can't read it" is no longer listed as a person's reading when another paper later settles the figure.
+- An unclear total on the bill isn't quoted as a fact in an answer.
+- The history says what was downloaded, and calls papers saved before the result what they are.
 
 **Measured.** Evaluated on 72 random Bengaluru running bills across three blind tests (40, 12, and 20 bills), plus CORD, OHR-Bench, UoS Data Rescue, Sarvam Indic OCR Bench, damaged pages, and hidden instructions. All numbers are in [docs/RESULTS.md](docs/RESULTS.md), `results/reproduce.sh` recounts them from saved readings, and [the two-page paper](docs/milaan-paper.pdf) describes the method.

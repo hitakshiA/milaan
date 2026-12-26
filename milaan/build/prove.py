@@ -317,6 +317,7 @@ def agree(a: Figure | None, b: Figure | None, A: Paper, B: Paper, what: str = ""
         if not any(p.kind == ProofKind.SECOND_PAPER and p.text == t for p in f.proofs) and sum(p.kind == ProofKind.SECOND_PAPER for p in f.proofs) < 3:
             f.proofs.append(Proof(kind=ProofKind.SECOND_PAPER, text=t, figures=[o.id]) if "figures" in Proof.model_fields else Proof(kind=ProofKind.SECOND_PAPER, text=t))
         f.state = State.ACCEPT; f.blocker = None
+        if f.read_by == "person" and not any(p.kind == ProofKind.PERSON for p in f.proofs): f.read_by = "patram"      # the person said "can't read". What settles it is our reading and the other paper
 
 
 def _item(t: str | None) -> str:

@@ -263,7 +263,7 @@ export interface Answer {
 
 /** Something that is still open on a bill, whatever has been decided about its lines. It is told on every screen and in every file that goes out. */
 export interface Gap {
-  kind: string; // reading, no_bill, not_read, undecided, row_missing, amount_unread, questions, unreadable, page_note
+  kind: string; // reading, no_bill, no_amounts, not_read, undecided, row_missing, amount_unread, questions, unreadable, page_note
   text: string; // one or two plain sentences
   draft: boolean; // with it, what goes out is a draft
   n: number;
