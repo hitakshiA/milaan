@@ -4,7 +4,7 @@
 
 ## Pay only what the papers prove
 
-Milaan reads the papers behind a bill, handwriting included, and checks every amount before the money moves.<br>It starts with public works, where the proof is a handwritten book. The reader is BharatGen's Patram 1.5, fine-tuned by us.
+Milaan reads the papers behind a bill, handwriting included, and checks every amount before the money moves.<br>It starts with public works, where the proof is a handwritten book. Patram 1.5, fine-tuned by us, reads it.
 
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
 [![Model: fine-tuned from Patram 1.5](https://img.shields.io/badge/model-fine--tuned_from_Patram_1.5-0f6146?logo=huggingface)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
