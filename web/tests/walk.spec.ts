@@ -222,3 +222,9 @@ test("nothing leaves while the papers are being read", async ({ page }) => {
   await open(page, ""); await page.getByRole("button", { name: "New bill" }).first().click(); await page.getByLabel("What was the work?").fill("Test road"); await page.getByRole("button", { name: "Start" }).click();
   await page.waitForURL(/#\/p\/[^/]+/); const id = page.url().split("/p/")[1]!.split("/")[0]!; await page.goto(`/#/p/${id}/send`); await expect(page.getByRole("heading", { name: "Nothing to send yet" })).toBeVisible(); await expect(page.getByRole("button", { name: "Copy the text" })).toHaveCount(0);
 });
+
+test("while papers are being read the questions page does not say that all is clear", async ({ page }) => {
+  await open(page, ""); await page.getByRole("button", { name: "New bill" }).first().click(); await page.getByLabel("What was the work?").fill("Test lane"); await page.getByRole("button", { name: "Start" }).click();
+  await page.waitForURL(/#\/p\/[^/]+/); const id = page.url().split("/p/")[1]!.split("/")[0]!; await page.locator('input[type="file"]').first().setInputFiles({ name: "page.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  await page.evaluate((x) => { location.hash = `#/p/${x}/questions`; }, id); await expect(page.getByRole("heading", { name: "The papers are still being read" })).toBeVisible();
+});

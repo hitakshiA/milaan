@@ -30,6 +30,6 @@ Initial public release.
 - Nothing but the papers leaves while they are still being read.
 - Setup shows its progress, says what it left out, and reports ready only when the reader of the chosen size answers.
 - Papers that are added while the model server is still loading wait for it. Before, the checks for sideways photos, bank papers and facing pages were skipped without a word when the server didn't answer.
-- The second sheet of a bill is read without column headings of its own, tax lines at the foot count as tax, and measurement books that list one piece on every line ("1x1 = 1") are added up under the right item.
+- The second sheet of a bill is read without column headings of its own, tax lines at the foot count as tax, and measurement books that list one piece on every line ("1x1 = 1") are added up under the right item. Such a line proves itself when both boxes were read at their own place; where only the whole page was read, one answer settles it.
 
 **Measured.** Evaluated on 72 random Bengaluru running bills across three blind tests (40, 12, and 20 bills), plus CORD, OHR-Bench, UoS Data Rescue, Sarvam Indic OCR Bench, damaged pages, and hidden instructions. All numbers are in [docs/RESULTS.md](docs/RESULTS.md), `results/reproduce.sh` recounts them from saved readings, and [the two-page paper](docs/milaan-paper.pdf) describes the method.

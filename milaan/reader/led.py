@@ -366,7 +366,28 @@ def lead(reads: list[dict], t: int, roles: list[str | None], page_id: str = "") 
                 near.cells[q["role"]].looks.append({k: q[k] for k in ("view", "text", "candidates", "sure")})
     for r in rows:
         _over_the_line(r)
+    _one_column_on(rows)
     return rows
+
+
+COUNTED = re.compile(r"\d{1,3}\s*[xX×]\s*\d{1,3}")
+
+
+def _one_column_on(rows: list[LedRow]) -> None:
+    """The printed line between depth and contents was not found. Then the pictures of the contents hang under "depth" and those of the last column, "nos" and ditto marks, under "quantity".
+    Seen on pages that count: every line says "1x1" and a quantity, the reading of the whole page knows no depth at all, and what was seen under "depth" is that quantity."""
+    said = lambda c: [l for l in c.looks if l["view"] in ("page", "half")]; seen = lambda c: [l for l in c.looks if l["view"] not in ("page", "half")]; D = [r for r in rows if "depth" in r.cells]
+    L = [r for r in D if "number" in r.cells and "quantity" in r.cells and any(COUNTED.fullmatch(l["text"].strip()) for l in r.cells["number"].looks) and _values(said(r.cells["quantity"]))]
+    if len(L) < 3 or any(said(r.cells["depth"]) for r in D) or sum(bool(set(_values(said(r.cells["quantity"]))) & set(_values(r.cells["depth"].looks))) for r in L) < .8 * len(L) or sum("reference" in r.cells for r in L) < .5 * len(L):
+        return
+    a, b = min(r.cells["depth"].at["x0"] for r in L), max(r.cells["depth"].at["x1"] for r in L)
+    for r in rows:
+        d, q = r.cells.pop("depth", None), r.cells.get("quantity")
+        if d is not None:
+            r.cells["quantity"] = Cell((said(q) if q else []) + seen(d), d.at, d.from_)
+        elif q is not None and seen(q):
+            q.looks = said(q); q.at = q.at and {**q.at, "x0": a, "x1": b}
+            if not q.looks: r.cells.pop("quantity")
 
 
 def _over_the_line(r: LedRow) -> None:
