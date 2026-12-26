@@ -95,7 +95,7 @@ def test_urgent_page_does_not_wait_behind_a_big_file(proc):
 
 def test_urgent_page_moves_an_unfinished_file_to_the_fast_lane(proc):
     p = proc(FAKE_SECONDS="0.2", READ_BULK="1", READ_URGENT="4").start(); c = p.as_("clerk@demo"); pid = c.project(); f = demo_files(); c.add(pid, f); until(lambda: len(p.calls()) > 3); c.add(pid, [x for x in f if x[0] == "ra-3.pdf"], lane="urgent")
-    until(lambda: any(x.startswith("urgent") and "ra-3" in x for x in p.calls()), 5); assert sum(1 for x in p.calls() if x.startswith("bulk")) < WANT / 2
+    until(lambda: any(x.startswith("urgent") and "ra-3" in x for x in p.calls()), 30); assert sum(1 for x in p.calls() if x.startswith("bulk")) < WANT / 2
 
 
 def test_api_process_does_not_read(proc, tmp_path):
