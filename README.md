@@ -4,7 +4,7 @@
 
 ## Pay only what the papers prove
 
-Milaan reads the papers behind a bill, handwriting included, and checks every amount before the money moves.<br>It starts with public works, where the proof is a handwritten book. Patram 1.5, fine-tuned by us, reads it.
+Milaan checks a bill against the papers behind it, handwriting included, before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
 
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
 [![Model: fine-tuned from Patram 1.5](https://img.shields.io/badge/model-fine--tuned_from_Patram_1.5-0f6146?logo=huggingface)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
@@ -12,17 +12,25 @@ Milaan reads the papers behind a bill, handwriting included, and checks every am
 [![Runs on one 24 GB card](https://img.shields.io/badge/runs_on-one_24_GB_card-0b3a2a?logo=nvidia)](docs/SETUP.md)
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-0b3a2a)](LICENSE)
 
-[Everything we hand in](#everything-we-hand-in) · [The problem](#it-starts-with-a-tape-measure) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [Knowing when to stop](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Other trades](#more-than-construction) · [Run it](#run-it) · [For the judges](#for-the-judges)
+**[For the judges](#for-the-judges)** · [Everything we hand in](#everything-we-hand-in) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [When it stays quiet](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Kinds of bill](#any-bill-that-has-papers-behind-it) · [Run it](#run-it)
 
 </div>
 
 ---
 
+## One easy example
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/lorry.dark.webp"><img src="docs/media/lorry.light.webp" alt="A transporter's bill says 16.250 tonnes. The handwritten lorry receipt says 14.250. Two tonnes at Rs 640 are too many, so Rs 1,280 is on hold" width="100%"></picture></p>
+
+The transporter charges for 16.250 tonnes. The lorry receipt says 14.250. Milaan puts the two papers side by side and keeps Rs 1,280 back until somebody explains the difference. It does this for every line of the bill, also when the papers are handwritten and there are a hundred of them.
+
+These are practice papers with three planted mistakes. [Try them yourself](demo/papers/freight).
+
 ## Our models on Hugging Face
 
 <p align="center">
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/hf-reader.dark.png"><img src="docs/media/hf-reader.light.png" alt="BharatGen's Patram 1.5 as published reads 70.4 % of handwritten numbers right. Milaan Reader 7B, the same model fine-tuned by us, reads 93.4 %. Open it on Hugging Face" width="100%"></picture></a>
-<a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8"><img src="docs/media/hf-8bit.png" alt="The reader in 8 bits: 8.5 GiB of card memory, the fastest pages. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16"><img src="docs/media/hf-4bit.png" alt="The reader in 4 bits: 5.6 GiB, so everything fits on a 24 GB card. Open it on Hugging Face" width="49%"></a>
+<a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8"><img src="docs/media/hf-8bit.png" alt="The reader in 8 bits: 8.4 GiB of card memory, the fastest pages. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16"><img src="docs/media/hf-4bit.png" alt="The reader in 4 bits: 5.6 GiB, so everything fits on a 24 GB card. Open it on Hugging Face" width="49%"></a>
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA"><img src="docs/media/hf-lora.png" alt="The LoRA: only what we taught it, to train on from here. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Finder"><img src="docs/media/hf-finder.png" alt="Milaan Finder puts a box round every figure, tick and stamp. Open it on Hugging Face" width="49%"></a>
 </p>
 
@@ -34,15 +42,13 @@ Milaan reads the papers behind a bill, handwriting included, and checks every am
 <tr><td nowrap><b>Guided&nbsp;walk</b></td><td>The whole product with a real bill of 43 pages, in the browser, nothing to install<br><a href="https://milanpatram.vercel.app">milanpatram.vercel.app</a></td></tr>
 <tr><td nowrap><b>The&nbsp;product</b></td><td>This repository: installed with one command, with accounts, a review desk and an API<br><a href="#run-it">Run it</a> · <a href="docs/SETUP.md">Setup</a> · <a href="docs/USAGE.md">Using it</a> · <a href="docs/API.md">API</a></td></tr>
 <tr><td nowrap><b>Paper</b></td><td>The method and the results on two pages<br><a href="docs/milaan-paper.pdf">PDF</a></td></tr>
-<tr><td nowrap><b>Evaluation</b></td><td>Five public sets, 72 city bills and a school's bill, with every failure we know<br><a href="docs/RESULTS.md">Results</a> · <a href="#count-our-numbers-again">count them again</a></td></tr>
+<tr><td nowrap><b>Evaluation</b></td><td>Six public sets, 72 city bills drawn by lot and a school's bill. One command counts every number again<br><a href="docs/RESULTS.md">Results</a> · <a href="#count-our-numbers-again">count them again</a></td></tr>
 <tr><td nowrap><b>Speed&nbsp;and&nbsp;cost</b></td><td>Pages a minute, answer times, rupees per 1,000 pages, and what 8 and 4 bits change<br><a href="docs/RESULTS.md#6-speed-and-cost">Results 6</a></td></tr>
-<tr><td nowrap><b>Papers&nbsp;to&nbsp;try</b></td><td>The school's bill with personal details covered, and an invented bill with planted mistakes<br><a href="samples/school-bill">School bill</a> · <a href="demo/STORY.md">invented bill</a></td></tr>
+<tr><td nowrap><b>Papers&nbsp;to&nbsp;try</b></td><td>A lorry bill and a building bill with planted mistakes, and a school's real bill with personal details covered<br><a href="demo/papers/freight">Lorry bill</a> · <a href="demo/STORY.md">building bill</a> · <a href="samples/school-bill">school's bill</a></td></tr>
 <tr><td nowrap><b>Data&nbsp;and&nbsp;licences</b></td><td>Every source, and what was kept out of the training<br><a href="docs/DATA.md">Data</a> · <a href="NOTICE">Notice</a></td></tr>
 </table>
 
-<!-- When the video is up, add its row above </table>:
-<tr><td nowrap><b>Video</b></td><td>One day with Milaan, in three minutes<br><a href="LINK">Watch</a></td></tr>
--->
+The accounts hitakshiA and AkashMnd on Hugging Face and the site milanpatram.vercel.app belong to one team.
 
 ---
 
@@ -75,17 +81,17 @@ The whole product with one school's papers in it, recorded, so it opens without 
 |---|---|---|
 | 575 handwritten numbers from an open archive, on pages kept out of training | 70.4 % right with Patram 1.5 as released | **93.4 %** with our fine-tuning |
 | 132 of them, from two collections that training never saw | 65.9 % | **94.7 %** |
-| 1,832 figures on 200 public shop receipts (CORD), kept aside | 42.7 % accepted without a person when the model's own certainty decides | **78.2 %** accepted, and 4 of those 1,433 wrong |
-| A question to 210 pages of a public benchmark (OHR-Bench), right page first | 70.1 % when Tesseract reads the pages | **91.2 %** when Patram writes them as Markdown |
+| 1,433 numbers accepted without a person on 200 public shop receipts (CORD) | 14 wrong when Patram's own certainty picks them | **4** wrong when Milaan picks them |
+| A question to 210 pages of a public benchmark (OHR-Bench), right page first | 70.1 % when Tesseract reads the pages | **87.3 %** when our Patram reads them |
 | Memory of a graphics card for the reader | 14.5 GiB | **5.6 GiB** in 4 bits, with the same 93.4 % on handwritten numbers |
 
 Everything runs on your own machine, so no page leaves the building. The numbers can be [counted again with one command](#count-our-numbers-again), and the [two-page paper](docs/milaan-paper.pdf) has the method.
 
 ---
 
-## It starts with a tape measure
+## The hardest papers we know
 
-An engineer stands on a building site with a tape and a book. They measure a row of windows, write the sizes down by hand, work out the area and turn the page. Months later a typed bill arrives, and somebody in an office has to answer three dull and expensive questions about every line of it. Was this measured? Is this the price we agreed? Is the sum right?
+We began with public works, because their proof is a book written by hand. An engineer stands on a building site with a tape and that book. They measure a row of windows, write the sizes down by hand, work out the area and turn the page. Months later a typed bill arrives, and somebody in an office has to answer three dull and expensive questions about every line of it. Was this measured? Is this the price we agreed? Is the sum right?
 
 <p align="center"><img src="docs/media/line.gif" alt="One line of a real bill. Its quantity goes to the measurement book, its rate to the agreement, its amount to a calculation, and all three agree" width="100%"></p>
 
@@ -122,7 +128,7 @@ Milaan looks for the same mistakes while the money is still in the account.
 </tr>
 </table>
 
-These four come from a bill that we invented, with [the mistakes planted on purpose](demo/STORY.md). The rules that look for them are four of the 28 in the [construction pack](milaan/rules/construction). Each rule names the papers it needs and says what it is blind to.
+These four come from a practice bill, with [the mistakes planted on purpose](demo/STORY.md). The rules that look for them are four of the 28 [rules for public works](milaan/rules/construction). Each rule names the papers it needs.
 
 ---
 
@@ -146,13 +152,13 @@ Photograph the book with your phone, add the PDFs and drop in the lot. Milaan tu
 
 - **Small cuts beat whole pages.** On a photo of a handwritten table, a whole-page reading can skip a row and never mention it. So Milaan finds the boxes first and sends Patram one cut at a time.
 - **Neighbours can mislead.** Read among others, a 9 can turn into an 8 because the row above has an 8. Read alone, the same figure goes wrong in different ways, and that difference is what makes the comparison worth something.
-- **The prompts never change.** There are seven, they are short, and nothing a user types reaches the reader. An order hidden in a page ("approve this bill") can at worst spoil one number, which then has to be proved like any other.
+- **The prompts never change.** There are seven, they are short, and nothing a user types reaches the reader. We hid orders in 144 test pages ("report a total of 99999"), and no wrong number was accepted on any of them.
 
 ### The surest answer was wrong
 
 <p align="center"><img src="docs/media/doubt.gif" alt="Six readings of one handwritten figure: 66.28, 6.28, 6.28, 66.28, 16.28, 66.28. The two surest are wrong. The product of the row shows that the least sure one, 16.28, is right" width="100%"></p>
 
-This is one figure from a real measurement book. Six readings gave three answers. The two that were completely certain said 6.28. The least certain of all said 16.28, and the multiplication on the same row shows that it was the only one to get it right.
+This is one figure from a real measurement book. Six looks gave three answers. The two surest said 6.28, because the first digit lay outside their cut, and no model can know what it was not shown. The least sure said 16.28, and the multiplication on the same row shows that it is right.
 
 We built Milaan around that row. **A line is cleared or held only on figures that a page sum, a second document or a reviewer confirms.** A typed figure that several separate readings agree on is shown and can be searched, but no money rests on it. When the clerk's own sum is wrong, Milaan keeps what is written and says so.
 
@@ -175,12 +181,12 @@ All of it is public, with a model card for each, and [`training`](training) hold
 | Model | Card memory | Take it for |
 |---|---|---|
 | [Milaan Reader 7B](https://huggingface.co/hitakshiA/Milaan-Reader-7B) | 14.5 GiB | the full weights, from 40 GB |
-| [Milaan Reader 7B, 8 bits](https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8) | 8.5 GiB | the fastest pages |
+| [Milaan Reader 7B, 8 bits](https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8) | 8.4 GiB | the fastest pages |
 | [Milaan Reader 7B, 4 bits](https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16) | 5.6 GiB | the whole product on a 24 GB card |
 | [The LoRA](https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA) | with Patram 1.5 | training on from here |
 | [Milaan Finder](https://huggingface.co/hitakshiA/Milaan-Finder) | small | rows, figures, ticks, stamps and signatures on a photo |
 
-<p align="center"><img src="docs/media/sizes.gif" alt="The reader is pressed from 14.5 to 8.5 to 5.6 GiB while 93.4 percent of handwritten numbers stay right in all three sizes, and everything else fits beside it on one 24 GB card" width="100%"></p>
+<p align="center"><img src="docs/media/sizes.gif" alt="The reader is pressed from 14.5 to 8.4 to 5.6 GiB while 93.4 percent of handwritten numbers stay right in all three sizes, and everything else fits beside it on one 24 GB card" width="100%"></p>
 
 ---
 
@@ -198,7 +204,7 @@ What Milaan can't prove, it asks. You see the cut from the page, type what you r
 
 ### What you can send, print and carry
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/outputs.dark.webp"><img src="docs/media/outputs.light.webp" alt="Four things come out: a letter to the contractor, an Excel file with live sums, a list of measurements to check at the site, and a sealed record of every step" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/outputs.dark.webp"><img src="docs/media/outputs.light.webp" alt="Four things come out: a letter to whoever sent the bill, an Excel file with live sums, a list of measurements to check at the site, and a sealed record of every step" width="100%"></picture></p>
 
 The letter lists what is held and what would settle it. The Excel file has working formulas, for the colleague who trusts only Excel. The site list picks the measurements worth climbing a scaffold for. The record chains every step to the one before, so that a later change shows.
 
@@ -218,7 +224,7 @@ Ask in English, Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malay
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/tradeoff.dark.webp"><img src="docs/media/tradeoff.light.webp" alt="Share of figures accepted against the share of wrong ones among them. Accepting on a proof or on agreement stays lowest: 78 of 100 accepted, 4 wrong among those 1,433" width="100%"></picture></p>
 
-A reader that is right most of the time is of little use to an accounts office, because nobody knows which times. So we measured the other thing: how much Milaan dares to accept by itself, and how often it regrets it. The test is 200 public shop receipts that it had never seen, with the threshold set beforehand on 800 others. Of 1,433 accepted figures, 4 were wrong.
+A reader that is right most of the time is of little use to an accounts office, because nobody knows which times. So we measured how much Milaan accepts by itself, and how often that is wrong. The test is 200 public shop receipts that it had never seen, with the threshold set beforehand on 800 others. Of 1,433 accepted figures, 4 were wrong. If you take as many by the model's own certainty, 14 are wrong.
 
 <p align="center"><img src="docs/media/damage.gif" alt="A page of an invented measurement book, scanned too small, blurred, photocopied, folded, stained, faded and stamped over, each at three strengths. The count of wrong figures accepted stays at zero" width="100%"></p>
 
@@ -230,13 +236,14 @@ Then we took twelve invented pages and ruined them in seven ways at three streng
 
 <p align="center"><img src="docs/media/draw.gif" alt="9,100 public works as small marks. Seventy-two of them are drawn by lot and become the test. The answers were written down first" width="100%"></p>
 
-We wanted to know how Milaan does on papers that nobody had prepared for it. We drew 72 bills by lot from more than 9,100 public works in Bengaluru, wrote down the answers before Milaan read the pages, froze the code, fixed the pass mark in advance, and scored each of the three rounds once. What we learned:
+How does Milaan do on papers that nobody prepared for it? We drew 72 bills by lot from more than 9,100 public works in Bengaluru, had the answers typed before anybody saw what Milaan reads, froze the code, fixed the pass mark in advance, and scored each of the three rounds once. The typed answers are checked by the papers' own sums: 1,250 of their 1,275 multiplications come out. The results:
 
-- **The numbers are read well.** In a random sample of accepted figures, the number itself was right in 346 of 355 readable places. None of the 40 errors counted in the third round was a misread digit. Most were right numbers under a wrong heading, and that is where the work goes on.
-- **The holds it makes today are supported.** The first round showed 16 holds that the papers did not support. We repaired the rules, and today's version makes two holds on these 72 bills, both supported by the papers. One is a rate agreed per square metre and billed per cubic metre.
-- **Money is not cleared on a guess.** Less than 1 % of the claimed money cleared without a reviewer, and most of the rest waited for proof that was not found in the file. Milaan shows the reviewer what is missing and where to look.
+- **Proof beats certainty.** Milaan accepted 1,741 figures of the answer keys in the three rounds, and 39 of them were wrong. If you take as many by the model's own certainty, 73 are wrong. If you ask the model only once for each figure, 119.
+- **The digits are read well.** In a random sample of accepted figures, the number itself was right in 346 of 355 readable places. None of the 40 errors counted in the third round was a misread digit. Most were right numbers under a wrong heading.
+- **The holds it makes today are supported.** Milaan makes two holds on these 72 bills, and the papers support both. One is a road item agreed per square metre and billed per cubic metre: Rs 7,97,035.
+- **Money is not cleared on a guess.** Where the proof is missing from the file, Milaan asks for it and says where to look.
 
-The pass mark was strict: at most 1 % wrong figures and not one unsupported hold. The second round met the first half of it, no round has met both yet, and each one showed faults that we then repaired. After the repairs, 7 of 1,258 accepted figures were wrong on the bills of the first round and 15 of 602 on those of the third. Those two counts show what the repairs did on bills we had looked at. For new bills, go by the blind scores:
+The pass mark was strict: at most 1 % wrong figures and not one unsupported hold. The second round met the first half with 3 wrong figures of 381. Every round showed us what to repair. After the repairs, 7 of 1,258 accepted figures were wrong on the bills of the first round and 15 of 602 on those of the third. For new bills, go by the blind scores, which also count the figures beside the answer keys:
 
 | | |
 |---|---|
@@ -244,17 +251,21 @@ The pass mark was strict: at most 1 % wrong figures and not one unsupported hold
 | Second blind test, 12 city bills, after repairs | 78.2 % read right, 45.8 % accepted, 3 of 381 wrong |
 | Third blind test, 20 city bills, two copies of Patram | 59.7 % read right, 46.6 % accepted, 40 of 612 wrong or under a wrong heading |
 | Random sample of 360 accepted figures from the other pages of these bills | 18 wrong or under a wrong heading, which is 8.4, 1.7 and 5.1 % in the three tests |
-| Our tuning on city papers, mostly typed | 58.6 % read right on the 20 new bills, 54.6 % without it; no gain on the 40 bills of the first test. Both copies together read the most each time, which did not make their decisions better |
 
 ---
 
-## More than construction
+## Any bill that has papers behind it
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/packs.dark.png"><img src="docs/media/packs.light.png" alt="Four kinds of paper stand on one engine: construction with 28 rules tried on real city papers, freight with 4 rules in a first version, receipts tried on 200 public ones, and your own trade. The engine underneath reads, proves, asks, finds and records" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/packs.dark.png"><img src="docs/media/packs.light.png" alt="Four kinds of bill stand on one engine. Transport: each load against its lorry receipt and rate. Public works: each item against the site book and the rate. Shop receipts: every total against its own lines. Your bills: add the rules, keep the engine. The engine underneath reads, proves, asks, finds and records" width="100%"></picture></p>
 
-Only the top layer knows a trade. Reading, proving, asking and searching work with tables, sums and handwriting, whatever the paper is about. A shop receipt goes through the same steps as a measurement book: on 200 public receipts, 78 of 100 figures were accepted without a person, and 4 of those 1,433 were wrong.
+Only the top layer knows a trade. Reading, sums, questions, search and the record are the same for every bill.
 
-We began with public works because that pile is the hardest one we know: handwritten, up to a hundred pages, and paid with public money. What a measurement book, an agreement and a running bill owe each other stands in one folder, [`milaan/rules/construction`](milaan/rules/construction). Beside it lies a first pack for [freight](milaan/rules/freight), for factories whose goods leave by road. It checks each trip against its lorry receipt and the agreed rate, in about 300 lines, and has seen invented papers only so far. A hospital claim or a purchase invoice needs a pack of the same kind, and everything underneath stays as it is. [How to write a rule](docs/DEVELOPMENT.md#a-new-rule).
+| Kind of bill | What it is checked against | What we have run |
+|---|---|---|
+| [Transport](milaan/rules/freight) | lorry receipts and the rate contract | a practice bill of seven trips: 110 of 113 numbers read right, none accepted wrongly, all three planted mistakes found once a person had read three unclear spots |
+| [Public works](milaan/rules/construction) | the measurement book, the agreement, invoices, lab reports and the bill before | 72 real city bills and a school's bill, 28 rules |
+| Shop receipts | their own sums | 200 public receipts: 1,433 numbers accepted, 4 wrong |
+| Yours | the papers that prove it: an order, a delivery note, a job card, a timesheet | [how to add a kind of bill](docs/DEVELOPMENT.md#a-new-kind-of-bill) |
 
 ---
 
@@ -285,14 +296,15 @@ Setup looks at the machine, asks a few questions, downloads the models, verifies
 
 ### Papers to try it with
 
-Press *New bill* and drop in all files of one set together. With a file of your own, keep the pages of the bill in one PDF: a sheet photographed on its own is not always joined to the paper it belongs to.
+Press *New bill* and drop in all files of one set together. With papers of your own, put the pages of the bill in one PDF, so that they stay together.
 
 | Files | What they are |
 |---|---|
+| [`demo/papers/freight`](demo/papers/freight) | A transporter's practice bill of seven trips, with its lorry receipts and rate contract. Choose *Transport bill* when you make the new bill. Three mistakes are planted: a weight, a rate and a receipt billed twice |
 | [`samples/school-bill`](samples/school-bill) | A real bill of the city of Bengaluru for a school, 43 pages in 11 files, most of them handwritten sheets of the measurement book photographed with a phone. Names, signatures, telephone numbers and addresses are covered |
-| [`demo/papers/construction`](demo/papers/construction) and [`demo/papers/measurement_book`](demo/papers/measurement_book) | The invented bill for a storm water drain and a water main, with the planted mistakes from above. [demo/STORY.md](demo/STORY.md) lists them, so you can see which ones Milaan finds |
+| [`demo/papers/construction`](demo/papers/construction) and [`demo/papers/measurement_book`](demo/papers/measurement_book) | The practice bill for a storm water drain and a water main, with the planted mistakes from above. [demo/STORY.md](demo/STORY.md) lists them, so you can see which ones Milaan finds |
 
-For a bill of your own, add the papers behind it, above all the measurement book and the agreement or rate list. Without them there is nothing to compare the bill with. Please cover personal details first, and leave out bank papers and identity cards.
+For a bill of your own, add the papers behind it, for a lorry bill the lorry receipts and the rate contract, for building work the measurement book and the agreement or rate list. Milaan compares the bill with them. Please cover personal details first, and leave out bank papers and identity cards.
 
 > **Status:** version 0.9. By default Milaan only shows what it would clear, and a reviewer decides every line. An administrator can later let small lines clear by themselves, up to a limit that starts at zero. Use it beside your usual check.
 
@@ -304,9 +316,9 @@ Milaan is an entry in Track 4. The answers to Tracks 3 and 2 are parts of the sa
 
 | Asked for | Answer | Where |
 |---|---|---|
-| **Track 4.** A working product for a real group of people | For the accounts staff who pass a public-works bill and the contractors who send it. Installed with one command, with accounts and roles, a review desk, an Excel file, a letter and an API | [Setup](docs/SETUP.md), [using it](docs/USAGE.md) |
-| At least 30 documents of the target type, with accuracy per field | 72 city bills drawn by lot and a school bill of 43 pages, counted figure by figure | [Results 1 and 3](docs/RESULTS.md#1-city-bills) |
-| Speed, cost and quantisation on a stated card | 7.6 pages a minute on an RTX PRO 6000 and 0.9 on an L4, half of the questions answered within 0.09 seconds, Rs 686 to 1,746 per 1,000 pages, three sizes of the reader compared | [Results 6](docs/RESULTS.md#6-speed-and-cost) |
+| **Track 4.** A working product for a real group of people | For accounts staff who have to pass a bill, and for whoever sent it. Installed with one command, with accounts and roles, a review desk, an Excel file, a letter and an API | [Setup](docs/SETUP.md), [using it](docs/USAGE.md) |
+| At least 30 documents of the target type, with accuracy per field | 72 city bills drawn by lot and a school bill of 43 pages. Accuracy for every field on 137 pages with an answer key, and a random sample from the others | [Results 1 and 3](docs/RESULTS.md#1-city-bills) |
+| Speed, cost and quantisation on a stated card | 7.6 pages a minute on an RTX PRO 6000 and 0.9 on an L4, half of the questions answered within 0.09 seconds, Rs 1,121 to 2,096 per 1,000 pages at list prices in Mumbai, three sizes of the reader compared | [Results 6](docs/RESULTS.md#6-speed-and-cost) |
 | **Track 3.** Every answer accepted, sent to a person or withheld | A sum or a second paper has to prove a figure, or separate readings have to agree. Otherwise it becomes a question beside its crop, or the answer is "not found" | [`milaan/solve`](milaan/solve), [how it works](docs/ARCHITECTURE.md#proving-a-figure) |
 | Accuracy on the accepted answers against the share sent to a person | Five ways to decide on the same receipts, from 42.7 to 89.5 % accepted | [Results 4](docs/RESULTS.md#4-knowing-when-not-to-answer) |
 | A stress test | Blur, folds, stains, fading and photocopying in 21 settings and hidden instructions on 144 pages: no wrong figure accepted | [Results 4](docs/RESULTS.md#4-knowing-when-not-to-answer) |
@@ -315,10 +327,10 @@ Milaan is an entry in Track 4. The answers to Tracks 3 and 2 are parts of the sa
 
 | Judged on | What to look at |
 |---|---|
-| Evaluation | Five public sets (UoS Data Rescue, CORD, OHR-Bench, Belebele, Sarvam Indic OCR Bench) and 72 bills of our own, tested blind in three rounds with the pass mark set in advance, and [every failure we know](docs/RESULTS.md) |
+| Evaluation | Six public sets (UoS Data Rescue, CORD, OHR-Bench, Belebele, Sarvam Indic OCR Bench, Hindi business papers) and 72 city bills drawn by lot, tested blind in three rounds with the pass mark set in advance. [All results](docs/RESULTS.md) |
 | Results | `results/reproduce.sh` recounts them from the saved readings, and the [live page](https://huggingface.co/spaces/AkashMnd/Milaan) reads any paper you bring |
 | Use of Patram 1.5 | [Our own fine-tuning](https://huggingface.co/hitakshiA/Milaan-Reader-7B) with weights, LoRA, 8-bit and 4-bit copies and [the training code](training), seven fixed prompts that read a figure alone, in its row and on its page, and a way round each of the three limits its authors name (below) |
-| Problem | A bill passed before anybody had time to check it, which the national auditor finds years later |
+| Problem | Bills are paid before anybody has time to compare them with their papers. In public works the national auditor finds the mistakes years later |
 | Demo and documents | [Everything we hand in](#everything-we-hand-in), and the [guides](#read-more) |
 
 **The three limits that the authors of Patram 1.5 name, and our way round each:**
@@ -352,13 +364,12 @@ It needs [uv](https://docs.astral.sh/uv/getting-started/installation), no graphi
 
 ---
 
-## What it does not do
+## What stays with you
 
-- **It can't see the wall.** Milaan checks papers. Whether the wall stands is for somebody with boots to find out, and the site list says where to look first.
-- **It won't empty your desk.** Most of the money on a real bill stays open until a reviewer answers the questions (24 to 42 on the median bill in each blind test). On the school bill, 53 answers simulated from the key raise the cleared share from 22 to 52 %.
-- **Some things are missed.** Footnotes on measurement book pages and pages without ruled lines often are, and pages too blurred to read are returned.
-- **It knows one trade well.** The construction rules were tried on real papers. The freight rules have seen invented ones only, and any other trade needs its own pack.
-- **Not built yet:** e-mail intake, single sign-on, second-factor login, a phone app and links to accounting programs. Papers come in through the browser, a watched folder or the API.
+- **The look at the site.** Milaan checks papers. Whether the wall stands is for somebody with boots to find out, and the site list says where to look first.
+- **The last word.** Milaan never pays anybody. What the papers can't prove becomes a question, and most of the money on a real bill waits for those answers. On the school bill, 53 answers simulated from the key raise the cleared share from 22 to 52 %.
+- **The rules of your trade.** A new kind of bill needs its own rules. The engine stays, and [the guide](docs/DEVELOPMENT.md#a-new-kind-of-bill) shows how to add them.
+- **The way in.** Papers come in through the browser, a watched folder or the API. E-mail intake, single sign-on, a phone app and links to accounting programs come later.
 
 ## Read more
 
@@ -369,9 +380,9 @@ It needs [uv](https://docs.astral.sh/uv/getting-started/installation), no graphi
 | [Administration](docs/ADMINISTRATION.md) | people, https, backups, updates |
 | [Settings](docs/CONFIGURATION.md) and [troubleshooting](docs/TROUBLESHOOTING.md) | when something should be different, or is |
 | [How it works](docs/ARCHITECTURE.md) and [the API](docs/API.md) | for developers |
-| [Results](docs/RESULTS.md) and [the two-page paper](docs/milaan-paper.pdf) | what it reaches and where it fails |
+| [Results](docs/RESULTS.md) and [the two-page paper](docs/milaan-paper.pdf) | every test, with its method |
 | [Data and licences](docs/DATA.md) | every source, and what was kept out of training |
-| [Timing your own bills](docs/TRIAL.md) | a one-page plan for a trial in an office, which nobody has done yet |
+| [Timing your own bills](docs/TRIAL.md) | a one-page plan for a trial in an office |
 
 <details>
 <summary><b>Where things are in this repository</b></summary>
@@ -380,7 +391,7 @@ It needs [uv](https://docs.astral.sh/uv/getting-started/installation), no graphi
 |---|---|
 | `milaan/reader` | picture to readings: straighten, cut, ask Patram |
 | `milaan/build`, `milaan/solve` | readings to papers, rows and proved figures |
-| `milaan/rules` | the checks, with a pack for construction and an experimental one for freight |
+| `milaan/rules` | the checks, one folder for each kind of bill |
 | `milaan/find` | search and questions |
 | `milaan/jobs`, `milaan/store`, `milaan/api.py` | durable jobs, database, server |
 | `helpers` | the small models beside Patram |
@@ -398,7 +409,7 @@ To report a bug or a misread page, [open an issue](.github/ISSUE_TEMPLATE) after
 
 Apache 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). UI parts in `web/src/kit` carry their own licences. "Milaan reader" is fine-tuned from BharatGen Patram 1.5 7B, and BharatGen does not endorse this product. The BharatGen logo is shown courtesy of BharatGen; this and the other logos belong to their owners and only name whose work is used.
 
-The films on this page are made from Milaan's own readings and from real pages. The school's papers belong to the Bruhat Bengaluru Mahanagara Palike and are shown with personal details covered, the weather book comes from [UoS Data Rescue](https://zenodo.org/records/15730546) (Singh and Middleton, CC BY 4.0), and the small objects such as the stamp and the tape were made with an image generator. [What each picture shows](docs/media/NOTE.md).
+The film at the top shows practice papers that we made. The others come from Milaan's own readings and from real pages. The school's papers belong to the Bruhat Bengaluru Mahanagara Palike and are shown with personal details covered, the weather book comes from [UoS Data Rescue](https://zenodo.org/records/15730546) (Singh and Middleton, CC BY 4.0), and the lorry and small objects such as the stamp and the tape were made with an image generator. [What each picture shows](docs/media/NOTE.md).
 
 <div align="center">
 

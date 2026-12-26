@@ -21,8 +21,8 @@
 \begin{scope}[shift={(.594\linewidth,0)}]
 \newcommand{\stack}[7]{% x good bad asked miss unseen label
   \pgfmathsetmacro{\h}{.0277}
-  \pgfmathsetmacro{\a}{#2*\h}\pgfmathsetmacro{\b}{\a+max(#3,.8)*\h}\pgfmathsetmacro{\c}{\b+#4*\h}\pgfmathsetmacro{\d}{\c+#5*\h}\pgfmathsetmacro{\e}{\d+#6*\h}
-  \fill[tie] (#1,0) rectangle +(.5,\a-.012); \fill[hold] (#1,\a) rectangle ++(.5,{\b-\a-.012}); \fill[wait!75] (#1,\b) rectangle ++(.5,{\c-\b-.012}); \fill[wait!28] (#1,\c) rectangle ++(.5,{\d-\c-.012}); \fill[line!70] (#1,\d) rectangle ++(.5,{\e-\d});
+  \pgfmathsetmacro{\a}{#2*\h}\pgfmathsetmacro{\b}{\a+#3*\h}\pgfmathsetmacro{\c}{\b+#4*\h}\pgfmathsetmacro{\d}{\c+#5*\h}\pgfmathsetmacro{\e}{\d+#6*\h}
+  \fill[tie] (#1,0) rectangle +(.5,\a-.012); \fill[hold] (#1,\a) rectangle ++(.5,{\b-\a}); \fill[wait!75] (#1,\b) rectangle ++(.5,{\c-\b-.012}); \fill[wait!28] (#1,\c) rectangle ++(.5,{\d-\c-.012}); \fill[line!70] (#1,\d) rectangle ++(.5,{\e-\d});
   \node[text=white,font=\sans\fontsize{6.6}{7}\selectfont\bfseries] at (#1+.25,\a/2) {\pgfmathprintnumber[fixed,precision=0]{#2}}; \node[text=ink] at (#1+.25,{(\b+\c)/2}) {\pgfmathprintnumber[fixed,precision=0]{#4}}; \node[text=ink] at (#1+.25,{(\d+\e)/2}) {\pgfmathprintnumber[fixed,precision=0]{#6}};
   \node[anchor=north,align=center,inner sep=2pt] at (#1+.25,0) {#7};}
 \stack{0}{\goodA}{\badA}{\askedA}{\missA}{\unseenA}{1st\\40}

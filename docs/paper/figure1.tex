@@ -91,15 +91,15 @@
 \node[word] at (11.95,.67) {joint inference\\over linked sheets,\\every proof is named};
 % check: three papers against each other
 \foreach \p/\x/\y/\t in {A/14.525/1.46/agreement,B/13.96/.90/book,C/15.09/.90/bill} \node[chip,minimum height=.29cm] (\p) at (\x,\y) {\t}; \draw[tie,line width=.7pt] (A) -- (B) (A) -- (C) (B) -- (C);
-\node[word] at (14.525,.67) {32 rules across\\documents, holds on\\proved figures only};
+\node[word] at (14.525,.67) {28 rules for works,\\4 for freight, holds on\\proved figures only};
 % decide
 \foreach \y/\c/\t in {1.42/tie/supported,1.16/wait/ask,.90/hold/hold} {\fill[\c] (16.42,\y) circle (.07); \node[anchor=west,inner sep=0pt,font=\sans\bfseries\fontsize{6.6}{7}\selectfont] at (16.58,\y) {\t};}
-\node[word] at (16.90,.67) {review desk, Excel,\\letter to contractor,\\sealed record};
+\node[word] at (16.90,.67) {review desk, Excel,\\letter to sender,\\sealed record};
 % loops
 \draw[back] (9.75,2.02) -- (9.75,2.24) -- (6.0,2.24) -- (6.0,2.03); \node[fill=white,inner xsep=2pt,inner ysep=0pt,text=soft,font=\sans\fontsize{6.2}{7}\selectfont] at (7.88,2.24) {readings differ: new crops};
 \draw[back] (16.90,2.02) -- (16.90,2.24) -- (11.95,2.24) -- (11.95,2.03); \node[fill=white,inner xsep=2pt,inner ysep=0pt,text=soft,font=\sans\fontsize{6.2}{7}\selectfont] at (14.42,2.24) {a reviewer's answer is new evidence};
 % search lane
-\node[chip] (m) at (6.40,-.44) {page as Markdown}; \node[chip] (e1) at (9.75,-.44) {BM25 + two embeddings, 14 languages}; \node[chip] (e2) at (12.62,-.44) {reranker}; \node[chip] (e3) at (15.55,-.44) {location on the page, or ``not found''};
+\node[chip] (m) at (6.40,-.44) {page as text}; \node[chip] (e1) at (9.75,-.44) {BM25 + two embeddings, 14 languages}; \node[chip] (e2) at (12.62,-.44) {reranker}; \node[chip] (e3) at (15.55,-.44) {location on the page, or ``not found''};
 \draw[go] (6.40,-.09) -- (m); \draw[go] (m) -- (e1); \draw[go] (e1) -- (e2); \draw[go] (e2) -- (e3);
 \node[anchor=west,align=left,inner sep=0pt,text=soft,font=\sans\fontsize{6.2}{7.1}\selectfont] at (0,-.44) {Postgres stores jobs, answers and audit record;\\model weights are pinned by hash};
 \end{scope}

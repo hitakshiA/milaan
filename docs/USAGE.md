@@ -2,9 +2,9 @@
 
 ## One bill, from papers to answer
 
-**1. New bill.** Give it the name of the work, and drop in every paper you have: the contractor's bill, the measurement book, the agreement or price list, earlier bills, supplier invoices, test reports. Photos, scans and PDFs, in any order. You can add more later.
+**1. New bill.** Say which kind of bill it is, give it a name, and drop in every paper you have. For a works bill these are the bill, the measurement book, the agreement or price list, earlier bills, invoices and test reports. For a transport bill they are the bill, the lorry receipts and the rate contract. Photos, scans and PDFs, in any order. You can add more later.
 
-**2. Papers.** Milaan turns each page the right way up, says what it is, and marks every figure on it: green when a sum or a second paper proves it, yellow when it needs you. If it took a page for the wrong paper, press **Say which paper this is** beside it. If a row of a page is missing in the list, open the page, press **A row is missing**, and type the row. It is marked as typed by you and checked like the others. You can also turn a page, leave it out, or cover it, for example when a bank paper came in by mistake.
+**2. Papers.** Milaan turns each page the right way up, says what it is, and marks every figure on it: green when a sum or a second paper proves it, yellow when it needs you. If it took a page for the wrong paper, press **Say which paper this is** beside it. If a row of a page is missing in the list, open the page, press **A row is missing**, and type the row. It is marked as typed by you and checked like the others. Look for this first at footnotes and on pages without ruled lines. A page that is too blurred to read comes back to you for a new photo. You can also turn a page, leave it out, or cover it, for example when a bank paper came in by mistake.
 
 **3. Questions for you.** Here are the figures that nothing could prove, the ones that move the most money first. You see the place on the page and type what stands there. Milaan's own guess is never shown, so it can't lead you. "I can't read it" is a good answer too: the figure stays open, the bill says so, and you or somebody else can look at it again later. When what you typed fits none of the readings that the ink allows, a second person is asked to look at the same place.
 
@@ -21,7 +21,7 @@ Click a line to see the two papers beside each other, with the figures ringed. W
 
 **5. Decide.** An engineer approves or holds each line. **Milaan never pays anybody**, and "backed by the papers" is not an order to pay: it can't see whether the wall was built. To approve against the papers a reason is needed, and it is kept.
 
-**6. Send the answer.** A letter to the contractor explains every amount on hold. The Excel file has the whole bill with working formulas. Both say on their first line whether everything was decided or whether it is a draft. It stays a draft while a line is undecided, a page or the amount of a line is unread, or a row is missing, and the screen lists these points with a link to each. Other figures may still be unclear when every line is decided. Then the first line says how many. While the papers are still being read, only the papers themselves can be saved.
+**6. Send the answer.** A letter to whoever sent the bill explains every amount on hold. The Excel file has the whole bill with working formulas. Both say on their first line whether everything was decided or whether it is a draft. It stays a draft while a line is undecided, a page or the amount of a line is unread, or a row is missing, and the screen lists these points with a link to each. Other figures may still be unclear when every line is decided. Then the first line says how many. While the papers are still being read, only the papers themselves can be saved.
 
 ## Ask the papers
 
@@ -56,4 +56,9 @@ Everything the screens do goes through one web address, so another program can d
 
 ## The kinds of bill
 
-Milaan knows running bills of building works. It also has a set of rules for **freight** bills (the bill against lorry receipts and the rate contract). Those rules are tested on invented papers only: take them as an experiment.
+| Kind | What the bill is checked against |
+|---|---|
+| **Works bill** | measurement book, agreement or price list, last bill, invoices, test reports. 28 rules |
+| **Transport bill** | lorry receipts and the rate contract. 4 rules of its own, and the sums. The sample *Transporter's bill, November* shows it on practice papers |
+
+Reading, search and questions work on any paper. Another kind of bill needs its own rules: [DEVELOPMENT.md](DEVELOPMENT.md#a-new-kind-of-bill) shows how to add one.

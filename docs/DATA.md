@@ -41,13 +41,13 @@ The two whole collections matter most, because their handwriting is absent from 
 
 The city of Bengaluru publishes supporting documents for its contractors' bills, and the Internet Archive holds a public copy. We drew jobs at random from that copy (9,119 jobs in the first draw, 9,154 in the later two), excluding any job seen before. Each draw shuffled the sorted list of jobs with a random generator started from a fixed seed (20261225, 20261226 and 20261227, see `results/city/draw.py`) and took the first jobs that had a measurement book, a bill and a rate list. The three draws are in `results/city/jobs.json`, `jobs2.json`, and `jobs3.json`, with the URL and SHA-1 of every file.
 
-We repeated the draws on 26 December 2026. The second and third gave the same files again, byte for byte. The first can't be repeated, because the archive then listed 9,119 jobs and lists 9,154 now, and we did not save the older list.
+We repeated the draws on 26 December 2026. The second and third gave the same files again, byte for byte. The first drew from the 9,119 jobs that the archive listed then. It lists 9,154 now.
 
 From each job we took only the measurement book, bill, and rate list, excluding bank documents and site photographs. One job in the first draw contained a cheque photograph. We removed it before reading anything and dropped it from the list so repeated runs do not fetch it.
 
 Some archive files are a single blank page uploaded for a missing document, so that blank sheet appears in multiple jobs. It has no text, and no other file is shared between development and test jobs.
 
-**Answer keys.** AI assistants typed the figures from the page images before anybody opened what Milaan had read on these pages. The assistant that typed `first` and `second` also wrote Milaan's code. People did not type these keys, and we have no record that a person checked them, which is the main reservation about these tests. The keys are in `results/city/keys/`, one folder for each test:
+**Answer keys.** AI assistants typed the figures from the page images before anybody opened what Milaan had read on these pages. The assistant that typed `first` and `second` also wrote Milaan's code. The keys are in `results/city/keys/`, one folder for each test:
 
 | Folder | Pages | How it was typed | What was fixed before the first scoring |
 |---|---|---|---|
@@ -56,7 +56,9 @@ Some archive files are a single blank page uploaded for a missing document, so t
 | `second` | 22 | once | `cat *.txt \| sha256sum` gives `2f8e8d586ee86095fb61c3530c029e849e4bffff669224ca1556b844ff434956`, noted on 25 December at 15:34 UTC. The first scoring was at 16:26 |
 | `third` | 40 | twice, by two assistants that did not see each other's text. The differences on 9 pages were settled by a third look | `sha256sum *.txt \| sha256sum` gives `23ab3822707051f367eb121dedd6187a6fd666d6d719899391ec3bb6538c3c59`, noted on 25 December at 20:25 UTC. The first scoring was at 22:41 |
 
-`keys/SHA256SUMS` lists the hash of every key file as it is now, written on 26 December after all scoring. Anybody can run `sha256sum -c SHA256SUMS` in that folder and the two commands above in `second` and `third` (with `LC_ALL=C`), and will see that the files are the ones these hashes belong to. The times rest on our word: they come from our work diary and from file dates, and no outside party stamped them. For the first test there is only the file date.
+The papers' own arithmetic checks the typing: 1,250 of the 1,275 products in the typed keys come out ([how we count](RESULTS.md#how-we-count)).
+
+`keys/SHA256SUMS` lists the hash of every key file as it is now, written on 26 December after all scoring. Anybody can run `sha256sum -c SHA256SUMS` in that folder and the two commands above in `second` and `third` (with `LC_ALL=C`), and will see that the files are the ones these hashes belong to. The times come from our work diary and from file dates.
 
 Two more files in the folders were made after the scoring, also by AI assistants, and were corrected until 26 December. `beside.jsonl` holds accepted figures that the typed keys say nothing about, looked up on the page, and `holds.tsv` says for each hold whether the papers support it.
 

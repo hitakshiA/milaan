@@ -4,7 +4,7 @@ The scripts here made [Milaan Reader 7B](https://huggingface.co/hitakshiA/Milaan
 
 ## Four runs
 
-Each run was tested before the next one was planned. The two columns count cells on 42 pages of a real measurement book that was never trained on, although we looked at it while working. Patram as published reads 74.8 % of the lengths and 66.3 % of the quantities.
+Each run was tested before the next one was planned. The two columns count cells on 42 pages of a measurement book of the Nashik Municipal Corporation. It was never trained on, although we looked at it while working. Patram as published reads 74.8 % of the lengths and 66.3 % of the quantities.
 
 | Run | What was new | Lengths right | Quantities right | What we learned |
 |---|---|---:|---:|---|
@@ -13,7 +13,7 @@ Each run was tested before the next one was planned. The two columns count cells
 | 3 | Whole pages without lines, ordinary pages mixed in | 88.4 % | 80.1 % | It began to forget Hindi and Marathi |
 | **4** | Real old handwriting, Marathi and Hindi pages | 86.9 % | 80.8 % | The languages came back. This is the published model |
 
-Run 4 took 60 minutes for 3,000 steps on one RTX PRO 6000 and used 75.7 GB of its memory: LoRA with rank 32 on the language model, the adapter and the vision tower, 10,237 pictures, learning rate 5e-5. Its log, step by step, lies beside [the four LoRAs](https://huggingface.co/hitakshiA/milaan-mb-reader-7b-lora). How the result does on open handwriting that nobody had looked at is in [Results 2](../docs/RESULTS.md#2-which-copy-of-patram-reads-best).
+Run 4 took 60 minutes for 3,000 steps on one RTX PRO 6000 and used 75.7 GB of its memory: LoRA with rank 32 on the language model, the adapter and the vision tower, 10,237 pictures, learning rate 5e-5. It is published as [Milaan-Reader-7B-LoRA](https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA). The LoRAs and logs of all four runs, step by step, are in [milaan-mb-reader-7b-lora](https://huggingface.co/hitakshiA/milaan-mb-reader-7b-lora). How the result does on open handwriting that nobody had looked at is in [Results 2](../docs/RESULTS.md#2-which-copy-of-patram-reads-best).
 
 ## What makes the pages
 

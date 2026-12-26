@@ -80,7 +80,7 @@ If the papers change after a decision, the decision falls away and the line is u
 | Route | Does | Returns |
 |---|---|---|
 | `GET /projects/{pid}/export.xlsx` | the bill in Excel, with live sums, and links to the pages when `MILAAN_PUBLIC_URL` is an address other machines can open | file. 409 `not_ready` while the papers are still being read |
-| `GET /projects/{pid}/note` | one page to the contractor: each held line and why. It starts with DRAFT and the reasons while a line is undecided, a page or an amount is unread, or a row is missing | `{html, text}`. 409 `not_ready` |
+| `GET /projects/{pid}/note` | one page to whoever sent the bill: each held line and why. It starts with DRAFT and the reasons while a line is undecided, a page or an amount is unread, or a row is missing | `{html, text}`. 409 `not_ready` |
 | `POST /projects/{pid}/note/sent` | says that it was copied or printed; the record keeps the hash of the text | `{html, text}` |
 | `GET /projects/{pid}/site-plan` | which measurements to check again at the site: the riskiest, and some by chance | `SitePlan` |
 | `GET /projects/{pid}/record` | everything that was done, and whether the chain is whole | `{events: [Event], sealed, problem}` |

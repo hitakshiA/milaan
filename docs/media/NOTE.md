@@ -4,6 +4,7 @@ All films are silent loops, drawn by code from Milaan's own readings and from re
 
 | File | What it shows | Where it comes from |
 |---|---|---|
+| `lorry` | A transporter's bill with 16.250 tonnes and the lorry receipt with 14.250, laid side by side | Practice papers that we made ([demo/papers/freight](../../demo/papers/freight)) |
 | `hero`, `line`, `proof`, `read`, `how` | Item 22 of a school's bill, steel windows, on the bill, in the measurement book and in the agreement. In `read` the three readings and their certainties are the recorded ones | School bill |
 | `sort` | The 43 pages of that bill, in the groups into which Milaan put them | School bill |
 | `doubt` | A figure on sheet 5 of the measurement book, with six recorded readings and their certainties | School bill |
@@ -18,6 +19,7 @@ All films are silent loops, drawn by code from Milaan's own readings and from re
 | `catch-sum`, `catch-twice`, `catch-carry`, `catch-count` | Four of the mistakes that were planted in the invented bill ([demo/STORY.md](../../demo/STORY.md)) | Invented bill |
 | `draw` | 9,100 marks for the more than 9,100 public works and 72 drawn from them. The places of the marks mean nothing | Drawn |
 | `hf-reader`, `hf-8bit`, `hf-4bit`, `hf-lora`, `hf-finder` | Links to our models. The two shares are the published ones, the handwriting is from the weather book, and the boxes on `hf-finder` are drawn by hand | UoS Data Rescue |
+| `packs` | Four kinds of bill on one engine | Drawn |
 | `stack` | The models and programs that Milaan uses | Logos of their owners |
 | `setup` | The steps of `./milaan.sh setup` in its own words, faster than in life | `milaan.sh` |
 
@@ -25,7 +27,7 @@ All films are silent loops, drawn by code from Milaan's own readings and from re
 
 **Weather book.** UoS Data Rescue, Singh and Middleton, 2025, CC BY 4.0, https://zenodo.org/records/15730546. The light was evened out.
 
-**Made with an image generator:** the letter, the stamp, the seal, the tape, the loupe, the window and the graphics card.
+**Made with an image generator:** the lorry, the letter, the stamp, the seal, the tape, the loupe, the window and the graphics card.
 
 **Moves.** The strokes that draw themselves, the counting numbers and the page that grows out of the wall follow elements 004, 007 and 161 of Motion Prompt (MIT License, (c) 2026 Shohei Ohtaki, https://showheyohtaki.github.io/motion-prompt/).
 

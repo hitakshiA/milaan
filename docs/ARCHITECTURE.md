@@ -1,6 +1,6 @@
 # How Milaan works
 
-A contractor's bill lists figures backed by supporting documents: a handwritten measurement book, the agreement with its rates, invoices, and lab reports. Milaan reads them, marks each bill line **supported**, **hold**, or **ask**, and shows the source crop behind the result. Milaan never pays anyone; a reviewer makes every payment decision.
+A bill asks for money, and other papers have to back it. Behind a works bill stand a handwritten measurement book, the agreement with its rates, invoices, and lab reports. Behind a transport bill stand the lorry receipts and the rate contract. Milaan reads all of them, marks each bill line **supported**, **hold**, or **ask**, and shows the source crop behind the result. Milaan never pays anyone; a reviewer makes every payment decision.
 
 Three rules apply across the code:
 
@@ -25,7 +25,7 @@ flowchart LR
   Ask -->|answer| S
   S --> I[Search index]
   I --> Q[Ask the file]
-  Pay & Hold & Ask --> E[Excel with live sums,<br/>note to the contractor,<br/>sealed record]
+  Pay & Hold & Ask --> E[Excel with live sums,<br/>letter to the sender,<br/>sealed record]
 ```
 
 Every stage is a plain function (`milaan/engine.py`) where the same input gives the same output. The server stores inputs and outputs so a stage can re-run after a change without repeating readings.
@@ -121,6 +121,8 @@ Rules compare proved figures across documents: rates against the agreement, quan
 **Money is held only on proved figures**, just as lines are supported only by proved figures. Even when every candidate reading of an open figure would trigger a hold, a reviewer is asked first. A unit can hold money only when read twice in both documents.
 
 A line is approved without a reviewer only when every figure is proved, every rule passes, the amount is under the customer's limit, and shadow mode is off. A share of accepted lines goes to blind spot checks, and failures there turn automatic acceptance off.
+
+Each kind of bill is one `Pack` (`milaan/rules/packs.py`): the papers it needs, how a line finds them, and its rules. Works bills and transport bills are included, and [a new kind](DEVELOPMENT.md#a-new-kind-of-bill) is added from its own folder without touching the engine.
 
 Code: `milaan/rules/`, `milaan/jobs/policy.py`.
 

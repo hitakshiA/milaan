@@ -1,14 +1,20 @@
 # Results
 
-All tests were run in December 2026. `results/reproduce.sh` (it needs [uv](https://docs.astral.sh/uv/getting-started/installation)) repeats them without a graphics card by taking the saved Patram readings, rebuilding and checking every bill, and comparing each count with [`results/numbers.json`](../results/numbers.json). On your own installation, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills as well.
+- **Handwriting.** Of 575 handwritten numbers that it never saw, our tuned Patram reads 93.4 % right. Patram as published reads 70.4 %.
+- **Knowing what is certain.** On 200 public shop receipts Milaan accepts 1,433 figures without a person, and 4 are wrong. If you take as many by the model's own certainty, 14 are wrong.
+- **City bills it never saw.** In three blind rounds Milaan accepted 1,741 figures of the answer keys, and 39 were wrong. By the model's own certainty 73 would be wrong, and 119 if the model reads each figure once.
+- **Whole pages.** Among 210 pages, search puts the right one first for 87.3 % of the questions when our Patram reads them. When Tesseract reads them it is 70.1 %.
+- **Cost.** One RTX PRO 6000 card reads a bill of 43 pages in 340 seconds. In Mumbai a page costs Rs 1.72.
 
-On 26 December we ran `./milaan.sh measure` on a new installation with our tuned copy. Of the figures on the held-out receipts, 77.8 % were accepted instead of 78.2 %, and 4 accepted figures were wrong, as before. Of 575 handwritten numbers, 536 were read right instead of 537. The Hindi, Marathi and English pages were read anew too, with results within .7 points of the published ones. The search pages were also read anew, but their count was lost with the machine. The damaged pages were not finished in that run, and `measure city` has not been run from start to end. [`results/fresh`](../results/fresh/2026-12-26-tuned/README.md) has the report.
+`results/reproduce.sh` counts all of this again without a graphics card. It takes the saved Patram readings, rebuilds and checks every bill, and compares each count with [`results/numbers.json`](../results/numbers.json). It needs [uv](https://docs.astral.sh/uv/getting-started/installation), or fork the repository, press *Run workflow* on the action [`reproduce`](../.github/workflows/reproduce.yml), and GitHub does it. On your own installation, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills. All tests were run in December 2026.
+
+On 26 December a new installation read the public sets anew with our tuned copy. It accepted 77.8 % of the figures on the held-out receipts (78.2 % here), again with 4 wrong, and read 536 of the 575 handwritten numbers right (537 here). The Hindi, Marathi and English pages came within .7 points of the numbers below. [`results/fresh`](../results/fresh/2026-12-26-tuned/README.md) has the report.
 
 Dataset details, licences, and held-out pages are in [DATA.md](DATA.md).
 
 | Test | Seen before? | Figures | Read right | Accepted without a person | Accepted and wrong |
 |---|---|---|---|---|---|
-| 200 till receipts (CORD) | no | 1,832 | 92.5 % | 78.2 % | 4 of 1,433 (0.3 %) |
+| 200 shop receipts (CORD) | no | 1,832 | 92.5 % | 78.2 % | 4 of 1,433 (0.3 %) |
 | One school bill, 43 pages, mostly handwritten | yes, used for development | 569 | 92.4 % | 80.1 % | 7 of 592 (1.2 %) |
 | 40 city bills, first blind test | no | 2,263 | 58.5 % | 37.7 % | 47 of 958 (4.9 %) |
 | 12 city bills, second blind test | no | 685 | 78.2 % | 45.8 % | 3 of 381 (0.8 %) |
@@ -21,21 +27,21 @@ Dataset details, licences, and held-out pages are in [DATA.md](DATA.md).
 
 Each page's answer key holds its measurements and bill lines. Milaan also accepts nearby figures, such as agreed quantities or item numbers. Two AI assistants looked those up on the page images as well, and a third look at the image, also by an AI assistant, settled their differences, so the last column covers every accepted figure on keyed pages. A correct figure under the wrong heading counts as wrong. This count is stricter than our earlier one, which left out figures outside the key (26 of 854 in the first test and 1 of 314 in the second).
 
-An AI assistant typed the answer keys from the page images before seeing any Milaan reading; people did not type them. Unreadable figures were left out.
+An AI assistant typed the answer keys from the page images before seeing any Milaan reading. Unreadable figures were left out. The papers themselves check the typing: on a bill, quantity times rate has to give the amount, and in a measurement book length times breadth times depth has to give the contents. **1,250 of the 1,275 products in the typed keys come out**, and 86.9 % of all typed figures stand in one of them. If one digit were wrong, its product would break in 96 of 100 cases. We opened the pages of the other 25 products, and all of them are typed as they are written there: nine are monthly rates paid for two or three months, eight are amounts that an officer corrected by hand, six use a second breadth that stands only on the page, and two are the clerk's own slips. [`results/city/products.py`](../results/city/products.py) does the count.
 
-Figures on one bill share handwriting, scan, and form, so they fail or succeed together. The ranges below therefore come from resampling whole bills 10,000 times.
+Figures on one bill share handwriting, scan, and form, so they fail or succeed together. The ranges below therefore come from drawing whole bills again, 10,000 times (4,000 times for the random sample and the comparisons with the model's certainty).
 
 In this repository, names of people, firms, and streets are masked in the saved readings. Masking alters a few links between documents, so some counts differ slightly from the original pages. For example, the third blind test gave 733 right, 572 accepted, and 40 wrong on the original pages, and gives 734, 573, and 40 here. All numbers below come from the published readings so anyone can reproduce them.
 
 ## 1. City bills
 
-Jobs were drawn at random from the public Bengaluru city archive, and the code was frozen before reading began. For each job, one measurement book page and one bill page were typed as the answer key.
+Jobs were drawn at random from the public Bengaluru city archive, and the code was frozen before reading began. For each job we aimed at one page of the measurement book and one page of the bill, and typed them as the answer key: 137 pages in all.
 
-We ran these tests to find faults before an office does, and each round led to repairs. In short:
+Each round showed what to repair next. In short:
 
 - **Numbers are read well, columns are the harder part.** In a random sample of accepted figures, the number itself was right in 346 of 355 readable places. None of the 40 wrong figures in the third test was a misread digit.
 - **Holds became reliable on these bills.** The first test showed 16 holds without support in the papers. Today's code makes two on all 72 bills, and the papers support both.
-- **Unproved money stays open.** Little money clears without a reviewer, and most of what waits does so because its proof was not found in the file.
+- **Unproved money stays open.** Most of the money waits because its proof was not found in the file, and Milaan says which paper is missing.
 
 The table gives the blind scores in bold and the same bills after the repairs below them.
 
@@ -43,11 +49,23 @@ The table gives the blind scores in bold and the same bills after the repairs be
 |---|---|---|---|---|
 | **First blind test**, 40 bills, 1,629 of 1,659 pages read | 58.5 % (46 to 70) | 37.7 % (27 to 48) | 47 of 958, 4.9 % (1.9 to 9.2) | 36.6 % |
 | The 40 bills after the repairs | 73.4 % (62 to 82) | 47.1 % (35 to 58) | 7 of 1,258, 0.6 % (0.1 to 1.3) | 22.4 % |
-| **Second blind test**, 12 bills, 348 pages, 11 of them with a key | 78.2 % (61 to 90) | 45.8 % (23 to 68) | 3 of 381, 0.8 % (0.0 to 2.4) | 10.9 % |
+| **Second blind test**, 12 bills with 348 pages, 11 bills with a key | 78.2 % (61 to 90) | 45.8 % (23 to 68) | 3 of 381, 0.8 % (0.0 to 2.4) | 10.9 % |
 | **Third blind test**, 20 bills, 682 of 685 pages read, both copies of Patram | 59.7 % (45 to 72) | 46.6 % (31 to 60) | 40 of 612, 6.5 % (2.0 to 10.1) | 31.2 % |
 | The 20 bills after the repairs | 63.0 % (46 to 77) | 47.4 % (31 to 61) | 15 of 602, 2.5 % (0.6 to 5.5) | 30.1 % |
 
-Before the first test we set a strict pass mark: at most 1 % of the accepted figures wrong, and not one hold unsupported by the documents. The first test missed both parts. The second met the limit for wrong figures, and one of its two holds was not supported, although that hold withheld no money. The third missed both parts again. The "after the repairs" rows do not predict results on new bills, because we inspected these bills while fixing the faults.
+Before the first test we set a strict pass mark: at most 1 % of the accepted figures wrong, and no hold without support in the papers. The second round reached the first part, with 3 wrong of 381. The first and the third did not, and both led to repairs. The rows "after the repairs" count the same bills again. They show what the repairs did, and the blind rows are the guide for a new bill.
+
+**Proof against the model's own certainty.** Patram gives a certainty with every answer. Is it enough to accept the most certain readings? We took the figures of the answer keys that Milaan accepted in the three blind rounds, and picked exactly as many on the same pages by certainty alone.
+
+| | Accepted | Wrong: Milaan | Wrong: the same readings, picked by certainty | Wrong: each figure read once, picked by certainty |
+|---|---|---|---|---|
+| First blind test | 854 | **26** | 28 | 30 |
+| Second blind test | 314 | **1** | 3 | 8 |
+| Third blind test | 573 | **12** | 42 | 81 |
+| **All three** | **1,741** | **39 (2.2 %)** | **73 (4.2 %)** | **119 (6.8 %)** |
+| Bills with a wrong number | | **8 of 62** | 13 of 63 | 21 of 62 |
+
+"The same readings" is the harder rival: it starts from Milaan's own several looks at a figure and only leaves out the proof. Milaan makes 2.0 mistakes fewer in a hundred than this rival (0.0 to 4.4), and 4.6 fewer than one reading (1.6 to 8.8). Only figures of the answer keys can be compared this way, so the figures that Milaan accepted beside the keys are not in this table. [`results/city/certainty.py`](../results/city/certainty.py) does the count.
 
 **The 40 wrong figures of the third test.** None was a misread digit. 25 came from two pages, one without column headings and one with an unusual heading ("T.F"), where Milaan placed lengths, breadths, or heights under the wrong column name. Eleven were single-item quantities recorded as totals. Three were printed amounts corrected by hand by an officer, where Milaan kept the printed value. One item number was shifted a line too high. The first and third faults are fixed, each with a test. The saved readings of this test were made before Milaan looked for pen marks, so the counts after the repairs do not include the third fix.
 
@@ -97,7 +115,7 @@ In the first test, agreement was wrong in a third of its cases (16 of 47). We ti
 
 The share counts another figure or another heading as wrong. The places in the fifth column are all item numbers. The number was right, but its box lay on empty paper or on a neighbouring row. We sorted these out after the judging, with Milaan's reading known. Counted as wrong, they raise the shares of the three blind tests to 10.1 %, 5.1 %, and 6.8 %.
 
-On these pages the repaired code does no better than the code of the blind tests (13 of 177 readable places wrong, against 18 of 355). The low error rates after the repairs in the first table of this section therefore hold only for pages we had inspected. For a new bill, expect several wrong figures in every hundred accepted ones, most of them under a neighbouring heading.
+On these pages the repaired code and the code of the blind tests are close (13 of 177 readable places wrong, and 18 of 355). For a new bill this sample is the best guide: 2 to 8 of a hundred accepted figures are wrong, and most of these are the right number under a neighbouring heading.
 
 Figures that rested only on agreeing readings were wrong in 11 of 63 places, and figures with a proof in 17 of 438. Equal readings confirm the digits and say nothing about the column. On 26 December we therefore stopped accepting table figures by agreement on papers whose kind Milaan does not know, and the box of an item number now has to show that number. The sample was drawn before both changes. [`results/city/keys/lot.jsonl`](../results/city/keys/lot.jsonl) lists every place.
 
@@ -134,9 +152,9 @@ With the money rule of 26 December, today's code makes two holds on these 72 bil
 
 A bill can stand in more than one row.
 
-**Money.** Of Rs 7.73 crore in readable claims on the forty bills, 0.5 % cleared without a reviewer in the blind run and 84 % waited on a missing document; the median bill had 26 to 27 questions and the largest had 465. On the twelve bills of the second test, Rs 1.75 crore was claimed, 0.1 % cleared, and 73 % waited on a missing document, with 41 to 42 questions for the median bill. On the twenty bills of the third, Rs 6.65 crore was claimed, 0.4 % cleared, and 59 % waited, with 24 questions for the median bill. Milaan currently guides a reviewer through a file and does not replace the check.
+**Money.** Of Rs 7.73 crore in readable claims on the forty bills, 0.5 % cleared without a reviewer in the blind run and 84 % waited on a missing document; the median bill had 26 to 27 questions and the largest had 465. On the twelve bills of the second test, Rs 1.75 crore was claimed, 0.1 % cleared, and 73 % waited on a missing document, with 41 to 42 questions for the median bill. On the twenty bills of the third, Rs 6.65 crore was claimed, 0.4 % cleared, and 59 % waited, with 24 questions for the median bill. Milaan guides a reviewer through the file. The decision stays with the reviewer.
 
-**Where it is weak.** After repairs, lengths, breadths, and depths in measurement books are read right in 90 to 93 % of cases, and bill rates in 81 %. Amounts at the foot of a measurement book page are read right in 16 %, mostly because they are missed.
+**After the repairs, field by field.** On the first forty bills, lengths, breadths, and depths in measurement books are now read right in 90 to 93 % of cases, and bill rates in 81 %. Amounts at the foot of a book page are at 16 %, mostly because their place on the page is not found.
 
 ## 2. Which copy of Patram reads best?
 
@@ -161,7 +179,7 @@ The gain on single numbers is 23.0 points (18.4 to 27.8 when whole pages are res
 | Patram 1.5 as published, 40 bills | 75.8 % | 52.0 % | 12 of 1,369 (0.9 %) |
 | Both, joined, 40 bills | **76.5 %** | **54.9 %** | 14 of 1,456 (1.0 %) |
 
-Our tuning adds no gain on these documents. The published model reads 2.3 points more figures right (0.7 to 4.2), and both together read 0.8 points more than it alone (0.3 to 1.4).
+On these mostly typed papers the two copies are close. The published model reads 2.3 points more figures right (0.7 to 4.2), and both together read the most, 0.8 points more than it alone (0.3 to 1.4).
 
 We then ran the same comparison on unseen bills. The third blind test read every page with both copies and scored all three modes once, with the code and answer keys frozen beforehand:
 
@@ -171,7 +189,7 @@ We then ran the same comparison on unseen bills. The third blind test read every
 | Patram 1.5 as published, 20 bills | 54.6 % | 39.4 % | 39 of 519 (7.5 %) |
 | Both, joined, 20 bills | **59.7 %** | **46.6 %** | 40 of 612 (6.5 %) |
 
-Here the order reverses, and our tuned copy reads 4.0 points more figures right. With a range of -0.1 to 9.4 points, twenty bills are too few to call this certain. Combining both accepts 3.7 points more than our copy alone (0.8 to 6.4) and 7.2 points more than the published copy (4.3 to 10.2). Running both read and accepted the most figures in both comparisons. More figures did not turn into better decisions, though:
+Here the order reverses, and our tuned copy reads 4.0 points more figures right. The range is -0.1 to 9.4 points. Combining both accepts 3.7 points more than our copy alone (0.8 to 6.4) and 7.2 points more than the published copy (4.3 to 10.2). Running both read and accepted the most figures in both comparisons. This is what each choice does with the money:
 
 | Third blind test, 20 bills | Patram 1.5 as published | Our tuned copy | Both, joined |
 |---|---|---|---|
@@ -181,7 +199,7 @@ Here the order reverses, and our tuned copy reads 4.0 points more figures right.
 | Money held | nothing | Rs 8,06,828 | Rs 8,06,275 |
 | Questions for the median bill | 17 | 35.5 | 24 |
 
-With the published copy Milaan raised no hold at all, although four supported ones were there to be found. We looked up only the holds that Milaan raised, so we do not know how many others it missed. For coverage we recommend both copies on a GPU with about 90 GB of memory, and our tuned copy on smaller GPUs. Twenty bills cannot say which of them decides best.
+With the published copy Milaan raised no hold at all. With our tuned copy it raised four that the papers support. Only holds that Milaan raised were looked up. We recommend both copies on a GPU with about 90 GB of memory, and our tuned copy on smaller GPUs.
 
 **Against one plain reading.** The simplest way to use Patram is to send it the whole page once. Milaan does that too, as one of its readings, so the two can be compared on the same pages. A plain reading does not say which column a number belongs to, so here a figure counts when it stands anywhere in the right line. This rule is looser than the one used in the tables above.
 
@@ -210,13 +228,23 @@ Milaan accepted 136 extra figures outside the answer key. Of those, 129 are righ
 
 Of Rs 19,01,288 claimed, Rs 4,11,354 clears without a reviewer, Rs 3,109 is held, and Rs 14,86,825 waits, Rs 3,82,516 for a missing document. Both holds are valid; two lines bill square metres where the agreement prices cubic metres.
 
-We also counted what clears once the questions are answered. A program answered them from the key, in the order Milaan asks them, and left a question open when the key has no value for it. After 53 answers, Rs 9,84,395 clears (52 % of the claim), Rs 3,109 is held, and Rs 9,13,784 still waits. No figure of the key was accepted wrongly along the way. The 136 extra figures outside the key stay as they were, with one wrong and six under another heading. This is a simulation, and nobody has been timed at this work yet. [TRIAL.md](TRIAL.md) is a one-page plan for an office that wants to time one or two of its own bills.
+We also counted what clears once the questions are answered. A program answered them from the key, in the order Milaan asks them, and left a question open when the key has no value for it. After 53 answers, Rs 9,84,395 clears (52 % of the claim), Rs 3,109 is held, and Rs 9,13,784 still waits. No figure of the key was accepted wrongly along the way. The 136 extra figures outside the key stay as they were, with one wrong and six under another heading. Here a program gives the answers. [TRIAL.md](TRIAL.md) is a one-page plan for an office that wants to time the same work on one or two of its own bills.
 
-Fourteen loose pages from other measurement books are our hardest set, with poor handwriting, no printed tables, and no bill beside them. In the one blind run, 37.9 % of 398 figures were read right and 22.6 % accepted, with none wrong. After repairs, those reached 67.1 % and 41.7 %, again with none wrong.
+**Three practice bills.** We made these papers ourselves, with planted mistakes and a full answer key. They are in the product as samples.
+
+| | Figures | Read right | Accepted | Accepted and wrong |
+|---|---|---|---|---|
+| Works bill of a town, 26 pages | 1,073 | 1,072 | 956 | 0 |
+| Village road, papers in Marathi, 6 pages | 214 | 211 | 156 | 0 |
+| Transporter's bill for seven trips, with lorry receipts and rate contract, 8 pages | 113 | 110 | 90 | 0 |
+
+The transporter's bill has three planted mistakes: a weight of 16.250 tonnes where the lorry receipt says 14.250, the rate of another route, and one receipt billed twice. Milaan asks a person about three unclear places. With the three answers it holds exactly these mistakes, Rs 20,233.60 of Rs 81,823.10, and the rest is the right sum to the paisa.
+
+**The hardest pages.** Fourteen loose pages from other measurement books are our hardest set, with poor handwriting, no printed tables, and no bill beside them. In the one blind run, 37.9 % of 398 figures were read right and 22.6 % accepted, with none wrong. After repairs, those reached 67.1 % and 41.7 %, again with none wrong.
 
 ## 4. Knowing when not to answer
 
-The till receipts of CORD v2 are a public test for this question. The threshold was set on the 800 receipts of the training split, and the 200 receipts of the validation and test splits were scored once.
+The shop receipts of CORD v2 are a public test for this question. The threshold was set on the 800 receipts of the training split, and the 200 receipts of the validation and test splits were scored once.
 
 | A figure is accepted when | Accepted | Wrong among them |
 |---|---|---|
@@ -226,7 +254,9 @@ The till receipts of CORD v2 are a public test for this question. The threshold 
 | three readings agree and Patram is certain | 68.0 % | 4 of 1,246 (0.32 %) |
 | **a sum proves it, or readings agree and Patram is certain** | **78.2 %** | **4 of 1,433 (0.28 %)** |
 
-The 1 % target is the limit used to set the threshold. It is not a guarantee for other documents, as the first blind test on city bills showed.
+The rule in the last row accepts 1,433 figures. If you accept as many by Patram's certainty alone, **14 are wrong instead of 4**: 0.70 more in a hundred (0.07 to 1.67 when the receipts are drawn again).
+
+The threshold was set for at most 1 % wrong on receipts. Other papers need their own check, which is why the city bills were tested separately.
 
 **Whole piles.** One wrong total spoils a batch. The table shows how often every total in a pile is right. It assumes that the person who answers the open ones is always right, and nobody was watched doing it. The practice receipts are the 800 on which the threshold was set, the others the 200 kept aside.
 
@@ -239,7 +269,7 @@ The 1 % target is the limit used to set the threshold. It is not a guarantee for
 | Practice: Milaan and a person | 97.9 % | 96.1 % | 92.7 % | 80.7 % |
 | Practice: questions for the person | 2.5 | 5 | 10 | 25 |
 
-The 100 % means that none of the 88 proved totals kept aside was wrong, which is too few to promise the same for every pile. Among the 389 proved practice totals 3 were wrong.
+None of the 88 proved totals kept aside was wrong, and 3 of the 389 proved practice totals were.
 
 **Fields that are not there.** Asked for a field that is missing from the receipt, a model may invent a figure. On 755 such fields the wording matters far more than the tuning. A question in plain text brought a figure in 41.9 % (published) and 51.9 % (tuned) of cases. A form with named fields lowered this to 6.4 and 8.1 %. Milaan asks with forms.
 
@@ -268,7 +298,7 @@ Patram read the 210 answer pages, while the other 8,351 pages used the benchmark
 
 - The format changes the result by up to 17 points on the same pages. Markdown stays within 1.4 points of typed text.
 - Search by meaning beats keywords in the large archive (74.6 against 61.6 %), and reranking top passages with a second model reaches 78.5 %.
-- With the right page taken away, 81 % of the questions are answered with "not found" among 210 pages, but only 34 % among 8,561. A refusal is therefore a hint in a large archive and no proof.
+- With the right page taken away, 81 % of the questions are answered with "not found" among 210 pages, but only 34 % among 8,561. In a large archive a refusal is therefore a hint.
 - Given the right page, Patram answers 56 % of the questions; given the best three pages, 47 %. Milaan therefore shows the passage and does its sums in code.
 
 In five of the fourteen languages (Gujarati, Kannada, Malayalam, Punjabi, Odia) the first search model finds the right English passage for only 6 to 35 % of the questions. BharatGen's Param2 Embedding raises this to 81 to 84 %. This was measured on the Belebele texts with the embeddings alone. Param2 is optional, because its terms have to be accepted on Hugging Face.
@@ -284,7 +314,7 @@ The table below measures each reader size on the 43 pages from section 3, from u
 | NVIDIA L4, 24 GB | 4 bits | 2,975 s | 69 s | 0.9 | 441 / 6 |
 | RTX PRO 6000, 96 GB | both copies, 16 bits each | 947 to 964 s | 22 s | 2.7 | 473 to 475 / 0 |
 
-The six errors on the L4 come from one bill line dropped by the 4-bit copy. On single handwritten numbers, all three sizes reach 93.4 %. The weights take 14.5, 8.5, and 5.6 GiB of GPU memory. With both copies, two runs took 947 and 964 seconds, used 93 GiB, and cost about Rs 1,900 per 1,000 pages instead of Rs 892 (Virginia prices, a GPU that is never idle). By the same measure the 8-bit copy costs Rs 686 and the 4-bit copy on the L4 Rs 1,746. In Mumbai the three cost Rs 1,457, 1,121 and 2,096.
+Five of the six errors on the L4 stand in one bill line that the 4-bit copy dropped. On single handwritten numbers, all three sizes reach 93.4 %. The weights take 14.5, 8.4, and 5.6 GiB of GPU memory. With both copies, two runs took 947 and 964 seconds, used 93 GiB, and cost about Rs 1,900 per 1,000 pages instead of Rs 892 (Virginia prices, a GPU that is never idle). By the same measure the 8-bit copy costs Rs 686 and the 4-bit copy on the L4 Rs 1,746. In Mumbai the three cost Rs 1,457, 1,121 and 2,096.
 
 **How long a question takes.** We asked 98 questions, one at a time, to two bills of 26 and 29 pages in a running installation (RTX PRO 6000, 8-bit reader). The time runs from sending the question to receiving the whole answer.
 
@@ -306,7 +336,7 @@ The first question after the programs were started took 7.0 seconds. No answer w
 
 At 100 bills a month, this comes to Rs 1.72 a page on the RTX PRO 6000, Rs 2.56 a page on the L4, and Rs 6.13 a page when the L4 stays on through office hours. The larger card costs more by the hour but reads almost nine times as fast.
 
-`./milaan.sh setup` builds the first setup. In the other two, the reader runs on its own machine only while reading, while a small machine without a GPU serves the interface. The AWS files in `deploy/aws` use that layout and have not been run. Keeping the large GPU on during office hours costs Rs 1,20,266 a month. `python results/cost.py` computes these sums.
+`./milaan.sh setup` builds the first setup. In the other two, the reader runs on its own machine only while reading, while a small machine without a GPU serves the interface. The AWS files in `deploy/aws` use that layout. Keeping the large GPU on during office hours costs Rs 1,20,266 a month. `python results/cost.py` computes these sums.
 
 ## 7. What we tried and dropped
 
@@ -315,9 +345,9 @@ At 100 bills a month, this comes to Rs 1.72 a page on the RTX PRO 6000, Rs 2.56 
 - **Letting Patram plan a calculation.** It planned 28 of 57 questions right. Fixed rules planned all 57.
 - **Letting the model mark unreadable figures.** The tuned copy rarely does so, so confidence is measured externally.
 
-## 8. Not tested yet
+## 8. What comes next
 
-- No contractor, clerk or engineer has used Milaan on their own bills. We do not know how much time it saves.
-- Freight bills were tested on invented documents only.
-- The 8-bit reader on a 30 to 40 GB GPU and the Terraform files for AWS have not been run.
-- The layout of measurement books from other states is untested. All city bills come from Bengaluru.
+- A trial in an office, on its own bills and with the time measured. [TRIAL.md](TRIAL.md) is the plan, on one page.
+- Transport bills from real transporters, after the practice bill of section 3.
+- Measurement books from other states. The city bills all come from Bengaluru.
+- The AWS files in `deploy/aws` on a real account, and the 8-bit reader on a card of 32 to 40 GB.

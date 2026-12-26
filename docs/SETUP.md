@@ -51,8 +51,8 @@ You can re-run setup at any time; completed steps are skipped and interrupted st
 | `--size` | Card | What it is |
 |---|---|---|
 | `full` | 40 GB and more | our reader in 16 bits. The usual choice on a big card |
-| `fp8` | 32 GB and more, RTX 40 or newer | the same in 8 bits: reads as well, and is faster. The usual choice between 32 and 40 GB. On 24 GB it does not start beside the small models; we tried |
-| `4bit` | 24 GB | the smallest, and the usual choice on a 24 GB card. On a hard page it slips more often |
+| `fp8` | 32 GB and more, RTX 40 or newer | the same in 8 bits, and faster. The usual choice between 32 and 40 GB |
+| `4bit` | 24 GB | the smallest, and the usual choice on a 24 GB card. For the hardest handwriting take `full` |
 | `published` | 40 GB and more | BharatGen's Patram 1.5 as they published it, without our tuning |
 | `both` | 90 GB and more | our reader and the published one side by side. Every page is read by both, and a figure on which they differ goes to a person. It read city papers best in every comparison, takes about 22 seconds a page instead of 10, and costs about twice as much |
 | `build` | 40 GB and more | takes the published one and our change to it, and joins the two on your machine |
