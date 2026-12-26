@@ -194,12 +194,16 @@ class Solver:
             if state == State.ACCEPT:
                 for x in yes:
                     proofs += [Proof(kind=KIND[k], text=w) for k, w in x.proof if (KIND[k], w) not in {(q.kind, q.text) for q in proofs}]
-                if {q.kind for q in proofs} == {ProofKind.ROW_PRODUCT} and name in SIZED and all(l["view"] == "page" for l in s.looks):      # a reading that slips a line writes 0.79 for 0.80, and 2.30 x 2.30 x 0.15 comes to 0.79 as well
+                if {q.kind for q in proofs} == {ProofKind.ROW_PRODUCT} and name in SIZED and all(l["view"] == "page" for l in s.looks) and not self._seen_beside(fid, proofs):      # a reading that slips a line writes 0.79 for 0.80, and 2.30 x 2.30 x 0.15 comes to 0.79 as well
                     state = State.REVIEW; proofs = []; block = "it multiplies out, but only the reading of the whole page shows it: nothing was read at its own place"
             elif clash:
                 block = "two sums on this paper call for different figures"
         raw = written(s, t); fg = Figure(id=fid, field=name, text=raw, value=value(t) if t else None, unit=unit, state=state, proofs=proofs, blocker=None if state == State.ACCEPT else block, candidates=C, box=s.box)
         return self._person(fg, a)
+
+    def _seen_beside(self, fid: str, proofs: list[Proof]) -> bool:
+        """On a line that counts ("1x1" in one box, 1 in the other) a person has read one of the two boxes, so the other one needs no question of its own."""
+        line = fid.rsplit(".", 1)[0]; return any(re.search(r"\d[xX×*]\d", p.text) for p in proofs) and any((a := self.answers.get(f"{line}.{n}")) is not None and a.text for n in SIZED)
 
     def _words(self, fid: str, name: str, s: Spot, a: PersonAnswer | None) -> Figure:
         t = s.text; other = [x for x in dict.fromkeys(tidy(l["text"]) for l in s.looks) if x and norm(x) != norm(t)]; p = min(.97, .6 + .4 * s.agree) if len(s.looks) > 1 else .85; p = p * s.agree if other else p

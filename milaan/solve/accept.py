@@ -10,6 +10,7 @@ A clerk's mistake is a finding of its own: both figures are shown, nothing is re
 """
 from __future__ import annotations
 import math
+import re
 from dataclasses import dataclass, field
 from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_HALF_UP, Decimal
 import numpy as np
@@ -19,6 +20,7 @@ from .rows import FACTORS, RowIn, room
 
 CUT = .995                                                    # set on tuning books, see release tables
 RATES = (1., .25, 4.)
+TIMES = re.compile(r"\d{1,3}\s*[xX×*]\s*\d{1,3}")
 
 
 @dataclass
@@ -103,7 +105,7 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
             F = fr[r.id].fields; v = {n: _top(e) for n, e in r.p.items() if e}; best[r.id] = v; pok = low(lambda o: o.rows[j].state["ok"]); fac = [n for n in FACTORS if n in v]; prod = math.prod([value(v[n]) for n in fac], start=Decimal(1)) if fac else None; q = value(v["quantity"]) if "quantity" in v else None
             hit = q is not None and prod is not None and _round(prod, P.dp, m.cut) == abs(q)
             near = lambda x, y, n: abs(float(x) - float(y)) * 10 ** P.dp <= float(room(x, n, P.dp)); num = value(v["number"]) if m.kept and not hit and "number" in v and len(fac) > 1 else None      # kept places: see rows.Mode
-            exact = hit or q is not None and prod is not None and bool(num) and near(prod, abs(q), num); real = [n for n in fac if value(v[n]) != 1]; copyrow = len(real) <= 1      # quantity only repeats the length: the same hand and the same look twice, so no proof by itself
+            exact = hit or q is not None and prod is not None and bool(num) and near(prod, abs(q), num); real = [n for n in fac if value(v[n]) != 1]; copyrow = len(real) <= 1 and not any(TIMES.fullmatch(v[n]) for n in fac)      # quantity only repeats the length: the same hand and the same look twice, so no proof by itself. "1x1" in one box and 1 in another is a product that somebody wrote down
             bare = P.sizes and P.dp == 0 and prod is not None and abs(prod - prod.to_integral_value()) > Decimal(".005")      # 30.00 x 1.65 = 49.50 and only 49 was read: the places after the point were outside the box, or the clerk left them out. The sum can't say which
             rowproof = exact and pok >= cut and not copyrow and not bare; words = " x ".join(v[n] for n in fac) + f" = {v.get('quantity')}" if fac else ""
             if exact and num:
