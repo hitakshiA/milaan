@@ -17,7 +17,8 @@ interface Way { p: Project; page: string; narrow?: boolean; hold?: BillLine; pay
 interface Stop { to: (w: Way) => string[]; at: string; title: string; text?: (w: Way) => ReactNode; wide?: { at: number; body: (w: Way) => ReactNode }; skip?: (w: Way) => boolean; tall?: boolean; type?: boolean; card?: "low" }
 
 const STOPS: Stop[] = [
-  { to: () => [], at: "", title: "Should this bill be paid?", text: ({ p }) => <>A contractor finished a job and asks for <b>Rs {money(p.claimed)}</b>. The proof is a pile of papers, and much of it is written by hand. Milaan reads the pile, compares it with the bill, and says what the papers prove and what to hold back.</> },
+  { to: () => (REPLAY ? ["live"] : []), at: "", title: "Should this bill be paid?", text: ({ p }) => <>A contractor finished a job and asks for <b>Rs {money(p.claimed)}</b>. The proof is a pile of papers, and much of it is written by hand. Milaan reads the pile, compares it with the bill, and says what the papers prove and what to hold back.</> },
+  { to: () => ["live"], at: "live", title: "First, try it live", text: () => <>This part runs now, on a graphics card at Hugging Face. Pick a page or add your own and press <b>Run it live</b>. You see every request to Patram, how sure it was, and the sums that prove a number. After this, the tour goes through a bill that was read earlier.</>, skip: () => !REPLAY, tall: true },
   { to: () => [], at: "", title: "What these papers are", wide: { at: 900, body: ({ p, sample }) => <Papers p={p} sample={sample!} /> }, skip: (w) => !w.sample },
   { to: () => [], at: "", title: "How Milaan worked through them", wide: { at: 1060, body: ({ run }) => <Steps run={run!} saved={REPLAY} /> }, skip: (w) => !w.run },
   { to: ({ p }) => ["p", p.id, "file"], at: "papers", title: "It starts with a pile of papers", text: () => "What the contractor asks for, what the engineer measured, what was agreed, what the laboratory found. The pages came in mixed up. Milaan straightened them and sorted them.", tall: true },
@@ -44,7 +45,7 @@ function Hint() {
 let on: number | null = null;
 const ears = new Set<() => void>(), KEY = "milaan.toured", tell = () => ears.forEach((f) => f());
 const set = (n: number | null) => { on = n; if (n === null) localStorage.setItem(KEY, "1"); tell(); };
-export const startTour = () => { go(); set(0); };
+export const startTour = () => { go(...(REPLAY ? ["live"] : [])); set(0); };
 const listen = (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; };
 
 async function scout(): Promise<Way | null> {
@@ -60,7 +61,7 @@ async function scout(): Promise<Way | null> {
 export function Tour() {
   const narrow = useNarrow(), n = useSyncExternalStore(listen, () => on), [found, setWay] = useState<Way | null>(null), way = found && { ...found, narrow }, [box, setBox] = useState<DOMRect | null>(null), card = useRef<HTMLDivElement>(null), next = useRef<HTMLDivElement>(null), met = useRef<Stop | null>(null);
   // The first time somebody comes to the list of bills, the tour offers itself.
-  useEffect(() => { const look = () => { if (parse(location.hash).name === "home" && !localStorage.getItem(KEY) && on === null && REPLAY && innerWidth > 0) set(0); }; look(); addEventListener("hashchange", look); return () => removeEventListener("hashchange", look); }, []);
+  useEffect(() => { const look = () => { if (["home", "live"].includes(parse(location.hash).name) && !localStorage.getItem(KEY) && on === null && REPLAY && innerWidth > 0) set(0); }; look(); addEventListener("hashchange", look); return () => removeEventListener("hashchange", look); }, []);
   useEffect(() => { if (n === null || found) return; let live = true; const t = setInterval(() => void find(), 1500), find = async () => { const w = await scout().catch(() => null); if (w && live) { setWay(w); clearInterval(t); } }; void find(); return () => { live = false; clearInterval(t); }; }, [n, found]);
   const stop = n === null ? null : STOPS[n]!, stops = STOPS.filter((s) => !way || !s.skip?.(way)), i = stop ? stops.indexOf(stop) : -1;
   const move = (by: number) => { const to = stops[i + by]; if (to) set(STOPS.indexOf(to)); else if (by > 0) set(null); };

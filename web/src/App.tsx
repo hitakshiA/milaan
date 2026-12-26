@@ -25,6 +25,7 @@ import { SpotView } from "./views/SpotView";
 
 // Only the website has these pages. An installed copy is built without them.
 const Welcome = __REPLAY__ ? lazy(() => import("./views/Welcome").then((m) => ({ default: m.Welcome }))) : null;
+const LiveView = __REPLAY__ ? lazy(() => import("./views/LiveView").then((m) => ({ default: m.LiveView }))) : null;
 
 
 export function App() {
@@ -32,9 +33,10 @@ export function App() {
   const project = useLoad(id ? `project:${id}` : null, () => api.project(id!)), questions = useLoad(id ? `questions:${id}` : null, () => api.questions(id!));
   useEffect(() => (id ? follow(id, () => refresh(`project:${id}`, `bill:${id}`, `questions:${id}`, `record:${id}`, `note:${id}`, `pages:${id}`, "line:", "rows:", `site:${id}`, `costs:${id}`, "projects"), say) : undefined), [id]);
   const p = project.data, waiting = questions.data?.length, refused = useRefused();
-  const where = route.name === "home" ? "All bills" : route.name === "quality" ? "How accurate it is" : route.name === "spot" ? "Double-check it" : route.name === "settings" ? "Settings" : route.name === "welcome" ? "Pay only what the papers prove" : route.name === "research" ? "How we know it works" : `${TABS.find(([t]) => t === route.tab)![1]}, ${p?.name ?? ""}`;
+  const where = route.name === "home" ? "All bills" : route.name === "quality" ? "How accurate it is" : route.name === "spot" ? "Double-check it" : route.name === "settings" ? "Settings" : route.name === "live" ? "Live demo" : route.name === "welcome" ? "Pay only what the papers prove" : route.name === "research" ? "How we know it works" : `${TABS.find(([t]) => t === route.tab)![1]}, ${p?.name ?? ""}`;
   useEffect(() => { document.title = `${where} | Milaan`; }, [where]);
   const read = route.name === "welcome" || route.name === "research"; useEffect(() => { document.documentElement.classList.toggle("locked", !read); }, [read]);
+  const live = route.name === "live", [met, setMet] = useState(live); useEffect(() => { if (live) setMet(true); }, [live]);
   const spot = [route.name, id, route.tab, route.id, route.page].join();
   // Before the result looks for the line somebody comes back from. Any other screen in between forgets that line.
   useLayoutEffect(() => { document.getElementById("main")?.scrollTo(0, 0); if (route.tab !== "bill") sessionStorage.removeItem("milaan.line"); }, [spot]);
@@ -66,7 +68,7 @@ export function App() {
   };
   return (
     <MotionConfig reducedMotion="user">
-      <Shell route={route} project={p} waiting={waiting} person={person} onPerson={again} theme={theme} flip={flip} find={() => setFind(true)}><Safe key={spot}>{view()}</Safe></Shell>
+      <Shell route={route} project={p} waiting={waiting} person={person} onPerson={again} theme={theme} flip={flip} find={() => setFind(true)}>{LiveView && (live || met) && <Suspense fallback={null}><LiveView on={live} /></Suspense>}{!live && <Safe key={spot}>{view()}</Safe>}</Shell>
       <Command open={find} setOpen={setFind} project={p} />
       <Keys open={keys} close={() => setKeys(false)} />
       <Notice />

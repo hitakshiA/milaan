@@ -9,7 +9,7 @@ import { isZero } from "../lib/format";
 import { go, href, SITE, type Route, type Tab } from "../lib/router";
 import { Avatar } from "./Avatar";
 import { IconButton, Key, Tooltip, useNarrow } from "./bits";
-import { BookOpenText, CaretUpDown, ChartLineUp, ChatText, ClockCounterClockwise, Compass, Files, Flask, Gear, Info, List, MagnifyingGlass, MapPin, PaperPlaneTilt, Question, Receipt, SidebarSimple, SignOut, Target, X } from "./icons";
+import { BookOpenText, CaretUpDown, ChartLineUp, ChatText, ClockCounterClockwise, Compass, Files, Flask, Gear, Info, Lightning, List, MagnifyingGlass, MapPin, PaperPlaneTilt, Question, Receipt, SidebarSimple, SignOut, Target, X } from "./icons";
 import { APPLE } from "./Keys";
 import { Line, Money } from "./Money";
 import { startTour } from "./Tour";
@@ -47,12 +47,12 @@ export function Shell({ route, project, waiting, person, onPerson, theme, flip, 
     return <HighlightItem key={key} value={key} className="rounded-lg">{small ? <Tooltip content={word} side="right">{link}</Tooltip> : link}</HighlightItem>;
   };
   const home = <a href={href()} onClick={() => shut()} aria-label="Milaan, all bills" className="flex items-center gap-2.5 rounded-md touch:h-11"><Mark /><span className="text-[16px] font-semibold tracking-[-0.02em]">Milaan</span></a>;
-  const recorded = REPLAY && !small && <p className="px-2.5 text-[12.5px]/[17px] text-ink-3 narrow:pt-4 narrow:pb-6">This is a recording. Patram read these pages earlier, no page is being read now, and what you change stays in this browser.</p>;
+  const recorded = REPLAY && !small && route.name !== "live" && <p className="px-2.5 text-[12.5px]/[17px] text-ink-3 narrow:pt-4 narrow:pb-6">This is a recording. Patram read these pages earlier, no page is being read now, and what you change stays in this browser.</p>;
   const side = <>
     <button type="button" onClick={() => { shut(false); find(); }} aria-label={small ? "Find anything" : undefined} className={cn("mb-3 flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink touch:h-11", !small && "bg-hover")}><MagnifyingGlass size={17} className="shrink-0" />{!small && <>Find<span className="ml-auto"><Key>{APPLE ? "⌘K" : "Ctrl K"}</Key></span></>}</button>
     {/* In a low window only the list scrolls. The tour and the person stay in sight. */}
     <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5 narrow:[mask-image:linear-gradient(#000_calc(100%-22px),transparent)]"><Highlight controlledItems value={at} click={false} className="inset-0 rounded-lg bg-press" transition={{ type: "spring", stiffness: 420, damping: 38 }}>
-      <nav aria-label="Main" className="flex flex-col gap-0.5">{row("home", href(), "All bills", Files)}</nav>
+      <nav aria-label="Main" className="flex flex-col gap-0.5">{SITE && row("live", href("live"), "Live demo", Lightning)}{row("home", href(), "All bills", Files)}</nav>
       {id && <nav aria-label="This bill" className="mt-5 flex flex-col gap-0.5 narrow:mt-4">
         {!small && <p className="mb-1.5 line-clamp-2 px-2.5 text-[13px]/[18px] text-ink-3 narrow:line-clamp-none [@media(max-height:760px)_and_(min-width:900px)]:hidden">{project?.name}</p>}
         {TABS.slice(0, WAY).map(([t, word, Icon]) => row(t, href("p", id, t), word, Icon, t === "questions" && waiting ? <span className="num text-[13px] font-medium text-wait" aria-label={`, ${waiting} waiting`}>{waiting}</span> : undefined))}

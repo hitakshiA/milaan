@@ -4,7 +4,7 @@
 
 [![A checked bill in Milaan: the amount the documents support, the amount on hold, the amount that needs a person, and every line of the bill](web/src/assets/story/app-result.webp)](https://milanpatram.vercel.app)
 
-[Try a recorded example in the browser](https://milanpatram.vercel.app). It shows a public bill of the city of Bengaluru, with personal details covered.
+[Read a page live on a graphics card](https://huggingface.co/spaces/AkashMnd/Milaan), your own or one of ours, and watch every step of the pipeline. Or [walk through a recorded example](https://milanpatram.vercel.app), which shows a public bill of the city of Bengaluru, with personal details covered.
 
 When a school wall is built, the engineer records the measurements by hand in a measurement book, and the bill is prepared from it. Before payment, staff must check the bill against the measurement book, agreement, invoices, and lab reports, though in practice there is only time to check a few lines.
 
