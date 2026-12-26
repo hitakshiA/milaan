@@ -84,7 +84,8 @@ def _kinds(T: list[Tab]) -> tuple[list[int], dict[int, str]]:
         F = [figure(x) for x in L]; N = [int(m[1]) for x in L if (m := re.fullmatch(r"\W*(\d{1,3})\W*", x))]; up = sum(a < b for a, b in zip(N, N[1:]))
         if "item_no" not in words.values() and c < 3 and (re.search(r"^(s[lr]|item|sch\w* item)\b\W*(no|number)?|^no\b|^अ", h) and not says(H[c])[1] or len(N) > .5 * len(L) and len(N) > 1 and up >= .8 * (len(N) - 1) and not any("." in x.strip(" .") for x in L) and not says(H[c])[1]):
             words[c] = "item_no"; continue
-        if sum(bool(f) for f in F) >= .5 * len(L):
+        G = [f for x, f in zip(L, F) if f or not row_kind(x)]     # "Total" under the rates does not make it a column of words
+        if G and sum(bool(f) for f in G) >= .5 * len(G):
             figs.append(c); continue
         said = sum(in_words(x) is not None or bool(re.search(r"\b(rupees?|paisa?s?e?|only)\b", x, re.I)) for x in L)
         if re.search(r"in words", h) or said > .5 * len(L):
@@ -321,6 +322,23 @@ def _flow(T: list[Tab]) -> None:
             held = []
 
 
+def _split(T: list[Tab]) -> None:
+    """A tall row with its number and figures in the middle of the box is often written out as two: first the words alone, then "4 | Nos | 25.00 | 14792.51". The words go to the figures."""
+    for t in T:
+        d, k, u = t.col("description"), t.col("item_no"), t.col("unit"); nums = [c for c, r in enumerate(t.roles) if r in MEANS]
+        if d is None or k is None:
+            continue
+        for i, (a, b) in enumerate(zip(t.rows, t.rows[1:])):
+            w, x = tidy(a[d]), tidy(b[d]); one = norm_unit(x) in UNITS
+            if label(a[k]) or any(figure(a[c]) for c in nums) or len(re.findall(r"[^\W\d_]{3,}", w)) < 4 or row_kind(w) or not label(b[k]) or sum(bool(figure(b[c])) for c in nums) < 2 or x and not one:
+                continue
+            _write(t, i + 1, d, w); _write(t, i, d, "")
+            if one and u is None and (free := next((c for c, r in enumerate(t.roles) if r is None and not any(tidy(r[c]) for r in t.rows)), None)) is not None:
+                t.roles[free] = "unit"; u = free
+            if one and u is not None and not tidy(b[u]):
+                _write(t, i + 1, u, x)
+
+
 def _count(T: list[Tab]) -> None:
     """3 | (nothing) | 5: a priced row whose number a fold or the edge of the photo hides is item 4. Only where whole numbers stand on both sides and the rows between them are exactly as many as the numbers that are missing."""
     L = [(t, i, label(t.get(i, "item_no"))) for t in T if t.col("item_no") is not None for i in range(len(t.rows)) if number(t.get(i, "rate")) and len(re.findall(r"[^\W\d_]{3,}", t.get(i, "description"))) > 1]
@@ -409,7 +427,7 @@ def lead(views: list[View]) -> None:
             if _priced(a):
                 keep.append(a)
             i += 1
-        _flow(keep); _count(keep); mine: dict[int, list[Tab]] = defaultdict(list)
+        _split(keep); _flow(keep); _count(keep); mine: dict[int, list[Tab]] = defaultdict(list)
         for t in keep:                                        # 1, 2, 3, 4 under "Approved quantity" are the numbers of the rows
             t.roles = serial([(r + [""] * t.n)[:t.n] for r in t.rows], list(t.roles))
         for t in keep:

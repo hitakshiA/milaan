@@ -187,13 +187,14 @@ IDS = ("invoice_no", "lr_no", "vehicle_no", "date", "test_date", "from", "to")
 
 ADDS = re.compile(r"\b(gst|cgst|sgst|igst|vat|kridl|cess|insurance|service charges?|contingenc\w*|agency charges?|tender premium|above|add)\b|\+|^\W*\d+(?:\.\d+)?\s?%", re.I)
 TAKES = re.compile(r"\b(less|deduct\w*|rebate|below|minus)\b|वजा", re.I)
+TAX = re.compile(r"^(?=[^\n]{0,60}$)(?=.*\d\s?%).*\b(gst|cgst|sgst|igst|vat|cess)\b", re.I)
 LIMIT = re.compile(r"\b(limited to|restricted to|say|round\w* off)\b", re.I)
 
 
 def _foot(d: Draft, numbered: bool) -> Draft | None:
     """A line at the foot of a bill: a total, something added in per cent, something taken off. It has an amount and no rate."""
     f = d.figs; a = f.get("amount") or f.get("upto_amount") or (f.get("agreed_amount") if len(f) == 1 else None)
-    if a is None or "rate" in f and any(k in f for k in ("quantity", "qty_this_bill")) or numbered and not row_kind(d.words):
+    if a is None or "rate" in f and any(k in f for k in ("quantity", "qty_this_bill")) or numbered and not row_kind(d.words) and not (TAX.search(d.words) and not {"rate", "quantity", "qty_this_bill"} & f.keys()):      # "5 | Add 12% GST": some clerks give the tax a number too
         return None
     k = "total" if row_kind(d.words) == "total" else "limited" if LIMIT.search(d.words) else "taken_off" if TAKES.search(d.words) else "added" if ADDS.search(d.words) else "total" if not d.words else None
     if k is None:
