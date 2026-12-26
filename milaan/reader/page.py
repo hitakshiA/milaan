@@ -129,7 +129,9 @@ class Reading:
 
     # 2. page, free lines, headings ----------------------------------------------
     def whole(self) -> Look:
-        k = min(1., 1900 / max(self.h, self.w)); return self.patram.many([Job(cv2.resize(self.im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), PAGE, 5000, False)])[0]
+        """The whole page at once. A reading that went round in circles was stopped and may lack half the page, so the page is asked for once more, a little smaller. The second reading counts only when it comes to its end by itself."""
+        def at(long: int) -> Look: k = min(1., long / max(self.h, self.w)); return self.patram.many([Job(cv2.resize(self.im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), PAGE, 5000, False)])[0]
+        l = at(1900); return again if l.finish == "loop" and (again := at(1600)).finish == "stop" else l
 
     def first(self) -> None:
         im = self.im; J, put = [], []

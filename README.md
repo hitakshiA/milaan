@@ -53,11 +53,11 @@ Use `./milaan.sh status`, `backup`, `restore`, or `update` (`./milaan.sh` lists 
 
 ## Papers to try it with
 
-Two complete bills are in this repository. On an installed Milaan, press *New bill* and drop in all files of one set together; Milaan sorts them by itself.
+Two complete bills are in this repository. On an installed Milaan, press *New bill* and drop in all files of one set together; Milaan sorts them by itself. With a file of your own, keep the pages of the bill together in one PDF: a sheet photographed on its own is not always joined to the paper it belongs to.
 
 | Files | What they are |
 |---|---|
-| [`samples/school-bill`](samples/school-bill) | A real bill of the city of Bengaluru for a school, 43 pages, most of them handwritten sheets of the measurement book photographed with a phone. Names, signatures, telephone numbers and addresses are covered |
+| [`samples/school-bill`](samples/school-bill) | A real bill of the city of Bengaluru for a school, 43 pages in 11 files, most of them handwritten sheets of the measurement book photographed with a phone. Names, signatures, telephone numbers and addresses are covered |
 | [`demo/papers/construction`](demo/papers/construction) and [`demo/papers/measurement_book`](demo/papers/measurement_book) | An invented bill for a storm water drain and a water main. The mistakes in it were planted on purpose and are listed in [demo/STORY.md](demo/STORY.md), so you can see which ones Milaan finds |
 
 For a bill of your own, add the bill together with the papers behind it, above all the measurement book and the agreement or rate list. Without them there is nothing to compare the bill with. Please cover personal details first, and leave out bank papers and identity cards.

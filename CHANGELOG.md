@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org). Until 1.0, storage fo
 
 Initial public release.
 
-**Reading.** Milaan runs Patram 1.5 in three sizes (fine-tuned on open handwriting and invented pages, as published, or both together). It straightens slanted photos, detects rows and cells, and takes up to three readings per figure from its crop, row, and full page.
+**Reading.** Milaan runs Patram 1.5 in three sizes (fine-tuned on open handwriting and invented pages, as published, or both together). It straightens slanted photos, detects rows and cells, and takes up to three readings per figure from its crop, row, and full page. A page whose reading ran in circles is asked for once more at a smaller size. This second attempt was added after the published results were measured.
 
 **Proof.** Sums, supporting documents, and reviewers decide which reading is accepted. A page closes once it adds up or a reviewer checks every row. A product counts only when each figure appears in its own cell, and one crop never fills two unrelated columns.
 
