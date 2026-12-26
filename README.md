@@ -2,7 +2,9 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/hero.dark.webp"><img src="docs/media/hero.light.webp" alt="Milaan. The same figures stand on four different papers, one stroke joins them, and they become the tally mark in the logo" width="100%"></picture>
 
-**A contractor sends a bill. Milaan reads the pile of papers behind it, handwriting included,<br>and shows which rupees the papers back, which they don't, and what a person has to look at.**
+## Pay only what the papers prove
+
+Milaan checks a contractor's bill against the engineer's handwritten measurements, line by line.<br>It reads them with BharatGen's Patram 1.5, which we fine-tuned, on one graphics card in your own office.
 
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
 [![Model: fine-tuned from Patram 1.5](https://img.shields.io/badge/model-fine--tuned_from_Patram_1.5-0f6146?logo=huggingface)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
