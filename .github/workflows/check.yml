@@ -11,6 +11,7 @@ jobs:
       - run: uv sync --extra engine
       - run: sh tests/rules/run.sh
       - run: uv run pytest tests/reader tests/search -q -n 4
+      - run: uv run pytest tests/results/test_claims.py tests/results/test_counts.py tests/results/test_notices.py -q      # every sentence with a result says what was counted
       - run: uv run pytest tests/server tests/test_join.py -q -n 4
   screens:
     runs-on: ubuntu-latest

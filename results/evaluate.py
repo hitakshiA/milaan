@@ -113,11 +113,12 @@ def receipts(r: Run) -> dict:
     T = load(r.out / "tier.0.01.json"); piles = lambda part: {str(p["receipts"]): {k: p[k] for k in ("one_reading", "with_proof", "asked")} for p in load(r.out / f"piles.{part}.json")["piles"]}; pick = lambda x: {"accepted": x["accepted"], "wrong": x["wrong"], "share": x["share"], "error": x["error"]}; N = {}
     for part in ("dev", "held"):
         S = load(r.out / f"score.{part}.json"); F = load(r.out / f"figures.{part}.json"); N[part] = {"receipts": S["n"], "values": S["figures"], "in_no_reading": S["missed"], "right_first_reading": sum(f["look"] for f in F) / len(F), "proof": pick(S["table"]["proof"]), "three_agree": pick(S["table"]["three looks agree"]), "beside_the_key": S["beside_the_key"], "confidence": pick(T["rules"]["one look"][part]), "agree_and_threshold": pick(T["rules"]["looks agree"][part]), "accepted": pick(T["rules"]["looks agree, or proof"][part])}
-    return r.named(ANEW if r.gpu else AGAIN, r.first or SAVED, {"receipts": N | {"threshold": T["rules"]["looks agree, or proof"]["bar"]}, "piles": piles("dev"), "piles_held": piles("held")})
+    return r.named(ANEW if r.gpu else AGAIN, r.first or SAVED, {"receipts": N | {"threshold": T["rules"]["looks agree, or proof"]["bar"], "by_certainty": T["rules"]["the same number by certainty"]}, "piles": piles("dev"), "piles_held": piles("held")})
 
 
 def city(r: Run) -> dict:
     from table import PAIRS, SETS, count, difference, fields, resampled, rows
+    from certainty import BLIND, compare as by_certainty, whole
     from rebuild import OTHER, RUNS as KNOWN
     folder = CITY / "counts"; how = QUOTED if r.quick else AGAIN; N = {}; who = lambda s, k: "both" if len(p := KNOWN[s][k][0]) > 1 else "published" if p[0].endswith(".published") else "tuned"
     if r.gpu and r.city:
@@ -127,14 +128,17 @@ def city(r: Run) -> dict:
     if not r.quick: r.do("results/city/rebuild.py", r.out / "city", ok=(0, OTHER)); folder = r.out / "city/counts"      # other counts than published are not a failure of the step: the comparison at the end lists them
     for s in SETS:
         for k in KNOWN.get(s, {}):
-            if (R := rows(folder / f"{s}.csv.gz")) and k in R[0]: N.setdefault(s, {})[k] = count(s, k, folder) | {"resampled": resampled(s, k, folder), "fields": fields(s, k, folder)} | money(folder, s, k); r.by(how, who(s, k), f"city.{s}.{k}")
+            if (R := rows(folder / f"{s}.csv.gz")) and k in R[0]: N.setdefault(s, {})[k] = count(s, k, folder) | {"resampled": resampled(s, k, folder), "fields": fields(s, k, folder)} | ({"by_certainty": c} if (c := by_certainty([(s, k)], folder)) else {}) | money(folder, s, k); r.by(how, who(s, k), f"city.{s}.{k}")
         for a, b in PAIRS:
             if {a, b} <= set(N.get(s, {})): N[s][f"{a}_less_{b}"] = difference(s, a, b, folder); r.by(how, f"{who(s, a)} less {who(s, b)}", f"city.{s}.{a}_less_{b}")
+    if c := by_certainty(BLIND, folder): N["blind_by_certainty"] = c | whole(BLIND, folder); r.by(how, "both", "city.blind_by_certainty")
     from holds import count as verdicts
     for s, R in verdicts().items():
         for k, v in R.items(): N.setdefault(s, {}).setdefault(k, {})["holds_looked_up"] = v; r.by(QUOTED, "looked up on the pages by AI assistants", f"city.{s}.{k}.holds_looked_up")
     from lot import count as by_lot, ways
     N["lot"] = ways(); r.by(QUOTED, "looked up on the pages by AI assistants", "city.lot")
+    from products import count as products
+    N["keys"] = products(); r.by(AGAIN, "arithmetic on the typed keys", "city.keys")
     for s, R in by_lot().items():
         for k, v in R.items(): N.setdefault(s, {}).setdefault(k, {})["drawn_by_lot"] = v; r.by(QUOTED, "looked up on the pages by AI assistants", f"city.{s}.{k}.drawn_by_lot")
     r.do("results/city/table.py", folder); return {"city": N}

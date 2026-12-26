@@ -1,0 +1,22 @@
+# Counts every published number again from Patram's saved readings, on a machine without a graphics card.
+# Start it under Actions, "Run workflow". It turns green when each number is the published one and every sentence in the texts says the same.
+name: reproduce
+on: { workflow_dispatch: {}, push: { branches: [reproduce] } }
+permissions: { contents: read }
+jobs:
+  numbers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: results/reproduce.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: numbers
+          path: |
+            results/out/latest/*.json
+            results/out/latest/report.md
+            results/out/latest/logs/
+            results/out/latest/city/counts/

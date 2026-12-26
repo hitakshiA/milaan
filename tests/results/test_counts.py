@@ -41,6 +41,13 @@ def test_a_bill_that_was_not_built_stops_the_count(tmp_path):
     assert not (tmp_path / "counts").exists()
 
 
+def test_a_figure_typed_wrong_breaks_its_product():
+    from products import EXACT, NOT, ROUNDED, comes_out, count, products
+    row = {"q": "169.11", "r": "5045.90", "a": "853292.00"}; assert products(row) == [("q", "r", "a")] and comes_out(row, ("q", "r", "a")) == ROUNDED and comes_out(row | {"r": "5046.90"}, ("q", "r", "a")) == NOT
+    row = {"n": "2", "l": "3.50", "b": "0.23", "q": "1.61"}; assert products(row) == [("n", "l", "b", "q")] and comes_out(row, ("n", "l", "b", "q")) == EXACT and comes_out(row | {"b": "0.28"}, ("n", "l", "b", "q")) == NOT
+    n = count(); assert n["right"] / n["products"] > .98 and n["noticed"] > .9
+
+
 def test_the_published_counts_leave_nothing_open():
     """Every accepted figure on a page with a key was looked at, for every run that is published."""
     for f in sorted((ROOT / "results/city/counts").glob("*.beside.csv")):

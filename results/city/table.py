@@ -6,6 +6,7 @@ Four files for every set:
   SET.beside.csv   every figure that is accepted on a page with a key and has no partner in the key: a row of its own, a column the key leaves out, a figure the eye could not read. It was looked up on the page (outside.py)
   SET.lines.csv    one line per page with a key and run, by a looser rule: a figure counts when it stands anywhere in the right line. What the one reading of the whole page finds, what Milaan's rows hold, and what stands on the first scan when this page is a second one
   SET.bills.csv    one line per bill and run: pages, lines, money, questions, holds
+A fifth, SET.sure.csv.gz, holds what Patram alone read at the place of every figure and how certain it was (certainty.py)
 Right and accepted are shares of all figures of the keys, seen or not. Wrong is counted among all accepted figures of the pages with a key, those beside the key included. A figure that stands on the page but is taken for another kind of figure counts as wrong too.
 A row of the key is paired with a row of Milaan by its figures. A row that has nothing in common with any row of the key therefore stays without a partner; what is accepted in it is in SET.beside.csv, so it is counted too.
 The jobs are public works. Names of people are in none of the files."""
@@ -13,6 +14,7 @@ from __future__ import annotations
 import collections, csv, gzip, io, json, random, statistics, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; COUNTS = HERE / "counts"; sys.path[:0] = [str(HERE), str(HERE.parents[1])]
+import certainty
 from score import SAYS, get, num, pair, rows_of, upper
 
 SETS = {"first": "First blind test: 40 bills", "second": "Second blind test: 12 more bills, after repairs", "third": "Third blind test: new bills, three ways of reading", "loose": "Fourteen loose book pages, handwritten, without a bill"}
@@ -34,7 +36,7 @@ def write(f: Path, head: list, body: list) -> None:
 def make(to: Path, name: str, keys: Path, runs: dict[str, Path]) -> None:
     from outside import places, uncompared, verdict
     from readers import keyed
-    out, more, B, at_, missing = [], [], {}, places(keys / "beside.jsonl"), []
+    out, more, B, at_, missing, alone, read = [], [], {}, places(keys / "beside.jsonl"), [], [], {}
     for job, kind, file, n, K in keyed(keys):
         got = []
         for r, folder in runs.items():
@@ -46,9 +48,13 @@ def make(to: Path, name: str, keys: Path, runs: dict[str, Path]) -> None:
         for i, row in enumerate(K):
             for field, eye in row.items():
                 if eye == "?": continue
+                for (r, folder), (O, at) in zip(runs.items(), got):
+                    if i in at and (g := get(field, O[at[i]], row)) and g.get("text"):
+                        if (folder, job) not in read: read = {k: v for k, v in read.items() if k[1] == job} | {(folder, job): certainty.pages(folder, job)}
+                        alone.append([r, job, kind, n, i + 1, SAYS.get(field, field), eye, g["text"], int(g["state"] == "accept"), *certainty.of(g, read[folder, job].get(g["box"]["page_id"], []))])
                 cells = [f"{g['text']}|{'A:' + way(g) if g['state'] == 'accept' else 'o'}" if i in at and (g := get(field, O[at[i]], row)) and g.get("text") else "" for O, at in got]; out.append([job, kind, n, i + 1, SAYS.get(field, field), eye, *cells])
     if missing: raise SystemExit("These bills were not built, so nothing is counted: " + ", ".join(sorted(set(missing))))
-    to.mkdir(parents=True, exist_ok=True); write(to / f"{name}.csv.gz", [*KEEP, *runs], out); write(to / f"{name}.beside.csv", ["run", "job", "paper", "page", "field", "milaan", "eye", "verdict", "way"], more); print(name, len(out), "figures of the keys,", len(more), "accepted beside them")
+    to.mkdir(parents=True, exist_ok=True); write(to / f"{name}.csv.gz", [*KEEP, *runs], out); write(to / f"{name}.beside.csv", ["run", "job", "paper", "page", "field", "milaan", "eye", "verdict", "way"], more); write(to / f"{name}.sure.csv.gz", ["run", "job", "paper", "page", "row", "field", "eye", "milaan", "accepted", "same_p", "closest", "closest_p"], alone); print(name, len(out), "figures of the keys,", len(more), "accepted beside them")
     from readers import in_line
     write(to / f"{name}.lines.csv", ["run", "job", "paper", "page", "figures", "whole_page", "milaan", "second_scan", "on_the_first"], [[r, *l] for r, p in runs.items() for l in in_line(p, keys)])
     if name == "loose": return
@@ -120,6 +126,9 @@ def show(name: str, folder: Path = COUNTS) -> None:
     for run in runs: print(f"  {RUNS.get(run, run):32s}" + "; ".join(f"{WAYS_SAY[w]}: {b} of {a}" for w, (a, b) in count(name, run, folder)["ways"].items()))
     print("\nFigures of one bill share a pen, a scan and a form, so they are not independent. The same shares with whole bills drawn again 10,000 times, 95 %:")
     for run in runs: q = resampled(name, run, folder); say = lambda k: f"{100 * q[k][0]:.1f} to {100 * q[k][1]:.1f} %"; print(f"  {RUNS.get(run, run):32s}read right {say('right')}, accepted {say('accepted')}, wrong among all accepted {say('wrong')}")
+    print("\nThe same number of figures, chosen by Patram's certainty instead (certainty.py):")
+    for run in runs:
+        if c := certainty.compare([(name, run)], folder): print(f"  {RUNS.get(run, run):32s}{certainty.say(c)}")
     for a, b in PAIRS:
         if {a, b} <= set(runs): D = difference(name, a, b, folder); print(f"\n{RUNS[a]}, less {RUNS[b]}: " + ", ".join(f"{w} {100 * D[k][0]:+.1f} points ({100 * D[k][1]:+.1f} to {100 * D[k][2]:+.1f})" for k, w in (("right", "read right"), ("accepted", "accepted"))) + "; whole bills drawn again 10,000 times", end="")
     if name == "loose": print(); return

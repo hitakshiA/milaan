@@ -8,7 +8,7 @@ Every value the set's own key gives is counted, also when no reading has it. Wha
 usage: cord.py read out.jsonl port|host:port|http://... [n] [threads] [part]      cord.py plain out.jsonl port [threads] [part]      part: a split of the set, dev = train, held = test and validation
        cord.py score out.jsonl part [to=folder] [-v]                  writes figures.<part>.json and score.<part>.json into the folder (default: beside the readings)
        cord.py tier folder [alpha]                                    the second tier, from the two files figures.dev.json and figures.held.json"""
-import sys, io, json, re, os, math, time, base64, collections, difflib, gzip
+import sys, io, json, re, os, math, time, base64, collections, difflib, gzip, random
 from decimal import Decimal
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -205,6 +205,12 @@ def tier(folder, alpha=.01, delta=.05):
             a, w = (sum(v[i] for v in take('held', f, c).values()) for i in (0, 1))
             if a and (not C or a / N - C[-1][0] > .004): C.append([round(a / N, 4), round(w / a, 5)])
         row['curve'] = C; out[name] = row; print(f"{name:44s} bar {best if best is None else round(best, 6)}  " + '  '.join(f"{q}: {row[q]['share']:.1%} accepted, {row[q]['wrong']} wrong = {row[q]['error']:.2%}" for q in ('dev', 'held')))
+    # the same number of figures taken on one reading's certainty alone: how many of those are wrong. The range: whole receipts drawn again
+    R = {}; [R.setdefault(x['id'], []).append((bool(x['proof'] or x['agree'] and x['p'] >= out['looks agree, or proof']['bar']), not (x['ok'] if x['proof'] else x['look']), x['p'], not x['look'])) for x in X['held']] if out['looks agree, or proof']['bar'] is not None else None
+    def both(B): L = [x for b in B for x in b]; n = sum(x[0] for x in L); return n, sum(x[0] and x[1] for x in L), sum(x[3] for x in sorted(L, key=lambda x: -x[2])[:n])
+    if R:
+        n, mine, other = both(R.values()); rnd = random.Random(7); D = sorted((b - a) / max(1, m) for m, a, b in (both(rnd.choices(list(R.values()), k=len(R))) for _ in range(4000)))
+        out['the same number by certainty'] = dict(accepted=n, wrong=other, error=round(other / n, 4), more=round((other - mine) / n, 4), range=[round(D[100], 4), round(D[3899], 4)]); print(f"the same number by certainty: {n} accepted, {other} wrong = {other / n:.2%}, {100 * (other - mine) / n:+.2f} points ({100 * D[100]:+.2f} to {100 * D[3899]:+.2f})")
     json.dump(dict(alpha=alpha, delta=delta, receipts=dict(dev=len({x['id'] for x in X['dev']}), held=len({x['id'] for x in X['held']})), figures=dict(dev=len(X['dev']), held=len(X['held'])), rules=out), open(Path(folder) / f'tier.{alpha}.json', 'w'))
 
 if __name__ == '__main__':

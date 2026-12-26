@@ -177,6 +177,14 @@
  "receipts.held.accepted.share": 0.7822052401746725,
  "receipts.held.accepted.error": 0.0027913468248429866,
  "receipts.threshold": 0.9968377223398316,
+ "receipts.by_certainty.accepted": 1433,
+ "receipts.by_certainty.wrong": 14,
+ "receipts.by_certainty.error": 0.0098,
+ "receipts.by_certainty.more": 0.007,
+ "receipts.by_certainty.range": [
+  0.0007,
+  0.0167
+ ],
  "piles.5.one_reading": 0.774,
  "piles.5.with_proof": 0.97925,
  "piles.5.asked": 2.487,
@@ -341,6 +349,25 @@
  "city.first.blind.drawn_by_lot.with_wrong_places.share": 10.1,
  "city.first.blind.drawn_by_lot.with_wrong_places.low": 4.2,
  "city.first.blind.drawn_by_lot.with_wrong_places.high": 17.4,
+ "city.first.blind.by_certainty.figures": 1434,
+ "city.first.blind.by_certainty.bills": 36,
+ "city.first.blind.by_certainty.accepted": 854,
+ "city.first.blind.by_certainty.wrong": 26,
+ "city.first.blind.by_certainty.error": 0.0304,
+ "city.first.blind.by_certainty.same.wrong": 28,
+ "city.first.blind.by_certainty.same.error": 0.0328,
+ "city.first.blind.by_certainty.same.more": 0.0023,
+ "city.first.blind.by_certainty.same.range": [
+  -0.0199,
+  0.0336
+ ],
+ "city.first.blind.by_certainty.closest.wrong": 30,
+ "city.first.blind.by_certainty.closest.error": 0.0351,
+ "city.first.blind.by_certainty.closest.more": 0.0047,
+ "city.first.blind.by_certainty.closest.range": [
+  -0.019,
+  0.042
+ ],
  "city.first.now.in_the_right_line.whole_page": 1810,
  "city.first.now.in_the_right_line.milaan": 1723,
  "city.first.now.in_the_right_line.second_scans": 1,
@@ -463,6 +490,25 @@
  "city.first.now.money.questions_most": 450,
  "city.first.now.money.holds": 0,
  "city.first.now.money.pages": 1629,
+ "city.first.now.by_certainty.figures": 1757,
+ "city.first.now.by_certainty.bills": 37,
+ "city.first.now.by_certainty.accepted": 1065,
+ "city.first.now.by_certainty.wrong": 2,
+ "city.first.now.by_certainty.error": 0.0019,
+ "city.first.now.by_certainty.same.wrong": 20,
+ "city.first.now.by_certainty.same.error": 0.0188,
+ "city.first.now.by_certainty.same.more": 0.0169,
+ "city.first.now.by_certainty.same.range": [
+  0.0023,
+  0.0375
+ ],
+ "city.first.now.by_certainty.closest.wrong": 29,
+ "city.first.now.by_certainty.closest.error": 0.0272,
+ "city.first.now.by_certainty.closest.more": 0.0254,
+ "city.first.now.by_certainty.closest.range": [
+  0.0101,
+  0.0469
+ ],
  "city.first.published.in_the_right_line.whole_page": 1863,
  "city.first.published.in_the_right_line.milaan": 1778,
  "city.first.published.in_the_right_line.second_scans": 1,
@@ -717,6 +763,25 @@
  "city.first.both.drawn_by_lot.with_wrong_places.share": 6.8,
  "city.first.both.drawn_by_lot.with_wrong_places.low": 1.6,
  "city.first.both.drawn_by_lot.with_wrong_places.high": 16.2,
+ "city.first.both.by_certainty.figures": 1823,
+ "city.first.both.by_certainty.bills": 37,
+ "city.first.both.by_certainty.accepted": 1243,
+ "city.first.both.by_certainty.wrong": 3,
+ "city.first.both.by_certainty.error": 0.0024,
+ "city.first.both.by_certainty.same.wrong": 20,
+ "city.first.both.by_certainty.same.error": 0.0161,
+ "city.first.both.by_certainty.same.more": 0.0137,
+ "city.first.both.by_certainty.same.range": [
+  0.0023,
+  0.0299
+ ],
+ "city.first.both.by_certainty.closest.wrong": 55,
+ "city.first.both.by_certainty.closest.error": 0.0442,
+ "city.first.both.by_certainty.closest.more": 0.0418,
+ "city.first.both.by_certainty.closest.range": [
+  0.022,
+  0.0687
+ ],
  "city.first.published_less_now.right": [
   0.0234,
   0.0074,
@@ -879,6 +944,25 @@
  "city.second.blind.drawn_by_lot.with_wrong_places.share": 5.1,
  "city.second.blind.drawn_by_lot.with_wrong_places.low": 1.6,
  "city.second.blind.drawn_by_lot.with_wrong_places.high": 10.7,
+ "city.second.blind.by_certainty.figures": 610,
+ "city.second.blind.by_certainty.bills": 11,
+ "city.second.blind.by_certainty.accepted": 314,
+ "city.second.blind.by_certainty.wrong": 1,
+ "city.second.blind.by_certainty.error": 0.0032,
+ "city.second.blind.by_certainty.same.wrong": 3,
+ "city.second.blind.by_certainty.same.error": 0.0096,
+ "city.second.blind.by_certainty.same.more": 0.0064,
+ "city.second.blind.by_certainty.same.range": [
+  -0.0129,
+  0.0726
+ ],
+ "city.second.blind.by_certainty.closest.wrong": 8,
+ "city.second.blind.by_certainty.closest.error": 0.0255,
+ "city.second.blind.by_certainty.closest.more": 0.0223,
+ "city.second.blind.by_certainty.closest.range": [
+  0.0026,
+  0.087
+ ],
  "city.second.now.in_the_right_line.whole_page": 595,
  "city.second.now.in_the_right_line.milaan": 555,
  "city.second.now.in_the_right_line.second_scans": 1,
@@ -1011,6 +1095,25 @@
  "city.second.now.drawn_by_lot.with_wrong_places.share": 10.2,
  "city.second.now.drawn_by_lot.with_wrong_places.low": 3.3,
  "city.second.now.drawn_by_lot.with_wrong_places.high": 20.5,
+ "city.second.now.by_certainty.figures": 610,
+ "city.second.now.by_certainty.bills": 11,
+ "city.second.now.by_certainty.accepted": 297,
+ "city.second.now.by_certainty.wrong": 0,
+ "city.second.now.by_certainty.error": 0.0,
+ "city.second.now.by_certainty.same.wrong": 3,
+ "city.second.now.by_certainty.same.error": 0.0101,
+ "city.second.now.by_certainty.same.more": 0.0101,
+ "city.second.now.by_certainty.same.range": [
+  0.0,
+  0.0714
+ ],
+ "city.second.now.by_certainty.closest.wrong": 7,
+ "city.second.now.by_certainty.closest.error": 0.0236,
+ "city.second.now.by_certainty.closest.more": 0.0236,
+ "city.second.now.by_certainty.closest.range": [
+  0.0041,
+  0.0864
+ ],
  "city.third.published.in_the_right_line.whole_page": 1042,
  "city.third.published.in_the_right_line.milaan": 800,
  "city.third.published.in_the_right_line.second_scans": 4,
@@ -1455,6 +1558,25 @@
  "city.third.both.drawn_by_lot.with_wrong_places.share": 6.8,
  "city.third.both.drawn_by_lot.with_wrong_places.low": 1.7,
  "city.third.both.drawn_by_lot.with_wrong_places.high": 13.4,
+ "city.third.both.by_certainty.figures": 845,
+ "city.third.both.by_certainty.bills": 19,
+ "city.third.both.by_certainty.accepted": 573,
+ "city.third.both.by_certainty.wrong": 12,
+ "city.third.both.by_certainty.error": 0.0209,
+ "city.third.both.by_certainty.same.wrong": 42,
+ "city.third.both.by_certainty.same.error": 0.0733,
+ "city.third.both.by_certainty.same.more": 0.0524,
+ "city.third.both.by_certainty.same.range": [
+  0.0043,
+  0.1192
+ ],
+ "city.third.both.by_certainty.closest.wrong": 81,
+ "city.third.both.by_certainty.closest.error": 0.1414,
+ "city.third.both.by_certainty.closest.more": 0.1204,
+ "city.third.both.by_certainty.closest.range": [
+  0.0344,
+  0.2589
+ ],
  "city.third.published_now.in_the_right_line.whole_page": 1042,
  "city.third.published_now.in_the_right_line.milaan": 800,
  "city.third.published_now.in_the_right_line.second_scans": 4,
@@ -1735,6 +1857,25 @@
  "city.third.now.money.questions_most": 267,
  "city.third.now.money.holds": 1,
  "city.third.now.money.pages": 685,
+ "city.third.now.by_certainty.figures": 834,
+ "city.third.now.by_certainty.bills": 20,
+ "city.third.now.by_certainty.accepted": 531,
+ "city.third.now.by_certainty.wrong": 1,
+ "city.third.now.by_certainty.error": 0.0019,
+ "city.third.now.by_certainty.same.wrong": 28,
+ "city.third.now.by_certainty.same.error": 0.0527,
+ "city.third.now.by_certainty.same.more": 0.0508,
+ "city.third.now.by_certainty.same.range": [
+  0.0045,
+  0.1062
+ ],
+ "city.third.now.by_certainty.closest.wrong": 33,
+ "city.third.now.by_certainty.closest.error": 0.0621,
+ "city.third.now.by_certainty.closest.more": 0.0603,
+ "city.third.now.by_certainty.closest.range": [
+  0.0123,
+  0.117
+ ],
  "city.third.both_now.in_the_right_line.whole_page": 1042,
  "city.third.both_now.in_the_right_line.milaan": 843,
  "city.third.both_now.in_the_right_line.second_scans": 4,
@@ -1891,6 +2032,25 @@
  "city.third.both_now.drawn_by_lot.with_wrong_places.share": 15.3,
  "city.third.both_now.drawn_by_lot.with_wrong_places.low": 5.4,
  "city.third.both_now.drawn_by_lot.with_wrong_places.high": 26.5,
+ "city.third.both_now.by_certainty.figures": 859,
+ "city.third.both_now.by_certainty.bills": 19,
+ "city.third.both_now.by_certainty.accepted": 583,
+ "city.third.both_now.by_certainty.wrong": 1,
+ "city.third.both_now.by_certainty.error": 0.0017,
+ "city.third.both_now.by_certainty.same.wrong": 35,
+ "city.third.both_now.by_certainty.same.error": 0.06,
+ "city.third.both_now.by_certainty.same.more": 0.0583,
+ "city.third.both_now.by_certainty.same.range": [
+  0.0052,
+  0.1199
+ ],
+ "city.third.both_now.by_certainty.closest.wrong": 79,
+ "city.third.both_now.by_certainty.closest.error": 0.1355,
+ "city.third.both_now.by_certainty.closest.more": 0.1338,
+ "city.third.both_now.by_certainty.closest.range": [
+  0.056,
+  0.2601
+ ],
  "city.third.published_less_now.right": [
   -0.0692,
   -0.113,
@@ -2043,6 +2203,12 @@
  "city.lot.alike.wrong": 11,
  "city.lot.alike_unknown_paper_tables.figures": 24,
  "city.lot.alike_unknown_paper_tables.wrong": 6,
+ "city.keys.figures": 4176,
+ "city.keys.products": 1275,
+ "city.keys.exact": 1145,
+ "city.keys.right": 1250,
+ "city.keys.figures_in_a_right_product": 3627,
+ "city.keys.noticed": 0.957,
  "search.8561.gt_text.words.first": 0.6126760563380281,
  "search.8561.gt_text.words.top5": 0.721830985915493,
  "search.8561.gt_text.words.own_first": 0.9295774647887324,
@@ -2755,5 +2921,30 @@
  "cost.seconds_for_43_pages.RTX PRO 6000, 96 GB, reader in 8 bits": 340,
  "cost.seconds_for_43_pages.RTX PRO 6000, 96 GB, reader in 16 bits": 442,
  "cost.seconds_for_43_pages.both copies, first run": 964,
- "cost.seconds_for_43_pages.both copies, second run": 947
+ "cost.seconds_for_43_pages.both copies, second run": 947,
+ "city.blind_by_certainty.figures": 2889,
+ "city.blind_by_certainty.bills": 66,
+ "city.blind_by_certainty.accepted": 1741,
+ "city.blind_by_certainty.wrong": 39,
+ "city.blind_by_certainty.error": 0.0224,
+ "city.blind_by_certainty.same.wrong": 73,
+ "city.blind_by_certainty.same.error": 0.0419,
+ "city.blind_by_certainty.same.more": 0.0195,
+ "city.blind_by_certainty.same.range": [
+  0.0,
+  0.0436
+ ],
+ "city.blind_by_certainty.closest.wrong": 119,
+ "city.blind_by_certainty.closest.error": 0.0684,
+ "city.blind_by_certainty.closest.more": 0.046,
+ "city.blind_by_certainty.closest.range": [
+  0.0164,
+  0.0875
+ ],
+ "city.blind_by_certainty.whole.milaan.bills": 62,
+ "city.blind_by_certainty.whole.milaan.with_a_wrong_figure": 8,
+ "city.blind_by_certainty.whole.same.bills": 63,
+ "city.blind_by_certainty.whole.same.with_a_wrong_figure": 13,
+ "city.blind_by_certainty.whole.closest.bills": 62,
+ "city.blind_by_certainty.whole.closest.with_a_wrong_figure": 21
 }
