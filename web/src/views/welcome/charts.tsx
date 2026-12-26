@@ -88,7 +88,7 @@ function Shift({ of: t }: { of: (typeof TUNED)[number] }) {
     <span className="relative block h-[clamp(26px,4.6svh,42px)] bg-black/6 max-[900px]:col-span-2 max-[900px]:row-start-2 max-[900px]:h-[22px]" title={`${t.name}: ${t.plain}% before, ${t.tuned}% after`}><motion.i className="absolute top-1/2 h-1.5 -translate-y-1/2" style={{ left, width, background: up ? DEEP : BAD }} /><i className="absolute top-1/2 size-4 -translate-1/2 rounded-full" style={{ left: `${part(t.plain)}%`, background: "#6f6f6f" }} /><motion.i className="absolute top-1/2 size-5 -translate-1/2 rounded-full" style={{ left: end, background: up ? DEEP : BAD }} /></span>
     <Full className="num text-right font-semibold whitespace-nowrap">{t.plain.toFixed(1)} to {t.tuned.toFixed(1)}</Full></li>;
 }
-export const Tuned = () => <div><Key of={[["#6f6f6f", "Patram 1.5 as released"], [DEEP, "Milaan Reader, better"], [BAD, "Milaan Reader, worse"]]} className="mb-[3.4svh]" /><ul className="flex flex-col gap-[1.9svh]">{TUNED.map((t) => <Shift key={t.name} of={t} />)}</ul><p className="mt-4 text-[16px]">Percent read correctly. The scale starts at 60.</p></div>;
+export const Tuned = () => <div><Key of={[["#6f6f6f", "Patram 1.5 as released"], [DEEP, "Fine-tuned by us, better"], [BAD, "Fine-tuned by us, worse"]]} className="mb-[3.4svh]" /><ul className="flex flex-col gap-[1.9svh]">{TUNED.map((t) => <Shift key={t.name} of={t} />)}</ul><p className="mt-4 text-[16px]">Percent read correctly. The scale starts at 60.</p></div>;
 
 /** Four runs, each planned from the mistakes of the one before. */
 function Run({ of: r, i }: { of: (typeof RUNS)[number]; i: number }) {

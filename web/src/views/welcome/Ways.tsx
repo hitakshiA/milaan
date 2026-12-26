@@ -15,7 +15,7 @@ export function Ways() {
     <motion.div className="ways" style={{ background }} onClick={close}>
       <motion.div ref={box} role="dialog" aria-label="What you can do here" tabIndex={-1} style={{ y }} className="outline-none"><div className="ways-box">
         <p><b>Scroll down</b> for an interactive overview of the project, the research and the fine-tuning.</p>
-        <p><b>Enter the demo</b> to watch Patram read a page live, with all the details.</p>
+        <p><b>Enter the demo</b> to watch our fine-tuned Patram read a page live, with all the details.</p>
         <p className="ways-end">Click anywhere to begin</p></div></motion.div>
     </motion.div>
   );

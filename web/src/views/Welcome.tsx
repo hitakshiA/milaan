@@ -24,7 +24,7 @@ import { Walk } from "./welcome/Walk";
 import { Ways } from "./welcome/Ways";
 import { Whole } from "./welcome/Whole";
 
-const LINKS: [string, string][] = [["how", "How it works"], ["engine", "Inside"], ["models", "The models"], ["catches", "What it catches"], ["research", "Research"], ["who", "Who it is for"], ["cost", "Cost"]];
+const LINKS: [string, string][] = [["how", "How it works"], ["engine", "Inside"], ["models", "Our models"], ["catches", "What it catches"], ["research", "Research"], ["who", "Who it is for"], ["cost", "Cost"]];
 /** The name, the parts of the page and the way in. On a small screen the bar stays at the top of the window and the parts stand in a list under it. */
 function Bar() {
   const [open, setOpen] = useState(false), bar = useRef<HTMLElement>(null), door = useRef<HTMLButtonElement>(null);

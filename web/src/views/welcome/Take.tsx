@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import data from "../../assets/story/models.json";
 import { cn } from "../../kit/cn";
-import { ArrowUpRight } from "../../ui/icons";
+import { ArrowRight, ArrowUpRight } from "../../ui/icons";
 import { Full, Runs, Top, Tuned } from "./charts";
 import { During, Grow, held, Move, out, Passing, Pin, useClock } from "./clock";
 import { Command } from "./End";
@@ -65,25 +65,28 @@ const Kinds = () => (
 
 /** `fold`: on a phone it is a row that opens. */
 interface Panel { tab: string; say: string; body: ReactNode; full?: boolean; draws?: number; fold?: boolean }
-interface Model { id: string; lines: string[]; one: string[]; name: string; more: ReactNode; panels: Panel[] }
+/** `from`: the open model it was, `ours`: what our fine-tuning made of it. */
+interface Model { id: string; lines: string[]; from: string; ours: string; name: string; more: ReactNode; panels: Panel[] }
 const READER: Model = {
-  id: "reader-h", lines: ["Milaan", "Reader 7B"], one: ["Milaan", "Reader 7B"], name: "Milaan-Reader-7B", more: <>{OPEN && <>Also <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-FP8`}>in 8 bits</a>, <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-W4A16`}>in 4 bits</a> and as <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-LoRA`}>a LoRA of 341 MB</a>. </>}Tuned from Patram 1.5 7B by BharatGen. Apache 2.0.</>,
+  id: "reader-h", lines: ["We fine-tuned", "Patram 1.5"], from: "Patram 1.5 by BharatGen", ours: "Milaan Reader 7B", name: "Milaan-Reader-7B", more: <>{OPEN && <>Also <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-FP8`}>in 8 bits</a>, <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-W4A16`}>in 4 bits</a> and as <a className="underline underline-offset-3" href={`${HUB}Milaan-Reader-7B-LoRA`}>a LoRA of 341 MB</a>. </>}Apache 2.0, like the original.</>,
   panels: [
-    { tab: "At work", say: "It reads a handwritten table and types it out. The page shown here was kept out of training.", body: <Typed />, full: true, draws: 0.22 },
-    { tab: "Results", say: "Out of 100 handwritten numbers in old weather books, the original read 70 right and ours reads 93. Four other scores dropped by up to two points and are shown too.", body: <Tuned /> },
+    { tab: "At work", say: "We trained BharatGen's open model further on handwritten numbers and tables. Here it types out a page that was kept out of training.", body: <Typed />, full: true, draws: 0.22 },
+    { tab: "Results", say: "Out of 100 handwritten numbers in old weather books, the original read 70 right and our fine-tuned one reads 93. Four other scores dropped by up to two points and are shown too.", body: <Tuned /> },
     { tab: "Training", say: "We trained it four times, and planned each run from the mistakes of the one before. The last run took an hour on one graphics card. No real bills were used.", body: <Runs />, fold: true },
     { tab: "Limits", say: "These are its weaknesses, and the reason why one reading never approves money in Milaan. A sum, another paper or a person has to confirm it.", body: <Points of={LIMITS} />, fold: true },
   ],
 };
 const FINDER: Model = {
-  id: "finder-h", lines: ["Milaan", "Finder"], one: ["Milaan Finder"], name: "Milaan-Finder", more: <>Tuned from RF-DETR Small by Roboflow. 135 MB. Apache 2.0.</>,
+  id: "finder-h", lines: ["We fine-tuned", "a finder"], from: "RF-DETR by Roboflow", ours: "Milaan Finder", name: "Milaan-Finder", more: <>Fine-tuned from RF-DETR Small. 135 MB. Apache 2.0.</>,
   panels: [
-    { tab: "At work", say: "It draws a box around each figure so it can be read alone. On this page it missed two and boxed five things that are not figures, so Milaan also checks for ink and reads each full row.", body: <Boxes />, draws: 0.2 },
+    { tab: "At work", say: "We fine-tuned it to draw a box around each figure, so the figure can be read alone. On this page it missed two and boxed five things that are not figures, so Milaan also checks for ink and reads each full row.", body: <Boxes />, draws: 0.2 },
     { tab: "What it knows", say: "It detects sixteen types of marks and was trained on 4,000 pages we drew ourselves. It mistakes some words for figures and misses many ticks.", body: <Kinds />, fold: true },
   ],
 };
 
 /* Of every PAGE of scrolling only the first stretch, `draws`, is movement; then the panel rests. A panel takes the place of the last one at once, so that no two are seen together. */
+/** From the open model to ours, in one line under the heading. */
+const Born = ({ of: m }: { of: Model }) => <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(19px,1.5vw,27px)]/[1.15] font-semibold tracking-[-0.035em]"><span>{m.from}</span><ArrowRight size={24} weight="bold" className="shrink-0" aria-label="became" /><span className="bg-[var(--night)] px-2.5 py-1 text-white">{m.ours}</span></p>;
 const PAGE = 0.44, COMES = -0.5, TITLE = "!text-[clamp(41px,min(5.4vw,10.5svh),96px)]";
 const Fill = () => { const scaleX = useClock()!; return <motion.i aria-hidden="true" className="absolute inset-0 origin-left bg-[var(--night)]" style={{ scaleX }} />; };
 /** A model has a page of its own: its name and its doors stay, what there is to know about it goes by. */
@@ -91,9 +94,9 @@ function Page({ of: m, s, start, to, from }: { of: Model; s: MotionValue<number>
   const [n, setN] = useState(0), last = m.panels.length - 1, p = m.panels[n]!, a = start + n * PAGE; useMotionValueEvent(s, "change", (v) => setN(Math.max(0, Math.min(last, Math.floor((v - start) / PAGE)))));
   const y = useTransform(s, (v) => (n ? (1 - held((v - a) / 0.1)) ** 3 * 40 : 0));
   return (
-    <div className="room grid h-full grid-cols-12 items-center gap-x-[clamp(24px,4vw,72px)] pt-[6svh] pb-[5svh]"><div className="col-span-5 flex flex-col gap-[3.2svh]"><Top id={m.id} lines={m.lines} className={TITLE} />
+    <div className="room grid h-full grid-cols-12 items-center gap-x-[clamp(24px,4vw,72px)] pt-[6svh] pb-[5svh]"><div className="col-span-5 flex flex-col gap-[3.2svh]"><Top id={m.id} lines={m.lines} className={TITLE} /><Born of={m} />
         <div className="grid">{m.panels.map((x, i) => <p key={x.tab} aria-hidden={i !== n || undefined} className={cn("lead col-start-1 row-start-1 max-w-[25em] font-medium", i !== n && "invisible")}>{x.say}</p>)}</div>
-        <div className="flex gap-2" role="group" aria-label={`About ${m.lines.join(" ")}`}>{m.panels.map((x, i) => <button key={x.tab} type="button" aria-current={i === n ? "step" : undefined} onClick={() => to(start + (i + 0.6) * PAGE)} className="group flex-1 text-left"><During s={s} from={start + i * PAGE} to={start + (i + 1) * PAGE}><span className="relative block h-1.5 bg-black/14"><Fill /></span></During><span className={cn("mt-2 block text-[17px] whitespace-nowrap", i === n ? "font-semibold" : "opacity-70 group-hover:opacity-100")}>{x.tab}</span></button>)}</div><Doors name={m.name} more={m.more} /></div>
+        <div className="flex gap-2" role="group" aria-label={`About ${m.ours}`}>{m.panels.map((x, i) => <button key={x.tab} type="button" aria-current={i === n ? "step" : undefined} onClick={() => to(start + (i + 0.6) * PAGE)} className="group flex-1 text-left"><During s={s} from={start + i * PAGE} to={start + (i + 1) * PAGE}><span className="relative block h-1.5 bg-black/14"><Fill /></span></During><span className={cn("mt-2 block text-[17px] whitespace-nowrap", i === n ? "font-semibold" : "opacity-70 group-hover:opacity-100")}>{x.tab}</span></button>)}</div><Doors name={m.name} more={m.more} /></div>
       <div className="col-span-7 min-w-0"><During key={n} s={s} from={n ? a : from} to={a + (p.draws ?? 0.12)}><motion.div className={cn(p.full && "h-[min(80svh,50vw)]")} style={{ y }}>{p.body}</motion.div></During></div></div>
   );
 }
@@ -104,10 +107,10 @@ function Both({ s, to }: { s: MotionValue<number>; to: (v: number) => void }) {
 }
 function Flat({ of: m, className }: { of: Model; className: string }) {
   const small = useSmall(), head = (p: Panel) => <h3 className="text-[28px]/[1.1] font-semibold tracking-[-0.04em] max-[900px]:text-[25px]/[1.1]">{p.tab}</h3>, rest = (p: Panel) => <><p className="mt-3 mb-7 max-[900px]:mt-2 max-[900px]:mb-5">{p.say}</p><Passing from={0.88} to={p.draws ? 0.3 : 0.7} className={cn(p.full && "min-[901px]:h-[min(80svh,50vw)]")}>{p.body}</Passing></>;
-  return <section aria-labelledby={m.id} className={cn("room flex flex-col gap-14 py-16 text-[var(--night)] max-[900px]:gap-9 max-[900px]:py-11", className)}><Top id={m.id} lines={m.one} />{m.panels.filter((p) => !small || !p.fold).map((p) => <div key={p.tab}>{head(p)}{rest(p)}</div>)}
+  return <section aria-labelledby={m.id} className={cn("room flex flex-col gap-14 py-16 text-[var(--night)] max-[900px]:gap-9 max-[900px]:py-11", className)}><div className="grid gap-5"><Top id={m.id} lines={m.lines} /><Born of={m} /></div>{m.panels.filter((p) => !small || !p.fold).map((p) => <div key={p.tab}>{head(p)}{rest(p)}</div>)}
     {small && <div className="border-b border-black/25">{m.panels.filter((p) => p.fold).map((p) => <Fold key={p.tab} head={head(p)} className="border-t border-black/25 open:pb-7">{rest(p)}</Fold>)}</div>}<Doors name={m.name} more={m.more} /></section>;
 }
-/** The two models we tuned, each on a page of its own, for anybody to take. The second slides over the first. */
+/** The two models we fine-tuned, each on a page of its own, for anybody to take. The second slides over the first. */
 export function Take() {
   const wide = useWide(1001, 700);
   return <>{wide ? <Pin screens={END} id="models" label="reader-h" className="bg-[var(--mint)] text-[var(--night)]">{(s, to) => <Both s={s} to={to} />}</Pin> : <div id="models"><Flat of={READER} className="bg-[var(--mint)]" /><Flat of={FINDER} className="bg-[var(--sun)]" /></div>}
