@@ -99,7 +99,7 @@ models() {                                                                      
 start_says() { dc exec -T api python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/api/start', timeout=5).read().decode().replace(' ', ''))" 2>/dev/null | grep -q "$1"; }
 in_use() {                                                                                    # which reader answers this minute, asked of the reader itself and not of the choice in .env
   local id want got since; id=$(dc ps -q --status running patram 2>/dev/null | head -1); want=$(val WEIGHTS_ID); [ -n "$id" ] || return 0
-  got=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$id" | sed -n 's/^MILAAN_WEIGHTS_ID=//p'); since=$(docker inspect -f '{{.State.StartedAt}}' "$id" | cut -c1-16 | tr T ' ')
+  got=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$id" | sed -n 's/^WEIGHTS_ID=//p'); since=$(docker inspect -f '{{.State.StartedAt}}' "$id" | cut -c1-16 | tr T ' ')
   if [ -n "$want" ] && [ "$got" != "$want" ]; then wrong "the reader still runs with other weights than the ones chosen ($(val MILAAN_READER)). Load them: ./milaan.sh start"; return 1; fi
   if dc exec -T patram curl -sf http://127.0.0.1:8000/v1/models >/dev/null 2>&1; then good "reader     $(val MILAAN_READER), loaded at $since UTC and answering"; else look "reader     $(val MILAAN_READER), started at $since UTC and still loading. Pages wait until it answers"; fi; }
 start_all() { slow "starting. The reader loads its model into the card, which takes two to five minutes" dc --progress quiet up -d --wait --wait-timeout 1200 || { dc ps; die "Something did not start. See why: ./milaan.sh logs patram     (or: helpers, api, worker, web, postgres)"; }; good "everything runs"; }

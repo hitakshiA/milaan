@@ -43,7 +43,7 @@ test("a bill: papers in, a page put right, a line approved, a note, everything a
 test("the list: rename, finish, search, bin and back", async ({ page }) => {
   const bad = watch(page); await enter(page, "asha", ADMIN);
   await more(page, "Change the name"); await page.getByLabel("What was the work?").fill("Drain, ward 12"); await page.getByRole("button", { name: "Save", exact: true }).click(); await expect(page.getByRole("link", { name: "Drain, ward 12" })).toBeVisible();
-  await more(page, "Mark as finished"); await expect(page.getByText("No open bill").or(page.getByText("Nothing here yet."))).toBeVisible();
+  await more(page, "Mark as finished"); const open = page.getByRole("dialog", { name: "This bill still has open points" }); await expect(open).toContainText("An engineer has decided"); await open.getByLabel("Why is it finished anyway?").fill("Settled by hand"); await open.getByRole("button", { name: "Finish it anyway" }).click(); await expect(page.getByText("No open bill").or(page.getByText("Nothing here yet."))).toBeVisible();
   await page.getByRole("radio", { name: "Finished" }).or(page.getByRole("button", { name: "Finished" })).first().click(); await expect(page.getByRole("link", { name: "Drain, ward 12" })).toBeVisible(); await shot(page, "finished");
   await page.getByPlaceholder("Search names, papers and items").fill("no such thing"); await expect(page.getByText('No bill has "no such thing" in it')).toBeVisible();
   await page.getByPlaceholder("Search names, papers and items").fill("ward"); await expect(page.getByRole("link", { name: "Drain, ward 12" })).toBeVisible();
