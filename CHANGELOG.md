@@ -37,7 +37,7 @@ Initial public release.
 - On pages where our own grid finds no table, the ring for a quantity stays in its row and right of the number. The 1 of "1x1" or "1st" is no longer taken for it.
 - A bill whose rows were read but not one amount stays a draft and says so. Before, its letter and Excel file looked decided, about zero rupees.
 - When every line is decided, the first line of the Excel file also says how many figures are still unclear.
-- "I can't read it" is no longer listed as a person's reading when another paper later settles the figure.
+- A figure that a person could not read stays open for somebody else. Before, another paper could settle it, and it was listed as read by that person.
 - An unclear total on the bill isn't quoted as a fact in an answer.
 - The history says what was downloaded, and calls papers saved before the result what they are.
 

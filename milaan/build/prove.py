@@ -310,14 +310,14 @@ def _same(a: Figure, b: Figure) -> bool:
 
 def agree(a: Figure | None, b: Figure | None, A: Paper, B: Paper, what: str = "", least: float = .6) -> None:
     """Two papers, two different pieces of ink, one figure: each is the other's witness."""
-    if a is None or b is None or A.id == B.id or a.read_by == "person" and a.text is None or _p(a) < least or _p(b) < least or not _same(a, b):
+    shut = lambda f: f.read_by == "person" and f.state == State.CANNOT_READ      # a person looked and could not read it: it stays open for somebody else, and it is no witness either
+    if a is None or b is None or A.id == B.id or shut(a) or shut(b) or _p(a) < least or _p(b) < least or not _same(a, b):
         return
     for f, o, P in ((a, b, B), (b, a, A)):
         t = f"{P.title} also says {o.text}" + (f" {what}" if what else "")
         if not any(p.kind == ProofKind.SECOND_PAPER and p.text == t for p in f.proofs) and sum(p.kind == ProofKind.SECOND_PAPER for p in f.proofs) < 3:
             f.proofs.append(Proof(kind=ProofKind.SECOND_PAPER, text=t, figures=[o.id]) if "figures" in Proof.model_fields else Proof(kind=ProofKind.SECOND_PAPER, text=t))
         f.state = State.ACCEPT; f.blocker = None
-        if f.read_by == "person" and not any(p.kind == ProofKind.PERSON for p in f.proofs): f.read_by = "patram"      # the person said "can't read". What settles it is our reading and the other paper
 
 
 def _item(t: str | None) -> str:

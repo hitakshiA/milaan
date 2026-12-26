@@ -4,7 +4,7 @@ from milaan.links import match_items
 from milaan.reader.printed import _tables
 from milaan.rules import check
 from milaan.rules.run import money
-from milaan.types import PaperKind, Result as R, State
+from milaan.types import Candidate, Figure, Paper, PaperKind, Result as R, State
 from .build import make, row, spec
 from .test_each_rule import paper
 
@@ -183,3 +183,13 @@ def test_the_first_bill_has_no_last_bill():
     p = make(spec()); b = paper(p, "bill"); b.title = b.number = "First & Final Bill"; b.fields.pop("bill_no", None); assert _ctx(b).is_first
     b.title, b.number = "Running bill", None; b.rows = [row(f"r{i}", "x", "x1", i, "bill_line", str(i), "work", "cum", qty_this_bill=q, qty_upto_date=u, rate="10.00") for i, (q, u) in enumerate([("4.00", "4.00"), ("7.50", "7.50")])]; assert _ctx(b).is_first
     b.rows[1].figures["qty_upto_date"].value = Decimal("9.50"); assert not _ctx(b).is_first
+
+
+def test_what_a_person_could_not_read_stays_open():
+    """Another paper once settled such a figure, and the export said that this person had read it."""
+    from milaan.build.prove import agree
+    fig = lambda i, **k: Figure(id=i, field="quantity", text="25.00", value=Decimal("25.00"), candidates=[Candidate(text="25.00", p=.95)], **k)
+    A, B = (Paper(id=i, project_id="p", kind=PaperKind.OTHER, title=i, page_ids=[i]) for i in "ab")
+    a, b = fig("a1", state=State.CANNOT_READ, read_by="person"), fig("b1", state=State.REVIEW); agree(a, b, A, B)
+    assert a.state == State.CANNOT_READ and b.state == State.REVIEW and not a.proofs and not b.proofs
+    a, b = fig("a1", state=State.REVIEW), fig("b1", state=State.REVIEW); agree(a, b, A, B); assert a.state == b.state == State.ACCEPT
