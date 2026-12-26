@@ -4,8 +4,8 @@ usage: python results/claims.py               says which sentences are missing o
        python results/claims.py left FILE     the lines of a text with a number in it that no pattern covers
 
 In claims.txt a line without a space in front names a text, the lines below it are its patterns. {name:format} stands for a number:
-  name     a name in numbers.json, or several with / - + between them (with spaces around the sign); name#1 is the second value of a list; low(a / b) and high(a / b) are the ends of the 95 % interval of a share (Wilson)
-  format   p0 p1 p2 percent, n whole number, inr rupees grouped the Indian way, f0 f1 f2 decimals, s1 percentage points with their sign, crore1 lakh1 rupees in crores and lakhs"""
+  name     a name in numbers.json, or several with * / - + between them (with spaces around the sign); name#1 is the second value of a list; low(a / b) and high(a / b) are the ends of the 95 % interval of a share (Wilson)
+  format   p0 p1 p2 percent, n whole number, d the same without commas, inr rupees grouped the Indian way, f0 f1 f2 decimals, s1 percentage points with their sign, crore1 lakh1 rupees in crores and lakhs"""
 from __future__ import annotations
 import json, math, re, sys
 from decimal import ROUND_HALF_UP, Decimal
@@ -24,6 +24,7 @@ def value(x: str, N: dict) -> float:
     for sign in (" + ", " - "):
         if sign in x: a, b = x.rsplit(sign, 1); return value(a, N) + value(b, N) * (1 if sign == " + " else -1)
     if " / " in x: a, b = x.rsplit(" / ", 1); return value(a, N) / value(b, N)
+    if " * " in x: a, b = x.rsplit(" * ", 1); return value(a, N) * value(b, N)
     if re.fullmatch(r"\d+(\.\d+)?", x): return float(x)
     k, _, i = x.partition("#")
     if k not in N: raise KeyError(k)
@@ -33,7 +34,7 @@ def value(x: str, N: dict) -> float:
 def said(v: float, how: str) -> str:
     kind, places = re.fullmatch(r"([a-z]+)(\d?)", how).groups(); by = {"p": 100, "s": 100, "crore": 1e-7, "lakh": 1e-5}.get(kind, 1); d = Decimal(repr(round(v * by, 9))).quantize(Decimal(1).scaleb(-int(places or 0)), ROUND_HALF_UP); t = f"{d:,}"
     if kind == "inr": a, b = str(abs(int(d)))[:-3], str(abs(int(d)))[-3:]; t = ("-" if d < 0 else "") + (re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", a) + "," + b if a else b)
-    return ("+" if d > 0 else "") + t if kind == "s" else t
+    return ("+" if d > 0 else "") + t if kind == "s" else t.replace(",", "") if kind == "d" else t
 
 
 def patterns(f: Path = HERE / "claims.txt") -> list[tuple[Path, str]]:
@@ -53,7 +54,8 @@ def regex(p: str) -> re.Pattern:
 
 
 def check(write: bool = False, N: dict | None = None, P: list | None = None) -> list[str]:
-    N = N or json.loads((HERE / "numbers.json").read_text()); bad = []; T: dict[Path, str] = {}
+    """The sentences that say something else than N, the numbers of a run. A name that is not in N is said: it is never looked up in the published numbers. Without N the published numbers are meant."""
+    N = json.loads((HERE / "numbers.json").read_text()) if N is None else N; bad = []; T: dict[Path, str] = {}
     for f, p in P if P is not None else patterns():
         if not f.exists(): bad.append(f"{f.name}: this text is not here"); continue
         t = T.setdefault(f, f.read_text())

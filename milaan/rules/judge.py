@@ -84,7 +84,7 @@ def read(op: Op, s: Settings) -> Reading:
     best, agrees = value_of(f.text, f.value, op.kind)
     if proved(f) and best is not None and agrees:
         return Reading(((best, 1.0),), proven=True)
-    if f.state == State.ACCEPT:           # accepted without a named proof, or its text and value differ
+    if f.state == State.ACCEPT:           # no proof but agreeing looks, or its text and value differ
         return Reading(((best, .5),) if best is not None else (), loose=True)
     seen: dict[object, float] = {}
     for c in f.candidates:

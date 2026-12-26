@@ -6,7 +6,10 @@ from hypothesis import given, strategies as st
 from milaan.rules.judge import Effect, Judge, Op
 from milaan.rules.settings import DEFAULT
 from milaan.types import Candidate, Figure, Result as R, State
+from milaan.types import Proof, ProofKind
 from .build import PROOF, figure
+
+ALIKE = [Proof(kind=ProofKind.ALIKE, text="typed, and 4 separate looks all read it")]
 
 
 def judge(a, b=None, price=100):
@@ -48,8 +51,10 @@ def test_no_hold_without_proof():
 
 @pytest.mark.parametrize("f", [open_(("10", 1.0)), open_(("10", .5), ("9", .3)), open_(), open_(("10", .6), ("9", .4), state=State.CANNOT_READ),
                                Figure(id="x.a", field="a", text="10", value=D(10), state=State.ACCEPT),                    # accepted, but no proof is named
+                               Figure(id="x.a", field="a", text="10", value=D(10), state=State.ACCEPT, proofs=ALIKE),      # the looks agree, nothing else speaks for it
+                               Figure(id="x.a", field="a", text="16", value=D(16), state=State.ACCEPT, proofs=ALIKE),
                                Figure(id="x.a", field="a", text="16", value=D(10), state=State.ACCEPT, proofs=PROOF)],     # somebody repaired the value
-                         ids=["sure model", "list too short", "nothing", "can't read", "no proof", "value is not what is written"])
+                         ids=["sure model", "list too short", "nothing", "can't read", "no proof", "only the looks agree, pass", "only the looks agree, hold", "value is not what is written"])
 def test_not_proof(f):
     assert judge(f).run().result == R.ASK
 

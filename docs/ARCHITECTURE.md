@@ -98,7 +98,7 @@ flowchart TB
   H -->|it is not| H2[A second reviewer] --> OK
 ```
 
-Sums are searched exhaustively: every combination of a page's candidate readings is tested against its total to the paisa, and a figure is accepted only if every valid combination gives it the same value.
+For every figure Milaan keeps a short list of likely readings. The search tests the combinations of these against the page total to the paisa, and a figure is accepted only if every combination that fits gives it the same value. The lists are cut to the likeliest readings and unlikely branches are dropped, so the search covers what was kept and not every number that could be written there. An accepted set is always added up once more from the figures themselves.
 
 A reviewer inspecting a crop is never shown the model's reading, keeping human review independent of the model.
 
@@ -110,7 +110,7 @@ A reviewer inspecting a crop is never shown the model's reading, keeping human r
 
 **One crop never serves two distinct columns.** When price and amount come from the same written region, neither is accepted from its reading alone.
 
-**A second tier for typed figures only.** Quantities allowed by an agreement often appear in no sum. Patram classifies every figure in a priced list as typed or handwritten. A typed figure may be accepted when at least three readings agree and confidence exceeds a threshold set on practice documents. These figures carry the proof "alike" to distinguish them from proved figures, and results are always reported with and without them; handwriting is never accepted this way (`milaan/build/alike.py`).
+**A second tier for typed figures only.** Quantities allowed by an agreement often appear in no sum. Patram classifies every figure in a priced list as typed or handwritten. A typed figure may be accepted when at least three readings agree and confidence exceeds a threshold set on practice documents. These figures carry the mark "alike", and results are reported with and without them. Handwriting is never accepted this way (`milaan/build/alike.py`). The mark is not a proof: such a figure is shown in tables and searched, and wherever money depends on it the rules treat it as open and a reviewer is asked (`proved` in `milaan/links.py`).
 
 Code: `milaan/solve/` (sum search), `milaan/build/prove.py`, `milaan/build/form.py` (measurement books that describe each item in running text instead of a ruled table). Metrics appear on the Quality screen.
 

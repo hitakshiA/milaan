@@ -1,9 +1,11 @@
 """Records a running Milaan, so that the whole product can be tried on a plain web page with no server and no graphics card behind it.
-usage: python samples/record.py http://127.0.0.1:8124 [sample id]      on a server that has no file open yet. Writes web/replay/public/replay/; then VITE_REPLAY=1 npx vite build
+usage: MILAAN_PUBLIC_URL=https://the.website milaan demo --port 8124      a server that has no file open yet. The setting is the address of the website: the links in its Excel file lead there
+       python samples/record.py http://127.0.0.1:8124 [sample id]      writes web/replay/public/replay/; then VITE_REPLAY=1 npx vite build
 Nothing is written by hand: every screen, page picture, answer to a question and step of the bill is what the server sent. For the real file, the readings a person would type come from its answer key (demo/real/school.key.txt)."""
 import io, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from openpyxl import load_workbook
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]; sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tests/search")]
@@ -49,6 +51,12 @@ def truth(papers: list[dict]) -> dict[str, str]:
     return T
 
 
+def links(book: bytes, site: str, pid: str, pages: dict) -> int:
+    """How many links the Excel file has. Each one has to open a page of this recording on the website."""
+    L = [f"{c.hyperlink.target}#{c.hyperlink.location or ''}" for ws in load_workbook(io.BytesIO(book)) for row in ws for c in row if c.hyperlink]; good = {f"{site.rstrip('/')}/#/p/{pid}/page/{i}" for i in pages}
+    assert set(L) <= good, sorted(set(L) - good)[:3]; return len(L)
+
+
 def main(url: str, sample: str) -> None:
     s = Server(url); OUT.mkdir(parents=True, exist_ok=True); [f.unlink() for f in OUT.rglob("*") if f.is_file()]; meta = next(x for x in s.get("/samples") if x["id"] == sample); own = json.loads((ROOT / "samples/samples.json").read_text()); own = next(x for x in own if x["id"] == sample)
     save = lambda name, x: (OUT / name).write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
@@ -76,7 +84,7 @@ def main(url: str, sample: str) -> None:
     with ThreadPoolExecutor(4) as ex: said = list(ex.map(lambda q: s.get(f"{at}/ask", {"question": q[0]}), ask))
     means = {q: tongues.Q["English"][i] for l, Q in tongues.Q.items() if l != "English" for i, q in enumerate(Q)}      # the same question in English, for somebody who does not read the language
     save("asks.json", [{"lang": l, "means": means.get(q), **a} for (q, l), a in zip(ask, said)])
-    (OUT / "bill.xlsx").write_bytes(s.raw(f"{at}/export.xlsx"))
+    book = s.raw(f"{at}/export.xlsx"); (OUT / "bill.xlsx").write_bytes(book); site = s.get("/office")["public_url"]; led = links(book, site, pid, pages); print(f"the Excel file has {led} links to {site}" if led else f"THE EXCEL FILE HAS NO LINKS: the server gives {site} as its address. Start it with MILAAN_PUBLIC_URL, see above")
     base["record"] = s.get(f"{at}/record"); save("base.json", {"people": s.people, "sample": meta, "summary": summary, "film": film, "pages": pages, "names": {x["id"]: x["name"] for x in L}, "release": s.get("/release"), "quality": s.get("/quality"), "spots": s.get("/spot-checks"), "spot": s.get("/spot-checks/status"), **base})
     save("reading.json", stories)
     # every open question answered with what stands on the paper, the most telling first, and what each answer did to the bill

@@ -19,7 +19,9 @@ if want & {"cord", "all"}:
     for f in (d / "data").glob("*.parquet"): (ROOT / "cord" / f.name).exists() or (ROOT / "cord" / f.name).symlink_to(f)
 if want & {"ohr", "all"}:
     whole("opendatalab/OHR-Bench", "7f833e3eda9a571a9ea545a8f6d476fa1685033d", ROOT / "ohr", allow_patterns=["OHR-Bench_v2.parquet", "pdfs.zip"])
-    q = ROOT / "ohr/qas_v2.json"; q.exists() or q.write_bytes(urllib.request.urlopen("https://raw.githubusercontent.com/opendatalab/OHR-Bench/main/data/qas_v2.json", timeout=120).read())
+    q = ROOT / "ohr/qas_v2.json"; Q = q.read_bytes() if q.exists() else urllib.request.urlopen("https://raw.githubusercontent.com/opendatalab/OHR-Bench/798dd3db7c27bb07019ff6b3661abd37cedae145/data/qas_v2.json", timeout=120).read()
+    if hashlib.sha256(Q).hexdigest() != "2446db28741fa9f392067ee7aae7f3b05e0d85c584069a50ddd5b1b5bc783f58": sys.exit("The questions of OHR-Bench are not the ones we measured on. Nothing was read.")
+    q.write_bytes(Q)
 if want & {"lang", "all"}:
     whole("sarvamai/indic-ocr-bench", "84ce7ce447456a92bcbf25f3c0a55d6a5a44a24b", ROOT / "lang/sarvam"); whole("hyperbots-inc/synthetic-hindi-business-documents", "2b6ebeeda4f3ebbb45041b11923c404d3719bbb5", ROOT / "lang/hyper")
 if want & {"weather", "all"} and not (ROOT / "weather/Images").exists():

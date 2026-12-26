@@ -1,5 +1,6 @@
 """Track 2 on OHR-Bench v2 (public, 8,561 pages, 7 kinds of document): the search of the product, step by step, over different read-outs of the same pages.
-usage: ohr_search.py helpers_url out.jsonl name=reads.jsonl ... [col:gt_text ...] [only=reads.jsonl] [n=2000] [far=1] [piece=120] [order=file.jsonl]
+usage: ohr_search.py helpers_url out.jsonl name=reads.jsonl ... [col:gt_text ...]      col: a column of the set, gt_text or one of its damaged versions
+       [only=reads.jsonl] [n=2000] [far=1] [piece=120] [order=file.jsonl]
   piece=         length of a piece in words        order=   writes the first five pages found for each question, with and without the right page
   far=1          the pages of only= hold the text of each reader, ALL other pages of the collection stay there as perfect text, so the question has to find its page among 8,561
   words          BM25 over whole pages                        meaning    vectors of pieces of about 120 words, a page counts by its best piece
@@ -24,11 +25,12 @@ def pieces(t, size=int(get('piece=', 120))):      # blocks (a table row, a line)
             if n >= size: P.append(' \n'.join(cur)); cur = cur[-1:] if len(cur) > 1 and len(cur[-1].split()) < size / 2 else []; n = sum(len(c.split()) for c in cur)
     if cur: P.append(' \n'.join(cur))
     return P or [' ']
+if other := [c for c in cols if c not in pq.read_schema(H + 'OHR-Bench_v2.parquet').names]: sys.exit(f"The set has no column {', '.join(other)}. What a reader wrote is given as name=reads.jsonl (ohr_read.py).")
 T = pq.read_table(H + 'OHR-Bench_v2.parquet', columns=list(dict.fromkeys(['doc_name', 'page_idx', 'gt_text'] + cols))).to_pylist(); far = get('far=', '') == '1'; mine = [keep is None or (t['doc_name'], int(t['page_idx'])) in keep for t in T]; T = [t for t, k in zip(T, mine) if k or far]; mine = [k for k in mine if k or far]; pages = [(t['doc_name'], int(t['page_idx'])) for t in T]; ix = {p: i for i, p in enumerate(pages)}; doc = np.array([p[0] for p in pages])
 Q = [q for q in load() if q['p'] in ix and mine[ix[q['p']]]]; random.Random(7).shuffle(Q); Q = Q[:N]; g = np.array([ix[q['p']] for q in Q]); qs = [q['questions'] for q in Q]; print(len(pages), 'pages', len(Q), 'questions', flush=True)
 src = {c: [t[c] or '' for t in T] for c in cols}
 for a in A[2:]:
-    if '=' in a and not a.startswith(('only=', 'n=', 'far=', 'piece=', 'order=')): n, f = a.split('='); R = {(r['doc'], r['page']): r['text'] for r in map(json.loads, open(f))}; src[n] = [(R.get(p) or '') if k else t['gt_text'] or '' for p, k, t in zip(pages, mine, T)]; print(n, 'pages missing', sum(p not in R for p, k in zip(pages, mine) if k))
+    if '=' in a and not a.startswith(('only=', 'n=', 'far=', 'piece=', 'order=')): n, f = a.split('='); R = {(r['doc'], r['page']): r['text'] for r in map(json.loads, open(f))}; src[n] = [(R.get(p) or '') if k else t['gt_text'] or '' for p, k, t in zip(pages, mine, T)]; gap = sum(p not in R for p, k in zip(pages, mine) if k); gap and sys.exit(f"{f}: {gap} of the {sum(mine)} pages are not in it, so nothing was counted.")
 qv = M.vectors(qs, True); HAD = {}
 def vectors(L):      # the same piece is only turned into a vector once
     new = [x for x in dict.fromkeys(L) if x not in HAD]

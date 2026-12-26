@@ -1,0 +1,21 @@
+# Only for ./milaan.sh measure, and only on this machine's own address: the evaluation talks to Patram and to the helpers directly.
+# With two copies of Patram (setup --size both) the first one, as BharatGen published it, answers at :8000 and ours at :8000/second. Without a second copy that path gives an error, and measure does not use it.
+{
+	admin off
+	auto_https off
+}
+:8000 {
+	handle_path /second/* {
+		reverse_proxy patram2:8000 {
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy patram:8000 {
+			flush_interval -1
+		}
+	}
+}
+:8100 {
+	reverse_proxy helpers:8100
+}

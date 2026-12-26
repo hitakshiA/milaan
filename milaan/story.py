@@ -8,7 +8,7 @@ from .types import Box, Look, Page, PageStory, Paper, Stage
 
 VIEW = {"box": "alone in its box", "near": "closer", "wide": "with more around it", "sharp": "with more contrast", "words": "as words", "words2": "as words, larger", "line": "as one line", "large": "as one line, larger", "found": "where Patram points", "found near": "where Patram points, closer", "found wide": "where Patram points, with more around it"}
 KIND = {"line": "a line outside the tables", "head": "a heading", "print": "a printed figure", "found": "a figure Patram pointed at", "led": "a line of the form", "across": "a line that runs over the columns", "rate": "as a rate", "fact": "where Patram points"}
-BY = {"row_product": "by the multiplication in their row", "page_sum": "by the total at the end", "carry": "by the page before", "amount": "by quantity times price", "second_paper": "by a second paper", "in_words": "by the words beside them", "pdf_text": "from the text inside the PDF", "alike": "because they are typed and read the same every time", "person": "by a person"}
+BY = {"row_product": "by the multiplication in their row", "page_sum": "by the total at the end", "carry": "by the page before", "amount": "by quantity times price", "second_paper": "by a second paper", "in_words": "by the words beside them", "pdf_text": "from the text inside the PDF", "person": "by a person"}
 MANY = lambda n, w, s=None: f"{n:,} {w if n == 1 else s or w + 's'}"
 
 
@@ -45,9 +45,9 @@ def story(page: Page, reads: PageReads, papers: list[Paper], release: str = "") 
     if L := by("facts"):
         from .reader.facts import details
         n = len(details(L[0]["text"])[1]); add("details", "Labelled details", f"{MANY(n, 'detail')} asked for as a form, then each looked for on the paper", L + by("fact"), [tuple(round(r["box"][k], 4) for k in ("x0", "y0", "x1", "y1")) for r in by("written")])
-    F = {f.id: f for p in papers for f in [*p.fields.values(), *(f for r in p.rows for f in r.figures.values())] if f.box and f.box.page_id == page.id}; ok = [f for f in F.values() if f.state.value == "accept"]; why = Counter(q.kind.value for f in ok for q in f.proofs[:1])
+    F = {f.id: f for p in papers for f in [*p.fields.values(), *(f for r in p.rows for f in r.figures.values())] if f.box and f.box.page_id == page.id}; ok = [f for f in F.values() if f.state.value == "accept"]; why = Counter(next((q.kind.value for q in f.proofs if q.kind.value != "alike"), "alike") for f in ok); same = why.pop("alike", 0)
     if F:
-        add("proof", "The sums decide", f"{len(ok)} of {MANY(len(F), 'number')} are proved" + (": " + ", ".join(f"{n} {BY[k]}" for k, n in why.most_common(4)) if why else ""))
+        add("proof", "The sums decide", f"{len(ok) - same} of {MANY(len(F), 'number')} are proved" + (": " + ", ".join(f"{n} {BY[k]}" for k, n in why.most_common(4)) if why else "") + (f". {MANY(same, 'typed one')} read the same every time, which counts for the table and the search but never for money" if same else ""))
     looks: dict[str, list[Look]] = {}; near = [r for r in R if r.get("box") and r.get("text") is not None and r.get("kind") in ("cell", "line", "print", "found", "led", "across", "rate", "fact")]
     for f in F.values():
         L = [r for r in near if _in(r["box"], f.box) > .6 and (r["box"]["y1"] - r["box"]["y0"]) < 3 * max(.004, f.box.y1 - f.box.y0)]

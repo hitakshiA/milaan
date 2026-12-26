@@ -1,5 +1,6 @@
 """The blind tests on city bills once more, from Patram's saved readings to the counted figures: no graphics card and no download.
 usage: rebuild.py OUT [first] [second] [third] [loose] [run ...] [keep]      nothing named: every set and every run whose readings are here. keep: the unpacked readings and the built bills stay (about 2 GB), otherwise only the counts
+Exit code: 0 the counts are the published ones, 3 every bill was counted and some counts are others, 1 something failed and nothing may be used.
 What happens: the readings (saved/*.tar.xz) are unpacked after their hashes were checked; every bill is built from them, that is proved, laid beside its other papers and checked; the result is compared with the keys typed by eye (keys/).
 A blind run is built with the code as it was frozen before the test (code/*.tar.xz, every file checked against the list of hashes made at the freeze), all others with the code of this folder. The counts go to OUT/counts.
 The frozen code had a fault: a sum that ran over a set of texts could end in another last digit in another process and so decide a tie between two lines differently. It is left as it was. Every bill is therefore built with PYTHONHASHSEED=0; set that variable to try another order. Today's code gives the same bill for every order (tests/results/test_same_every_time.py).
@@ -13,9 +14,11 @@ HERE = Path(__file__).resolve().parent
 # set -> run -> (readings, frozen code or nothing). Two readings: the second reader's looks are laid beside the first one's, page by page
 RUNS = {"first": {"blind": (["first.blind"], "first"), "now": (["first.now"], ""), "published": (["first.published"], ""), "both": (["first.published", "first.now"], "")},
         "second": {"blind": (["second.blind"], "second"), "now": (["second.blind"], "")},
-        "third": {"published": (["third.published"], "third"), "tuned": (["third.tuned"], "third"), "both": (["third.published", "third.tuned"], "third")},
+        "third": {"published": (["third.published"], "third"), "tuned": (["third.tuned"], "third"), "both": (["third.published", "third.tuned"], "third"),
+                  "published_now": (["third.published"], ""), "now": (["third.tuned"], ""), "both_now": (["third.published", "third.tuned"], "")},
         "loose": {"now": (["loose"], "")}}
 FROZEN = {"first": "frozen.txt", "second": "frozen2.txt", "third": "frozen3.txt"}
+OTHER = 3                                                     # the exit code when every bill was built and counted, and the counts are not the published ones. Every failure ends with 1
 sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
 
 
@@ -78,7 +81,7 @@ def main(out: Path, names: list[str]) -> None:
         for r in built:
             a, b = count(s, r, out / "counts"), count(s, r); ok = a == b; same &= ok; print(f"  {s} {r}: {'the same counts as published' if ok else 'NOT the counts as published: ' + ', '.join(f'{k} {b.get(k)} -> {v}' for k, v in a.items() if b.get(k) != v)}", flush=True)
     for d in () if keep else (out / "saved", out / "code", *(out / s for s in plan)): shutil.rmtree(d, ignore_errors=True)
-    print(f"\n{time.time() - t0:.0f} s, {took:.0f} s of one processor"); sys.exit(0 if same else 1)
+    print(f"\n{time.time() - t0:.0f} s, {took:.0f} s of one processor"); sys.exit(0 if same else OTHER)
 
 
 if __name__ == "__main__":

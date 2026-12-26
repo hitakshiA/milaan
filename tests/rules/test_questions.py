@@ -100,3 +100,17 @@ def test_links_to_the_pictures():
     unsure(p, "b.5.rate", ("325.00", .5), ("335.00", .5))
     q = ask(p)[0]
     assert q.crop_url == q.context_url == "/api/pages/bill1/image?w=1600"      # the whole page, never a piece cut out of it
+
+
+def test_no_money_on_a_figure_that_only_agreeing_looks_support():
+    """A typed figure that every look read the same is shown as read. It clears nothing and holds nothing: a person is asked, and never hears what was read."""
+    def bill(rate):
+        p = make(spec()); f = every(p)["agr.5.rate"]; f.text, f.value = rate, D(rate); return p, f
+    same = every(make(spec()))["agr.5.rate"].text
+    for rate, proved in ((same, R.PASS), ("100.00", R.HOLD)):
+        p, f = bill(rate); line = lambda: next(l for l in check("construction", p).lines if l.id == "b.5")
+        assert line().result == proved and line().waiting_amount == 0
+        f.proofs = [Proof(kind=ProofKind.ALIKE, text="typed, and 4 separate looks all read it")]; l = line()
+        assert l.result == R.ASK and l.waiting_amount == l.claimed_amount > 0
+        q = next(q for q in ask(p) if q.figure_id == "agr.5.rate"); assert rate not in q.text and q.options == []
+        f.proofs.append(Proof(kind=ProofKind.PERSON, text="seen by a person")); assert line().result == proved

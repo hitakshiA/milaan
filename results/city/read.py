@@ -18,7 +18,7 @@ class Looks:
 
 def build(a: tuple[Path, str]) -> tuple[str, str]:
     """From the saved readings of one job to its papers and its checked bill."""
-    out, job = a; d = out / job
+    out, job = a; d = out / job; (d / "build.json").unlink(missing_ok=True)      # when it fails, no bill of an earlier run may be counted in its place
     try:
         from milaan.build import assemble
         from milaan.engine import PageReads
@@ -75,6 +75,7 @@ def main(src: Path, out: Path, only: list[str]) -> None:
         for r in ex.map(_read, P):
             if r: S.append(r); log.write(json.dumps(r | {"at": round(time.time() - t0, 1)}) + "\n"); log.flush()
     s = time.time() - t1; print(f"READ {len(S)} of {len(P)} pages in {s:.0f} s, {s / max(1, len(P)):.1f} s a page, {sum(r['looks'] for r in S)} looks ({sum(r['new'] for r in S)} new), {sum(r['tokens'] for r in S)} tokens", flush=True); rebuild(out, jobs)
+    if len(S) < len(P): sys.exit(f"{len(P) - len(S)} pages could not be read. Start it again: what was read is kept.")
 
 
 if __name__ == "__main__":

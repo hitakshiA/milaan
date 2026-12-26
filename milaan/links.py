@@ -10,7 +10,7 @@ from decimal import Decimal
 from functools import lru_cache
 from difflib import SequenceMatcher
 from .glossary import DIGITS, UNITS, english
-from .types import Figure, Paper, PaperKind, Row, State
+from .types import Figure, Paper, PaperKind, ProofKind, Row, State
 
 # ---------------------------------------------------------------- names of figures
 
@@ -101,8 +101,13 @@ def everywhere(paper: Paper, name: str) -> list[Figure]:
 
 
 def proved(f: Figure | None) -> bool:
-    """Accepted AND carrying a named proof. "The model was sure" is not a proof."""
-    return f is not None and f.state == State.ACCEPT and bool(f.proofs) and (f.value is not None or bool(f.text))
+    """Accepted AND carrying a named proof. "The model was sure" is not a proof, and neither is "every look read the same": such a figure is shown and searched, and money never rests on it."""
+    return f is not None and f.state == State.ACCEPT and any(p.kind != ProofKind.ALIKE for p in f.proofs) and (f.value is not None or bool(f.text))
+
+
+def only_alike(f: Figure | None) -> bool:
+    """Accepted because the looks agree and for no other reason (build/alike.py)."""
+    return f is not None and f.state == State.ACCEPT and bool(f.proofs) and not proved(f)
 
 
 # ---------------------------------------------------------------- normal forms

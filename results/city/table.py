@@ -1,9 +1,10 @@
 """The tests on bills of the city of Bengaluru, counted figure by figure.
 usage: python results/city/table.py [FOLDER]                              prints the tables from the counts in FOLDER (default results/city/counts, the published ones)
        python results/city/table.py make FOLDER SET KEYS name=RUN [...]   compares runs of read.py with the keys and writes the counts. SET: first, second, third or loose
-Three files for every set:
+Four files for every set:
   SET.csv.gz       one line per figure of the keys: job, paper, page, row, field, what the eye read, and for every run what Milaan read with a letter behind it: A accepted, and after the colon what it was accepted on (WAYS), o left open for a person, nothing when it was not seen
   SET.beside.csv   every figure that is accepted on a page with a key and has no partner in the key: a row of its own, a column the key leaves out, a figure the eye could not read. It was looked up on the page (outside.py)
+  SET.lines.csv    one line per page with a key and run, by a looser rule: a figure counts when it stands anywhere in the right line. What the one reading of the whole page finds, what Milaan's rows hold, and what stands on the first scan when this page is a second one
   SET.bills.csv    one line per bill and run: pages, lines, money, questions, holds
 Right and accepted are shares of all figures of the keys, seen or not. Wrong is counted among all accepted figures of the pages with a key, those beside the key included. A figure that stands on the page but is taken for another kind of figure counts as wrong too.
 A row of the key is paired with a row of Milaan by its figures. A row that has nothing in common with any row of the key therefore stays without a partner; what is accepted in it is in SET.beside.csv, so it is counted too.
@@ -15,7 +16,7 @@ HERE = Path(__file__).resolve().parent; COUNTS = HERE / "counts"; sys.path[:0] =
 from score import SAYS, get, num, pair, rows_of, upper
 
 SETS = {"first": "First blind test: 40 bills", "second": "Second blind test: 12 more bills, after repairs", "third": "Third blind test: new bills, three ways of reading", "loose": "Fourteen loose book pages, handwritten, without a bill"}
-RUNS = {"blind": "blind, code frozen before", "now": "today's code, not blind", "both": "published and tuned together", "again": "tuned, read a second time", "published": "Patram 1.5 as published", "tuned": "tuned", "fp8": "tuned, 8 bits"}
+RUNS = {"blind": "blind, code frozen before", "now": "today's code, not blind", "both": "published and tuned together", "again": "tuned, read a second time", "published": "Patram 1.5 as published", "tuned": "tuned", "fp8": "tuned, 8 bits", "published_now": "as published, today's code", "both_now": "both together, today's code"}
 MONEY = ("claimed", "payable", "held", "waiting", "waiting_paper"); KEEP = ("job", "paper", "page", "row", "field", "eye")
 # what a figure was accepted on. Most have several proofs; the first of these groups that is among them counts
 WAYS = {"sum": ("row_product", "page_sum", "carry", "amount", "in_words"), "second_paper": ("second_paper",), "file_text": ("pdf_text",), "alike": ("alike",)}
@@ -48,6 +49,8 @@ def make(to: Path, name: str, keys: Path, runs: dict[str, Path]) -> None:
                 cells = [f"{g['text']}|{'A:' + way(g) if g['state'] == 'accept' else 'o'}" if i in at and (g := get(field, O[at[i]], row)) and g.get("text") else "" for O, at in got]; out.append([job, kind, n, i + 1, SAYS.get(field, field), eye, *cells])
     if missing: raise SystemExit("These bills were not built, so nothing is counted: " + ", ".join(sorted(set(missing))))
     to.mkdir(parents=True, exist_ok=True); write(to / f"{name}.csv.gz", [*KEEP, *runs], out); write(to / f"{name}.beside.csv", ["run", "job", "paper", "page", "field", "milaan", "eye", "verdict", "way"], more); print(name, len(out), "figures of the keys,", len(more), "accepted beside them")
+    from readers import in_line
+    write(to / f"{name}.lines.csv", ["run", "job", "paper", "page", "figures", "whole_page", "milaan", "second_scan", "on_the_first"], [[r, *l] for r, p in runs.items() for l in in_line(p, keys)])
     if name == "loose": return
     L = []
     for r, p in runs.items():
@@ -59,12 +62,12 @@ def count(name: str, run: str, folder: Path = COUNTS) -> dict:
     """One run in numbers. "ways" says what the accepted figures were accepted on, [accepted, wrong] for each. "accepted" counts the figures of the keys, "beside" the accepted ones that have no partner there, "wrong" both kinds."""
     R = rows(folder / f"{name}.csv.gz"); L = [(r[run].rpartition("|"), r["eye"]) for r in R]; Y = [r for r in rows(folder / f"{name}.beside.csv") if r["run"] == run]; X = [r["verdict"] for r in Y]; off = X.count("other heading"); bad = sum(num(t) != num(e) for (t, _, s), e in L if s[:1] == "A"); W = {w: [0, 0] for w in WAYS_SAY}
     for w, wrong in [*((s[2:], num(t) != num(e)) for (t, _, s), e in L if s[:1] == "A"), *((r["way"], r["verdict"] in ("wrong", "other heading")) for r in Y)]: W[w][0] += 1; W[w][1] += wrong
-    M = [m for m in rows(folder / f"{name}.bills.csv") if m["run"] == run]
-    return {"bills": len(M), "bills_with_key": len({r["job"] for r in R}), "pages": len({(r["job"], r["paper"], r["page"]) for r in R}), "figures": len(R), "right": sum(bool(t) and num(t) == num(e) for (t, *_), e in L), "accepted": sum(s[:1] == "A" for (_, _, s), _ in L), "wrong_in_key": bad, "beside": len(X), "wrong_beside": X.count("wrong"), "other_heading": off,
+    M = [m for m in rows(folder / f"{name}.bills.csv") if m["run"] == run]; P = [p for p in rows(folder / f"{name}.lines.csv") if p["run"] == run]; add = lambda k, L: sum(int(p[k]) for p in L); T = [p for p in P if p["second_scan"] == "1"]
+    return {"in_the_right_line": {"whole_page": add("whole_page", P), "milaan": add("milaan", P), "second_scans": len(T), "figures_on_second_scans": add("figures", T), "of_these_on_the_first": add("on_the_first", T), "with_the_first_scan": sum(max(int(p["milaan"]), int(p["on_the_first"])) if p["second_scan"] == "1" else int(p["milaan"]) for p in P)}, "bills": len(M), "bills_with_key": len({r["job"] for r in R}), "pages": len({(r["job"], r["paper"], r["page"]) for r in R}), "figures": len(R), "right": sum(bool(t) and num(t) == num(e) for (t, *_), e in L), "accepted": sum(s[:1] == "A" for (_, _, s), _ in L), "wrong_in_key": bad, "beside": len(X), "wrong_beside": X.count("wrong"), "other_heading": off,
             "unsettled": X.count("unreadable") + X.count("not looked at"), "wrong": bad + X.count("wrong") + off, "all_accepted": sum(s[:1] == "A" for (_, _, s), _ in L) + len(X), "unseen": sum(not t for (t, *_), _ in L), "ways": {w: v for w, v in W.items() if v[0]}}
 
 
-PAIRS = (("published", "now"), ("both", "published"), ("both", "now"), ("published", "tuned"), ("both", "tuned"))
+PAIRS = (("published", "now"), ("both", "published"), ("both", "now"), ("published", "tuned"), ("both", "tuned"), ("published_now", "now"), ("both_now", "published_now"), ("both_now", "now"))
 
 
 def _look(r: dict, run: str) -> tuple[bool, bool, bool]:

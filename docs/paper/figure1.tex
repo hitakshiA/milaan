@@ -88,7 +88,7 @@
 % prove: sheets joined by the carried total
 \foreach \x [count=\i] in {11.08,11.80,12.52} {\draw[ink!60,fill=white,line width=.45pt] (\x-.02,.80) rectangle ++(.44,.68); \foreach \y in {1.36,1.26,1.16} {\fill[ink!30] (\x+.05,\y) rectangle ++(.13,.035); \draw[ink!55,line width=.35pt] (\x+.31,\y+.015) circle (.032);} \node[fill=ink,text=white,inner sep=0pt,minimum size=.17cm,font=\fontsize{4.6}{4.6}\selectfont] (S\i) at (\x+.31,.94) {$\Sigma$};}
 \draw[->,tie,line width=.7pt] (S1.east) to[out=0,in=180] (11.80+.02,1.39); \draw[->,tie,line width=.7pt] (S2.east) to[out=0,in=180] (12.52+.02,1.39);
-\node[word] at (11.95,.67) {exact inference\\over linked sheets,\\every proof is named};
+\node[word] at (11.95,.67) {joint inference\\over linked sheets,\\every proof is named};
 % check: three papers against each other
 \foreach \p/\x/\y/\t in {A/14.525/1.46/agreement,B/13.96/.90/book,C/15.09/.90/bill} \node[chip,minimum height=.29cm] (\p) at (\x,\y) {\t}; \draw[tie,line width=.7pt] (A) -- (B) (A) -- (C) (B) -- (C);
 \node[word] at (14.525,.67) {32 rules across\\documents, holds on\\proved figures only};
