@@ -13,6 +13,7 @@ import { Close, Cost, Faq } from "./welcome/End";
 import { Desk } from "./welcome/Desk";
 import { Engine } from "./welcome/Engine";
 import { Meet } from "./welcome/Meet";
+import { Audit, Ours } from "./welcome/Ours";
 import { Overbill } from "./welcome/Overbill";
 import { jump, Roll } from "./welcome/parts";
 import { Office, People } from "./welcome/People";
@@ -59,7 +60,7 @@ export function Welcome({ theme, to }: { theme: string; to?: string }) {
   return (
     <div ref={at} className={cn("lp", stands && "stands")}>
       <Bar />
-      <main id="main" tabIndex={-1} className="outline-none"><Meet /><Tape /><Today /><Walk /><Overbill /><Engine q={q} /><Take /><Catches /><Whole /><div className="relative"><Wanted /><Tongues /></div><Research q={q} /><People /><Office /><Desk /><Cost q={q} /><Faq /></main>
+      <main id="main" tabIndex={-1} className="outline-none"><Meet /><Tape /><Ours /><Today /><Audit /><Walk /><Overbill /><Engine q={q} /><Take /><Catches /><Whole /><div className="relative"><Wanted /><Tongues /></div><Research q={q} /><People /><Office /><Desk /><Cost q={q} /><Faq /></main>
       <Close />
       <Ways />
     </div>

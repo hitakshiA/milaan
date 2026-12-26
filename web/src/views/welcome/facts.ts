@@ -39,6 +39,8 @@ export const FORMS: { name: string; first: number; five: number; ours?: boolean 
   { name: "Markdown", first: 91.2, five: 97.5, ours: true }, { name: "HTML", first: 89.4, five: 97.2 }, { name: "Plain text", first: 88.7, five: 94 }, { name: "One-line page summary", first: 77.1, five: 91.9 }, { name: "JSON", first: 74.6, five: 75.4 },
   { name: "Tesseract instead of Patram", first: 70.1, five: 76.1 }, { name: "Clean text typed by people", first: 92.6, five: 97.5 },
 ];
+/** The size of the large archive that was searched. */
+export const BIG_PAGES = "8,561";
 /** Among all 8,561 pages, on the plain text Patram read. Only the last two were counted to five. */
 export const BIG: { name: string; first: number; five?: number }[] = [
   { name: "Keyword match", first: 61.6 }, { name: "Keywords and meaning mixed", first: 66.5 }, { name: "Meaning alone", first: 74.6 }, { name: "Both, then a second model re-reads the top hits", first: 78.5, five: 84.9 }, { name: "Same on human-typed text", first: 84.5, five: 90.8 },
