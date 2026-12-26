@@ -238,7 +238,7 @@ Then we took twelve invented pages and ruined them in seven ways at three streng
 
 How does Milaan do on papers that nobody prepared for it? We drew 72 bills by lot from more than 9,100 public works in Bengaluru, had the answers typed before anybody saw what Milaan reads, froze the code, fixed the pass mark in advance, and scored each of the three rounds once. The typed answers are checked by the papers' own sums: 1,250 of their 1,275 multiplications come out. The results:
 
-- **Proof beats certainty.** Milaan accepted 1,741 figures of the answer keys in the three rounds, and 39 of them were wrong. If you take as many by the model's own certainty, 73 are wrong. If you ask the model only once for each figure, 119.
+- **Proof beats certainty.** Milaan accepted 1,741 figures of the answer keys in the three rounds, and 39 of them were wrong. If you take as many by the model's own certainty, 74 are wrong. If you ask the model only once for each figure, 120.
 - **The digits are read well.** In a random sample of accepted figures, the number itself was right in 346 of 355 readable places. None of the 40 errors counted in the third round was a misread digit. Most were right numbers under a wrong heading.
 - **The holds it makes today are supported.** Milaan makes two holds on these 72 bills, and the papers support both. One is a road item agreed per square metre and billed per cubic metre: Rs 7,97,035.
 - **Money is not cleared on a guess.** Where the proof is missing from the file, Milaan asks for it and says where to look.

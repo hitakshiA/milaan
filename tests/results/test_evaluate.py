@@ -184,6 +184,13 @@ def test_a_number_taken_out_of_a_finished_run_ends_the_next_one_with_1(monkeypat
     assert E.main([f"out={out}"]) == 1; t = (out / "report.md").read_text(); assert "1 of the published ones not in this run" in t and "- city.first.blind.right" in t and "no number is called 'city.first.blind.right'" in t
 
 
+@pytest.mark.parametrize("how,name,more,ends", [(E.AGAIN, "city.first.blind.right", 5, 0), (E.AGAIN, "city.first.blind.right", 6, 1), (E.AGAIN, "city.blind_by_certainty.same.error", .009, 0), (E.AGAIN, "city.blind_by_certainty.same.error", .011, 1), (E.AGAIN, "city.third.both.money.questions_median", .5, 0), (E.QUOTED, "city.first.blind.right", 1, 1)])
+def test_another_kind_of_processor_may_move_a_few_figures(monkeypatch, tmp_path, how, name, more, ends):
+    """Every difference is listed all the same. What is only quoted was not counted on this processor, so it has to be the published number."""
+    out = complete(monkeypatch, tmp_path); fn, *rest = E.STEPS["all"]; monkeypatch.setitem(E.STEPS, "all", (lambda r: fn(r) | {name: PUBLISHED[name] + more} | (r.by(how, "tuned", "city") or {}), *rest))
+    assert E.main([f"out={out}"]) == ends; t = (out / "report.md").read_text(); assert f"| {name} |" in t and ("numbers are confirmed" in t) == (not ends) and ("explains" in t) == bool(ends)
+
+
 def test_a_number_nobody_published_ends_the_run_with_1(monkeypatch, tmp_path):
     out = complete(monkeypatch, tmp_path); fn, *rest = E.STEPS["all"]; monkeypatch.setitem(E.STEPS, "all", (lambda r: fn(r) | {"city.first.blind.rihgt": 1}, *rest)); assert E.main([f"out={out}"]) == 1 and "- city.first.blind.rihgt" in (out / "report.md").read_text()
 

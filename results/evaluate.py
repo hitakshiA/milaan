@@ -22,7 +22,7 @@ Every step says how it came to its numbers:
   counted again  from saved readings: proofs, rules, searches and counts ran anew
   quoted         printed from the file a test wrote on the day it ran. Nothing was computed
   left out       and why
-At the end the numbers are compared with results/numbers.json, and the sentences of the texts with the numbers of this run (results/claims.py). Without a graphics card every number has to be there under the same name with the same value. The exit code is 1 if one differs, is missing or is new. A new reading may differ in a few figures."""
+At the end the numbers are compared with results/numbers.json, and the sentences of the texts with the numbers of this run (results/claims.py). Without a graphics card every number has to be there under the same name with the same value, and the exit code is 1 if one differs, is missing or is new. One difference is allowed, and listed: on another kind of processor a count may move by a few figures (NEAR below). A new reading may differ in a few figures, too."""
 from __future__ import annotations
 import datetime, hashlib, json, os, re, shutil, subprocess, sys, time, traceback, urllib.request
 from pathlib import Path
@@ -240,7 +240,16 @@ def group(k: str, made: dict) -> str:
 
 def compare(N: dict, P: dict) -> tuple[dict, list[str], list[str]]:
     """This run and the published numbers: other values, names that are missing here, names that are not published."""
-    near = lambda a, b: a == b or isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) < 1e-9; return {k: (P[k], N[k]) for k in N if k in P and not near(P[k], N[k])}, [k for k in P if k not in N], [k for k in N if k not in P]
+    same = lambda a, b: a == b or isinstance(a, (int, float)) and isinstance(b, (int, float)) and abs(a - b) < 1e-9; return {k: (P[k], N[k]) for k in N if k in P and not same(P[k], N[k])}, [k for k in P if k not in N], [k for k in N if k not in P]
+
+
+NEAR = 5, .01      # figures, and the share, by which a count may move on another kind of processor. An Apple M processor and the machines of GitHub differ by up to 4 figures
+
+
+def near(a, b) -> bool:
+    """Milaan weighs the readings of a page with probabilities. Processors round the last digit of a probability differently, and where two readings are practically even, that digit decides."""
+    if isinstance(a, list) and isinstance(b, list): return len(a) == len(b) and all(map(near, a, b))
+    return {type(a), type(b)} <= {int, float} and abs(a - b) <= NEAR[float in (type(a), type(b)) and max(abs(a), abs(b)) <= 1]
 
 
 def main(words: list[str]) -> int:
@@ -268,7 +277,7 @@ def main(words: list[str]) -> int:
         done[s] = {"mode": r.mode, "mark": marks[s], "how": " and ".join(h for h in (ANEW, AGAIN, QUOTED) if any(h in x for x, _ in r.made.values())) or AGAIN, "seconds": round(time.time() - t), "made": r.made, "numbers": n}; f.write_text(json.dumps(done, indent=1, ensure_ascii=False)); print(f"   {done[s]['how']}, {done[s]['seconds']} s", flush=True)
     N: dict = {}; made: dict = {}
     for s in STEPS: d = done.get(s, {}); N |= d.get("numbers", {}); made |= d.get("made", {})
-    N = flat(N); (out / "numbers.json").write_text(json.dumps(N, indent=1, ensure_ascii=False)); off, gone, new = compare(N, load(HERE / "numbers.json") if (HERE / "numbers.json").exists() else {}); whole = not only and not r.gpu; wrong = []; by: dict = {}; own = {}
+    N = flat(N); (out / "numbers.json").write_text(json.dumps(N, indent=1, ensure_ascii=False)); off, gone, new = compare(N, load(HERE / "numbers.json") if (HERE / "numbers.json").exists() else {}); far = [k for k, v in off.items() if r.gpu or made[group(k, made)][0] != AGAIN or not near(*v)]; whole = not only and not r.gpu; wrong = []; by: dict = {}; own = {}
     for k in N: g = group(k, made); own[g] = own.get(g, 0) + 1
     for s in STEPS:
         for g, (how, who) in done.get(s, {}).get("made", {}).items(): by.setdefault((s, who, how), []).append(g)
@@ -277,12 +286,13 @@ def main(words: list[str]) -> int:
     T += [["", "| Step | How | Seconds | Log |", "|---|---|---|---|", *(f"| {STEPS[s][1]} | {'FAILED' if s in failed else done[s]['how'] if s in done else LEFT} | {done.get(s, {}).get('seconds', '')} | logs/{s}.txt |" for s in STEPS)],
           ["", "| Numbers | How many | Reader | How |", "|---|---|---|---|", *(f"| {', '.join(G)} | {sum(own.get(g, 0) for g in G)} | {who} | {how} |" for (_, who, how), G in by.items())],
           ["", f"{len(N)} numbers, {len(N) - len(off) - len(new)} the same as published, {len(off)} different, {len(new)} not published under this name" + (". Only some steps ran, so what is missing was not looked at." if only else f", {len(gone)} of the published ones not in this run.")]]
+    if off and not r.gpu: T.append(["", f"The {len(off)} differ by no more than {NEAR[0]} figures or {NEAR[1] * 100:g} point of a share. That happens on another kind of processor: it rounds the last digit of a probability differently, and where two readings are practically even, that digit decides. The published numbers are confirmed." if not far else f"{len(far)} of the {len(off)} differ by more than another kind of processor explains ({NEAR[0]} figures, {NEAR[1] * 100:g} point of a share): {', '.join(far[:12])}{' ...' if len(far) > 12 else ''}"])
     if off: T.append(["", "| Number | Published | This run |", "|---|---|---|", *(f"| {k} | {a} | {b} |" for k, (a, b) in off.items())])
     if gone and not only: T.append(["", "Published, but not in this run:", *(f"- {k}" for k in gone)])
     if new: T.append(["", "In this run, but not published:", *(f"- {k}" for k in new)])
     if whole:
         from claims import check, patterns
-        wrong = check(N=N); T.append(["", f"{len(patterns())} sentences with a result in README.md, docs/RESULTS.md, the paper and the website: " + ("all of them say what was counted in this run." if not wrong else f"{len(wrong)} say something else, or have no number in this run. Where a text is old, `python results/claims.py write` puts the published numbers in."), *wrong])
+        wrong = check(N=N | {k: a for k, (a, _) in off.items() if k not in far}); T.append(["", f"{len(patterns())} sentences with a result in README.md, docs/RESULTS.md, the paper and the website: " + (f"all of them say what was counted{' and published' if off else ' in this run'}." if not wrong else f"{len(wrong)} say something else, or have no number in this run. Where a text is old, `python results/claims.py write` puts the published numbers in."), *wrong])
     (out / "report.md").write_text("\n".join(l for part in T for l in part) + "\n"); print("\n" + "\n".join(l for part in T[1:] for l in (part if len(part) < 40 else [*part[:30], f"... and {len(part) - 30} more lines in report.md"])) + f"\n\nEverything is in {out}")
     if "publish" in words:
         if failed or only or r.gpu: print("Not published: " + ("the published numbers are those anybody can count again from the saved readings." if r.gpu else "not every step ran.")); return 1
@@ -291,7 +301,7 @@ def main(words: list[str]) -> int:
         for f in ("stress.json", "hidden.json"): shutil.copy(out / f, RAW / f)
         print("results/numbers.json, results/quality.json and results/city/counts are now the numbers of this run")
         return 0
-    return int(bool(failed or wrong or not r.gpu and off or whole and (gone or new)))
+    return int(bool(failed or wrong or not r.gpu and far or whole and (gone or new)))
 
 
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

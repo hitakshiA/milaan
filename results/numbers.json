@@ -317,6 +317,25 @@
  "city.first.blind.fields.book amount to date.right": 0,
  "city.first.blind.fields.book amount to date.accepted": 0,
  "city.first.blind.fields.book amount to date.unseen": 3,
+ "city.first.blind.by_certainty.figures": 1434,
+ "city.first.blind.by_certainty.bills": 36,
+ "city.first.blind.by_certainty.accepted": 854,
+ "city.first.blind.by_certainty.wrong": 26,
+ "city.first.blind.by_certainty.error": 0.0304,
+ "city.first.blind.by_certainty.same.wrong": 28,
+ "city.first.blind.by_certainty.same.error": 0.0328,
+ "city.first.blind.by_certainty.same.more": 0.0023,
+ "city.first.blind.by_certainty.same.range": [
+  -0.0199,
+  0.0336
+ ],
+ "city.first.blind.by_certainty.closest.wrong": 30,
+ "city.first.blind.by_certainty.closest.error": 0.0351,
+ "city.first.blind.by_certainty.closest.more": 0.0047,
+ "city.first.blind.by_certainty.closest.range": [
+  -0.019,
+  0.042
+ ],
  "city.first.blind.money.claimed": 77291766.22,
  "city.first.blind.money.payable": 387800.47,
  "city.first.blind.money.held": 1365969.44,
@@ -349,25 +368,6 @@
  "city.first.blind.drawn_by_lot.with_wrong_places.share": 10.1,
  "city.first.blind.drawn_by_lot.with_wrong_places.low": 4.2,
  "city.first.blind.drawn_by_lot.with_wrong_places.high": 17.4,
- "city.first.blind.by_certainty.figures": 1434,
- "city.first.blind.by_certainty.bills": 36,
- "city.first.blind.by_certainty.accepted": 854,
- "city.first.blind.by_certainty.wrong": 26,
- "city.first.blind.by_certainty.error": 0.0304,
- "city.first.blind.by_certainty.same.wrong": 28,
- "city.first.blind.by_certainty.same.error": 0.0328,
- "city.first.blind.by_certainty.same.more": 0.0023,
- "city.first.blind.by_certainty.same.range": [
-  -0.0199,
-  0.0336
- ],
- "city.first.blind.by_certainty.closest.wrong": 30,
- "city.first.blind.by_certainty.closest.error": 0.0351,
- "city.first.blind.by_certainty.closest.more": 0.0047,
- "city.first.blind.by_certainty.closest.range": [
-  -0.019,
-  0.042
- ],
  "city.first.now.in_the_right_line.whole_page": 1810,
  "city.first.now.in_the_right_line.milaan": 1723,
  "city.first.now.in_the_right_line.second_scans": 1,
@@ -476,6 +476,25 @@
  "city.first.now.fields.book amount to date.right": 0,
  "city.first.now.fields.book amount to date.accepted": 0,
  "city.first.now.fields.book amount to date.unseen": 3,
+ "city.first.now.by_certainty.figures": 1757,
+ "city.first.now.by_certainty.bills": 37,
+ "city.first.now.by_certainty.accepted": 1065,
+ "city.first.now.by_certainty.wrong": 2,
+ "city.first.now.by_certainty.error": 0.0019,
+ "city.first.now.by_certainty.same.wrong": 20,
+ "city.first.now.by_certainty.same.error": 0.0188,
+ "city.first.now.by_certainty.same.more": 0.0169,
+ "city.first.now.by_certainty.same.range": [
+  0.0022,
+  0.0375
+ ],
+ "city.first.now.by_certainty.closest.wrong": 29,
+ "city.first.now.by_certainty.closest.error": 0.0272,
+ "city.first.now.by_certainty.closest.more": 0.0254,
+ "city.first.now.by_certainty.closest.range": [
+  0.0101,
+  0.0469
+ ],
  "city.first.now.money.claimed": 123321464.84,
  "city.first.now.money.payable": 297318.9,
  "city.first.now.money.held": 0.0,
@@ -490,36 +509,17 @@
  "city.first.now.money.questions_most": 450,
  "city.first.now.money.holds": 0,
  "city.first.now.money.pages": 1629,
- "city.first.now.by_certainty.figures": 1757,
- "city.first.now.by_certainty.bills": 37,
- "city.first.now.by_certainty.accepted": 1065,
- "city.first.now.by_certainty.wrong": 2,
- "city.first.now.by_certainty.error": 0.0019,
- "city.first.now.by_certainty.same.wrong": 20,
- "city.first.now.by_certainty.same.error": 0.0188,
- "city.first.now.by_certainty.same.more": 0.0169,
- "city.first.now.by_certainty.same.range": [
-  0.0023,
-  0.0375
- ],
- "city.first.now.by_certainty.closest.wrong": 29,
- "city.first.now.by_certainty.closest.error": 0.0272,
- "city.first.now.by_certainty.closest.more": 0.0254,
- "city.first.now.by_certainty.closest.range": [
-  0.0101,
-  0.0469
- ],
  "city.first.published.in_the_right_line.whole_page": 1863,
- "city.first.published.in_the_right_line.milaan": 1778,
+ "city.first.published.in_the_right_line.milaan": 1779,
  "city.first.published.in_the_right_line.second_scans": 1,
  "city.first.published.in_the_right_line.figures_on_second_scans": 8,
  "city.first.published.in_the_right_line.of_these_on_the_first": 8,
- "city.first.published.in_the_right_line.with_the_first_scan": 1786,
+ "city.first.published.in_the_right_line.with_the_first_scan": 1787,
  "city.first.published.bills": 40,
  "city.first.published.bills_with_key": 40,
  "city.first.published.pages": 75,
  "city.first.published.figures": 2263,
- "city.first.published.right": 1715,
+ "city.first.published.right": 1717,
  "city.first.published.accepted": 1176,
  "city.first.published.wrong_in_key": 2,
  "city.first.published.beside": 193,
@@ -528,7 +528,7 @@
  "city.first.published.unsettled": 1,
  "city.first.published.wrong": 12,
  "city.first.published.all_accepted": 1369,
- "city.first.published.unseen": 469,
+ "city.first.published.unseen": 465,
  "city.first.published.ways.sum": [
   1250,
   8
@@ -538,8 +538,8 @@
   4
  ],
  "city.first.published.resampled.right": [
-  0.6477,
-  0.8393
+  0.649,
+  0.8397
  ],
  "city.first.published.resampled.accepted": [
   0.3851,
@@ -582,17 +582,17 @@
  "city.first.published.fields.book amount.accepted": 4,
  "city.first.published.fields.book amount.unseen": 50,
  "city.first.published.fields.book number.figures": 170,
- "city.first.published.fields.book number.right": 148,
+ "city.first.published.fields.book number.right": 149,
  "city.first.published.fields.book number.accepted": 89,
- "city.first.published.fields.book number.unseen": 22,
+ "city.first.published.fields.book number.unseen": 21,
  "city.first.published.fields.book length.figures": 165,
- "city.first.published.fields.book length.right": 154,
+ "city.first.published.fields.book length.right": 155,
  "city.first.published.fields.book length.accepted": 105,
- "city.first.published.fields.book length.unseen": 9,
+ "city.first.published.fields.book length.unseen": 8,
  "city.first.published.fields.book breadth.figures": 122,
  "city.first.published.fields.book breadth.right": 118,
  "city.first.published.fields.book breadth.accepted": 87,
- "city.first.published.fields.book breadth.unseen": 3,
+ "city.first.published.fields.book breadth.unseen": 2,
  "city.first.published.fields.bill previous quantity.figures": 9,
  "city.first.published.fields.bill previous quantity.right": 3,
  "city.first.published.fields.bill previous quantity.accepted": 2,
@@ -604,7 +604,7 @@
  "city.first.published.fields.book depth.figures": 102,
  "city.first.published.fields.book depth.right": 95,
  "city.first.published.fields.book depth.accepted": 69,
- "city.first.published.fields.book depth.unseen": 2,
+ "city.first.published.fields.book depth.unseen": 1,
  "city.first.published.fields.book quantity to date.figures": 3,
  "city.first.published.fields.book quantity to date.right": 0,
  "city.first.published.fields.book quantity to date.accepted": 0,
@@ -613,6 +613,25 @@
  "city.first.published.fields.book amount to date.right": 0,
  "city.first.published.fields.book amount to date.accepted": 0,
  "city.first.published.fields.book amount to date.unseen": 3,
+ "city.first.published.by_certainty.figures": 1798,
+ "city.first.published.by_certainty.bills": 37,
+ "city.first.published.by_certainty.accepted": 1176,
+ "city.first.published.by_certainty.wrong": 2,
+ "city.first.published.by_certainty.error": 0.0017,
+ "city.first.published.by_certainty.same.wrong": 21,
+ "city.first.published.by_certainty.same.error": 0.0179,
+ "city.first.published.by_certainty.same.more": 0.0162,
+ "city.first.published.by_certainty.same.range": [
+  0.0042,
+  0.0375
+ ],
+ "city.first.published.by_certainty.closest.wrong": 38,
+ "city.first.published.by_certainty.closest.error": 0.0323,
+ "city.first.published.by_certainty.closest.more": 0.0306,
+ "city.first.published.by_certainty.closest.range": [
+  0.0142,
+  0.0542
+ ],
  "city.first.published.money.claimed": 122540806.5,
  "city.first.published.money.payable": 297318.9,
  "city.first.published.money.held": 0.0,
@@ -735,6 +754,25 @@
  "city.first.both.fields.book amount to date.right": 0,
  "city.first.both.fields.book amount to date.accepted": 0,
  "city.first.both.fields.book amount to date.unseen": 3,
+ "city.first.both.by_certainty.figures": 1823,
+ "city.first.both.by_certainty.bills": 37,
+ "city.first.both.by_certainty.accepted": 1243,
+ "city.first.both.by_certainty.wrong": 3,
+ "city.first.both.by_certainty.error": 0.0024,
+ "city.first.both.by_certainty.same.wrong": 20,
+ "city.first.both.by_certainty.same.error": 0.0161,
+ "city.first.both.by_certainty.same.more": 0.0137,
+ "city.first.both.by_certainty.same.range": [
+  0.0019,
+  0.0299
+ ],
+ "city.first.both.by_certainty.closest.wrong": 54,
+ "city.first.both.by_certainty.closest.error": 0.0434,
+ "city.first.both.by_certainty.closest.more": 0.041,
+ "city.first.both.by_certainty.closest.range": [
+  0.0212,
+  0.0674
+ ],
  "city.first.both.money.claimed": 123956130.78,
  "city.first.both.money.payable": 297318.9,
  "city.first.both.money.held": 0.0,
@@ -763,29 +801,10 @@
  "city.first.both.drawn_by_lot.with_wrong_places.share": 6.8,
  "city.first.both.drawn_by_lot.with_wrong_places.low": 1.6,
  "city.first.both.drawn_by_lot.with_wrong_places.high": 16.2,
- "city.first.both.by_certainty.figures": 1823,
- "city.first.both.by_certainty.bills": 37,
- "city.first.both.by_certainty.accepted": 1243,
- "city.first.both.by_certainty.wrong": 3,
- "city.first.both.by_certainty.error": 0.0024,
- "city.first.both.by_certainty.same.wrong": 20,
- "city.first.both.by_certainty.same.error": 0.0161,
- "city.first.both.by_certainty.same.more": 0.0137,
- "city.first.both.by_certainty.same.range": [
-  0.0023,
-  0.0299
- ],
- "city.first.both.by_certainty.closest.wrong": 55,
- "city.first.both.by_certainty.closest.error": 0.0442,
- "city.first.both.by_certainty.closest.more": 0.0418,
- "city.first.both.by_certainty.closest.range": [
-  0.022,
-  0.0687
- ],
  "city.first.published_less_now.right": [
-  0.0234,
-  0.0074,
-  0.042
+  0.0243,
+  0.0084,
+  0.0428
  ],
  "city.first.published_less_now.accepted": [
   0.049,
@@ -793,9 +812,9 @@
   0.1228
  ],
  "city.first.both_less_published.right": [
-  0.0075,
-  0.0029,
-  0.014
+  0.0066,
+  0.0022,
+  0.0129
  ],
  "city.first.both_less_published.accepted": [
   0.0296,
@@ -912,6 +931,25 @@
  "city.second.blind.fields.book depth.right": 2,
  "city.second.blind.fields.book depth.accepted": 2,
  "city.second.blind.fields.book depth.unseen": 0,
+ "city.second.blind.by_certainty.figures": 610,
+ "city.second.blind.by_certainty.bills": 11,
+ "city.second.blind.by_certainty.accepted": 314,
+ "city.second.blind.by_certainty.wrong": 1,
+ "city.second.blind.by_certainty.error": 0.0032,
+ "city.second.blind.by_certainty.same.wrong": 3,
+ "city.second.blind.by_certainty.same.error": 0.0096,
+ "city.second.blind.by_certainty.same.more": 0.0064,
+ "city.second.blind.by_certainty.same.range": [
+  -0.0129,
+  0.0726
+ ],
+ "city.second.blind.by_certainty.closest.wrong": 8,
+ "city.second.blind.by_certainty.closest.error": 0.0255,
+ "city.second.blind.by_certainty.closest.more": 0.0223,
+ "city.second.blind.by_certainty.closest.range": [
+  0.0026,
+  0.087
+ ],
  "city.second.blind.money.claimed": 17496287.78,
  "city.second.blind.money.payable": 22873.29,
  "city.second.blind.money.held": 1609.63,
@@ -944,25 +982,6 @@
  "city.second.blind.drawn_by_lot.with_wrong_places.share": 5.1,
  "city.second.blind.drawn_by_lot.with_wrong_places.low": 1.6,
  "city.second.blind.drawn_by_lot.with_wrong_places.high": 10.7,
- "city.second.blind.by_certainty.figures": 610,
- "city.second.blind.by_certainty.bills": 11,
- "city.second.blind.by_certainty.accepted": 314,
- "city.second.blind.by_certainty.wrong": 1,
- "city.second.blind.by_certainty.error": 0.0032,
- "city.second.blind.by_certainty.same.wrong": 3,
- "city.second.blind.by_certainty.same.error": 0.0096,
- "city.second.blind.by_certainty.same.more": 0.0064,
- "city.second.blind.by_certainty.same.range": [
-  -0.0129,
-  0.0726
- ],
- "city.second.blind.by_certainty.closest.wrong": 8,
- "city.second.blind.by_certainty.closest.error": 0.0255,
- "city.second.blind.by_certainty.closest.more": 0.0223,
- "city.second.blind.by_certainty.closest.range": [
-  0.0026,
-  0.087
- ],
  "city.second.now.in_the_right_line.whole_page": 595,
  "city.second.now.in_the_right_line.milaan": 555,
  "city.second.now.in_the_right_line.second_scans": 1,
@@ -1063,6 +1082,25 @@
  "city.second.now.fields.book depth.right": 2,
  "city.second.now.fields.book depth.accepted": 2,
  "city.second.now.fields.book depth.unseen": 0,
+ "city.second.now.by_certainty.figures": 610,
+ "city.second.now.by_certainty.bills": 11,
+ "city.second.now.by_certainty.accepted": 297,
+ "city.second.now.by_certainty.wrong": 0,
+ "city.second.now.by_certainty.error": 0.0,
+ "city.second.now.by_certainty.same.wrong": 3,
+ "city.second.now.by_certainty.same.error": 0.0101,
+ "city.second.now.by_certainty.same.more": 0.0101,
+ "city.second.now.by_certainty.same.range": [
+  0.0,
+  0.0714
+ ],
+ "city.second.now.by_certainty.closest.wrong": 7,
+ "city.second.now.by_certainty.closest.error": 0.0236,
+ "city.second.now.by_certainty.closest.more": 0.0236,
+ "city.second.now.by_certainty.closest.range": [
+  0.0041,
+  0.0864
+ ],
  "city.second.now.money.claimed": 16923176.01,
  "city.second.now.money.payable": 22873.29,
  "city.second.now.money.held": 1609.63,
@@ -1095,25 +1133,6 @@
  "city.second.now.drawn_by_lot.with_wrong_places.share": 10.2,
  "city.second.now.drawn_by_lot.with_wrong_places.low": 3.3,
  "city.second.now.drawn_by_lot.with_wrong_places.high": 20.5,
- "city.second.now.by_certainty.figures": 610,
- "city.second.now.by_certainty.bills": 11,
- "city.second.now.by_certainty.accepted": 297,
- "city.second.now.by_certainty.wrong": 0,
- "city.second.now.by_certainty.error": 0.0,
- "city.second.now.by_certainty.same.wrong": 3,
- "city.second.now.by_certainty.same.error": 0.0101,
- "city.second.now.by_certainty.same.more": 0.0101,
- "city.second.now.by_certainty.same.range": [
-  0.0,
-  0.0714
- ],
- "city.second.now.by_certainty.closest.wrong": 7,
- "city.second.now.by_certainty.closest.error": 0.0236,
- "city.second.now.by_certainty.closest.more": 0.0236,
- "city.second.now.by_certainty.closest.range": [
-  0.0041,
-  0.0864
- ],
  "city.third.published.in_the_right_line.whole_page": 1042,
  "city.third.published.in_the_right_line.milaan": 800,
  "city.third.published.in_the_right_line.second_scans": 4,
@@ -1238,6 +1257,25 @@
  "city.third.published.fields.book amount to date.right": 0,
  "city.third.published.fields.book amount to date.accepted": 0,
  "city.third.published.fields.book amount to date.unseen": 6,
+ "city.third.published.by_certainty.figures": 768,
+ "city.third.published.by_certainty.bills": 19,
+ "city.third.published.by_certainty.accepted": 484,
+ "city.third.published.by_certainty.wrong": 14,
+ "city.third.published.by_certainty.error": 0.0289,
+ "city.third.published.by_certainty.same.wrong": 35,
+ "city.third.published.by_certainty.same.error": 0.0723,
+ "city.third.published.by_certainty.same.more": 0.0434,
+ "city.third.published.by_certainty.same.range": [
+  0.01,
+  0.0947
+ ],
+ "city.third.published.by_certainty.closest.wrong": 45,
+ "city.third.published.by_certainty.closest.error": 0.093,
+ "city.third.published.by_certainty.closest.more": 0.064,
+ "city.third.published.by_certainty.closest.range": [
+  0.0199,
+  0.1475
+ ],
  "city.third.published.money.claimed": 55114716.4,
  "city.third.published.money.payable": 259430.0,
  "city.third.published.money.held": 0.0,
@@ -1380,6 +1418,25 @@
  "city.third.tuned.fields.book amount to date.right": 0,
  "city.third.tuned.fields.book amount to date.accepted": 0,
  "city.third.tuned.fields.book amount to date.unseen": 6,
+ "city.third.tuned.by_certainty.figures": 822,
+ "city.third.tuned.by_certainty.bills": 20,
+ "city.third.tuned.by_certainty.accepted": 528,
+ "city.third.tuned.by_certainty.wrong": 12,
+ "city.third.tuned.by_certainty.error": 0.0227,
+ "city.third.tuned.by_certainty.same.wrong": 33,
+ "city.third.tuned.by_certainty.same.error": 0.0625,
+ "city.third.tuned.by_certainty.same.more": 0.0398,
+ "city.third.tuned.by_certainty.same.range": [
+  -0.0112,
+  0.108
+ ],
+ "city.third.tuned.by_certainty.closest.wrong": 38,
+ "city.third.tuned.by_certainty.closest.error": 0.072,
+ "city.third.tuned.by_certainty.closest.more": 0.0492,
+ "city.third.tuned.by_certainty.closest.range": [
+  -0.0018,
+  0.1178
+ ],
  "city.third.tuned.money.claimed": 60954859.6,
  "city.third.tuned.money.payable": 0.0,
  "city.third.tuned.money.held": 806828.27,
@@ -1526,6 +1583,25 @@
  "city.third.both.fields.book amount to date.right": 0,
  "city.third.both.fields.book amount to date.accepted": 0,
  "city.third.both.fields.book amount to date.unseen": 6,
+ "city.third.both.by_certainty.figures": 845,
+ "city.third.both.by_certainty.bills": 19,
+ "city.third.both.by_certainty.accepted": 573,
+ "city.third.both.by_certainty.wrong": 12,
+ "city.third.both.by_certainty.error": 0.0209,
+ "city.third.both.by_certainty.same.wrong": 43,
+ "city.third.both.by_certainty.same.error": 0.075,
+ "city.third.both.by_certainty.same.more": 0.0541,
+ "city.third.both.by_certainty.same.range": [
+  0.0049,
+  0.121
+ ],
+ "city.third.both.by_certainty.closest.wrong": 82,
+ "city.third.both.by_certainty.closest.error": 0.1431,
+ "city.third.both.by_certainty.closest.more": 0.1222,
+ "city.third.both.by_certainty.closest.range": [
+  0.0363,
+  0.2624
+ ],
  "city.third.both.money.claimed": 66470753.49,
  "city.third.both.money.payable": 292396.0,
  "city.third.both.money.held": 806275.11,
@@ -1558,25 +1634,6 @@
  "city.third.both.drawn_by_lot.with_wrong_places.share": 6.8,
  "city.third.both.drawn_by_lot.with_wrong_places.low": 1.7,
  "city.third.both.drawn_by_lot.with_wrong_places.high": 13.4,
- "city.third.both.by_certainty.figures": 845,
- "city.third.both.by_certainty.bills": 19,
- "city.third.both.by_certainty.accepted": 573,
- "city.third.both.by_certainty.wrong": 12,
- "city.third.both.by_certainty.error": 0.0209,
- "city.third.both.by_certainty.same.wrong": 42,
- "city.third.both.by_certainty.same.error": 0.0733,
- "city.third.both.by_certainty.same.more": 0.0524,
- "city.third.both.by_certainty.same.range": [
-  0.0043,
-  0.1192
- ],
- "city.third.both.by_certainty.closest.wrong": 81,
- "city.third.both.by_certainty.closest.error": 0.1414,
- "city.third.both.by_certainty.closest.more": 0.1204,
- "city.third.both.by_certainty.closest.range": [
-  0.0344,
-  0.2589
- ],
  "city.third.published_now.in_the_right_line.whole_page": 1042,
  "city.third.published_now.in_the_right_line.milaan": 800,
  "city.third.published_now.in_the_right_line.second_scans": 4,
@@ -1701,6 +1758,25 @@
  "city.third.published_now.fields.book amount to date.right": 0,
  "city.third.published_now.fields.book amount to date.accepted": 0,
  "city.third.published_now.fields.book amount to date.unseen": 6,
+ "city.third.published_now.by_certainty.figures": 783,
+ "city.third.published_now.by_certainty.bills": 19,
+ "city.third.published_now.by_certainty.accepted": 501,
+ "city.third.published_now.by_certainty.wrong": 0,
+ "city.third.published_now.by_certainty.error": 0.0,
+ "city.third.published_now.by_certainty.same.wrong": 25,
+ "city.third.published_now.by_certainty.same.error": 0.0499,
+ "city.third.published_now.by_certainty.same.more": 0.0499,
+ "city.third.published_now.by_certainty.same.range": [
+  0.0154,
+  0.0948
+ ],
+ "city.third.published_now.by_certainty.closest.wrong": 44,
+ "city.third.published_now.by_certainty.closest.error": 0.0878,
+ "city.third.published_now.by_certainty.closest.more": 0.0878,
+ "city.third.published_now.by_certainty.closest.range": [
+  0.0455,
+  0.1527
+ ],
  "city.third.published_now.money.claimed": 55116205.14,
  "city.third.published_now.money.payable": 259430.0,
  "city.third.published_now.money.held": 0.0,
@@ -1843,6 +1919,25 @@
  "city.third.now.fields.book amount to date.right": 0,
  "city.third.now.fields.book amount to date.accepted": 0,
  "city.third.now.fields.book amount to date.unseen": 6,
+ "city.third.now.by_certainty.figures": 834,
+ "city.third.now.by_certainty.bills": 20,
+ "city.third.now.by_certainty.accepted": 531,
+ "city.third.now.by_certainty.wrong": 1,
+ "city.third.now.by_certainty.error": 0.0019,
+ "city.third.now.by_certainty.same.wrong": 29,
+ "city.third.now.by_certainty.same.error": 0.0546,
+ "city.third.now.by_certainty.same.more": 0.0527,
+ "city.third.now.by_certainty.same.range": [
+  0.0045,
+  0.1082
+ ],
+ "city.third.now.by_certainty.closest.wrong": 34,
+ "city.third.now.by_certainty.closest.error": 0.064,
+ "city.third.now.by_certainty.closest.more": 0.0621,
+ "city.third.now.by_certainty.closest.range": [
+  0.013,
+  0.1183
+ ],
  "city.third.now.money.claimed": 59278409.25,
  "city.third.now.money.payable": 0.0,
  "city.third.now.money.held": 797034.96,
@@ -1857,25 +1952,6 @@
  "city.third.now.money.questions_most": 267,
  "city.third.now.money.holds": 1,
  "city.third.now.money.pages": 685,
- "city.third.now.by_certainty.figures": 834,
- "city.third.now.by_certainty.bills": 20,
- "city.third.now.by_certainty.accepted": 531,
- "city.third.now.by_certainty.wrong": 1,
- "city.third.now.by_certainty.error": 0.0019,
- "city.third.now.by_certainty.same.wrong": 28,
- "city.third.now.by_certainty.same.error": 0.0527,
- "city.third.now.by_certainty.same.more": 0.0508,
- "city.third.now.by_certainty.same.range": [
-  0.0045,
-  0.1062
- ],
- "city.third.now.by_certainty.closest.wrong": 33,
- "city.third.now.by_certainty.closest.error": 0.0621,
- "city.third.now.by_certainty.closest.more": 0.0603,
- "city.third.now.by_certainty.closest.range": [
-  0.0123,
-  0.117
- ],
  "city.third.both_now.in_the_right_line.whole_page": 1042,
  "city.third.both_now.in_the_right_line.milaan": 843,
  "city.third.both_now.in_the_right_line.second_scans": 4,
@@ -2004,6 +2080,25 @@
  "city.third.both_now.fields.book amount to date.right": 0,
  "city.third.both_now.fields.book amount to date.accepted": 0,
  "city.third.both_now.fields.book amount to date.unseen": 6,
+ "city.third.both_now.by_certainty.figures": 859,
+ "city.third.both_now.by_certainty.bills": 19,
+ "city.third.both_now.by_certainty.accepted": 583,
+ "city.third.both_now.by_certainty.wrong": 1,
+ "city.third.both_now.by_certainty.error": 0.0017,
+ "city.third.both_now.by_certainty.same.wrong": 36,
+ "city.third.both_now.by_certainty.same.error": 0.0617,
+ "city.third.both_now.by_certainty.same.more": 0.06,
+ "city.third.both_now.by_certainty.same.range": [
+  0.0054,
+  0.1211
+ ],
+ "city.third.both_now.by_certainty.closest.wrong": 80,
+ "city.third.both_now.by_certainty.closest.error": 0.1372,
+ "city.third.both_now.by_certainty.closest.more": 0.1355,
+ "city.third.both_now.by_certainty.closest.range": [
+  0.0586,
+  0.2623
+ ],
  "city.third.both_now.money.claimed": 64956500.59,
  "city.third.both_now.money.payable": 32966.0,
  "city.third.both_now.money.held": 797034.96,
@@ -2032,25 +2127,6 @@
  "city.third.both_now.drawn_by_lot.with_wrong_places.share": 15.3,
  "city.third.both_now.drawn_by_lot.with_wrong_places.low": 5.4,
  "city.third.both_now.drawn_by_lot.with_wrong_places.high": 26.5,
- "city.third.both_now.by_certainty.figures": 859,
- "city.third.both_now.by_certainty.bills": 19,
- "city.third.both_now.by_certainty.accepted": 583,
- "city.third.both_now.by_certainty.wrong": 1,
- "city.third.both_now.by_certainty.error": 0.0017,
- "city.third.both_now.by_certainty.same.wrong": 35,
- "city.third.both_now.by_certainty.same.error": 0.06,
- "city.third.both_now.by_certainty.same.more": 0.0583,
- "city.third.both_now.by_certainty.same.range": [
-  0.0052,
-  0.1199
- ],
- "city.third.both_now.by_certainty.closest.wrong": 79,
- "city.third.both_now.by_certainty.closest.error": 0.1355,
- "city.third.both_now.by_certainty.closest.more": 0.1338,
- "city.third.both_now.by_certainty.closest.range": [
-  0.056,
-  0.2601
- ],
  "city.third.published_less_now.right": [
   -0.0692,
   -0.113,
@@ -2195,6 +2271,50 @@
  "city.loose.now.fields.book depth.right": 36,
  "city.loose.now.fields.book depth.accepted": 25,
  "city.loose.now.fields.book depth.unseen": 7,
+ "city.loose.now.by_certainty.figures": 281,
+ "city.loose.now.by_certainty.bills": 13,
+ "city.loose.now.by_certainty.accepted": 166,
+ "city.loose.now.by_certainty.wrong": 0,
+ "city.loose.now.by_certainty.error": 0.0,
+ "city.loose.now.by_certainty.same.wrong": 0,
+ "city.loose.now.by_certainty.same.error": 0.0,
+ "city.loose.now.by_certainty.same.more": 0.0,
+ "city.loose.now.by_certainty.same.range": [
+  0.0,
+  0.0192
+ ],
+ "city.loose.now.by_certainty.closest.wrong": 1,
+ "city.loose.now.by_certainty.closest.error": 0.006,
+ "city.loose.now.by_certainty.closest.more": 0.006,
+ "city.loose.now.by_certainty.closest.range": [
+  0.0,
+  0.0695
+ ],
+ "city.blind_by_certainty.figures": 2889,
+ "city.blind_by_certainty.bills": 66,
+ "city.blind_by_certainty.accepted": 1741,
+ "city.blind_by_certainty.wrong": 39,
+ "city.blind_by_certainty.error": 0.0224,
+ "city.blind_by_certainty.same.wrong": 74,
+ "city.blind_by_certainty.same.error": 0.0425,
+ "city.blind_by_certainty.same.more": 0.0201,
+ "city.blind_by_certainty.same.range": [
+  0.0,
+  0.0439
+ ],
+ "city.blind_by_certainty.closest.wrong": 120,
+ "city.blind_by_certainty.closest.error": 0.0689,
+ "city.blind_by_certainty.closest.more": 0.0465,
+ "city.blind_by_certainty.closest.range": [
+  0.0169,
+  0.088
+ ],
+ "city.blind_by_certainty.whole.milaan.bills": 62,
+ "city.blind_by_certainty.whole.milaan.with_a_wrong_figure": 8,
+ "city.blind_by_certainty.whole.same.bills": 63,
+ "city.blind_by_certainty.whole.same.with_a_wrong_figure": 13,
+ "city.blind_by_certainty.whole.closest.bills": 62,
+ "city.blind_by_certainty.whole.closest.with_a_wrong_figure": 21,
  "city.lot.places": 509,
  "city.lot.readers_differed_on": 13,
  "city.lot.proof.figures": 438,
@@ -2921,30 +3041,5 @@
  "cost.seconds_for_43_pages.RTX PRO 6000, 96 GB, reader in 8 bits": 340,
  "cost.seconds_for_43_pages.RTX PRO 6000, 96 GB, reader in 16 bits": 442,
  "cost.seconds_for_43_pages.both copies, first run": 964,
- "cost.seconds_for_43_pages.both copies, second run": 947,
- "city.blind_by_certainty.figures": 2889,
- "city.blind_by_certainty.bills": 66,
- "city.blind_by_certainty.accepted": 1741,
- "city.blind_by_certainty.wrong": 39,
- "city.blind_by_certainty.error": 0.0224,
- "city.blind_by_certainty.same.wrong": 73,
- "city.blind_by_certainty.same.error": 0.0419,
- "city.blind_by_certainty.same.more": 0.0195,
- "city.blind_by_certainty.same.range": [
-  0.0,
-  0.0436
- ],
- "city.blind_by_certainty.closest.wrong": 119,
- "city.blind_by_certainty.closest.error": 0.0684,
- "city.blind_by_certainty.closest.more": 0.046,
- "city.blind_by_certainty.closest.range": [
-  0.0164,
-  0.0875
- ],
- "city.blind_by_certainty.whole.milaan.bills": 62,
- "city.blind_by_certainty.whole.milaan.with_a_wrong_figure": 8,
- "city.blind_by_certainty.whole.same.bills": 63,
- "city.blind_by_certainty.whole.same.with_a_wrong_figure": 13,
- "city.blind_by_certainty.whole.closest.bills": 62,
- "city.blind_by_certainty.whole.closest.with_a_wrong_figure": 21
+ "cost.seconds_for_43_pages.both copies, second run": 947
 }

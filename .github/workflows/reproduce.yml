@@ -1,5 +1,5 @@
 # Counts every published number again from Patram's saved readings, on machines without a graphics card.
-# Start it under Actions, "Run workflow". It turns green when each number is the published one and every sentence in the texts says the same.
+# Start it under Actions, "Run workflow". It takes about 25 minutes and turns green when the published numbers come out again and every sentence in the texts says the same.
 # Twelve machines build a twelfth of the city bills each, then one counts everything.
 name: reproduce
 on: { workflow_dispatch: {}, push: { branches: [reproduce] } }

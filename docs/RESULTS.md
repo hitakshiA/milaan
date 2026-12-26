@@ -2,11 +2,11 @@
 
 - **Handwriting.** Of 575 handwritten numbers that it never saw, our tuned Patram reads 93.4 % right. Patram as published reads 70.4 %.
 - **Knowing what is certain.** On 200 public shop receipts Milaan accepts 1,433 figures without a person, and 4 are wrong. If you take as many by the model's own certainty, 14 are wrong.
-- **City bills it never saw.** In three blind rounds Milaan accepted 1,741 figures of the answer keys, and 39 were wrong. By the model's own certainty 73 would be wrong, and 119 if the model reads each figure once.
+- **City bills it never saw.** In three blind rounds Milaan accepted 1,741 figures of the answer keys, and 39 were wrong. By the model's own certainty 74 would be wrong, and 120 if the model reads each figure once.
 - **Whole pages.** Among 210 pages, search puts the right one first for 87.3 % of the questions when our Patram reads them. When Tesseract reads them it is 70.1 %.
 - **Cost.** One RTX PRO 6000 card reads a bill of 43 pages in 340 seconds. In Mumbai a page costs Rs 1.72.
 
-`results/reproduce.sh` counts all of this again without a graphics card. It takes the saved Patram readings, rebuilds and checks every bill, and compares each count with [`results/numbers.json`](../results/numbers.json). It needs [uv](https://docs.astral.sh/uv/getting-started/installation), or fork the repository, press *Run workflow* on the action [`reproduce`](../.github/workflows/reproduce.yml), and GitHub does it. On your own installation, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills. All tests were run in December 2026.
+`results/reproduce.sh` counts all of this again without a graphics card. It takes the saved Patram readings, rebuilds and checks every bill, and compares each count with [`results/numbers.json`](../results/numbers.json). It needs [uv](https://docs.astral.sh/uv/getting-started/installation), or fork the repository, press *Run workflow* on the action [`reproduce`](../.github/workflows/reproduce.yml), and GitHub does it in about 25 minutes. On your own installation, `./milaan.sh measure` also re-reads the public test sets, and `./milaan.sh measure city` the city bills. All tests were run in December 2026.
 
 On 26 December a new installation read the public sets anew with our tuned copy. It accepted 77.8 % of the figures on the held-out receipts (78.2 % here), again with 4 wrong, and read 536 of the 575 handwritten numbers right (537 here). The Hindi, Marathi and English pages came within .7 points of the numbers below. [`results/fresh`](../results/fresh/2026-12-26-tuned/README.md) has the report.
 
@@ -61,11 +61,11 @@ Before the first test we set a strict pass mark: at most 1 % of the accepted fig
 |---|---|---|---|---|
 | First blind test | 854 | **26** | 28 | 30 |
 | Second blind test | 314 | **1** | 3 | 8 |
-| Third blind test | 573 | **12** | 42 | 81 |
-| **All three** | **1,741** | **39 (2.2 %)** | **73 (4.2 %)** | **119 (6.8 %)** |
+| Third blind test | 573 | **12** | 43 | 82 |
+| **All three** | **1,741** | **39 (2.2 %)** | **74 (4.3 %)** | **120 (6.9 %)** |
 | Bills with a wrong number | | **8 of 62** | 13 of 63 | 21 of 62 |
 
-"The same readings" is the harder rival: it starts from Milaan's own several looks at a figure and only leaves out the proof. Milaan makes 2.0 mistakes fewer in a hundred than this rival (0.0 to 4.4), and 4.6 fewer than one reading (1.6 to 8.8). Only figures of the answer keys can be compared this way, so the figures that Milaan accepted beside the keys are not in this table. [`results/city/certainty.py`](../results/city/certainty.py) does the count.
+"The same readings" is the harder rival: it starts from Milaan's own several looks at a figure and only leaves out the proof. Milaan makes 2.0 mistakes fewer in a hundred than this rival (0.0 to 4.4), and 4.7 fewer than one reading (1.7 to 8.8). Only figures of the answer keys can be compared this way, so the figures that Milaan accepted beside the keys are not in this table. [`results/city/certainty.py`](../results/city/certainty.py) does the count.
 
 **The 40 wrong figures of the third test.** None was a misread digit. 25 came from two pages, one without column headings and one with an unusual heading ("T.F"), where Milaan placed lengths, breadths, or heights under the wrong column name. Eleven were single-item quantities recorded as totals. Three were printed amounts corrected by hand by an officer, where Milaan kept the printed value. One item number was shifted a line too high. The first and third faults are fixed, each with a test. The saved readings of this test were made before Milaan looked for pen marks, so the counts after the repairs do not include the third fix.
 
@@ -176,10 +176,10 @@ The gain on single numbers is 23.0 points (18.4 to 27.8 when whole pages are res
 | | Read right | Accepted | Accepted and wrong |
 |---|---|---|---|
 | Our tuned copy, 40 bills | 73.4 % | 47.1 % | 7 of 1,258 (0.6 %) |
-| Patram 1.5 as published, 40 bills | 75.8 % | 52.0 % | 12 of 1,369 (0.9 %) |
+| Patram 1.5 as published, 40 bills | 75.9 % | 52.0 % | 12 of 1,369 (0.9 %) |
 | Both, joined, 40 bills | **76.5 %** | **54.9 %** | 14 of 1,456 (1.0 %) |
 
-On these mostly typed papers the two copies are close. The published model reads 2.3 points more figures right (0.7 to 4.2), and both together read the most, 0.8 points more than it alone (0.3 to 1.4).
+On these mostly typed papers the two copies are close. The published model reads 2.4 points more figures right (0.8 to 4.3), and both together read the most, 0.7 points more than it alone (0.2 to 1.3).
 
 We then ran the same comparison on unseen bills. The third blind test read every page with both copies and scored all three modes once, with the code and answer keys frozen beforehand:
 
