@@ -1,0 +1,34 @@
+"""A book that counts: "No. 3 Supplying ...", then one street on every line with "1x1 | 1", a net quantity, and the next item on the last line of a page with its number misread as a date."""
+from decimal import Decimal as D
+from types import SimpleNamespace as N
+from milaan.build.form import _titles, blocks
+from milaan.reader.led import Cell, LedRow
+
+STEEL, SIGN = "Supplying and fixing of steel name boards of 18 gauge sheet on two posts", "Supply and fixing of reflective sign boards with a single arrow"
+
+
+def row(y, **cells):
+    r = LedRow(y=(y / 40, (y + .9) / 40)); r.cells = {n: Cell(looks=[{"view": "row", "text": t, "candidates": []}, {"view": "page", "text": t, "candidates": []}], at={"page_id": "p", "x0": 0., "y0": y / 40, "x1": 1., "y1": (y + 1) / 40}) for n, t in cells.items()}; return r
+
+
+def book(*rows):
+    return [N(page=N(id="p-1"), sheets=[N(led=list(rows), x=[0., 1.])], sheaf="p", key="")]
+
+
+STREETS = ("2nd cross road, temple side", "Net bazar road, near the well", "3", "4th main road, school side")
+ROWS = [row(0, description=f"No. 3 {STEEL}"), *(row(k + 1, date="4", description=w, number="1x1", quantity="1", reference="nos") for k, w in enumerate(STREETS)), row(6, label="Net qty", quantity="4.00"), row(7, rate="@ Rs 7858.50/nos", quantity="31434.00"),
+        row(8, date="24.10.19", description=SIGN), row(9, description="Lake road junction", number="1x1", quantity="1", reference="nos"), row(10, description="Station road junction", number="1x1", quantity="1", reference="nos"), row(11, label="Net qty", quantity="2.00"), row(12, rate="@ Rs 14792.25/nos", quantity="29584.50")]
+KNOWN, RATES = {"3": [STEEL], "4": ["Supply and fixing of retro reflective single arrow sign boards"]}, {"3": D("7858.50"), "4": D("14792.25")}
+
+
+def test_a_line_that_counts_one_board_opens_no_item():
+    assert [k for k, *_ in _titles([(v, 0, k, r) for v in book(*ROWS) for k, r in enumerate(ROWS)])] == [0, 7]
+
+
+def test_a_number_written_as_no_3_is_the_number_of_the_item():
+    (_, n, words, *_), _ = _titles([(v, 0, k, r) for v in book(*ROWS) for k, r in enumerate(ROWS)]); assert n == {"3": 1.} and words.startswith("Supplying")
+
+
+def test_every_board_is_measured_under_its_own_item():
+    B, _ = blocks(book(*ROWS), KNOWN, RATES); assert [(b.item, len(b.rows), [d.words for d in b.rows]) for b in B] == [("3", 4, [STREETS[0], STREETS[1], STREETS[2], STREETS[3]]), ("4", 2, ["Lake road junction", "Station road junction"])]
+    assert all(d.kind == "measurement" and d.figs["quantity"].text == "1" for b in B for d in b.rows)

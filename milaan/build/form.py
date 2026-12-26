@@ -22,7 +22,9 @@ from .view import Spot, View, tidy, unit_of
 FIRST = re.compile(r"^\W*(\d{1,3}(?:\s*\.\s*\d)?)\s*[.):/\]]*\W*$")
 OPENS = re.compile(r"^\W*(\d{1,2})\s*[.)]+\s*(?=[^\W\d_]{3})")
 ITEM = re.compile(r"^\W*it[ea]m\W{0,3}(?:n[o0]\b|num\w*)?\W{0,4}(\d{1,3})(?:\s*[./]\s*(\d{1,2})(?=\W))?\s*[^\w\s]{0,3}\s*[^\w\s]{0,2}\s*", re.I)
-VERB = re.compile(r"^\W*(providing|provinding|supplying|dismantling|demolish\w*|earth ?work|filling|loading|water ?proof\w*|cement concrete|painting|removing|construct\w*|fixing|laying|excavat\w*)", re.I)
+VERB = re.compile(r"^\W*(providing|provinding|supplying|supply (?:and|of|&)|dismantling|demolish\w*|earth ?work|filling|loading|water ?proof\w*|cement concrete|painting|removing|construct\w*|fixing|laying|excavat\w*)", re.I)
+NAMED = re.compile(r"^\W*n[o0]\W{0,3}(\d{1,2})\W{0,3}(?=(?:providing|provinding|supply|supplying|dismantling|demolish|earth ?work|filling|loading|painting|removing|construct|fixing|laying|excavat|cement concrete))", re.I)      # "No. 3 Supplying and fixing of steel boards"
+TIMES = re.compile(r"^\W*\d{1,3}\s*[xX×]\s*\d{1,3}\b")                                    # "1x1" beside a street name: one board there, not an item that starts
 SIGNED = re.compile(r"certif|satisf|has not been claimed|contractor has|departmental issue|purchased|no dues|dues from", re.I)      # what stands above the signatures
 MEAN = re.compile(r"^\W*(\d+\.\d+)\s*\+\s*(\d+\.\d+)\W*$")
 NOT_DONE = re.compile(r"not operated|not executed|not done|item nil", re.I)
@@ -121,7 +123,7 @@ def _heads(rows: list[tuple[View, int, int, object]], rates: dict[str, Decimal] 
         mine = [h for h in H if end < h[0] <= b]
         if not mine:
             k = next((k for k in range(end + 1, a + 1) if len(re.findall(r"[^\W\d_]{3,}", tidy(rows[k][3].text("description")))) > 1 and not SIGNED.search(rows[k][3].text("description")) and not VIDE.search(rows[k][3].text("description"))), a); mine = [(k, {}, tidy(rows[k][3].text("description")), [], end >= 0)]; H = sorted([*H, *mine], key=lambda h: h[0])
-        own = [h for h in mine if i in h[1]] or [h for h in mine if not h[3]] or mine
+        own = [h for h in mine if i in h[1]] or [h for h in mine if not h[1]] or mine
         for h in own:                                         # a heading that carries this number, else the last one without any
             h[1][i] = h[1].get(i, 0.) + (1.5 if h is own[-1] else 1.2)
         end = b
@@ -141,9 +143,11 @@ def _titles(rows: list[tuple[View, int, int, object]]) -> list[tuple[int, dict[s
             out.append((k, N, w.strip(), [m[0]], True)); continue
         if any(n in r.cells and clean(r.text(n)) and value(clean(r.text(n))) is not None for n in SIZES) and "quantity" in r.cells and not VERB.match(r.text("description")) and not (any(re.match(r"^\W*\d{1,2}\s*[.)]", l["text"]) for n in ("item_no", "date") if n in r.cells for l in r.cells[n].looks) and len(re.findall(r"[^\W\d_]{4,}", r.text("description"))) > 2 and not _class(r, "")):
             continue
+        if any(TIMES.match(l["text"]) for n in ("number", "length") if n in r.cells for l in r.cells[n].looks) and not VERB.match(r.text("description")):
+            continue
         looks = [l["text"] for n in ("item_no", "date") if n in r.cells for l in r.cells[n].looks if l["text"]]; N = _numbers(looks); w = tidy(r.text("description"))
-        if not N and (m := OPENS.match(w.translate(DEVANAGARI))):
-            N = {norm_item(m[1]): 1.}; looks = [m[1]]
+        if not N and (m := OPENS.match(w.translate(DEVANAGARI)) or NAMED.match(w.translate(DEVANAGARI))):
+            N = {norm_item(m[1]): 1.}; looks = [m[1]]; w = NAMED.sub("", w)
         if len(re.findall(r"[^\W\d_]{3,}", w)) < 2 or not N and not VERB.match(w) or SIGNED.search(w):
             continue
         for _, _, _, q in rows[k + 1:k + 5]:                  # the sentence goes on over the next lines
@@ -364,7 +368,7 @@ def blocks(views: list[View], known: dict[str, list[str]], rates: dict[str, Deci
         cur.seen.append((k, v, ti, n, r)); cur.line[i] = k; F = {n: s for n in (*SIZES, "quantity") if n in r.cells and _vals(s := _spot(r.cells[n], n in SIZES[1:]))}
         if sum(k + 3 in _vals(F[n]) for k, n in enumerate((*SIZES, "quantity")) if n in F) >= 4:
             continue                                          # 3 | 4 | 5 | 6 | 7: the printed numbers of the columns
-        q = F.get("quantity"); sizes = [n for n in SIZES if n in F]; kind = _class(r, w); rate = _rate(r, rates.get(cur.item)); money = _money(r)
+        q = F.get("quantity"); sizes = [n for n in SIZES if n in F]; times = any(TIMES.match(l["text"]) for n in ("number", "length") if n in F for l in r.cells[n].looks) and _fits(F); kind = None if times else _class(r, w); rate = _rate(r, rates.get(cur.item)); money = _money(r)      # "Net ... road | 1x1 | 1" is a road, not a net quantity
         if VIDE.search(w) or VIDE.search(r.text("label")):
             m = [x for x in OTHER.findall(w) if len(x) >= 5]; cur.vide = m[0] if m and not cur.vide else cur.vide or "?"
         if cur.vide and (m := re.match(r"^\W*no\.?\s*(\d{5,7})", w, re.I)) and cur.vide == "?":
@@ -389,7 +393,7 @@ def blocks(views: list[View], known: dict[str, list[str]], rates: dict[str, Deci
             q = None; F.pop("quantity")
             if len(sizes) < 3:
                 continue
-        count = q is not None and sizes in (["number"], ["length"]) and not kind and not cur.vide and not cur.rows and not cur.less and _fits(F)      # "01 - - - = 01 no": things that are counted have one size
+        count = q is not None and sizes in (["number"], ["length"]) and not kind and not cur.vide and (not cur.rows and not cur.less or times) and _fits(F)      # "01 - - - = 01 no": things that are counted have one size; "1x1 = 1" on every line is a list of them
         if q is not None and (len(sizes) > 1 or count) and not (kind and not _fits(F)):
             d = Draft(i, v.page.id, "measurement", ("Deduct: " if minus and not LESS.search(w) else "") + (w or "Same place"), cur.item, F, {"quantity": unit} if unit else {}, -1 if minus or LESS.search(w) else 1, box); (cur.less if d.sign < 0 else cur.rows).append(d)
         elif q is None and len(sizes) > 2 and {"number", "length"} <= set(sizes) and not kind and rate is None and all(re.fullmatch(r"\d{1,3}(?:\s*[xX×*]\s*\d{1,3})*" if n == "number" else r"\d{1,3}[.]\d{2,5}", clean(F[n].text) or "") and any(l["view"] in ("page", "half") for l in F[n].looks) for n in sizes):      # the sizes stand there, but nobody could read what they come to: a person is asked

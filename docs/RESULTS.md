@@ -269,14 +269,24 @@ In five of the fourteen languages (Gujarati, Kannada, Malayalam, Punjabi, Odia) 
 
 The table below measures each reader size on the 43 pages from section 3, from upload to the last page read. Checking the bill takes another 24 to 47 seconds. The logs are in [`results/raw/speed`](../results/raw/speed). The last column counts answer-key figures:
 
-| Card | Reader | 43 pages | A page | Accepted / wrong |
-|---|---|---|---|---|
-| RTX PRO 6000, 96 GB | 16 bits | 442 s | 10.3 s | 453 / 0 |
-| the same | 8 bits | 340 s | 7.9 s | 455 / 0 |
-| NVIDIA L4, 24 GB | 4 bits | 2,975 s | 69 s | 441 / 6 |
-| RTX PRO 6000, 96 GB | both copies, 16 bits each | 947 to 964 s | 22 s | 473 to 475 / 0 |
+| Card | Reader | 43 pages | A page | Pages a minute | Accepted / wrong |
+|---|---|---|---|---|---|
+| RTX PRO 6000, 96 GB | 16 bits | 442 s | 10.3 s | 5.8 | 453 / 0 |
+| the same | 8 bits | 340 s | 7.9 s | 7.6 | 455 / 0 |
+| NVIDIA L4, 24 GB | 4 bits | 2,975 s | 69 s | 0.9 | 441 / 6 |
+| RTX PRO 6000, 96 GB | both copies, 16 bits each | 947 to 964 s | 22 s | 2.7 | 473 to 475 / 0 |
 
 The six errors on the L4 come from one bill line dropped by the 4-bit copy. On single handwritten numbers, all three sizes reach 93.4 %. The weights take 14.5, 8.5, and 5.6 GiB of GPU memory. With both copies, two runs took 947 and 964 seconds, used 93 GiB, and cost about Rs 1,900 per 1,000 pages instead of Rs 892 (Virginia prices, a GPU that is never idle). By the same measure the 8-bit copy costs Rs 686 and the 4-bit copy on the L4 Rs 1,746. In Mumbai the three cost Rs 1,457, 1,121 and 2,096.
+
+**How long a question takes.** We asked 98 questions, one at a time, to two bills of 26 and 29 pages in a running installation (RTX PRO 6000, 8-bit reader). The time runs from sending the question to receiving the whole answer.
+
+| Question | Asked | Half of them within | 95 % within | Longest |
+|---|---|---|---|---|
+| The first one to a bill, which also indexes its pages | 2 | 1.1 s | | 1.5 s |
+| Answered by arithmetic over the figures of the bill ("What is the total of the bill?") | 32 | 0.03 s | 0.10 s | 0.17 s |
+| Answered by search ("What rate was agreed for the name board?") | 64 | 0.09 s | 0.56 s | 0.57 s |
+
+The first question after the programs were started took 7.0 seconds. No answer waits for the reader: Patram has read the pages before. `python results/bench/answers.py` repeats this on any installation.
 
 **What an office pays.** A machine that runs all day costs money while nobody uses it. The table uses the list prices of Amazon in Mumbai on 25 December 2026, 26 working days of 9 hours and 100 GB of disk, for bills of 43 pages. The managed database, the gateway and the larger disks (360 GB together) of `deploy/aws` are not in it. For 300 bills a month, the L4 would have to read in all 234 office hours.
 
