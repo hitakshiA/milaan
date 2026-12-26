@@ -4,6 +4,7 @@
 // The people are invented. The bills are the samples that come with Milaan.
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 const { chromium } = createRequire(new URL("../web/package.json", import.meta.url))("playwright-core");
 const [home = "http://127.0.0.1:8140"] = process.argv.slice(2), out = new URL("../web/src/assets/story/", import.meta.url);
 const b = await chromium.launch({ channel: "chromium" }), c = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5, colorScheme: "light", reducedMotion: "reduce" }), p = await c.newPage(), bad = [];
@@ -23,5 +24,6 @@ for (let i = 0; i < 90; i++) { const l = await (await fetch(`${home}/api/project
 await p.goto(home); await p.getByLabel("Password").waitFor(); await p.getByLabel(/name/i).first().fill("meera"); await shot("signin");
 await p.getByLabel("Password").fill(WORD); await p.keyboard.press("Enter"); await p.getByRole("heading", { name: "Bills to check" }).waitFor(); await p.waitForTimeout(3500); await shot("list");
 await p.getByRole("link", { name: "Settings" }).click(); await p.getByRole("link", { name: "People", exact: true }).click(); await p.waitForTimeout(1200); await shot("people");
+if (process.env.BACKUP) execSync(process.env.BACKUP, { stdio: "inherit" });      // the command that makes a backup of this installation, so that the screen of the machine has one to name
 await p.getByRole("link", { name: "This machine" }).click(); await p.waitForTimeout(1500); await shot("machine");
 if (bad.length) console.log(bad); await b.close();

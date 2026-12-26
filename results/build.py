@@ -1,5 +1,5 @@
 """Puts every measured number the Quality screen shows into one file, quality.json. A step of results/evaluate.py.
-usage: python results/build.py RUN        RUN: the folder of an evaluation run. raw/stress.json holds the test with damaged pages, notes.json what the tests of languages, search and speed printed"""
+usage: python results/build.py RUN        RUN: the folder of an evaluation run. notes.json holds what the tests of languages, search and speed printed"""
 import json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent))
@@ -18,7 +18,7 @@ def build(run: Path) -> Quality:
     trade = TradeOff(papers=t["receipts"]["held"], figures=N, practice=t["receipts"]["dev"], promise=t["alpha"], curves=[Curve(id=i, name=n, points=R[k]["curve"]) for i, n, k in (("look", "One reading, by confidence", "one look"), ("agree", "All readings agree", "looks agree"), ("proof", "Proof, or all readings agree", "looks agree, or proof"))],
                      proof=Chosen(share=score["share"], error=score["error"], accepted=score["accepted"], wrong=score["wrong"]), chosen=Chosen(share=pick["share"], error=pick["error"], accepted=pick["accepted"], wrong=pick["wrong"]))
     f = load(run / "real.json"); real = [Part(name=n, figures=f[k]["figures"], right=f[k].get("read right", 0), accepted=f[k].get("accepted", 0), wrong=f[k].get("ACCEPTED WRONG", 0)) for k, n in NAMES.items()]; e = f["everything"]
-    D = [r for r in load(HERE / "raw/stress.json") if not r["alone"]]; damage = [Damage(name=n, level=int(r["name"][-1]), right=r.get("best guess right", 0) / r["figures"], accepted=r.get("accepted", 0) / r["figures"], wrong=len(r["wrong"])) for k, n in DAMAGE.items() for r in D if r["name"].startswith(k)]
+    D = [r for r in load(run / "stress.json") if not r["alone"]]; damage = [Damage(name=n, level=int(r["name"][-1]), right=r.get("best guess right", 0) / r["figures"], accepted=r.get("accepted", 0) / r["figures"], wrong=len(r["wrong"])) for k, n in DAMAGE.items() for r in D if r["name"].startswith(k)]
     school = next(s for s in json.loads((HERE.parent / "samples" / "samples.json").read_text()) if s["id"] == "school")
     return Quality(trade=trade, real=real, blind=[Unseen(name=n, **count(s, r, city)) for n, s, r in BLIND if rows(city / f"{s}.csv.gz")], real_file=RealFile(name=school["name"], about=school["about"], pages=school["pages"]), asked=e["figures"] - e.get("accepted", 0) - e.get("not seen", 0), unseen=e.get("not seen", 0), damage=damage, damage_figures=D[0]["figures"], **json.loads((HERE / "notes.json").read_text()))
 

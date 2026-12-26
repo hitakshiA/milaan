@@ -40,11 +40,13 @@ def pair(K, O):
     return out
 
 
-def score(papers, verbose=False):
+def score(papers, verbose=False, tell=None):
+    """tell: a dict that gets, for every figure of ours that has a partner in the key, what the key says."""
     rows, sums, lines = key(); compared = set(); book = next(p for p in papers if p["kind"] == "measurement_book"); bill = next(p for p in papers if p["kind"] == "running_bill"); T = collections.defaultdict(collections.Counter)
 
     def count(group, where, want, f):
         c = T[group]; c["figures"] += 1; compared.add(id(f))
+        if tell is not None and f: tell[f["id"]] = want
         if f is None or not f.get("text"):
             c["not seen"] += 1; verbose and print("  not seen  ", where, want); return
         ok = bool(same(want, f)); acc = f["state"] == "accept"; c["read right"] += ok; c["accepted"] += acc; c["ACCEPTED WRONG"] += acc and not ok; c["wrong, but asked"] += not acc and not ok
