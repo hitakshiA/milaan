@@ -21,11 +21,11 @@ export function Missing({ project, page, kind, rows, flagged, typed, box, markin
 }) {
   const [open, setOpen] = useState(false), [text, setText] = useState<Record<string, string>>({}), [error, setError] = useState(""), [busy, setBusy] = useState(false), first = useRef<HTMLInputElement>(null);
   const [sort, plain, more] = TYPED[kind!] ?? ["", [], []], word = itemWord(project);
-  // The columns of this very page, in their order, so that the form looks like the row beside it.
+  // The columns of this very page, in their order, so that the form looks like the row beside it. Rows somebody typed don't count, or the fields would change places after the first one.
   const cols = useMemo(() => {
-    const at = new Map<string, number>(); for (const r of rows) if (r.kind === sort) for (const [k, f] of Object.entries(r.figures)) if ([...plain, ...more].includes(k) && f.box) at.set(k, Math.min(at.get(k) ?? 2, f.box.x0));
+    const at = new Map<string, number>(); for (const r of rows) if (r.kind === sort && !typed.some((t) => t.id === r.id)) for (const [k, f] of Object.entries(r.figures)) if ([...plain, ...more].includes(k) && f.box) at.set(k, Math.min(at.get(k) ?? 2, f.box.x0));
     const here = [...at].sort((a, b) => a[1] - b[1]).map(([k]) => k); return [...new Set(here.length > 1 ? [...here, ...(sort === "measurement" ? ["total"] : [])] : plain)];
-  }, [rows, kind]);
+  }, [rows, typed, kind]);
   const field = (k: string, label: string, wide = false, num = true) => <label key={k} className={wide ? "col-span-full" : undefined}><span className="mb-1 block text-[13px] text-ink-3">{label}</span><input ref={k === "item_no" ? first : undefined} className={`field h-9 w-full text-[14.5px] ${num ? "num" : ""}`} autoComplete="off" spellCheck={false} inputMode={num && k !== "item_no" && k !== "lr_no" ? "decimal" : undefined} value={text[k] ?? ""} onChange={(e) => { setText((t) => ({ ...t, [k]: e.target.value })); setError(""); }} /></label>;
   const save = async (e: FormEvent) => {
     e.preventDefault();

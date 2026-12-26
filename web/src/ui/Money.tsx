@@ -8,10 +8,10 @@ export interface Totals { claimed: string; payable: string; held: string; held_b
 /** "kept" is what an engineer holds although no paper contradicts it. The contractor has made no mistake there. */
 export type PartKey = Result | "kept";
 type Part = [PartKey, string, string];
-/** claimed = payable + held + waiting. Held is split: the papers disagree, or an engineer keeps it back. Waiting is split: a figure somebody can read now, or a paper that is not in the file. If the server's totals leave something over, it is shown, never hidden. */
+/** claimed = payable + held + waiting. Held is split: the papers disagree, or an engineer keeps it back. Waiting is split: a figure somebody can read now, or proof that was not found in the file. If the server's totals leave something over, it is shown, never hidden. */
 export function parts(of: Totals): Part[] {
   const left = minus(of.claimed, add(of.payable, of.held, of.waiting)), kept = of.held_by_person ?? "0", paper = add(of.waiting_paper ?? "0", cmp(left, "0") > 0 ? left : "0"), out: Part[] = [["pass", "Backed by the papers", of.payable], ["hold", "On hold", minus(of.held, kept)], ...(cmp(kept, "0") > 0 ? [["kept", KEPT[0], kept] as Part] : []), ["ask", "Needs a person", minus(of.waiting, of.waiting_paper ?? "0")]];
-  if (cmp(paper, "0") > 0) out.push(["cannot_check", "Page missing", paper]);
+  if (cmp(paper, "0") > 0) out.push(["cannot_check", "No proof found", paper]);
   return out;
 }
 
@@ -24,8 +24,8 @@ export function Rolling({ children }: { children: string }) {
   );
 }
 
-/** Whole rupees. The paise stay on the lines themselves. */
-export const whole = (s: string | null | undefined) => amount(s).replace(/\.\d\d$/, "");
+/** The amount without ".00". Paise that are there are shown, so that a sum reads the same on every screen. */
+export const whole = (s: string | null | undefined) => amount(s).replace(/\.00$/, "");
 export const TONE: Record<PartKey, string> = { pass: "bg-tie-line", hold: "bg-hold-line", kept: "bg-hold-line/50", ask: "bg-wait-line", cannot_check: "bg-ink-3", note: "bg-tie-line" };
 export function Line({ of, className }: { of: Totals; className?: string }) {
   return <div className={cn("flex h-[5px] w-full gap-[3px]", className)} aria-hidden="true">{parts(of).filter(([, , v]) => cmp(v, "0") > 0).map(([r, , v]) => <motion.i key={r} layout transition={{ type: "spring", bounce: 0, duration: 0.7 }} className={cn("block h-full min-w-[4px] rounded-full", TONE[r])} style={{ width: `${share(v, of.claimed)}%` }} />)}</div>;

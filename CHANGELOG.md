@@ -38,6 +38,7 @@ Initial public release.
 - A bill whose rows were read but not one amount stays a draft and says so. Before, its letter and Excel file looked decided, about zero rupees.
 - When every line is decided, the first line of the Excel file also says how many figures are still unclear.
 - A figure that a person could not read stays open for somebody else. Before, another paper could settle it, and it was listed as read by that person.
+- Amounts show their paise wherever there are any, so that a sum reads the same on every screen. When no proof was found for a line, it says so and no longer claims that a page is missing. The form for a missing row keeps its fields in the same order.
 - An unclear total on the bill isn't quoted as a fact in an answer.
 - The history says what was downloaded, and calls papers saved before the result what they are.
 

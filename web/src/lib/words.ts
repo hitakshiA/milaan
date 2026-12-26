@@ -13,10 +13,10 @@ export const PAPER_SHORT: Record<PaperKind, string> = {
   agreement: "Agreement", measurement_book: "Measurement book", invoice: "Invoice", test_report: "Test report", last_bill: "Last bill",
   running_bill: "Bill", rate_contract: "Contract", lorry_receipt: "Receipt", freight_bill: "Freight bill", other: "Paper",
 };
-export const RESULT: Record<Result, string> = { pass: "Papers agree", hold: "On hold", ask: "Needs a person", cannot_check: "Page missing", note: "Papers agree" };
+export const RESULT: Record<Result, string> = { pass: "Papers agree", hold: "On hold", ask: "Needs a person", cannot_check: "No proof found", note: "Papers agree" };
 export const RESULT_HELP: Record<Result, string> = {
   pass: "Every paper says the same.", hold: "The papers disagree.", ask: "Something on the papers is unclear, so a person has to look.",
-  cannot_check: "A page that is needed is not in the pile.", note: "Every paper says the same. There is a small remark.",
+  cannot_check: "No page with the proof was found. It may not be in the pile, or its row is not matched to this one yet.", note: "Every paper says the same. There is a small remark.",
 };
 export const PROOF: Record<ProofKind, string> = {
   row_product: "The multiplication works out", page_sum: "The sum adds up", carry: "Carried over correctly", amount: "Quantity times price fits", second_paper: "A second paper says the same", pdf_text: "Typed text inside the PDF", in_words: "Written out in words too", alike: "Typed, and read the same every time, which is not enough for money", person: "A person read it",

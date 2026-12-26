@@ -203,7 +203,7 @@ def note(v: View) -> dict[str, str]:
     for c in v.checks:
         if c.line_id is None and c.result == Result.HOLD: rows.append(("Whole bill", c.rupees, [clean(say(c))]))
     t = totals(v.lines, v.checks); waiting = sum(1 for x in v.lines if money(x)[2] > 0); title = f"Note on the bill: {v.project['name']}"
-    top = [f"Billed {rupees(t['claimed'])}. Backed by the papers {rupees(t['payable'])}. Held {rupees(t['held'])}." + (f" Still being checked {rupees(t['waiting'])} ({waiting} line{'s' if waiting != 1 else ''})" + (f", of which {rupees(t['waiting_paper'])} waits for a paper that is not in the file." if t["waiting_paper"] else ".") if waiting else "")]
+    top = [f"Billed {rupees(t['claimed'])}. Backed by the papers {rupees(t['payable'])}. Held {rupees(t['held'])}." + (f" Still being checked {rupees(t['waiting'])} ({waiting} line{'s' if waiting != 1 else ''})" + (f", of which {rupees(t['waiting_paper'])} waits for proof that was not found in the file." if t["waiting_paper"] else ".") if waiting else "")]
     gaps = v.gaps()
     if any(g.draft for g in gaps): top.insert(0, state_of(v))
     elif more := [g.text for g in gaps]: top.append("Still open on the papers: " + " ".join(more) + " The sums can change when that is settled.")

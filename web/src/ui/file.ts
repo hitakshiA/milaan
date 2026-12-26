@@ -39,7 +39,7 @@ export const lineTag = (p: Project | undefined, l: BillLine) => (l.item_no ? `${
 export const lineName = (p: Project | undefined, l: BillLine) => brief(l.description) || lineTag(p, l);
 /** Does the bill ask for money here? A row without an amount and without a quantity needs no decision. Recordings made before the server said so count such a row as unused. */
 export const asksMoney = (l: BillLine) => (l.claimed_amount !== null ? !isZero(l.claimed_amount) : l.asks ?? false);
-/** The word a line stands under. "Page missing" is said only when a page is missing: a line that waits for somebody who knows which item it is waits for a person. */
+/** The word a line stands under. "No proof found" is said only when no page or row was found: a line that waits for somebody who knows which item it is waits for a person. */
 export const resultOf = (l: BillLine): Result => (l.result === "cannot_check" && l.waits_for === "person" ? "ask" : l.result);
 /** Held by an engineer, although no paper contradicts it. */
 export const keptBack = (l: BillLine) => l.decision === "held" && l.result !== "hold";
