@@ -105,3 +105,12 @@ def test_api_process_does_not_read(proc, tmp_path):
     (tmp_path / "w").mkdir(); w = Proc(p.admin, p.app_url, p.folder, ROLE="worker", EXECUTOR_ID="gpu").start()
     try: c.done(pid); q = next(q for q in c.get(f"/projects/{pid}/questions") if q["options"]); assert c.post(f"/questions/{q['id']}/answer", {"text": "0.10"})["changed_lines"]
     finally: w.kill()
+
+
+def test_a_result_published_while_a_bill_is_looked_at_does_not_call_the_old_one_done():
+    """Seen in a test run: the bill was read before a result was published and its progress after it, so the bill said "done" and had no papers."""
+    from milaan.jobs.flow import Flow
+    class Now:                                                                             # the database as it is a moment later: everything read and solved
+        def execute(self, sql, args): self.sql = sql; return self
+        def fetchone(self): return {"input_seq": 3, "solved_seq": 3} if "from project" in self.sql else {"total": 43, "done": 43}
+    assert Flow._progress(Now(), "p", {"input_seq": 3, "solved_seq": 2}).stage == "solve" and Flow._progress(Now(), "p").stage == "done"

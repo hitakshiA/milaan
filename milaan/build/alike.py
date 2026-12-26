@@ -1,18 +1,20 @@
 """Typed figures no sum covers.
 
 Handwriting is only ever accepted on a proof: a sum, a second paper or a person. A typed figure is another matter. The quantity an agreement allows stands there once, in no sum, and asking a person for forty of them would help nobody.
-So a second, weaker rule: the figure is typed (Patram is asked, reader/page.py: typed), at least three separate looks read it, all of them the same, and the closest one is certain enough. How often this rule is wrong is measured, on public receipts and on typed figures that are also proven (docs/RESULTS.md), and the screen says which figures rest on it."""
+So a second, weaker rule: the figure is typed (Patram is asked, reader/page.py: typed), at least three separate looks read it, all of them the same, and the closest one is certain enough. How often this rule is wrong is measured, on public receipts and on typed figures that are also proven (docs/RESULTS.md), and the screen says which figures rest on it.
+Equal looks speak for the digits and say nothing about the column. On a paper whose kind Milaan knows, the form tells what each column is. On any other paper the heading is only what was read off that page, so its figures stay open. In a random sample of accepted figures (results/city/lot.py) 6 of 24 such table figures stood under another heading."""
 from __future__ import annotations
 from collections import defaultdict
 from ..reader.point import SMALL, amounts
 from ..solve.figures import clean, value
-from ..types import Figure, Paper, Proof, ProofKind, State
+from ..types import Figure, Paper, PaperKind, Proof, ProofKind, State
 from .prove import WORDS
 from .trace import TWICE, _on, twice
 
 TYPED = -1.5                                                  # log odds of "written by hand". 280 figures looked at: every typed one below .5, every handwritten one above
 BAR = .995                                                    # how certain the closest look has to be
 LEAST = 3
+UNKNOWN = "Milaan does not know this kind of paper, so nothing confirms what its columns mean"
 
 
 def looks_at(f: Figure, reads: list[dict]) -> tuple[list, float]:
@@ -42,6 +44,8 @@ def alike(papers: list[Paper], reads: dict[str, list[dict]], bar: float = BAR) -
                 continue
             if r is not None and twice(f, r):
                 f.blocker = TWICE; continue
+            if p.kind == PaperKind.OTHER:
+                f.blocker = f.blocker or UNKNOWN; continue
             if (n := rule(f, reads[f.box.page_id], T[f.box.page_id], told, bar)):
                 f.state = State.ACCEPT; f.blocker = None; f.proofs = [Proof(kind=ProofKind.ALIKE, text=f"typed, and {n} separate looks all read {f.text}")]
 

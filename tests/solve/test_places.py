@@ -26,3 +26,33 @@ def test_a_long_row_of_digits_is_no_figure():
     """Two amounts read as one number of twenty digits must not end up in a sum."""
     from milaan.solve.figures import value
     assert value("4438000044380000443800") is None and value("99999999999x99999999999") is None and value("99999999999.00") is not None
+
+
+def book(head_box, *more):
+    from milaan.types import Box, Figure, Paper, Row
+    F = lambda i, n, t, b: Figure(id=i, field=n, text=t, state="accept", box=b and Box(page_id="p", **dict(zip(("x0", "y0", "x1", "y1"), b))))
+    R = [Row(id="a", paper_id="b", page_id="p", order=0, kind="measurement", description="", figures={"quantity": F("a.q", "quantity", "3.20", (.7, .30, .78, .32))}),
+         Row(id="h", paper_id="b", page_id="p", order=1, kind="note", description="Providing and laying plain cement concrete", figures={"item_no": F("h.i", "item_no", "4", head_box)}),
+         Row(id="c", paper_id="b", page_id="p", order=2, kind="measurement", description="", figures={"quantity": F("c.q", "quantity", "7.35", (.7, .45, .78, .47))})]
+    return [Paper(id="b", project_id="x", kind="measurement_book", title="Book", page_ids=["p"], rows=[R[i] for i in (more or (0, 1, 2))])]
+
+
+def heading(papers, reads):
+    from milaan.build.trace import headings
+    headings(papers, {"p": reads}); b = next(r for r in papers[0].rows if r.id == "h").figures["item_no"].box; return b and (b.x0, b.y0, b.x1, b.y1)
+
+
+def test_an_item_number_stands_where_a_look_shows_it():
+    """Worked out from the order of the rows, 14 of 24 such places were empty paper in a sample of city books."""
+    guess = (.0, .78, 1., .81); line = look("line", (.1, .36, .9, .39), "4) Providing and laying in position plain cement"); other = look("line", (.1, .52, .9, .55), "14) Providing and laying in position plain cement")
+    assert heading(book(guess), [other, line]) == (.1, .36, .9, .39)
+    assert heading(book(guess), [other]) == (.03, .32, .97, .45)                                  # no look shows it: between the rows above and below
+    assert heading(book(guess, 0, 1), [other]) is None and heading(book(guess), [look("cell", (.05, .60, .1, .62), "4")]) == (.03, .32, .97, .45)      # another 4 somewhere else is not it
+    assert heading(book((.05, .37, .07, .39)), []) == (.05, .37, .07, .39)                         # so tight a place was found, not worked out
+
+
+def test_the_total_at_the_head_of_a_paper_and_in_its_row_is_one_figure():
+    from milaan.build.papers import once
+    from milaan.types import State
+    P = book(None); f = P[0].rows[2].figures["quantity"]; P[0].fields = {"total": f.model_copy(), "date": f.model_copy(update={"id": "d"})}; once(P); f.state = State.REVIEW
+    assert P[0].fields["total"].state == State.REVIEW and P[0].fields["date"].state == State.ACCEPT

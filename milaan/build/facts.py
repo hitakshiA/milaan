@@ -12,6 +12,7 @@ from .trace import _on
 
 SURE = .9                                                     # how certain the look at the line has to be, as one chance for the whole line
 LINES = ("line", "cell", "print", "fact")
+NAME = re.compile(r"[^\W\d_]{2,}|[\u0900-\u097f]{2,}")       # "a" and "7" number the lines of a printed form: what follows is the form's own text, not a detail somebody filled in
 
 
 def slug(label: str) -> str:
@@ -62,7 +63,7 @@ def facts(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
                 p.title = name[:1].upper() + name[1:].lower() if name.isupper() else name
             for label, said in D:
                 k = slug(label); t = " ".join(words(said))
-                if not k or t in have:
+                if not k or t in have or not NAME.search(label):
                     continue
                 f = fact(page, label, said, reads[page]); twins = [n for n in p.fields if re.fullmatch(re.escape(k) + r"(_\d+)?", n)]; same = next((n for n in twins if " ".join(words(p.fields[n].text or "")) == t), None)
                 if same:                                             # five lab reports in one file: the same customer on every page is said once, the density of each sample is not

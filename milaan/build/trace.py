@@ -8,8 +8,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from ..reader.point import SMALL, amounts, close
 from ..solve.figures import DEVANAGARI
-from ..types import Box, Figure, Paper, ProofKind, State
-from .prove import WORDS
+from ..types import Box, Figure, Paper, PaperKind, ProofKind, State
+from .prove import WORDS, _item
 
 UNSEEN = "only the reading of the whole page has it, no look at one place shows it"
 UNSURE = "one of the numbers it was worked out with was seen only in the reading of the whole page"
@@ -115,6 +115,34 @@ def trace(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
                 _unseen(f, r, L)
     for r in (r for p in papers for r in p.rows):
         _sums_need_ink(r)
+
+
+def headings(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
+    """The place of an item number. In a book that is written out line by line, the rows of the page as Patram writes them down do not say where a heading stands, and a place worked out from their order can be empty paper.
+    So its place is the look that shows the number: alone, or before the words of the heading. Without such a look it is the stretch between the rows above and below, when there are both. Otherwise the number has no place of its own, and the page is shown as a whole."""
+    for p in papers:
+        for i, r in enumerate(p.rows):
+            f = r.figures.get("item_no")
+            if p.kind != PaperKind.MEASUREMENT_BOOK or f is None or f.box is None or f.read_by == "person" or r.page_id not in reads or not f.text: continue
+            b, n, own = f.box, _item(f.text), set(_long(r.description)); C = []
+            for x in reads[r.page_id]:
+                q = x.get("box")
+                if not q or x["kind"] not in (*SMALL, "strip", "typed") or x.get("finish") == "error" or q["y1"] - q["y0"] > .2 or not (m := NUMBER.match(re.sub(r"<[^>]*>", " ", x["text"]).translate(DEVANAGARI).strip())) or _item(m[1]) != n: continue
+                rest = _long(m[2])[:8]; words = len(own & set(rest))
+                if words >= 2 and words >= .5 * len(rest): C.append((0, q["y1"] - q["y0"], q))
+                elif not rest and len(m[2]) < 6 and q["x1"] - q["x0"] < .2 and q["y0"] - .01 < (b.y0 + b.y1) / 2 < q["y1"] + .01 and q["x1"] < .5: C.append((1, q["y1"] - q["y0"], q))
+            if C: f.box = Box(**{k: min(C, key=lambda c: c[:2])[2][k] for k in ("page_id", "x0", "y0", "x1", "y1")}); continue
+            F = lambda q: [g.box for g in q.figures.values() if g.field != "item_no" and g.box is not None and g.box.page_id == r.page_id and g.box.y1 - g.box.y0 < TALL] if q.page_id == r.page_id else []
+            up, down = next((max(x.y1 for x in B) for q in reversed(p.rows[:i]) if (B := F(q))), None), next((min(x.y0 for x in B) for q in p.rows[i + 1:] if (B := F(q))), None)
+            f.box = Box(page_id=r.page_id, x0=.03, y0=round(up, 5), x1=.97, y1=round(down, 5)) if up is not None and down is not None and .015 < down - up < .25 else None
+
+
+NUMBER = re.compile(r"\D{0,12}?0*(\d{1,3}[a-z]?)(?![\d.,]*\d)\W*(.*)", re.I | re.S)
+
+
+def _long(t: str) -> list[str]:
+    """The words of a heading that tell it from others, by their first letters: the ends are often read differently."""
+    return [w[:5] for w in re.findall(r"[^\W\d_]{4,}", (t or "").lower())]
 
 
 def _sums_need_ink(r) -> None:

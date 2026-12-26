@@ -2,6 +2,7 @@
 from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 from math import comb
+from ..places import crowded
 from ..store import dumps, sha
 from ..types import BillLine, Check, Figure, Paper, ProofKind, Result, State
 
@@ -76,9 +77,10 @@ def share(*parts: str) -> float:
 
 
 def pick(papers: list[Paper], page_id: str, salt: str) -> Figure | None:
-    """One figure on this page that was accepted without a person."""
+    """One figure on this page that was accepted without a person. It has a place of its own, so that the ring holds this number and no other: an item number is often read from the heading above its rows."""
     free = [f for p in papers for r in p.rows if r.page_id == page_id for f in r.figures.values()
-            if f.state == State.ACCEPT and f.text and f.box and f.read_by not in ("person", "pdf") and not any(q.kind in (ProofKind.PERSON, ProofKind.PDF_TEXT) for q in f.proofs)]
+            if f.state == State.ACCEPT and f.text and f.box and f.read_by not in ("person", "pdf") and not any(q.kind in (ProofKind.PERSON, ProofKind.PDF_TEXT) for q in f.proofs)
+            and f.box.x1 - f.box.x0 < .3 and not crowded(f, list(r.figures.values()))]
     return min(free, key=lambda f: share(salt, f.id), default=None)
 
 

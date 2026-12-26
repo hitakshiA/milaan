@@ -71,3 +71,14 @@ def test_the_rows_of_a_page_question_are_not_all_the_same(server, clerk):
 def test_one_answer_to_a_page_question_is_kept_for_every_row(server, clerk):
     pid = clerk.full(); q = next(q for q in clerk.get(f"/projects/{pid}/questions") if q["options"]); clerk.post(f"/questions/{q['id']}/answer", {"text": "0.10"})
     assert {x[0] for x in server.sql("select figure_id from answer where project_id = %s", pid)} == set(q["applies_to"])
+
+
+def test_neither_a_reason_nor_the_proof_of_a_neighbour_names_our_reading():
+    """The Excel file was checked for this first. The app showed the same guesses: in the reason why a figure is open, and in the product that proves the figure beside it."""
+    from milaan.api import closed
+    from milaan.types import Figure, Paper, Row
+    row = Row(id="r", paper_id="p", page_id="g", order=1, kind="bill_line", figures={"quantity": Figure(id="r.q", field="quantity", text="78.50", value="78.50", state="review", blocker="two readings of it are possible"),
+        "rate": Figure(id="r.r", field="rate", text="8600.00", value="8600.00", state="accept", proofs=[{"kind": "row_product", "text": "8600.00 x 78.50 = 675100"}])})
+    out = closed(Paper(id="p", project_id="x", kind="running_bill", title="Bill", page_ids=["g"], rows=[row])).rows[0].figures
+    assert out["rate"].proofs[0].text == "8600.00 x (open) = 675100" and out["quantity"].text is None and "78.50" not in out["quantity"].model_dump_json() + out["rate"].model_dump_json()
+    assert row.figures["rate"].proofs[0].text == "8600.00 x 78.50 = 675100"      # what is kept inside does not change

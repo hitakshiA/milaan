@@ -252,7 +252,7 @@ def written(s: Spot, t: str | None) -> str | None:
     for l in sorted(s.looks, key=lambda l: l["view"] not in ("strip", "page", "words")):      # these looks keep commas
         x = tidy(l["text"])
         if value(clean(x)) is not None and value(clean(x)) == value(t):
-            m = re.search(r"\(?[\d०-९](?:.*[\d०-९)])?", x); w = m[0] if m else t
+            m = re.search(r"\(?[\d०-९](?:.*[\d०-९)])?", x); w = re.split(r"\s*[^\W\d_xX]", m[0])[0] if m else t      # "7.38 m3" and what was misread for it: the unit is told apart
             if value(clean(w)) == value(t) and len(w) < len(t) + 8:
                 return w
     return t

@@ -19,6 +19,11 @@ def test_an_answer_cut_off_in_the_middle_keeps_what_was_there():
     assert details(FORM) == ("TEST REPORT", [("Date of Testing", "26/12/2017"), ("Amount", "Rs. 19,01,288.00"), ("Officer", "unclear")])
 
 
+def test_an_answer_with_a_wrong_escape_is_still_read():
+    """Real case: the title of a bill came with an escape that JSON does not know, and the whole bill could not be built."""
+    assert details('{"document": "CITY\\sWORKS ZONE\\nDIVISION", "details": [{"label": "Bill\\qNo", "value": "12"}]}') == ("CITYsWORKS ZONE DIVISION", [("BillqNo", "12")])
+
+
 def test_signs_do_not_count_but_digits_do():
     assert words("Rs.98,712.00") == ["rs", "98712.00"] == words("RS 98712.00") and has("26/12/2017", "Date: 26/12/2017.") == 1 and has("26/12/2017", "26/12/2018") == 0 and has("20,00,000.00", "Rs: 20.00 Lakhs") == 0
 
@@ -59,3 +64,19 @@ def test_an_empty_page_is_called_what_it_is():
     assert title(look("page", blank), look("line", "<img/>"), look("facts", form)) == ("No writing on this page", {})
     assert title(look("page", "Circular No. 4 of 2026"), look("facts", form))[0] == "Paper"
     assert title(look("page", '<img alt="A stamp."/>A round stamp.'), look("line", "Received 4/2/26"))[0] == "Paper"      # a stamp has writing on it
+
+
+def test_the_numbered_lines_of_a_form_are_no_details():
+    """Seen on a real bill form: "7. Net amount due to or from Contractor" became a detail with the name "7"."""
+    p = Paper(id="b", project_id="x", kind=PaperKind.RUNNING_BILL, title="Bill", page_ids=["p"]); said = '{"document": "BILL", "details": [{"label": "7", "value": "Net amount due to or from Contractor"}, {"label": "a", "value": "Previous payment"}, {"label": "\u0926\u093f\u0928\u093e\u0902\u0915", "value": "26/12/2017"}]}'
+    facts([p], {"p": [{**look("facts", said), "said": None}]}); assert list(p.fields) == ["\u0926\u093f\u0928\u093e\u0902\u0915"]
+
+
+def test_equal_looks_say_nothing_about_a_column_of_an_unknown_paper():
+    from decimal import Decimal as D
+    from milaan.build.alike import UNKNOWN, alike
+    from milaan.types import Box, Figure, Row
+    R = [look("page", "<td>30.00</td>"), {**look("typed", ""), "lean": -6.}, look("line", "30.00", p=.999), look("print", "30.00", p=.999), look("cell", "30.00", p=.999)]
+    def read(kind):
+        f = Figure(id="r.quantity", field="quantity", text="30.00", value=D("30.00"), state=State.REVIEW, read_by="patram", box=Box(**box(.1))); alike([Paper(id="o", project_id="x", kind=kind, title="", page_ids=["p"], rows=[Row(id="r", paper_id="o", page_id="p", order=0, kind="rate_line", figures={"quantity": f})])], {"p": R}); return f
+    assert read(PaperKind.AGREEMENT).state == State.ACCEPT and (f := read(PaperKind.OTHER)).state == State.REVIEW and f.blocker == UNKNOWN

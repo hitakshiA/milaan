@@ -36,7 +36,7 @@ class ProofKind(StrEnum):
     SECOND_PAPER = "second_paper"    # another paper says the same
     IN_WORDS = "in_words"            # the same paper writes the figure out in words
     PDF_TEXT = "pdf_text"            # the file holds the figure as computer text, nothing was read from a picture
-    ALIKE = "alike"                  # typed, not handwritten, and every separate look read the same. No proof but a measured rule; never used for handwriting
+    ALIKE = "alike"                  # typed, not handwritten, and every separate look read the same. A measured rule and no proof (links.proved): never used for handwriting, never enough for money
     PERSON = "person"                # a person looked at the ink
 
 

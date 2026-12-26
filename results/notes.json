@@ -1,22 +1,82 @@
 {
- "measured": "24 Dec 2026",
+ "measured": "24 and 25 Dec 2026",
  "reader": "Milaan reader r4, tuned from Patram 1.5",
  "languages": [
-  {"name": "English", "pictures": 299, "plain": 95.3, "tuned": 95.9},
-  {"name": "Hindi", "pictures": 228, "plain": 75.6, "tuned": 74.2},
-  {"name": "Marathi", "pictures": 300, "plain": 74.0, "tuned": 73.3},
-  {"name": "Devanagari digits", "pictures": 842, "plain": 65.1, "tuned": 70.9}
+  {
+   "name": "English",
+   "pictures": 299,
+   "plain": 95.3,
+   "tuned": 95.9
+  },
+  {
+   "name": "Hindi",
+   "pictures": 228,
+   "plain": 75.6,
+   "tuned": 74.2
+  },
+  {
+   "name": "Marathi",
+   "pictures": 300,
+   "plain": 74.0,
+   "tuned": 73.3
+  },
+  {
+   "name": "Devanagari digits",
+   "pictures": 842,
+   "plain": 65.1,
+   "tuned": 70.9
+  }
  ],
  "search": [
-  {"value": "75%", "text": "of 284 public questions bring the right page first out of 8,561 pages", "note": "82% within the first five. OHR-Bench, text read by our tuned Patram", "step": "again"},
-  {"value": "87%", "text": "bring it first when the file has 210 pages", "note": "98% within the first five", "step": "again"},
-  {"value": "81%", "text": "of questions are refused when the right page is taken out of 210 pages", "note": "34% out of 8,561 pages, where another page often says nearly the same", "step": "none"},
-  {"value": "99.2%", "text": "of 1,016 handwritten pipe numbers are found, against 87.9% with the best reading alone", "note": "", "step": "words"}
+  {
+   "value": "75%",
+   "text": "of 284 public questions bring the right page first out of 8,561 pages",
+   "note": "82% within the first five. OHR-Bench, text read by our tuned Patram",
+   "step": "again"
+  },
+  {
+   "value": "87%",
+   "text": "bring it first when the file has 210 pages",
+   "note": "98% within the first five",
+   "step": "again"
+  },
+  {
+   "value": "81%",
+   "text": "of questions are refused when the right page is taken out of 210 pages",
+   "note": "34% out of 8,561 pages, where another page often says nearly the same. Read by our tuned Patram",
+   "step": "none"
+  },
+  {
+   "value": "99.2%",
+   "text": "of 1,016 handwritten pipe numbers are found, against 87.9% with the best reading alone",
+   "note": "",
+   "step": "words"
+  }
  ],
  "speed": [
-  {"value": "Rs 0.69", "text": "a page on a rented card. A whole file of 43 pages costs about Rs 30 and takes under six minutes.", "note": "Patram in 8 bits on one RTX PRO 6000 at $3.363 an hour, Rs 92.9 to the dollar (RBI, 23 Dec 2026)", "step": "price"},
-  {"value": "7.6", "text": "pages a minute with Patram in 8 bits, 5.8 in 16 bits", "note": "One real file of 43 pages, mostly handwritten, read from scratch: 340 s and 442 s for about 5,700 readings", "step": "look"},
-  {"value": "455", "text": "of 563 figures are accepted in 8 bits, 453 of 568 in 16 bits, none of them wrong", "note": "The same file, one run each. In 8 bits the first reading is right for 511 figures, in 16 bits for 528", "step": "look"},
-  {"value": "24 GB", "text": "of card memory are enough for the whole product, with Patram in 4 bits. It reads about a page a minute there", "note": "The same 43 pages on an NVIDIA L4 at $0.98 an hour: 2,806 s, 441 figures accepted, 6 of them wrong", "step": "look"}
+  {
+   "value": "Rs 110",
+   "text": "a bill of 43 pages, for an office with 100 bills a month, when the rented 24 GB card runs only while it reads.",
+   "note": "Rs 264 a bill when the card stays on through office hours. List prices of Amazon in Mumbai on 25 Dec 2026, worked out by results/cost.py",
+   "step": "price"
+  },
+  {
+   "value": "7.6",
+   "text": "pages a minute with Patram in 8 bits, 5.8 in 16 bits",
+   "note": "One real file of 43 pages, mostly handwritten, read from scratch: 340 s and 442 s for about 5,700 readings",
+   "step": "look"
+  },
+  {
+   "value": "455",
+   "text": "figures are accepted in 8 bits and 453 in 16 bits. None of those in the answer key is wrong",
+   "note": "The same file with 569 figures in its key, one run each. In 8 bits the first reading is right for 511 figures, in 16 bits for 528",
+   "step": "look"
+  },
+  {
+   "value": "24 GB",
+   "text": "of card memory are enough for the whole product, with Patram in 4 bits. It reads about a page a minute there",
+   "note": "The same 43 pages on an NVIDIA L4 at $0.98 an hour: 2,975 s, 441 figures accepted, 6 of them wrong",
+   "step": "look"
+  }
  ]
 }

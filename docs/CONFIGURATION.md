@@ -11,7 +11,7 @@
 | `WEB_PORT` | `8080` | port in the browser |
 | `WEB_BIND` | `127.0.0.1` | who may reach that port. `0.0.0.0`: every machine that can reach this one |
 | `WEB_SITE`, `WEB_TLS`, `WEB_INSIDE` | | a name of your own with a certificate, see [ADMINISTRATION.md](ADMINISTRATION.md#let-others-in) |
-| `MILAAN_PUBLIC_URL` | `http://localhost:8080` | the address that links in the Excel file point to |
+| `MILAAN_PUBLIC_URL` | `http://localhost:8080` | the address that links in the Excel file point to. With an address that only this machine knows, such as `localhost`, the file has the names of the pages and no links |
 | `INBOX` | empty | a folder that is watched for scans, see [USAGE.md](USAGE.md#from-a-scanner) |
 | `INBOX_OFFICE` | empty | whose bills these are. Only needed when several offices share the machine |
 | `INBOX_KIND` | `construction` | or `freight` |

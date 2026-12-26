@@ -19,6 +19,18 @@ from .run import analyse
 from .settings import DEFAULT, Settings
 
 
+WORD = {"breadth": "width", "number": "count", "item_no": "item number", "qty": "quantity", "qty_this_bill": "quantity", "qty_upto_date": "quantity"}
+
+
+def word(field: str) -> str:
+    return WORD.get(field, field.replace("_", " "))
+
+
+def in_ring(field: str) -> str:
+    """The question under a ring that holds one number. A field with a rarer name is not named, because the ring says enough."""
+    return f"What {word(field)} is written in the ring?" if word(field) in ("length", "width", "depth", "count", "quantity", "total", "rate", "amount") else "What is written in the ring?"
+
+
 def _crop(figure_id: str, pad: str) -> str:
     return f"/api/figures/{figure_id}/crop?pad={pad}"
 
@@ -71,8 +83,6 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
     # Below this even the likeliest reading is a guess, and the ring may stand on words. Asked last: a person's time goes first to rings that hold a number.
     faint = lambda i: bool(figure[i].candidates) and max(c.p for c in figure[i].candidates) < .4
 
-    WORD = {"breadth": "width", "number": "count", "item_no": "item number", "qty": "quantity"}
-
     def ask(i: str) -> str:
         x = figure[i]; r = row_of[i][1] if i in row_of else None
         if x.field == "item_no":
@@ -80,8 +90,8 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
         if x.box is None:
             return f"What does the paper say for \u201c{x.field.replace('_', ' ')}\u201d?"      # no place is known: the whole page is shown
         if r is None or (x.box.x1 - x.box.x0 < .3 and not crowded(x, list(r.figures.values()))):
-            return f"What {WORD.get(x.field, x.field.replace('_', ' '))} is written in the ring?" if r is not None and x.field in ("length", "breadth", "depth", "number", "quantity", "total", "rate", "amount") else "What is written in the ring?"
-        return f"What {WORD.get(x.field, x.field.replace('_', ' '))} is written in this row?" if r.kind == "measurement" or not r.description else f"Which figure stands at \u201c{r.description[:60]}\u201d?"      # no place of its own is known: the whole row is shown
+            return in_ring(x.field) if r is not None else "What is written in the ring?"
+        return f"What {word(x.field)} is written in this row?" if r.kind == "measurement" or not r.description else f"Which figure stands at \u201c{r.description[:60]}\u201d?"      # no place of its own is known: the whole row is shown
 
     def pictures(i: str) -> dict[str, str]:
         if figure[i].box is not None:

@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import cached_property
-from ..links import (ItemMatch, Segment, book_items, by_price, fig, figs, match_items, norm_item, norm_unit, ordered_papers, ordered_rows, own_total, page_index, proved, serial, unit_of, whose_price)
+from ..links import (ItemMatch, Segment, book_items, by_price, fig, figs, match_items, norm_item, norm_unit, only_alike, ordered_papers, ordered_rows, own_total, page_index, proved, serial, unit_of, whose_price)
 from ..types import Figure, Paper, PaperKind, Result, Row
 from .judge import ZERO, Effect, Judge, Op, Values, Verdict, num, read
 from .num import half_up, rupees, show
@@ -334,7 +334,7 @@ def finding(key: str, judge: Judge, titles: dict[Result, str] | str, steps: Call
 
 
 def _why(op: Op) -> str:
-    return f" ({op.fig.blocker})" if op.fig and op.fig.blocker else ""
+    return f" ({op.fig.blocker})" if op.fig and op.fig.blocker else " (typed and read the same every time, but no sum and no second paper shows it)" if only_alike(op.fig) else ""
 
 
 def plain(key: str, result: Result, title: str, steps: list[str], papers: Iterable[str] = (), route: str = "other") -> Finding:

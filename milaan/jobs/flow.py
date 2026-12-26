@@ -13,6 +13,7 @@ from PIL import Image
 from ..engine import CheckOut, PageReads, PersonAnswer
 from ..links import norm_item
 from ..record import Records
+from ..rules.ask import in_ring
 from ..settings import Settings
 from ..store import Store, dumps, notice, sha
 from ..store.blobs import PDF, Blobs
@@ -493,7 +494,7 @@ class Flow:
     def spot_next(self, who: dict) -> list[dict]:
         with self.store.tx(who["customer_id"]) as c: rows = self._spots(c)
         mine = [r for r in rows if who["login"] not in [a["who"] for a in r["answers"]] and (r["verdict"] == "waiting" or (r["verdict"] == "split" and who["role"] == "engineer"))]
-        return [{"id": r["id"], "figure_id": r["figure_id"], "text": "What is written in the ring?"} for r in mine[:50]]
+        return [{"id": r["id"], "figure_id": r["figure_id"], "text": in_ring(r["figure_id"].rsplit(".", 1)[-1])} for r in mine[:50]]
 
     def spot_answer(self, who: dict, sid: str, text: str | None) -> dict:
         cu = who["customer_id"]

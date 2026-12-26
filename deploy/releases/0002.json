@@ -1,0 +1,48 @@
+{
+  "hash": "2efebfaca7d4c624dbfbdda1def816e6b286181eab7535ae67f0e753fdc0980a",
+  "made_at": "2026-12-26T02:53:13+00:00",
+  "note": "0.9.0, our reader in 16 bits",
+  "number": 2,
+  "parts": {
+    "code": {
+      "engine": "7fcc1ed63a2e076df128",
+      "package": "7731232fbc9f3c4173c6a92df820e0866e7e5f7f084f55f9ced9397b51dfdce2"
+    },
+    "prompts": "3b76e37d12718033f5c8",
+    "rules": "89f885aa04891bb28f4580757e50e3f8319f2d253b422b82468bbc349478b390",
+    "server_flags": {
+      "engine": "milaan.patram_engine:PatramEngine",
+      "model_flags": "",
+      "patram": "vllm 0.30.0, temperature 0"
+    },
+    "tables": null,
+    "weights": {
+      "finder": {
+        "bytes": 135123455,
+        "files": 1,
+        "sha256": "a18148db83b64769b58d97b1f35b7e65d2dff07e8b0ae0966418d5e2f35ce899"
+      },
+      "note": "full",
+      "patram": {
+        "bytes": 15531608129,
+        "files": 26,
+        "sha256": "d0472bbcc8c875f5438272c0c3cedb7fecf1c2cf3f5579ad689971814517a10f"
+      },
+      "search/Nemotron-3.5-Embed-1B-BF16": {
+        "bytes": 3131058991,
+        "files": 11,
+        "sha256": "983294872143ddade0d30bb982c4767852325aa20498191acdbb6710a337d4e2"
+      },
+      "search/Nemotron-3.5-Rerank-1B-BF16": {
+        "bytes": 3126632545,
+        "files": 14,
+        "sha256": "674112f75153a4dd234486abb551db3d64007cbce11d011790aaf4e119b2377a"
+      }
+    }
+  },
+  "step_ids": {
+    "prepare": "5b22201628ac40a64051",
+    "read": "f3e30e4068ff864a4cc2"
+  },
+  "tests": null
+}

@@ -4,7 +4,7 @@ A figure is accepted only when ALL of these hold:
 1. its probability stays above the cut-off even if clerks slip four times more, or four times less, than we counted
 2. the ink supports it by itself: a read really said it (or came within 100 to 1 of the best). A figure that only the sums call for is never accepted, it is asked about
 3. a named proof covers it: the row multiplies out, or the page adds up, or it is carried over correctly. "The model was sure" is no proof
-4. every digit that could change with all sums still passing (a length of 12.04 or 12.05 may give the same rounded quantity) is sure from the ink alone
+4. every digit that could change with all sums still passing (a length of 12.04 or 12.05 may give the same rounded quantity) is sure from the ink alone. A 1 changes no product at all: where half of the reads see a dash or nothing, it is asked about
 
 A clerk's mistake is a finding of its own: both figures are shown, nothing is repaired.
 """
@@ -133,6 +133,8 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
                     block = "no sum covers it" if P.total is None else "the page total does not settle it"
                 elif loose > (1 - cut) * 2:
                     block = "a digit here could be different and the sums would still pass"
+                elif n != "quantity" and value(t) == 1 and 2 * f.empty >= f.seen > 0:
+                    block = "a 1 changes no product, and most readings see no figure here"
                 D[r.id, n] = Decision(r.id, n, t, p, "accept" if block is None else ("review" if p > .05 else "cannot_read"), proof if block is None else [], block, [(x, round(y, 4)) for x, y in r.p[n].items() if x != t][:3])
             # what the clerk got wrong
             bad = low(lambda o: 1 - o.rows[j].state["ok"]) if fac and q is not None else 0.

@@ -11,7 +11,7 @@ def figure(field: str, text: str, y: float, state: str = "accept", x: float = .5
 
 def bill(folder: Path, rows: list[dict]) -> None:
     (folder / "job1").mkdir(parents=True)
-    (folder / "job1/build.json").write_text(json.dumps({"job": "job1", "files": {"p-1": "bill.pdf"}, "papers": [{"rows": [{"figures": r} for r in rows]}], "money": {}, "questions": [], "out": {"lines": [], "checks": []}}))
+    (folder / "job1/build.json").write_text(json.dumps({"job": "job1", "files": {"p-1": "bill.pdf"}, "papers": [{"title": "", "page_ids": ["p-1"], "fields": {}, "rows": [{"figures": r} for r in rows]}], "money": {}, "questions": [], "out": {"lines": [], "checks": []}}))
 
 
 def counted(tmp_path: Path, key: str, rows: list[dict], beside: list[dict] = ()) -> dict:
