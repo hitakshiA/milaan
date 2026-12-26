@@ -1162,9 +1162,9 @@
  ],
  "speed": [
   {
-   "value": "Rs 110",
-   "text": "a bill of 43 pages, for an office with 100 bills a month, when the rented 24 GB card runs only while it reads.",
-   "note": "Rs 264 a bill when the card stays on through office hours. List prices of Amazon in Mumbai on 25 Dec 2026, worked out by results/cost.py",
+   "value": "Rs 1.72",
+   "text": "a page, for an office with 100 bills a month, when the rented 96 GB card runs only while it reads.",
+   "note": "Rs 2.56 a page on a 24 GB card, Rs 6.13 when that card stays on through office hours. List prices of Amazon in Mumbai on 25 Dec 2026, worked out by results/cost.py",
    "step": "price"
   },
   {

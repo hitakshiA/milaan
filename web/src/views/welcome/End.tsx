@@ -16,7 +16,7 @@ export function Command({ text }: { text: string }) {
 
 /* What docs/SETUP.md asks of the machine and of the person who sets it up. */
 const NEEDS = ["A computer with Linux and Docker, and an NVIDIA graphics card with 24 GB of memory or more.", "At least 16 GB of main memory and 45 GB of free disk space.", "One command. It checks the computer first and says what is missing. Then it downloads the models and starts Milaan.", "After that, everybody else works in the browser with a login of their own."];
-/** What it costs, side by side: first the way for a reader who only wants to look, then what the office's computer person needs. The price of a bill comes with the results of the product (results/cost.py), and the sentence beside it speaks of the same card. */
+/** What it costs, side by side: first the way for a reader who only wants to look, then what the office's computer person needs. The price of a page comes with the results of the product (results/cost.py), and the sentence beside it speaks of the same card. */
 export function Cost({ q }: { q?: Quality }) {
   const price = q?.speed.find((s) => s.step === "price"), sum = "num text-[clamp(64px,9vw,150px)]/[0.9] font-semibold tracking-[-0.065em]";
   return (
@@ -25,7 +25,7 @@ export function Cost({ q }: { q?: Quality }) {
         <Up i={3} className="flex flex-wrap gap-2"><button type="button" className="go" onClick={() => go()}>Open the sample bill</button><a href="/milaan-paper.pdf" className="go light gap-2.5">Read the two-page paper<ArrowUpRight size={20} weight="bold" /></a><a href="https://github.com/hitakshiA/milaan" className="go light gap-2.5">See the code<ArrowUpRight size={20} weight="bold" /></a></Up>
         <Up i={4} className="mt-auto"><p className="mb-2.5 max-w-[30em]">Your IT person can also run the samples on a laptop with Linux or macOS. No graphics card is needed.</p><Command text="git clone https://github.com/hitakshiA/milaan && cd milaan && ./milaan.sh try" /></Up></div>
       <div className="dark room col-span-7 flex flex-col gap-[clamp(28px,4.5svh,44px)] bg-[var(--pine)] pt-[clamp(56px,10svh,110px)] pb-14 text-white max-[900px]:gap-5 max-[900px]:py-11"><Top as="h3" lines={["Your own office"]} /><Up i={1}><p className="lead max-w-[27em] font-medium">Read your own papers on one computer with a graphics card, in your own building. The software is free; you pay for the machine.</p></Up>
-        {price && <Up i={2}><p className="flex flex-wrap items-end gap-x-5 gap-y-2"><span className={sum}>{price.value}</span><span className="max-w-[21em] pb-2">for a bill of 43 pages, in an office with 100 bills a month. The rented 24 GB card runs only while it reads, about a minute for each page.</span></p></Up>}
+        {price && <Up i={2}><p className="flex flex-wrap items-end gap-x-5 gap-y-2"><span className={sum}>{price.value}</span><span className="max-w-[21em] pb-2">a page, in an office with 100 bills a month. The 96 GB card is rented and runs only while it reads. On a 24 GB card it is Rs 2.56 a page.</span></p></Up>}
         <Up i={3} className="mt-auto"><h4 className="text-[clamp(21px,1.7vw,28px)]/[1.15] font-semibold tracking-[-0.035em]">What your IT person needs</h4><ul className="mt-4 mb-6 grid grid-cols-2 gap-x-10 gap-y-4 max-[640px]:grid-cols-1">{NEEDS.map((x) => <li key={x} className="max-w-[30em] border-t border-white/30 pt-3">{x}</li>)}</ul><Command text="./milaan.sh setup" /></Up></div>
     </section>
   );

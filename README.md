@@ -338,7 +338,7 @@ Milaan is an entry in Track 4. The answers to Tracks 3 and 2 are parts of the sa
 | Finding the right page among 210 / 8,561 pages of a public benchmark | 87 % / 75 % first, 98 % / 82 % among the first five |
 | One school bill, 43 pages, mostly handwritten (we built with it) | 526 of 569 figures read right, 456 accepted, 7 of 592 accepted figures wrong or under a wrong heading; 22 % of the money clears without a person |
 | Speed | 7.9 s a page on a card with 96 GB, 69 s on one with 24 GB |
-| Cost for an office with 100 bills a month | Rs 110 a bill on a rented 24 GB card that runs only while it reads, Rs 264 if it stays on in office hours |
+| Cost for an office with 100 bills a month | Rs 1.72 a page on a rented 96 GB card that runs only while it reads, Rs 2.56 on a 24 GB card, Rs 6.13 if the smaller card stays on in office hours |
 
 </details>
 

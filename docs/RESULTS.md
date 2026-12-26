@@ -304,6 +304,8 @@ The first question after the programs were started took 7.0 seconds. No answer w
 | 100 | Rs 26,368, Rs 264 a bill | Rs 10,999, Rs 110 a bill | Rs 7,415, Rs 74 a bill |
 | 300 | too slow for this many | too slow for this many | Rs 17,055, Rs 57 a bill |
 
+At 100 bills a month, this comes to Rs 1.72 a page on the RTX PRO 6000, Rs 2.56 a page on the L4, and Rs 6.13 a page when the L4 stays on through office hours. The larger card costs more by the hour but reads almost nine times as fast.
+
 `./milaan.sh setup` builds the first setup. In the other two, the reader runs on its own machine only while reading, while a small machine without a GPU serves the interface. The AWS files in `deploy/aws` use that layout and have not been run. Keeping the large GPU on during office hours costs Rs 1,20,266 a month. `python results/cost.py` computes these sums.
 
 ## 7. What we tried and dropped

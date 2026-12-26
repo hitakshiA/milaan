@@ -113,6 +113,7 @@ docs/RESULTS.md
   | 20 | Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.20.kept on.rupees_a_month:inr}, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.20.kept on.rupees_a_bill:inr} a bill | Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.20.in one go.rupees_a_month:inr}, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.20.in one go.rupees_a_bill:inr} a bill | Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.20.in one go.rupees_a_month:inr}, Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.20.in one go.rupees_a_bill:inr} a bill |
   | 100 | Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.kept on.rupees_a_month:inr}, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.kept on.rupees_a_bill:inr} a bill | Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_month:inr}, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_bill:inr} a bill | Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.100.in one go.rupees_a_month:inr}, Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.100.in one go.rupees_a_bill:inr} a bill |
   | 300 | too slow for this many | too slow for this many | Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.300.in one go.rupees_a_month:inr}, Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.300.in one go.rupees_a_bill:inr} a bill |
+  comes to Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.100.in one go.rupees_a_month / 4300:n2} a page on the RTX PRO 6000, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_month / 4300:n2} a page on the L4, and Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.kept on.rupees_a_month / 4300:n2} a page when the L4 stays on through office hours
 
 README.md
   English words read right went from {languages.published.English.words:f1} to {languages.tuned.English.words:f1} %, Hindi words from {languages.published.Hindi.words:f1} to {languages.tuned.Hindi.words:f1} %
@@ -133,7 +134,7 @@ README.md
   {city.third.tuned.right / city.third.tuned.figures:p1} % read right on the 20 new bills, {city.third.published.right / city.third.published.figures:p1} % without it
   200 receipts kept aside: {piles_held.20.with_proof:p0} % of the piles with Milaan, {piles_held.20.one_reading:p0} % by one reading. 800 practice receipts: {piles.20.with_proof:p0} % and {piles.20.one_reading:p0} %
   {with_person.after.answered:n} answers simulated from the key raise the cleared share from {with_person.before.payable / with_person.before.claimed:p0} to {with_person.after.payable / with_person.after.claimed:p0} %.
-  Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_bill:inr} a bill on a rented 24 GB card that runs only while it reads, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.kept on.rupees_a_bill:inr} if it stays on in office hours
+  Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.100.in one go.rupees_a_month / 4300:n2} a page on a rented 96 GB card that runs only while it reads, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_month / 4300:n2} on a 24 GB card, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.kept on.rupees_a_month / 4300:n2} if the smaller card stays on in office hours
 
 docs/paper/milaan.tex
   A random sample of {city.third.both.drawn_by_lot.drawn:n} accepted figures per round from the pages without a reference had {city.first.blind.drawn_by_lot.wrong_share.share:f1}, {city.second.blind.drawn_by_lot.wrong_share.share:f1}, and {city.third.both.drawn_by_lot.wrong_share.share:f1}\,\% errors.
@@ -182,3 +183,10 @@ web/src/views/welcome/facts.ts
   it accepts {receipts.held.confidence.share:p1}% of figures and errs over twice as often. Proof plus agreeing reads accepts {receipts.held.accepted.share:p1}%.
   Of {city.loose.now.figures:n} figures on 14 such pages, {city.loose.now.unseen / city.loose.now.figures:p0}% are not seen even after our repairs.
   { name: "Numbers in old weather books", plain: {handwriting.published.right / handwriting.published.numbers:p1}, tuned: {handwriting.tuned.right / handwriting.tuned.numbers:p1} }
+
+web/src/views/welcome/End.tsx
+  On a 24 GB card it is Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_month / 4300:n2} a page.
+
+results/notes.json
+  "value": "Rs {cost.office.Mumbai.RTX PRO 6000, 96 GB, reader in 8 bits.100.in one go.rupees_a_month / 4300:n2}"
+  Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.in one go.rupees_a_month / 4300:n2} a page on a 24 GB card, Rs {cost.office.Mumbai.L4, 24 GB, reader in 4 bits.100.kept on.rupees_a_month / 4300:n2} when that card stays on through office hours.
