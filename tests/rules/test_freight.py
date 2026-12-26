@@ -72,6 +72,15 @@ def test_open_figures():
     assert got(go(p), "route_and_rate").result == R.ASK
 
 
+def test_a_town_nobody_confirmed_is_asked_before_the_contract_is_blamed():
+    p = bill("LR101", "10.00", "1250.00", None)
+    unsure(p, "s0.destination", ("Ranpor", .85))
+    out = go(p)
+    assert got(out, "route_and_rate").result == R.ASK and out.lines[0].result == R.ASK and "s0.destination" in [q.figure_id for q in questions(p, out)]
+    p = freight([("LR101", "10.00", "1250.00", None)])                                          # the person has read it: the wrong rate shows
+    assert got(go(p), "route_and_rate").result == R.HOLD and got(go(p), "route_and_rate").rupees == 3500
+
+
 def test_what_is_missing():
     p = freight()
     assert got(go([x for x in p if x.id != "rc"]), "route_and_rate").result == R.CANNOT_CHECK

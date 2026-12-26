@@ -91,7 +91,7 @@ def test_ask(clerk, ward):
 
 def test_what_goes_out_and_the_record(clerk, ward):
     wb = load_workbook(io.BytesIO(clerk.get(f"/projects/{ward}/export.xlsx").content)); assert wb.sheetnames == ["Summary", "Bill", "Checks", "Figures", "Open questions"]
-    n = clerk.get(f"/projects/{ward}/note"); assert set(n) == {"html", "text"} and "not the work at site" in n["text"] and n["text"].count(" held\n") == 8
+    n = clerk.get(f"/projects/{ward}/note"); assert set(n) == {"html", "text"} and "not the goods or the work itself" in n["text"] and n["text"].count(" held\n") == 8
     r = clerk.get(f"/projects/{ward}/record"); assert r["sealed"] is True; [Event(**{k: v for k, v in e.items() if k != "trace"}) for e in r["events"]]
     assert {"opened", "added", "read", "solved", "exported"} <= {e["what"] for e in r["events"]}
 
@@ -146,4 +146,4 @@ def test_the_site_plan_says_where_to_look(clerk, ward):
 
 def test_a_look_at_the_note_is_not_a_note_sent(clerk):
     pid = clerk.full(); out = lambda: [e["after"] for e in clerk.get(f"/projects/{pid}/record")["events"] if e["what"] == "exported"]
-    n = clerk.get(f"/projects/{pid}/note"); assert out() == []; assert clerk.post(f"/projects/{pid}/note/sent") == n and out()[0].startswith("note to the contractor sha256:")
+    n = clerk.get(f"/projects/{pid}/note"); assert out() == []; assert clerk.post(f"/projects/{pid}/note/sent") == n and out()[0].startswith("letter to the sender sha256:")

@@ -8,10 +8,9 @@ from .judge import ZERO, num
 from .num import rupees
 from .settings import DEFAULT, Settings
 from .settle import settle_bill, settle_line
-from . import construction  # noqa: F401  (registers its rules)
-from . import freight  # noqa: F401
+from .packs import PACKS, proven as proven_in
+from . import construction, freight  # noqa: F401  (each registers its rules and its pack)
 from .construction.agreement import same_rate
-from .freight.freight import Freight, shared
 
 SMALL = Rule("small_differences", "1", "running_bill", "Do many small differences add up?", (), "The notes on a line stay under the limit.", "Differences spread over several lines.", lambda *a: [], lambda *a: False)
 NO_BILL = Rule("bill_present", "1", "running_bill", "Is there a bill to check?", (PaperKind.RUNNING_BILL,), "Never.", "", lambda *a: [], lambda *a: False, False)
@@ -19,13 +18,11 @@ WORST = [Result.HOLD, Result.ASK, Result.CANNOT_CHECK, Result.NOTE, Result.PASS]
 
 
 def pack_rules(pack: str) -> list[Rule]:
-    if pack == "freight":
-        return [r for r in RULES if r.stage == "freight"] + shared()
-    return [r for r in RULES if r.stage != "freight"]
+    return PACKS[pack].rules()
 
 
 def analyse(pack: str, papers: list[Paper], s: Settings) -> tuple[Papers, list[Finding]]:
-    ctx = (Freight if pack == "freight" else Papers)(papers, s)
+    ctx = PACKS[pack].view(papers, s)
     out: list[Finding] = []
     if ctx.bill is None or not ctx.lines:
         f = plain("", Result.CANNOT_CHECK, "There is no bill to check", ["Can't check: " + ("the bill is not in the file." if ctx.bill is None else "no lines were found in the bill.")])
@@ -83,13 +80,7 @@ def _paper_gone(f) -> bool:
 
 
 def _line(ctx: Papers, line: Line, fs: list[Finding], pack: str) -> BillLine:
-    def proven(op) -> Decimal | None:
-        r = read(op, ctx.s)
-        if not r.proven:
-            return None
-        v = num(r.options[0][0])
-        return op.fig.value if op.fig and op.fig.value == v else v      # as written: 24835.20, not 24835.2
-
+    proven = lambda op: proven_in(op, ctx.s)
     result = next((w for w in WORST if any(f.result == w for f in fs)), Result.CANNOT_CHECK)
     claimed = proven(asked := ctx.claim(line, "amount")); seen = read(asked, ctx.s).options if claimed is None else []
     payable, waiting = None, ZERO
@@ -99,22 +90,11 @@ def _line(ctx: Papers, line: Line, fs: list[Finding], pack: str) -> BillLine:
         waiting = min(left, sum((f.bound for f in open_), ZERO)) if all(f.bound is not None for f in open_) else left
     if claimed is not None and (result in (Result.PASS, Result.NOTE, Result.HOLD) or waiting < left):
         payable = left
-    rates = ctx.rates(line)
-    if pack == "freight":
-        w = next((f for f in fs if f.rule.name == "weight_vs_receipt"), None)
-        measured = proven(w.judge.ops["slip_weight"]) if w and w.judge else None
-        r = next((f for f in fs if f.rule.name == "route_and_rate"), None)
-        used = next((n for n in r.verdict.used if n.endswith(".rate")), None) if r and r.judge else None
-        agreed = proven(r.judge.ops[used]) if used else None
-    else:
-        from .construction.measurement import ends, signed
-        parts = [(read(o, ctx.s), row) for _, ps in ends(ctx, line) for o, row in ps]
-        measured = num(sum(signed(row, p.options[0][0]) if row is not None else p.options[0][0] for p, row in parts)) if parts and all(p.proven for p, _ in parts) else None
-        agreed = proven(rates["agreed_rate"])
+    measured, agreed = PACKS[pack].proved(ctx, line, fs)
     lr = line.figs.get("lr_no"); waits = None if not open_ or not (claimed is None or waiting) else "paper" if any(_paper_gone(f) for f in open_) else "person"
     there = lambda f: f is not None and f.state != State.BLANK and not (f.state == State.ACCEPT and f.value == 0)
     a, q = line.figs.get("amount"), line.figs.get("quantity"); asks = there(a) or (a is None or a.state == State.BLANK) and there(q)
-    lost = pack == "construction" and asks and bool(ctx.agreed_rows) and not (line.agreed and line.agreed_link and (line.agreed_link.certain or line.agreed_link.figures)); hint = same_rate(ctx, line) if lost else None
+    lost = PACKS[pack].items and asks and bool(ctx.agreed_rows) and not (line.agreed and line.agreed_link and (line.agreed_link.certain or line.agreed_link.figures)); hint = same_rate(ctx, line) if lost else None
     words = line.row.description if line.row.description.strip() or not (line.agreed and line.agreed_link and line.agreed_link.certain) else line.agreed.description      # the bill gives only a number: the agreement's own words
     return BillLine(id=line.row.id, item_no=line.row.item_no or (lr.text if lr and lr.text else ""), description=words, unit=line.unit or "", where=line.place, asks=asks, link=lost, link_hint=hint.item_no if hint else None,
                     claimed_qty=proven(ctx.claim(line, "quantity")), measured_qty=measured, claimed_rate=proven(ctx.claim(line, "rate")), agreed_rate=agreed,
@@ -130,10 +110,8 @@ def check(pack: str, papers: list[Paper], settings: Settings = DEFAULT) -> Check
     checks = [Check(id=f.id, rule=f.rule.name, stage=f.rule.stage, line_id=f.line.row.id if f.line else None, result=f.result, title=f.title, steps=f.steps, rupees=f.rupees,
                     figures=f.figure_ids, papers=f.paper_ids or ([ctx.bill.id] if ctx.bill else [])) for f in findings]
     lines = [_line(ctx, l, [f for f in findings if f.line is l], pack) for l in ctx.lines] if ctx.bill else []
-    kinds = (PaperKind.FREIGHT_BILL, PaperKind.RATE_CONTRACT, PaperKind.LORRY_RECEIPT) if pack == "freight" else (
-        PaperKind.RUNNING_BILL, PaperKind.AGREEMENT, PaperKind.MEASUREMENT_BOOK, PaperKind.LAST_BILL, PaperKind.INVOICE, PaperKind.TEST_REPORT)
     listing = [Checklist(kind=k, needed_for=[r.asks for r in pack_rules(pack) if k in r.needs], state="present" if (have := [p.id for p in ctx.all if p.kind == k]) else "paper_missing", paper_ids=have)
-               for k in kinds if not (k == PaperKind.LAST_BILL and ctx.is_first)]
+               for k in PACKS[pack].papers if not (k == PaperKind.LAST_BILL and ctx.is_first)]
     return CheckOut(lines=lines, checks=checks, checklist=listing)
 
 

@@ -6,9 +6,8 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from ...links import everywhere, fig, figs, many, norm_unit, ordered_papers, ordered_rows
 from ...types import Figure, Paper, PaperKind, Result, Row
-from ..base import RATES, Papers, Rule, finding, half_up, num, over, plain, rule, said
-from ..construction.running_bill import amount_vs_quantity_rate, bill_adds_up
-from ..judge import Cannot, Effect, Judge, Op, read
+from ..base import RATES, Papers, finding, half_up, num, over, plain, rule, said
+from ..judge import Cannot, Effect, Judge, Op, _Unknown, read
 from ..num import rupees, show
 from ..settings import Settings
 
@@ -225,7 +224,7 @@ def _contract_row(ctx: Freight, line: Trip, rec) -> tuple[Paper, Row] | None:
     return hits[0] if len({(fig(r, "rate").text if fig(r, "rate") else None) for _, r in hits}) == 1 else None
 
 
-@rule("route_and_rate", "1", STAGE, "Is the rate the contract rate for the route on the receipt?", [K.RATE_CONTRACT, K.LORRY_RECEIPT, K.FREIGHT_BILL],
+@rule("route_and_rate", "2", STAGE, "Is the rate the contract rate for the route on the receipt?", [K.RATE_CONTRACT, K.LORRY_RECEIPT, K.FREIGHT_BILL],
       not_when="The receipt is not in the file (another check says so).",
       blind_to="Fuel price clauses, waiting charges and return loads.",
       skip=_no_receipt)
@@ -253,6 +252,8 @@ def route_and_rate(ctx: Freight, line: Trip):
         want = {n: _towns(v[n]) for n in there}
         rates = {num(v[rate]) for rate, names in rows if all(_towns(v[names[n]]) == want[n] for n in names)}
         if not rates:
+            if not all(reads[n].proven for n in there):
+                raise _Unknown                # nobody has confirmed the town on the receipt: that is asked before the contract is blamed
             raise Cannot("the rate contract has no line for the route on the receipt")
         if len(rates) > 1:
             raise Cannot("the rate contract has several rates for this route")
@@ -305,11 +306,3 @@ def receipt_billed_twice(ctx: Freight, line: Trip):
     yield finding("", j, {Result.PASS: "Receipt is billed once", Result.HOLD: "This receipt is billed twice", Result.NOTE: "Receipt number looks different from the others", Result.ASK: "A receipt may be billed twice"},
                   lambda v: [f"This line: receipt {said(j, 'now')}."] + ([f"The same number is on {near[0][1]}.", "One trip can be paid once, so nothing is supported here."] if v.effect.qty and not v.open else [f"{len(others)} other line{'s' * (len(others) != 1)} compared."]), "line",
                   cannot="The receipt number is missing")
-
-
-# The amount and the total of a freight bill are checked by the same sums as a construction bill.
-
-
-def shared() -> list[Rule]:
-    from ..base import RULES
-    return [Rule(r.name, r.version, STAGE, r.asks, (K.FREIGHT_BILL,), r.not_when, r.blind_to, r.run, r.skip, r.per_line) for r in RULES if r.run in (amount_vs_quantity_rate, bill_adds_up)]

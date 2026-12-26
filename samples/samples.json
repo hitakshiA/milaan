@@ -412,7 +412,7 @@
   "pack": "freight",
   "real": false,
   "pages": 8,
-  "about": "Invented papers: a transporter's bill against its lorry receipts and rate contract",
+  "about": "Invented papers: a transporter's bill for seven trips, its six lorry receipts and the rate contract",
   "files": [
    {
     "name": "lr_3081.jpg",
@@ -453,6 +453,42 @@
     "name": "transporter_bill.jpg",
     "path": "../demo/papers/freight/transporter_bill.jpg",
     "sha256": "a002fccddb04ba05e76396e1ed75cfbc6d9612735324779d20a73315f817194a"
+   }
+  ],
+  "typed": {
+   "f407518eea-1.t0r1.weight": "14.250",
+   "d1f74dbf20-1.f.to": "Navgaon Phata",
+   "bd71e2538e-1.t0r1.rate": "475.00"
+  },
+  "ask": [
+   "What is the total of the bill?",
+   "What is the weight on receipt 3096?",
+   "What is the weight on receipt 3084?",
+   "What is the rate to Belkhed?",
+   "What is the rate to Sundarwadi?",
+   "What is the rate for Kamalpeth?",
+   "What is the amount of item 5 in the bill?",
+   "Which item has the highest amount in the bill?",
+   "What goods were carried on receipt 3084?",
+   "When was receipt 3096 made?",
+   "What is the price of a lift?",
+   "Belkhed rate"
+  ],
+  "asked": [
+   {
+    "q": "पावती 3096 वरील वजन किती आहे?",
+    "lang": "Marathi",
+    "means": "What is the weight on receipt 3096?"
+   },
+   {
+    "q": "ரசீது 3096 எடை என்ன?",
+    "lang": "Tamil",
+    "means": "What is the weight on receipt 3096?"
+   },
+   {
+    "q": "রসিদ 3096 এর ওজন কত?",
+    "lang": "Bengali",
+    "means": "What is the weight on receipt 3096?"
    }
   ]
  }

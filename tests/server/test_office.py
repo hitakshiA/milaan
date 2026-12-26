@@ -94,7 +94,7 @@ def test_notes_and_the_zip(clerk, clerk2):
     assert [(n["who"], n["text"], n["line_id"]) for n in clerk.get(f"/projects/{pid}/notes")] == [("clerk@demo", "Called the contractor, the second book comes on Monday.", None), ("clerk2@demo", "Seen on site.", line)]
     r = clerk.http.get(f"/projects/{pid}/bundle.zip"); assert r.status_code == 200
     with zipfile.ZipFile(io.BytesIO(r.content)) as z:
-        have = z.namelist(); assert z.testzip() is None and {"result.xlsx", "result.json", "figures.csv", "history.json", "note to the contractor.html"} <= set(have) and len([n for n in have if n.startswith("papers/")]) == len(set(have)) - 6
+        have = z.namelist(); assert z.testzip() is None and {"result.xlsx", "result.json", "figures.csv", "history.json", "letter.html"} <= set(have) and len([n for n in have if n.startswith("papers/")]) == len(set(have)) - 6
         assert json.loads(z.read("history.json"))["sealed"] and "noted" in [e["what"] for e in json.loads(z.read("history.json"))["events"]]
         assert "ask" not in [row.split(",")[4] for row in z.read("figures.csv").decode("utf-8-sig").splitlines()[1:] if row.count(",") == 6 and row.split(",")[3]], "a figure nobody confirmed shows no text"
 

@@ -116,12 +116,13 @@ def _price_of(row: Row | None) -> Decimal | None:
 
 class Papers:
     """The project file as the rules see it. Built once, never changed."""
+    BILL, LINE = K.RUNNING_BILL, "bill_line"        # the paper that asks for money, and the kind its rows have
 
     def __init__(self, papers: list[Paper], s: Settings):
         self.s = s
         self.all = ordered_papers(papers)
         self.owner: dict[str, Paper] = {r.id: p for p in self.all for r in p.rows}
-        bills = [p for p in self.of(K.RUNNING_BILL)]
+        bills = self.of(self.BILL)
         self.bill: Paper | None = max(bills, key=lambda p: (serial(p) or 0, p.id), default=None)
         self.bill_no = serial(self.bill) if self.bill else None
         self.earlier = sorted([p for p in self.of(K.LAST_BILL) + [b for b in bills if b is not self.bill]
@@ -151,7 +152,7 @@ class Papers:
     def _lines(self) -> list[Line]:
         if not self.bill:
             return []
-        rows = [r for r in ordered_rows(self.bill) if r.kind == "bill_line"]
+        rows = [r for r in ordered_rows(self.bill) if r.kind == self.LINE]
         agreed = match_items(rows, self.agreed_rows)
         last_rows = [r for r in ordered_rows(self.last) if r.kind == "bill_line"] if self.last else []
         last = match_items(rows, last_rows)
@@ -337,7 +338,7 @@ def finding(key: str, judge: Judge, titles: dict[Result, str] | str, steps: Call
         some = "; ".join(judge.ops[n].role for n in v.idle[:3]) + ("; ..." if len(v.idle) > 3 else "")
         lines.append(f"Not proved, but no likely reading changes the result, so nobody is asked: {some}.")
     if v.result == Result.NOTE and v.effect.qty < 0 or (v.effect.money or ZERO) < 0 and v.result == Result.NOTE:
-        lines.append("The difference is not in the contractor's favour, so no money is held for it.")
+        lines.append("The difference does not raise the bill, so no money is held for it.")
     elif v.result == Result.NOTE and v.effect.kind(judge.s) == "note" and not v.idle:
         lines.append("Too small to stop a payment.")
     return Finding(key, v, t, lines, judge, route, list(papers), gross=v.effect.money)

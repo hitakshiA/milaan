@@ -11,6 +11,7 @@ from pathlib import Path
 from . import jobs
 from .jobs.flow import Flow
 from .jobs.policy import Problem
+from .rules import PACKS
 from .store.watch import fault, log
 
 QUIET, EVERY = 5.0, 3.0            # seconds without a change; seconds between two looks
@@ -28,6 +29,7 @@ def trouble(folder: Path) -> str | None:
 
 class Inbox:
     def __init__(self, flow: Flow, folder: Path, customer: str = "", pack: str = "construction"):
+        if pack not in PACKS: raise SystemExit(f"MILAAN_INBOX_PACK says {pack!r}. It has to be one of {', '.join(PACKS)}.")
         self.f, self.folder, self.customer, self.pack, self.stop, self.seen, self.told = flow, Path(folder), customer, pack, threading.Event(), {}, set()
 
     def _whose(self) -> str | None:

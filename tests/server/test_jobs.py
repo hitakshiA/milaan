@@ -53,9 +53,9 @@ def test_new_code_in_the_middle_of_a_job(proc, tmp_path):
 
 
 def test_old_and_new_code_side_by_side(proc, tmp_path):
-    """A rolling deploy: the new process leaves the old one's jobs alone while it lives, and takes them when it is gone."""
+    """A rolling deploy: the new process leaves the old one's jobs alone while it lives, and takes them when it is gone. The old one reads slowly, so it still has work when the new one is up, on a slow machine too."""
     from conftest import Proc
-    p = proc(FAKE_SECONDS="0.2", READ_BULK="4").start(); c = p.as_("clerk@demo"); pid = c.project(); c.add(pid, demo_files()); until(lambda: len(p.calls()) >= 20, every=0.01)
+    p = proc(FAKE_SECONDS="0.6", READ_BULK="4").start(); c = p.as_("clerk@demo"); pid = c.project(); c.add(pid, demo_files()); until(lambda: len(p.calls()) >= 20, every=0.01)
     (tmp_path / "b").mkdir(); q = Proc(p.admin, p.app_url, tmp_path / "b", DATA_DIR=p.folder, FAKE_SECONDS="0.2", READ_BULK="4", EXECUTOR_ID="two").start(source=next_version(tmp_path / "new"))
     try:
         time.sleep(2.5); assert "taken_over" not in (tmp_path / "b" / "server.log").read_text() and p.sql("select count(*) from dbos.workflow_status where status = 'PENDING'")[0][0]; p.kill(); q.as_("clerk@demo").done(pid); n = sent(p) + sent(q); print("side by side: old sent", sum(sent(p).values()), "new sent", sum(sent(q).values())); assert sent(q) and len(n) == WANT and sum(v - 1 for v in n.values()) <= 4

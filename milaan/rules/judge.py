@@ -221,7 +221,7 @@ class Judge:
         kinds = {k for _, (k, _) in tries}
         effects = [e for _, (_, e) in tries if isinstance(e, Effect)]
         order = [n for n in self.ops if n in used]
-        if kinds == {"cannot"}:
+        if kinds == {"cannot"} or not live and kinds == {"unknown"}:
             return Verdict(Result.CANNOT_CHECK, Effect(), order, [], live, first[1] if isinstance(first[1], str) else None, values=base)
         if not live:
             kind, e = tries[0][1]

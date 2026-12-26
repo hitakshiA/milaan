@@ -1,4 +1,4 @@
-"""What goes out: an Excel file an auditor can recalculate, and a one-page note to the contractor.
+"""What goes out: an Excel file an auditor can recalculate, and a one-page letter to whoever sent the bill.
 
 Excel: every word is stored as text, so nothing from a page can become a formula. Every total is a live formula.
 Products are worked out in whole numbers (12.345 x 7.50 -> 12345 x 750), so Excel rounds exactly as we do.
@@ -17,7 +17,7 @@ from .jobs.policy import asks, by_person, money, totals
 from .links import canon
 from .types import Figure, PaperKind, Proof, Result, State
 
-FOOT = "This checks the papers, not the work at site."
+FOOT = "This checks the papers, not the goods or the work itself."
 BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 HEAD = PatternFill("solid", fgColor="E8E4DA"); BLUE = Font(color="1F3FA0"); LINK = Font(color="1F3FA0", underline="single")
 SAID = {"pass": "papers agree", "hold": "hold", "ask": "ask", "cannot_check": "cannot check", "note": "papers agree, with a remark"}      # what the papers say. Whether it is paid is for a person
@@ -191,14 +191,14 @@ def say(c) -> str:
 
 
 def note(v: View) -> dict[str, str]:
-    """One page to the contractor: each held line and why. Built from checked facts only; page text is escaped."""
+    """One page to whoever sent the bill: each held line and why. Built from checked facts only; page text is escaped."""
     by = {c.id: c for c in v.checks}; rows = []; clean = quiet(v)
     for x in v.lines:
         _, held, _ = money(x)
         if held <= 0: continue
         why = [by[i] for i in x.check_ids if i in by and by[i].result == Result.HOLD]; open_ = [by[i] for i in x.check_ids if i in by and by[i].result in (Result.ASK, Result.CANNOT_CHECK)]
-        facts = [clean(say(c)) for c in why] or (["No paper contradicts this line. The engineer holds it until this is settled:"] + [clean(say(c)) for c in open_] if open_ else ["No paper contradicts this line. It is held by the engineer."] if by_person(x) else [clean(x.reason) + "."])
-        if x.decision == "held" and x.decision_reason: facts.append(f"The engineer says: {x.decision_reason}")
+        facts = [clean(say(c)) for c in why] or (["No paper contradicts this line. The office holds it until this is settled:"] + [clean(say(c)) for c in open_] if open_ else ["No paper contradicts this line. The office holds it."] if by_person(x) else [clean(x.reason) + "."])
+        if x.decision == "held" and x.decision_reason: facts.append(f"The office says: {x.decision_reason}")
         rows.append((called(x), held, facts))
     for c in v.checks:
         if c.line_id is None and c.result == Result.HOLD: rows.append(("Whole bill", c.rupees, [clean(say(c))]))

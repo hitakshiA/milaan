@@ -1,6 +1,7 @@
 """Records a running Milaan, so that the whole product can be tried on a plain web page with no server and no graphics card behind it.
 usage: MILAAN_PUBLIC_URL=https://the.website milaan demo --port 8124      a server that has no file open yet. The setting is the address of the website: the links in its Excel file lead there
        python samples/record.py http://127.0.0.1:8124 [sample id]      writes web/replay/public/replay/; then VITE_REPLAY=1 npx vite build
+       python samples/record.py http://127.0.0.1:8124 freight +        puts another bill beside the one that was recorded first
 Nothing is written by hand: every screen, page picture, answer to a question and step of the bill is what the server sent. For the real file, the readings a person would type come from its answer key (demo/real/school.key.txt)."""
 import io, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -57,9 +58,9 @@ def links(book: bytes, site: str, pid: str, pages: dict) -> int:
     assert set(L) <= good, sorted(set(L) - good)[:3]; return len(L)
 
 
-def main(url: str, sample: str) -> None:
-    s = Server(url); OUT.mkdir(parents=True, exist_ok=True); [f.unlink() for f in OUT.rglob("*") if f.is_file()]; meta = next(x for x in s.get("/samples") if x["id"] == sample); own = json.loads((ROOT / "samples/samples.json").read_text()); own = next(x for x in own if x["id"] == sample)
-    save = lambda name, x: (OUT / name).write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
+def main(url: str, sample: str, beside: bool = False) -> None:
+    pre = f"{sample}." if beside else ""; s = Server(url); OUT.mkdir(parents=True, exist_ok=True); [f.unlink() for f in OUT.rglob("*") if f.is_file() and not beside]; meta = next(x for x in s.get("/samples") if x["id"] == sample); own = json.loads((ROOT / "samples/samples.json").read_text()); own = next(x for x in own if x["id"] == sample)
+    save = lambda name, x: (OUT / (pre + name)).write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     # the file being read, as the screen sees it
     t0 = time.time(); pid = s.get(f"/samples/{sample}", {})["id"]; at = f"/projects/{pid}"; film, last = [], None
     while True:
@@ -80,15 +81,15 @@ def main(url: str, sample: str) -> None:
             im = Image.open(io.BytesIO(s.raw(f"/pages/{i}/{path}"))).convert("RGB"); w = min(wide, im.width); im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(OUT / f"{i.split('-', 1)[1]}{name and '.' + name}.webp", quality=q, method=5)
     with ThreadPoolExecutor(6) as ex: list(ex.map(picture, pages))
     # questions about the file, asked now
-    ask = [(q, lang) for lang, Q in tongues.Q.items() for q in Q] + [(q, "English") for q in own.get("ask", [])] + [(q["q"], {"en": "English", "hi": "Hindi", "mr": "Marathi"}.get(q.get("lang", "en"), "")) for q in own["story"]["asked"]]; ask = list(dict.fromkeys(ask))
+    ask = [(q, lang) for lang, Q in tongues.Q.items() for q in Q if sample == "school"] + [(q, "English") for q in own.get("ask", [])] + [(q["q"], {"en": "English", "hi": "Hindi", "mr": "Marathi"}.get(q.get("lang", "en"), "")) for q in own.get("story", {}).get("asked", [])] + [(q["q"], q["lang"]) for q in own.get("asked", [])]; ask = list(dict.fromkeys(ask))
     with ThreadPoolExecutor(4) as ex: said = list(ex.map(lambda q: s.get(f"{at}/ask", {"question": q[0]}), ask))
-    means = {q: tongues.Q["English"][i] for l, Q in tongues.Q.items() if l != "English" for i, q in enumerate(Q)}      # the same question in English, for somebody who does not read the language
+    means = {q: tongues.Q["English"][i] for l, Q in tongues.Q.items() if l != "English" for i, q in enumerate(Q)} | {q["q"]: q["means"] for q in own.get("asked", [])}      # the same question in English, for somebody who does not read the language
     save("asks.json", [{"lang": l, "means": means.get(q), **a} for (q, l), a in zip(ask, said)])
-    book = s.raw(f"{at}/export.xlsx"); (OUT / "bill.xlsx").write_bytes(book); site = s.get("/office")["public_url"]; led = links(book, site, pid, pages); print(f"the Excel file has {led} links to {site}" if led else f"THE EXCEL FILE HAS NO LINKS: the server gives {site} as its address. Start it with MILAAN_PUBLIC_URL, see above")
+    book = s.raw(f"{at}/export.xlsx"); (OUT / f"{pre}bill.xlsx").write_bytes(book); site = s.get("/office")["public_url"]; led = links(book, site, pid, pages); print(f"the Excel file has {led} links to {site}" if led else f"THE EXCEL FILE HAS NO LINKS: the server gives {site} as its address. Start it with MILAAN_PUBLIC_URL, see above")
     base["record"] = s.get(f"{at}/record"); save("base.json", {"people": s.people, "sample": meta, "summary": summary, "film": film, "pages": pages, "names": {x["id"]: x["name"] for x in L}, "release": s.get("/release"), "quality": s.get("/quality"), "spots": s.get("/spot-checks"), "spot": s.get("/spot-checks/status"), **base})
     save("reading.json", stories)
     # every open question answered with what stands on the paper, the most telling first, and what each answer did to the bill
-    know = truth(base["project"]["papers"]) | {f"{i}.f.{k}": x for i in pages for k, x in own.get("fields", {}).items()}; steps, was, skip = [], base, set(); clerk, *others = [p["login"] for p in s.people]
+    known = truth(base["project"]["papers"]) if sample == "school" else {i: x for i in {f["id"] for f in figs.values()} for k, x in own.get("typed", {}).items() if i.endswith(k)}; know = known | {f"{i}.f.{k}": x for i in pages for k, x in own.get("fields", {}).items()}; steps, was, skip = [], base, set(); clerk, *others = [p["login"] for p in s.people]
     while True:
         open_ = [q for q in was["questions"] if q["id"] not in skip]; q = next((q for q in open_ if not steps and q["figure_id"].endswith(own.get("first", "-"))), open_[0] if open_ else None)      # the first one a visitor meets: one look settles a whole line
         if q is None: break
@@ -100,8 +101,8 @@ def main(url: str, sample: str) -> None:
             now = take(); steps.append({"q": q["id"], "text": x, "who": who, "settled": r["settled"], "second": r["second_person"], "lines": [l["id"] for l in r["changed_lines"]], "change": {k: d for k in NOW if (d := change(was[k], now[k]))}}); was = now
             if not r["second_person"]: break
         if q["id"] in {y["id"] for y in was["questions"]}: skip.add(q["id"])
-    save("steps.json", steps); end = was["project"]
+    save("steps.json", steps); (OUT / "tapes.json").write_text(json.dumps(list(dict.fromkeys([*(json.loads((OUT / "tapes.json").read_text()) if beside and (OUT / "tapes.json").exists() else [""]), pre])))); end = was["project"]
     print(f"{len(pages)} pages, {len(film)} moments of reading, {len(ask)} questions asked ({sum(a['not_found'] for a in said)} not in the file), {len(steps)} answers typed, {len(was['questions'])} questions left; claimed {end['claimed']} payable {base['project']['payable']} -> {end['payable']}, held {base['project']['held']} -> {end['held']}, waiting {end['waiting']}; {sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) / 1e6:.1f} MB")
 
 
-if __name__ == "__main__": main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "school")
+if __name__ == "__main__": main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "school", "+" in sys.argv)

@@ -28,7 +28,7 @@ from .settings import Settings, settings
 from .store import Store, add_customer, add_person, migrate, plain, sha
 from .store.blobs import TYPES, Blobs
 from .store.watch import fault, log
-from .rules import plan_site_checks
+from .rules import PACKS, plan_site_checks
 from .story import story
 from .types import Figure, Page, Paper, Row, State
 
@@ -44,7 +44,7 @@ Name = Annotated[str, Field(max_length=200), AfterValidator(named)]
 
 class NewProject(BaseModel):
     name: Name
-    pack: Literal["construction", "freight"] = "construction"
+    pack: Literal[*PACKS] = "construction"
 
 
 class Said(BaseModel):
@@ -486,7 +486,7 @@ def create_app(s: Settings) -> FastAPI:
     @app.post("/api/projects/{pid}/note/sent")
     def note_sent(pid: str, who=Who):
         """The screen says so when the note is copied or printed. The record keeps which text it was."""
-        v = finished(flow.view(who["customer_id"], pid)); n = make_note(v); sent_out(who, v, f"note to the contractor sha256:{sha(n['text'])}"); return answer(n)
+        v = finished(flow.view(who["customer_id"], pid)); n = make_note(v); sent_out(who, v, f"letter to the sender sha256:{sha(n['text'])}"); return answer(n)
 
     @app.get("/api/projects/{pid}/record")
     def record(pid: str, who=Who):

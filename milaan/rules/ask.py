@@ -10,11 +10,12 @@ from collections import defaultdict
 from decimal import Decimal
 from ..engine import CheckOut
 from ..places import crowded
-from ..types import Figure, Paper, PaperKind, Question, Result, Row, State
+from ..types import Figure, Paper, Question, Result, Row, State
 from ..links import norm_item
 from .base import Finding, read
 from .judge import Op
 from .num import half_up
+from .packs import pack_of
 from .run import analyse
 from .settings import DEFAULT, Settings
 
@@ -36,8 +37,8 @@ def _crop(figure_id: str, pad: str) -> str:
 
 
 def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settings = DEFAULT) -> list[Question]:
-    pack = "freight" if any(p.kind == PaperKind.FREIGHT_BILL for p in papers) else "construction"
-    ctx, findings = analyse(pack, papers, settings)
+    pack = pack_of(papers)
+    ctx, findings = analyse(pack.name, papers, settings)
     # Only what check() left open. A caller may pass an older result with lines already decided.
     decided = {l.id for l in out.lines if l.decision} if out else set()
     gain: dict[str, dict[str, float]] = defaultdict(dict)      # figure -> line -> rupees
@@ -134,7 +135,7 @@ def questions(papers: list[Paper], out: CheckOut | None = None, settings: Settin
         hangs = hang(risk[i])
         found.append(((faint(i), *order(gain[i])), hangs, i, Question(id=f"figure:{i}", figure_id=i, **pictures(i), text=ask(i), field=x.field, unit=x.unit or "",
                                                 rupees=half_up(Decimal(str(hangs))), settles=max(1, round(settles[i])), where=", ".join(place(i)))))
-    found += homeless(ctx, out, place) if out and pack == "construction" else []
+    found += homeless(ctx, out, place) if out and pack.items else []
     found.sort(key=lambda q: (q[0], -round(q[1], 2), q[2]))
     return [q for _, _, _, q in found]
 

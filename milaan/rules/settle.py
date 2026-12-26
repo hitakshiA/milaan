@@ -116,7 +116,7 @@ def settle_line(findings: list[Finding], claimed: Decimal | None, s: Settings) -
     if loaf > s.notes_limit and claimed is not None:
         room = min(loaf, claimed - sum((f.rupees for f in findings), ZERO))
         extra = Finding("", Verdict(Result.HOLD, Effect(money=loaf), [], [], []), "Many small differences add up",
-                        [f"{len(crumbs)} small differences on this line, all in the contractor's favour, add up to {rupees(loaf)}.", f"Together they are above the limit of {rupees(s.notes_limit)} for notes."],
+                        [f"{len(crumbs)} small differences on this line, each asking for more than the papers show, add up to {rupees(loaf)}.", f"Together they are above the limit of {rupees(s.notes_limit)} for notes."],
                         papers=sorted({p for f in crumbs for p in f.paper_ids}), gross=loaf, figures=[x for f in crumbs for x in f.figure_ids])
         extra.result, extra.rupees, extra.line = Result.HOLD, max(ZERO, room), crumbs[0].line
         return [extra]

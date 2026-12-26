@@ -196,7 +196,7 @@ class Office:
                 while name.lower() in taken: name, k = f"{stem or end} ({k}){dot and '.' + end}", k + 1
                 taken.add(name.lower()); z.write(self.f.blobs.path(f["blob"]), f"papers/{name}")
             if n is None: z.writestr("RESULT PENDING.txt", v.gaps()[0].text + " This zip holds the papers as they came in and the history so far. Take it out again when the bill is checked.\n")
-            else: z.writestr("result.xlsx", workbook(v, self.f.s.public_url)); z.writestr("note to the contractor.html", n["html"]); z.writestr("note to the contractor.txt", n["text"]); z.writestr("figures.csv", "\ufeff" + lines.getvalue())
+            else: z.writestr("result.xlsx", workbook(v, self.f.s.public_url)); z.writestr("letter.html", n["html"]); z.writestr("letter.txt", n["text"]); z.writestr("figures.csv", "\ufeff" + lines.getvalue())
             z.writestr("history.json", json.dumps({"bill": v.project["name"], "sealed": problem is None, "problem": problem, "events": events}, ensure_ascii=False, indent=1))
             if n: z.writestr("result.json", json.dumps(plain({"lines": v.lines, "checks": v.checks, **totals(v.lines, v.checks), "open_points": v.gaps()}), ensure_ascii=False, indent=1))
         return Path(tmp)

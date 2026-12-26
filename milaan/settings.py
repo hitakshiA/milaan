@@ -50,7 +50,7 @@ class Settings(BaseModel):
     inbox: Path | None = None                    # a folder to watch: whatever a scanner puts there becomes a bill, see inbox.py
     inbox_name: str = ""                         # what the people of the office call that folder, when it has another path inside the container
     inbox_customer: str = ""                     # whose bills these are. May stay empty while there is only one office
-    inbox_pack: Literal["construction", "freight"] = "construction"      # which kind of bill comes in there
+    inbox_pack: str = "construction"             # which kind of bill comes in there, one of milaan/rules/packs.py
     db_pool: int = 16
 
     # money and trust. A customer can change the first two for itself (`milaan customer`)
