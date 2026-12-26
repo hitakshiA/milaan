@@ -41,7 +41,7 @@ export function Steps({ run, saved }: { run: Run; saved: boolean }) {
     { name: "Straighten", by: "Patram and plain code", n: run.pages, what: "photos", text: "Turned upright, flattened and sorted by kind of paper." },
     { name: "Find", by: "Milaan finder, tuned by us", n: run.marks, what: "marks", text: "Every number, tick, stamp and crossed-out word gets a box." },
     { name: "Read", by: "Patram 1.5 7B, tuned by us", n: run.looks, what: "looks", text: "Patram reads each number several times: alone, in its row, on the whole page." },
-    { name: "Prove", by: "Exact arithmetic", n: run.proved, what: `of ${many(run.numbers)} numbers`, text: "Accepted only when a sum on the paper or a second paper confirms them." },
+    { name: "Prove", by: "Exact arithmetic", n: run.proved, what: `of ${many(run.numbers)} numbers`, text: "Confirmed by a sum on the paper or a second paper. A typed number can also rest on several equal readings, but money can't." },
     { name: "Compare", by: `${checks.length} written checks`, n: run.lines, what: "lines of the bill", text: "Held against what was measured and what was agreed." },
     { name: "Ask", by: "A person", n: run.open, what: "questions", text: "What no sum could settle. Milaan never fills it in by itself." },
   ];

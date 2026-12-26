@@ -18,7 +18,7 @@ Milaan Finder was trained on drawn pages only. Milaan Reader was trained on the 
 
 ## Kept apart from training
 
-The weather books were split before the last training run. Two collections were held out whole: Ambanja 1904 and Zanzibar 1882. From the other collections we held out every page whose file name, read as one number byte by byte, divides by 11. Both page lists are in [`results/raw/weather/split.json`](../results/raw/weather/split.json), and the exact place of all 835 test pictures is in `pieces.json.gz` beside it. `python results/bench/weather.py` cuts the same pictures from the original scans.
+The weather books were split before the last training run. Two collections (Ambanja 1904 and Zanzibar 1882) were held out completely. From the others, we held out every page whose file name, read as one number byte by byte, divides by 11. Both lists are in [`results/raw/weather/split.json`](../results/raw/weather/split.json), and the coordinates of all 835 test crops are in `pieces.json.gz` beside it. `python results/bench/weather.py` cuts the same crops from the original scans.
 
 The two whole collections matter most, because their handwriting is absent from training. On the other held-out pages the writer may also appear in the training pages.
 
@@ -35,23 +35,40 @@ The two whole collections matter most, because their handwriting is absent from 
 | Measurement book of the [Nashik Municipal Corporation](https://nmc.gov.in/) | Published by the corporation for non-commercial use with credit | Reading of 42 pages with 1,040 figures. We looked at these pages while choosing settings, so this is not a blind test |
 | Bills of the Bruhat Bengaluru Mahanagara Palike | Public on the city's server, no open licence stated | The city bill tests described below |
 
-`python results/bench/get.py` downloads the public sets at the versions we measured. Their page pictures are not part of this repository. `results/raw` holds what the models read on them, with the sets' own answer texts where scoring needs them, so that the scores can be counted again without a download.
+`python results/bench/get.py` downloads the public datasets at the versions we measured. Their page images are not in this repository. `results/raw` stores the saved model readings, along with the benchmark answer texts needed for scoring, so all scores can be recounted without downloading.
 
 ## The city bills
 
-The city of Bengaluru publishes the papers behind its contractors' bills, and the Internet Archive holds a public copy of them. We drew jobs by lot from that copy (9,119 jobs at the first draw, 9,154 at the later two), with a fixed seed, after leaving out every job we had seen before. The three draws are in `results/city/jobs.json`, `jobs2.json` and `jobs3.json`, with the address and the SHA-1 of every file. A job was passed over when its measurement book, bill or rate list was missing.
+The city of Bengaluru publishes supporting documents for its contractors' bills, and the Internet Archive holds a public copy. We drew jobs at random from that copy (9,119 jobs in the first draw, 9,154 in the later two), excluding any job seen before. Each draw shuffled the sorted list of jobs with a random generator started from a fixed seed (20261225, 20261226 and 20261227, see `results/city/draw.py`) and took the first jobs that had a measurement book, a bill and a rate list. The three draws are in `results/city/jobs.json`, `jobs2.json`, and `jobs3.json`, with the URL and SHA-1 of every file.
 
-From each job we took the measurement book, the bill and the rate list. Bank papers and site photographs were not taken. One job of the first draw had a photograph of a cheque among its papers. We removed it before anything was read, and the list no longer contains it, so a repeated run does not fetch it.
+We repeated the draws on 26 December 2026. The second and third gave the same files again, byte for byte. The first can't be repeated, because the archive then listed 9,119 jobs and lists 9,154 now, and we did not save the older list.
 
-Some files in the archive are one empty white sheet that the city uploads in place of a missing paper. The same empty sheet therefore occurs in more than one job. It carries no text, and no other file is shared between practice and test jobs.
+From each job we took only the measurement book, bill, and rate list, excluding bank documents and site photographs. One job in the first draw contained a cheque photograph. We removed it before reading anything and dropped it from the list so repeated runs do not fetch it.
 
-**Answer keys.** An AI assistant typed the figures from the page pictures twice, without seeing what Milaan had read. Where the two versions differed, the picture was looked at a third time. A key was sealed with a hash before its test was scored. The keys are in `results/city/keys/`. They were not typed by people, and this is the main reservation about these tests.
+Some archive files are a single blank page uploaded for a missing document, so that blank sheet appears in multiple jobs. It has no text, and no other file is shared between development and test jobs.
 
-**Personal details.** The saved readings in `results/city/saved/` hold every figure as it was read. Names of people, firms and streets were replaced by other letters of the same length, and so were telephone, tax and account numbers. `results/city/mask.py` describes the rule. The replacement also changes some words that are not names, so a few links between papers are lost. The counts we publish are the counts of these masked readings, so that anyone can repeat them.
+**Answer keys.** AI assistants typed the figures from the page images before anybody opened what Milaan had read on these pages. The assistant that typed `first` and `second` also wrote Milaan's code. People did not type these keys, and we have no record that a person checked them, which is the main reservation about these tests. The keys are in `results/city/keys/`, one folder for each test:
 
-**Page pictures.** The pictures are not part of this repository. `samples/fetch.py` gets the sample file from the city's server, which mostly answers only inside India. The website and the paper show some pages of that file, with names, signatures, telephone numbers and addresses covered, and with credit to the city.
+| Folder | Pages | How it was typed | What was fixed before the first scoring |
+|---|---|---|---|
+| `loose` | 14 | once | SHA-256 `eef26185623fe5dd199866d0574806f3763b155d0de4998ab59449f5ac32de33` of one file with all pages, noted on 24 December 2026. That file is not in this repository. The 14 text files here hold the same figures |
+| `first` | 75 | once | No hash was noted. The files were written on 25 December between 02:42 and 03:00 UTC and first scored at 05:20 |
+| `second` | 22 | once | `cat *.txt \| sha256sum` gives `2f8e8d586ee86095fb61c3530c029e849e4bffff669224ca1556b844ff434956`, noted on 25 December at 15:34 UTC. The first scoring was at 16:26 |
+| `third` | 40 | twice, by two assistants that did not see each other's text. The differences on 9 pages were settled by a third look | `sha256sum *.txt \| sha256sum` gives `23ab3822707051f367eb121dedd6187a6fd666d6d719899391ec3bb6538c3c59`, noted on 25 December at 20:25 UTC. The first scoring was at 22:41 |
 
-A finding on one of these bills means that two papers do not agree. It says nothing about the conduct of any person.
+`keys/SHA256SUMS` lists the hash of every key file as it is now, written on 26 December after all scoring. Anybody can run `sha256sum -c SHA256SUMS` in that folder and the two commands above in `second` and `third` (with `LC_ALL=C`), and will see that the files are the ones these hashes belong to. The times rest on our word: they come from our work diary and from file dates, and no outside party stamped them. For the first test there is only the file date.
+
+Two more files in the folders were made after the scoring, also by AI assistants, and were corrected until 26 December. `beside.jsonl` holds accepted figures that the typed keys say nothing about, looked up on the page, and `holds.tsv` says for each hold whether the papers support it.
+
+**Personal details.** The saved readings in `results/city/saved/` keep every figure as read. Names of people, firms, and streets were replaced with other letters of the same length, as were telephone, tax, and account numbers, following `results/city/mask.py`. A long number that still looks like an account or a telephone number in these files therefore has invented digits and belongs to nobody we know of. This masking also alters some non-name words, breaking a few links between documents. All published counts come from these masked readings so anyone can reproduce them.
+
+**Page images.** The original page images are not in this repository. `samples/fetch.py` fetches the sample file from the city's server, which mostly responds only inside India. The website and paper show pictures of selected pages from that file (job 147-17-000088, a school in Koramangala), credited to the city. These pictures are in `web/src/assets/story` and `docs/paper`.
+
+The city puts these papers on its own server, where anybody can open them without a login. We found no open licence for them, neither from the city nor on the Internet Archive. We therefore claim no right to them, and the Apache License of this repository does not cover them. We show them because they document how public money was spent and because the research can't be checked without seeing the kind of page it is about. Names, signatures, telephone numbers and addresses are covered.
+
+If you are named in these papers, or speak for the city, and want a page taken down, open an issue on GitHub or, if it should stay private, use *Security*, then *Report a vulnerability* ([SECURITY.md](../SECURITY.md)). We will take the page down. Please put no personal details into a public issue.
+
+A finding on one of these bills means two documents disagree, and says nothing about the conduct of any person.
 
 ## Invented papers
 

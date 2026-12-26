@@ -1,0 +1,144 @@
+run,job,paper,page,field,milaan,eye,verdict,way
+published,001-21-000009,book,3,item_no,9,10,wrong,second_paper
+published,001-21-000009,book,3,total,429.76,429.76,other heading,second_paper
+published,001-21-000009,book,3,item_no,10,10,right,second_paper
+published,001-21-000009,book,3,item_no,11,11,right,second_paper
+published,001-21-000009,book,3,total,761.00,761.00,other heading,second_paper
+published,001-21-000009,book,3,item_no,12,12,right,second_paper
+published,001-21-000009,book,3,item_no,13,13,right,second_paper
+published,001-21-000009,book,3,amount,30539.00,30539.00,right,sum
+tuned,001-21-000009,book,3,item_no,9,9,right,second_paper
+tuned,001-21-000009,book,3,item_no,10,10,right,second_paper
+tuned,001-21-000009,book,3,item_no,13,13,right,second_paper
+both,001-21-000009,book,3,total,429.76,429.76,other heading,second_paper
+both,001-21-000009,book,3,item_no,10,10,right,second_paper
+both,001-21-000009,book,3,item_no,11,11,right,second_paper
+both,001-21-000009,book,3,total,761.00,761.00,other heading,second_paper
+both,001-21-000009,book,3,amount,32966.00,32966.00,right,second_paper
+both,001-21-000009,book,3,item_no,12,12,right,second_paper
+both,001-21-000009,book,3,item_no,13,13,right,second_paper
+both,001-21-000009,book,3,rate,6.67,6.67,right,second_paper
+both,001-21-000009,book,3,amount,30539.00,30539.00,right,sum
+published_now,001-21-000009,book,3,total,429.76,429.76,other heading,second_paper
+published_now,001-21-000009,book,3,item_no,11,11,right,second_paper
+published_now,001-21-000009,book,3,total,761.00,761.00,other heading,second_paper
+published_now,001-21-000009,book,3,item_no,12,12,right,second_paper
+published_now,001-21-000009,book,3,item_no,13,12,wrong,second_paper
+published_now,001-21-000009,book,3,amount,30539.00,30539.00,right,sum
+both_now,001-21-000009,book,3,total,429.76,429.76,other heading,second_paper
+both_now,001-21-000009,book,3,item_no,11,11,right,second_paper
+both_now,001-21-000009,book,3,total,761.00,761.00,other heading,second_paper
+both_now,001-21-000009,book,3,item_no,12,12,right,second_paper
+both_now,001-21-000009,book,3,item_no,13,12,wrong,second_paper
+both_now,001-21-000009,book,3,rate,6.67,6.67,right,second_paper
+both_now,001-21-000009,book,3,amount,30539.00,30539.00,right,sum
+published,003-14-000020,bill,3,qty_this_bill,5.76,5.75,wrong,second_paper
+tuned,003-14-000020,bill,3,qty_this_bill,5.76,5.75,wrong,second_paper
+both,003-14-000020,bill,3,qty_this_bill,5.76,5.75,wrong,second_paper
+published_now,003-14-000020,bill,3,qty_this_bill,5.76,5.75,wrong,second_paper
+both_now,003-14-000020,bill,3,qty_this_bill,5.76,5.75,wrong,second_paper
+both,003-19-000076,bill,3,total,28263.72,28263.72,other heading,alike
+both_now,003-19-000076,bill,3,total,28263.72,28263.72,other heading,alike
+tuned,003-19-000076,book,1,item_no,1,none,wrong,second_paper
+now,003-19-000076,book,1,item_no,1,1,right,second_paper
+published,004-16-000002,book,4,item_no,75,75,right,second_paper
+both,004-16-000002,book,4,item_no,75,75,right,second_paper
+published,007-19-000004,book,9,item_no,8,08,right,second_paper
+tuned,007-19-000004,book,9,item_no,8,08,right,second_paper
+both,007-19-000004,book,9,item_no,8,08,right,second_paper
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+tuned,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+both,007-23-000010,book,4,depth,0.90,0.90,other heading,sum
+published,010-15-000016,bill,3,total,1974482.40,1974482,wrong,sum
+tuned,010-15-000016,bill,3,total,1974482.40,1974482,wrong,sum
+both,010-15-000016,bill,3,total,1974482.40,1974482,wrong,sum
+published_now,010-15-000016,bill,3,total,1974482.40,1974482,wrong,sum
+now,010-15-000016,bill,3,total,1974482.40,1974482,wrong,sum
+both_now,010-15-000016,bill,3,total,1974482.40,1974482,wrong,sum
+published,010-15-000016,book,11,item_no,6,6,right,second_paper
+tuned,010-15-000016,book,11,item_no,6,6,other heading,second_paper
+both,010-15-000016,book,11,item_no,6,6,other heading,second_paper
+published,015-19-000004,book,2,total,340.04,340.04,other heading,sum
+published,015-19-000004,book,2,amount,572743.00,572743.00,right,sum
+published,015-19-000004,book,2,total,756.00,756.00,other heading,sum
+published,015-19-000004,book,2,total,99.87,99.87,other heading,sum
+published,015-19-000004,book,2,total,99.87,Cum,wrong,sum
+published,015-19-000004,book,2,total,193.32,193.32,other heading,sum
+published,015-19-000004,book,2,total,467.10,467.10,other heading,second_paper
+tuned,015-19-000004,book,2,item_no,5,none,wrong,second_paper
+tuned,015-19-000004,book,2,total,340.04,340.04,other heading,sum
+tuned,015-19-000004,book,2,total,756.00,756.00,other heading,sum
+tuned,015-19-000004,book,2,total,193.32,193.32,other heading,sum
+both,015-19-000004,book,2,total,340.04,340.04,other heading,sum
+both,015-19-000004,book,2,amount,572743.00,572743.00,right,sum
+both,015-19-000004,book,2,total,756.00,756.00,other heading,sum
+both,015-19-000004,book,2,total,99.87,99.87,other heading,sum
+both,015-19-000004,book,2,total,99.87,Cum,wrong,sum
+both,015-19-000004,book,2,total,193.32,193.32,other heading,sum
+both,015-19-000004,book,2,total,467.10,467.10,other heading,second_paper
+published_now,015-19-000004,book,2,total,340.04,340.04,other heading,sum
+published_now,015-19-000004,book,2,amount,572743.00,572743.00,right,sum
+published_now,015-19-000004,book,2,total,756.00,756.00,other heading,sum
+published_now,015-19-000004,book,2,total,99.87,99.87,other heading,sum
+published_now,015-19-000004,book,2,total,99.87,Cum,wrong,sum
+published_now,015-19-000004,book,2,total,193.32,193.32,other heading,sum
+published_now,015-19-000004,book,2,total,467.10,467.10,other heading,second_paper
+now,015-19-000004,book,2,total,340.04,340.04,other heading,sum
+now,015-19-000004,book,2,total,756.00,756.00,other heading,sum
+now,015-19-000004,book,2,total,193.32,193.32,other heading,sum
+now,015-19-000004,book,2,item_no,5,6,wrong,second_paper
+both_now,015-19-000004,book,2,total,340.04,340.04,other heading,sum
+both_now,015-19-000004,book,2,amount,572743.00,572743.00,right,sum
+both_now,015-19-000004,book,2,total,756.00,756.00,other heading,sum
+both_now,015-19-000004,book,2,total,99.87,99.87,other heading,sum
+both_now,015-19-000004,book,2,total,99.87,Cum,wrong,sum
+both_now,015-19-000004,book,2,total,193.32,193.32,other heading,sum
+both_now,015-19-000004,book,2,total,467.10,467.10,other heading,second_paper
+published,022-19-000018,book,4,item_no,4,4,right,second_paper
+tuned,022-19-000018,book,4,item_no,4,4,right,second_paper
+both,022-19-000018,book,4,item_no,4,4,right,second_paper
+published_now,022-19-000018,book,4,item_no,4,4,right,second_paper
+tuned,023-18-000024,book,1,total,360.00,360.00,other heading,sum
+tuned,023-18-000024,book,1,total,324.00,324.0,other heading,sum
+both,023-18-000024,book,1,total,360.00,360.00,other heading,sum
+both,023-18-000024,book,1,total,324.00,324.0,other heading,sum
+now,023-18-000024,book,1,total,360.00,360.00,other heading,sum
+now,023-18-000024,book,1,total,324.00,324.0,other heading,sum
+both_now,023-18-000024,book,1,total,360.00,360.00,other heading,sum
+both_now,023-18-000024,book,1,total,324.00,324.0,other heading,sum
+published,026-20-000005,book,3,breadth,1.20,1.20,other heading,sum
+published,026-20-000005,book,3,breadth,1.20,1.20,other heading,sum
+published,026-20-000005,book,3,breadth,0.15,0.15,other heading,sum
+both,026-20-000005,book,3,breadth,1.20,1.20,other heading,sum
+both,026-20-000005,book,3,breadth,1.20,1.20,other heading,sum
+both,026-20-000005,book,3,breadth,0.15,0.15,other heading,sum

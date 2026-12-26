@@ -107,3 +107,11 @@ def test_an_installation_with_two_readers_starts_and_watches_both():
     from milaan.settings import Settings
     s = Settings.from_env({"MILAAN_PATRAM": "http://one", "MILAAN_PATRAM_2": "http://two", "MILAAN_ENGINE": "milaan.patram_engine:PatramEngine"}); assert s.model_urls == ["http://one", "http://two"]
     assert Settings.from_env({"MILAAN_PATRAM": "http://one", "MILAAN_PATRAM_2": ""}).model_urls == ["http://one"]      # what compose passes on when there is only one
+
+
+def test_the_reader_that_proved_a_total_says_which_total_it_is():
+    """School bill, item 15: 281.93 stands before the deductions. The reader that could not prove it had called it the net quantity."""
+    T = lambda basis, words, proved: row(1, .1, proved, "part_total", total="281.93").model_copy(update={"basis": basis, "description": words}); good, bad = T("gross", "Total", True), T("net", "Net quantity", False)
+    for one, two in ((good, bad), (bad, good)):
+        r = join([paper(one)], [paper(two)])[0].rows[0]; assert (r.basis, r.description) == ("gross", "Total") and r.figures["total"].state == State.ACCEPT
+    r = join([paper(bad)], [paper(T(None, "Quantity", True))])[0].rows[0]; assert r.basis == "net"

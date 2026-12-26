@@ -2,7 +2,7 @@
 
 React, TypeScript and Vite, built into plain files that Milaan's web server hands out. Nothing is loaded from the internet: fonts and icons are part of the build.
 
-There are three builds of the same code:
+There are three builds of the same code. `npm run build:site` needs a recording first: start a server (`./milaan.sh try`), then `python samples/record.py http://127.0.0.1:8080` from the folder above writes every answer of it to `replay/public/`. That folder is not in the repository.
 
 | Command | What it is |
 |---|---|

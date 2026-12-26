@@ -18,7 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from . import jobs, release as releases, samples
 from .accounts import Accounts
-from .export import note as make_note, workbook
+from .export import note as make_note, proof as shown, workbook
 from .inbox import Inbox
 from .jobs.flow import Flow
 from .jobs.policy import Problem
@@ -30,7 +30,7 @@ from .store.blobs import TYPES, Blobs
 from .store.watch import fault, log
 from .rules import plan_site_checks
 from .story import story
-from .types import Figure, Page, Paper, State
+from .types import Figure, Page, Paper, Row, State
 
 
 def named(text: str) -> str:
@@ -162,8 +162,13 @@ def shut(f: Figure) -> Figure:
     return f if f.state in (State.ACCEPT, State.BLANK, State.PAPER_MISSING) else f.model_copy(update={"text": None, "value": None, "candidates": []})
 
 
+def beside(f: Figure, row: Row | None) -> Figure:
+    """The same for a figure in its row: what proves it can name a figure beside it that is still open ("8600.00 x 78.50 = 675100"), and then that one is left out of the sentence."""
+    g = shut(f); return g.model_copy(update={"proofs": [q.model_copy(update={"text": shown(q, f, row)}) for q in f.proofs]}) if g is f and f.proofs else g
+
+
 def closed(p: Paper) -> Paper:
-    return p.model_copy(update={"fields": {k: shut(f) for k, f in p.fields.items()}, "rows": [r.model_copy(update={"figures": {k: shut(f) for k, f in r.figures.items()}}) for r in p.rows]})
+    return p.model_copy(update={"fields": {k: shut(f) for k, f in p.fields.items()}, "rows": [r.model_copy(update={"figures": {k: beside(f, r) for k, f in r.figures.items()}}) for r in p.rows]})
 
 
 def answer(x, status: int = 200, **headers) -> Response:
@@ -340,7 +345,7 @@ def create_app(s: Settings) -> FastAPI:
         return answer(proof(cu, v, x, [c for c in v.checks if c.line_id == lid]))
 
     def proof(cu: str, v, x, checks: list) -> dict:
-        figs = {i: shut(v.solved.figures[i][0]) for c in checks for i in c.figures if i in v.solved.figures}
+        figs = {i: beside(*v.solved.figures[i][:2]) for c in checks for i in c.figures if i in v.solved.figures}
         return {"line": x, "checks": checks, "figures": figs, "pages": {i: page_of(cu, i)[0] for i in {f.box.page_id for f in figs.values() if f.box}}}
 
     @app.get("/api/checks/{id}")

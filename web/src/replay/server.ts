@@ -129,6 +129,9 @@ async function sealed(): Promise<Entry[]> {
 /** Loaded once. After a reload of the tab the same steps are taken again. */
 const loaded = (async () => { [B, steps] = await Promise.all([file<Base>("base.json"), file<Step[]>("steps.json")]); clean(); did = JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Did[]; did.forEach(redo); })();
 
+/** Has the visitor answered or decided something? The saved Excel file does not know it. */
+export const touched = async () => { await loaded; return did.some((d) => d.do === "answer" || d.do === "decide"); };
+
 /* the file being read, played back from the recording, a little faster than it was */
 const FASTER = 1.6;
 function play() {

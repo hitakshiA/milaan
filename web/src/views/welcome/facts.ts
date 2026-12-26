@@ -1,19 +1,21 @@
-export interface Test { name: string; what: string; figures: number; accepted: number; wrong: number; note?: string }
+/** accepted: of the figures in the answer key. all: every accepted figure on the same pages, also those the key does not hold. wrong: of all, a right figure under a wrong heading included. */
+export interface Test { name: string; what: string; figures: number; accepted: number; all: number; wrong: number }
 export const TESTS: Test[] = [
-  { name: "One school bill, 43 pages", what: "A handwritten Bengaluru measurement book with its bill and price list. Every figure was typed again from the pictures.", figures: 567, accepted: 454, wrong: 0 },
-  { name: "200 shop receipts", what: "Public receipts (CORD v2) the reader had never seen, scored once.", figures: 1755, accepted: 1433, wrong: 4 },
-  { name: "40 city bills, first try", what: "Drawn at random from 9,119 public job files and read with frozen code.", figures: 2263, accepted: 854, wrong: 26, note: "Blind. It showed us three faults: a figure corrected in pen but read as printed, a figure cut short, a figure from the next column." },
-  { name: "12 new city bills, second try", what: "Drawn the same way after our fixes, sealed and scored once.", figures: 685, accepted: 314, wrong: 1, note: "Blind. The wrong one is an amount written 263520=00 and read a hundred times too small. That is repaired since." },
-  { name: "14 new book pages", what: "Sealed before the fixes and scored once after. Loose, badly written pages with no bill beside them.", figures: 398, accepted: 90, wrong: 0, note: "Blind. 60% of these figures were not seen at all. That is the weak spot." },
+  { name: "One school bill, 43 pages", what: "Measurement book, bill and price list of one school. Used to build Milaan, so not a blind test.", figures: 569, accepted: 456, all: 592, wrong: 7 },
+  { name: "200 shop receipts", what: "Public receipts (CORD v2) the reader had never seen, scored once.", figures: 1832, accepted: 1433, all: 1433, wrong: 4 },
+  { name: "40 city bills, first blind test", what: "Drawn at random from 9,119 public job files, read with frozen code and scored once.", figures: 2263, accepted: 854, all: 958, wrong: 47 },
+  { name: "12 new city bills, second blind test", what: "Drawn the same way after repairs; code frozen, scored once.", figures: 685, accepted: 314, all: 381, wrong: 3 },
+  { name: "20 more city bills, third blind test", what: "Read by released and tuned Patram. Most errors are right digits in the wrong column.", figures: 1229, accepted: 573, all: 612, wrong: 40 },
+  { name: "14 loose book pages", what: "Poor handwriting, with no bill beside them. Read again after repairs, so not a blind test.", figures: 398, accepted: 166, all: 166, wrong: 0 },
 ];
 
 /** A file is right only if everything in it is. Share of groups of receipts with no mistake left. */
-export const GROUPS = { sizes: [5, 10, 20, 50], plain: [78.6, 63.4, 39.3, 8.9], milaan: [98.3, 96.3, 92.2, 82.3] };
+export const GROUPS = { sizes: [5, 10, 20, 50], plain: [77.4, 57.6, 33.8, 5.7], milaan: [97.9, 96.1, 92.7, 80.7] };
 
 export const LEARNED: [string, string][] = [
   ["It knows which way is up", "Given four rotations of a page, it picked the right one 443 times out of 443."],
   ["It points even at blank spots", "Asked for a missing figure, it still returns a location, so Milaan reads that spot before trusting it."],
-  ["It tells typed from handwritten", "Of 221 typed figures where three reads agreed, none were wrong. Handwriting never gets that shortcut."],
+  ["It tells typed from handwritten", "A typed figure is shown as read when three reads agree. On the city bills of the last test 2 of 10 such figures were wrong, so no money rests on them. Handwriting never gets that shortcut."],
   ["Margins help small text", "Adding a wide white margin cuts errors on small blurred figures nearly in half: 22 mistakes in 143 fell to 12 to 14."],
   ["It mistakes a tick for 1", "We check pen marks on figures separately. Across 40 bills we checked 3,132 marks: 644 were figures and the rest were ticks and strokes."],
   ["Form prompts cut guessed answers", "Asked in a plain sentence for a missing value, it guessed a figure 42 times in 100. With a structured form prompt, only 6 times."],
@@ -50,29 +52,29 @@ export const WAYS: { limit: string; from: string; to: string; what: string; how:
 ];
 export const FOUND: [string, string][] = [
   ["48 of 50", "questions about sample papers opened the right page. On questions kept aside for the test, 45 of 48."],
-  ["36 of 38", "questions whose answer is in no paper were refused. 21 of 21 in practice, 15 of 17 kept aside."],
-  ["52 of 52", "totals, counts and comparisons were right. Plain code adds up checked figures; no model does sums."],
+  ["35 of 38", "questions whose answer is in no paper were refused. 20 of 21 in practice, 15 of 17 kept aside."],
+  ["57 of 57", "questions about totals, counts and comparisons were understood, 35 of them kept aside for the test. Plain code adds up the checked figures; no model does sums."],
   ["99.2%", "of 1,016 handwritten pipe numbers are found, because every likely reading is searched. With the best reading only, 87.9% are."],
 ];
 
 export const SPEED: { name: string; what: string; pages: number; rupees: number }[] = [
-  { name: "16-bit on a 96 GB card", what: "Single page: 20.5 seconds. Accepted 453 of 568 figures, none wrong.", pages: 5.8, rupees: 892 },
-  { name: "8-bit on the same card", what: "Single page: 13.7 seconds. Accepted 455, none wrong.", pages: 7.6, rupees: 687 },
-  { name: "4-bit on a 24 GB card", what: "Single page on the large card: 9.4 seconds. Accepted 441, six of them wrong: it dropped a line of the bill. A rule added since keeps such an error from holding money.", pages: 0.9, rupees: 1650 },
+  { name: "16-bit on a 96 GB card", what: "Single page: 20.5 seconds. Accepted 453 of the 569 figures in the key, none wrong.", pages: 5.8, rupees: 892 },
+  { name: "8-bit on the same card", what: "Single page: 13.7 seconds. Accepted 455, none wrong.", pages: 7.6, rupees: 686 },
+  { name: "4-bit on a 24 GB card", what: "Single page on the large card: 9.4 seconds. Accepted 441, six of them wrong: it dropped a line of the bill. A rule added since keeps such an error from holding money.", pages: 0.9, rupees: 1746 },
 ];
 
 export const DROPPED: [string, string][] = [
   ["Using Patram to plan sums", "It understood 28 of 57 questions about totals, while written rules handled all 57."],
-  ["Accepting by model confidence", "At the same error limit, it accepts 44.6% of figures and errs over twice as often. Proof plus agreeing reads accepts 81.7%."],
+  ["Accepting by model confidence", "At the same error limit, it accepts 42.7% of figures and errs over twice as often. Proof plus agreeing reads accepts 78.2%."],
   ["Asking one model if two papers agree", "It got 9 of 10 right but missed the one real mismatch by copying the other paper's figure. Plain arithmetic now compares them."],
   ["Filling a gap from the total", "Sums only choose between readings visible in the ink and cannot supply a missing figure."],
   ["A speech model and a 17B language model", "Both work, but no user of Milaan needed them."],
 ];
 export const LIMITS: [string, string][] = [
-  ["Loose, badly written book pages", "Of 398 figures on 14 such pages, 60% were not seen. They go to a person, which costs time."],
-  ["Clearing bills without review", "On 52 city bills it cleared under 1% of the money without a person. Part of the rest waits for papers that are not in the file. It shows where to look, and a person still completes the check."],
+  ["Loose, badly written book pages", "Of 398 figures on 14 such pages, 29% are not seen even after our repairs. They go to a person, which costs time."],
+  ["Clearing bills without review", "On 72 city bills it cleared under 1% of the money without a person. Part of the rest waits for papers that are not in the file. It shows where to look, and a person still completes the check."],
   ["Odia and Telugu print", "42% and 67% of characters are right on clean printed pages. You can ask in both languages, though papers need a person."],
-  ["Saying no in a very large archive", "With the right page taken out of 8,561, the search said \"not here\" for only 34 of 100 questions. Among 210 pages it was 81, in one bill file 36 of 38."],
+  ["Saying no in a very large archive", "With the right page taken out of 8,561, the search said \"not here\" for only 34 of 100 questions. Among 210 pages it was 81, in the sample bill files 35 of 38."],
   ["Who typed the answer keys", "An AI model typed the city-bill answer keys from page images and sums checked them, with no clerk review. The school bill key was checked line by line."],
   ["One city", "All real bills are from Bengaluru. A second city may write its books in another way."],
 ];
@@ -80,7 +82,7 @@ export const PAPERS: [string, string, string, string][] = [
   ["Hidden Clones", "2603.17111", "17 vision models that vote together count for about three.", "Agreeing reads still come from one model, so proof must come from outside it."],
   ["DiploMat", "2611.38852", "Models quietly repair wrong handwritten sums in 1 to 10% of readings.", "Every figure must be seen alone before a sum may use it. A clerk's mistake stays a finding."],
   ["TableVision", "2610.17448", "Filling a cell from the total nearly doubles its error rate.", "Sums pick between readings and never invent one."],
-  ["Learn then Test", "2110.01052", "How to set a threshold that limits the error rate.", "Our threshold promises at most 1% errors and was set on separate receipts."],
+  ["Learn then Test", "2110.01052", "How to set a threshold that limits the error rate.", "We set our threshold for at most 1% errors, on separate receipts. New kinds of paper can still exceed it."],
   ["Look Again Before You Abstain", "2606.16667", "A second read helps, but a threshold set before it no longer holds.", "We set the threshold on the full sequence of reads."],
   ["Reading Between the Lines", "2511.19806", "A model's own certainty tells right from wrong only about two times in three.", "Confidence ranks questions and never accepts handwritten figures."],
   ["Structured RAG", "2511.08505", "Stored records beat plain search on questions about totals.", "Totals are computed from checked rows instead of search results."],
@@ -97,7 +99,7 @@ export const TUNED: { name: string; plain: number; tuned: number }[] = [
   { name: "Marathi pages, words", plain: 74, tuned: 73.3 }, { name: "Hindi pages, words", plain: 75.6, tuned: 74.2 }, { name: "Handwritten pipe numbers", plain: 89, tuned: 87.5 },
 ];
 
-/** Handwritten quantities read right out of 100, on the same 1,040 cells of a private site book, after each training run. */
+/** Handwritten quantities read right out of 100, on the same 1,040 cells of a measurement book published by the Nashik Municipal Corporation, after each training run. */
 export const RUNS: { name: string; right: number; note: string }[] = [
   { name: "As released", right: 66.3, note: "Patram 1.5 by BharatGen" }, { name: "First run", right: 73.3, note: "Tables we drew, with the digits of 3,597 real writers" }, { name: "Second", right: 79.1, note: "More writers. Long numbers got worse" },
   { name: "Third", right: 80.1, note: "Whole pages. It began to forget Hindi and Marathi" }, { name: "Fourth", right: 80.8, note: "Real old handwriting, Hindi and Marathi pages. The languages came back" },

@@ -34,6 +34,19 @@ test.beforeAll(async () => {
 test.afterAll(async () => { for (const [k, was] of own) was ? Object.defineProperty(globalThis, k, was) : Reflect.deleteProperty(globalThis, k); await vite?.close(); });
 test.describe.configure({ mode: "serial" });
 
+test("the screen says when the saved Excel file is behind what the visitor did", async ({ page }) => {
+  process.env.VITE_REPLAY = "1"; const web = await createServer({ server: { host: "127.0.0.1", port: 4186, hmr: false, watch: null }, logLevel: "error", cacheDir: "test-results/.vite-web" }); delete process.env.VITE_REPLAY;
+  try {
+    await web.listen(); await page.route(/\/replay\/\w+\.(json|xlsx)/, (r) => { const name = /replay\/([\w.]+)/.exec(r.request().url())![1]!; return files[name] ? r.fulfill({ json: files[name] }) : r.fulfill({ status: 404 }); });
+    const sheet = async () => { await page.goto(`${web.resolvedUrls!.local[0]}#/p/${PID}/send`); await page.reload(); await page.getByRole("tab", { name: "Excel file" }).click(); await expect(page.getByRole("button", { name: "Save the Excel file" })).toBeEnabled(); }, behind = page.getByText("your answers and decisions are not in it");
+    await sheet(); await expect(page.getByText("each line names the paper and the sheet that prove it")).toBeVisible(); await expect(behind).toHaveCount(0);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save the Excel file" }).click()]); expect(file.suggestedFilename()).toMatch(/ \(draft\)\.xlsx$/);
+    await sheet(); await expect(behind).toHaveCount(0);      // saving it is no change
+    await page.evaluate((line) => { const did = JSON.parse(sessionStorage.getItem("milaan.replay") ?? "[]"); sessionStorage.setItem("milaan.replay", JSON.stringify([...did, { do: "decide", line, decision: "held", reason: null, who: "engineer@demo", at: new Date().toISOString() }])); }, LINE);
+    await sheet(); await expect(behind).toBeVisible();
+  } finally { await web.close(); }
+});
+
 test("the online copy answers every address the screens ask for", async () => {
   const lib = await load(), api = lib.api as unknown as Record<string, (...x: unknown[]) => Promise<unknown>>, bill = await lib.api.bill(PID), [q] = await lib.api.questions(PID), [spot] = await lib.api.spots();
   expect(lib.getPeople().map((p) => p.name)).toEqual(["Clerk", "Second clerk", "Engineer"]); expect(lib.getPerson().name).toBe("Clerk");

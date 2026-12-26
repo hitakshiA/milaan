@@ -126,7 +126,7 @@ def decide(pages: list[Page], cut: float = CUT) -> list[PageDecision]:
                 if not ink:
                     block = "the sums call for a figure nobody read here"
                 elif p < cut:
-                    o = [x for x in r.p[n] if x != t and (value(t) is None or value(x) != value(t))][:1]; block = f"it may be {t} or {o[0]}" if o else "the reading is not sure enough"
+                    o = [x for x in r.p[n] if x != t and (value(t) is None or value(x) != value(t))][:1]; block = "two readings of it are possible" if o else "the reading is not sure enough"
                 elif not proof and bare:
                     block = "the places after the point may be missing"
                 elif not proof:

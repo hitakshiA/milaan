@@ -7,7 +7,7 @@ from ..engine import PersonAnswer
 from ..links import norm_item
 from .aside import aside
 from .prove import Solver, row, two_papers
-from .trace import trace
+from .trace import headings, trace
 from .units import units_seen
 from .alike import alike
 from .by_hand import by_hand
@@ -175,7 +175,14 @@ def assemble(project_id: str, pack: str, pages: list[Page], reads: list, answers
     if not any(x.get("copy") for r in L for x in r):
         return _papers(project_id, pages, {r.page_id: r.reads for r in reads}, answers)
     one, two = (_papers(project_id, [p.model_copy(deep=True) for p in pages] if c else pages, {r.page_id: [x for x in r.reads if bool(x.get("copy")) == c] for r in reads}, told(answers, c)) for c in (False, True))
-    out = join(one, two); closing(out); rings(out); return out
+    out = join(one, two); once(out); closing(out); rings(out); return out
+
+
+def once(papers: list[Paper]) -> None:
+    """The total of a bill stands in its row and at the head of the paper under one id. It is one figure, so whatever a later step finds out about it holds in both places."""
+    for p in papers:
+        R = {f.id: f for r in p.rows for f in r.figures.values()}
+        for k, f in p.fields.items(): p.fields[k] = R.get(f.id, f)
 
 
 def _papers(project_id: str, pages: list[Page], R: dict[str, list[dict]], answers: list[PersonAnswer]) -> list[Paper]:
@@ -203,7 +210,7 @@ def _papers(project_id: str, pages: list[Page], R: dict[str, list[dict]], answer
         fields = {k: sv.figure(fid, k, s, units.get(k)) for k, (fid, s) in F.items()}; no = fields.get(NUMBER.get(g.kind, ""))
         number = f"MB {no.text}" if no and g.kind == K.MEASUREMENT_BOOK else no.text if no else g.number
         out.append(Paper(id=pid, project_id=project_id, kind=g.kind, title=g.title, number=number, date=fields["date"].text if "date" in fields else None, party=g.party, page_ids=[v.page.id for v in g.views], page_numbers=g.pages, fields=fields, rows=done))
-    _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); alike(out, R); facts(out, R); pens(out, R); closing(out); rings(out); return out + shut
+    once(out); _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); headings(out, R); alike(out, R); facts(out, R); pens(out, R); closing(out); rings(out); return out + shut
 
 
 def _nothing_billed(papers: list[Paper]) -> None:

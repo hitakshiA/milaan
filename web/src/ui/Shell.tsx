@@ -47,7 +47,7 @@ export function Shell({ route, project, waiting, person, onPerson, theme, flip, 
     return <HighlightItem key={key} value={key} className="rounded-lg">{small ? <Tooltip content={word} side="right">{link}</Tooltip> : link}</HighlightItem>;
   };
   const home = <a href={href()} onClick={() => shut()} aria-label="Milaan, all bills" className="flex items-center gap-2.5 rounded-md touch:h-11"><Mark /><span className="text-[16px] font-semibold tracking-[-0.02em]">Milaan</span></a>;
-  const recorded = REPLAY && !small && <p className="px-2.5 text-[12.5px]/[17px] text-ink-3 narrow:pt-4 narrow:pb-6">This is a recording of a real run. No page is being read now, and what you change stays in this browser.</p>;
+  const recorded = REPLAY && !small && <p className="px-2.5 text-[12.5px]/[17px] text-ink-3 narrow:pt-4 narrow:pb-6">This is a recording. Patram read these pages earlier, no page is being read now, and what you change stays in this browser.</p>;
   const side = <>
     <button type="button" onClick={() => { shut(false); find(); }} aria-label={small ? "Find anything" : undefined} className={cn("mb-3 flex h-8 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-ink-2 transition-colors hover:bg-hover hover:text-ink touch:h-11", !small && "bg-hover")}><MagnifyingGlass size={17} className="shrink-0" />{!small && <>Find<span className="ml-auto"><Key>{APPLE ? "⌘K" : "Ctrl K"}</Key></span></>}</button>
     {/* In a low window only the list scrolls. The tour and the person stay in sight. */}
@@ -106,4 +106,4 @@ export function Shell({ route, project, waiting, person, onPerson, theme, flip, 
 }
 
 /** The heading of a screen: its name, one plain sentence on what it is for, and what can be done here. */
-export const Head = ({ title, children, note }: { title: ReactNode; children?: ReactNode; note?: ReactNode }) => <div className="flex flex-wrap items-start gap-x-8 gap-y-3 px-7 pt-5 pb-6 narrow:px-4 narrow:pt-4 narrow:pb-5"><div className="min-w-0 max-w-[680px]"><h1 className="title">{title}</h1>{note && <p className="mt-1 text-[14.5px]/[21px] text-ink-2">{note}</p>}</div>{children && <div className="ml-auto flex items-center gap-2.5 pt-0.5 narrow:ml-0 narrow:w-full narrow:flex-wrap">{children}</div>}</div>;
+export const Head = ({ title, children, note }: { title: ReactNode; children?: ReactNode; note?: ReactNode }) => <div className="flex flex-wrap items-start gap-x-8 gap-y-3 px-7 pt-5 pb-6 narrow:px-4 narrow:pt-4 narrow:pb-5"><div className="min-w-0 max-w-[680px]"><h1 className="title">{title}</h1>{note && <p className="mt-1 text-pretty text-[14.5px]/[21px] text-ink-2">{note}</p>}</div>{children && <div className="ml-auto flex items-center gap-2.5 pt-0.5 narrow:ml-0 narrow:w-full narrow:flex-wrap">{children}</div>}</div>;

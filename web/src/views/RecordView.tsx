@@ -2,13 +2,13 @@ import { useMemo, useRef, useState } from "react";
 import type { Event as Entry, Project } from "../types";
 import { cn } from "../kit/cn";
 import { SegmentedControl } from "../kit/affectui/segmented-control";
-import { TracingBeam } from "../kit/aceternity/tracing-beam";
 import { api, REPLAY } from "../lib/api";
 import { clock, count, rs } from "../lib/format";
 import { useLoad } from "../lib/store";
 import { brief, fieldName, PAPER_SHORT, RESULT } from "../lib/words";
 import { Avatar } from "../ui/Avatar";
 import { Empty, Failed, finger, IconButton, Loading } from "../ui/bits";
+import { Spine } from "../ui/Spine";
 import { itemWord, nameOf, pageTitle, paperOf } from "../ui/file";
 import { ArrowRight, CaretDown, LockSimple, SealCheck } from "../ui/icons";
 import { Notes } from "../ui/Notes";
@@ -52,10 +52,10 @@ export function RecordView({ project }: { project: Project }) {
         <div className="record mx-7 mb-14 max-w-[980px] narrow:mx-4">
           <p className={cn("mb-8 flex items-center gap-3 rounded-[14px] px-4 py-3 text-[14.5px]", sealed ? "bg-tie-soft" : "bg-hold-soft text-hold")}>{sealed ? <SealCheck size={22} weight="fill" className="shrink-0 text-tie" /> : <LockSimple size={22} weight="fill" className="shrink-0" />}<span><b className="font-semibold">{sealed ? "Nothing was changed afterwards." : "A line was changed afterwards."}</b> {sealed ? "Each line is locked to the one before it, so a later change would show at once." : `${problem ?? "A line was changed after it was written"}.`}{sealed && !!loose.size && ` ${count(loose.size, "line")} from your own visit ${loose.size === 1 ? "was" : "were"} added and locked in this browser only.`}</span></p>
           {!REPLAY && <Notes project={project.id} className="mb-9 max-w-[640px]" />}
-          <TracingBeam scroller={scroller} broken={!sealed}>
+          <Spine scroller={scroller} broken={!sealed}>
             {days.map((d) => { const today = shown.filter((e) => clock(e.at).startsWith(d)); return <section key={d} className="pb-6 pl-9 narrow:pl-7"><h2 className="num mb-2 text-[14px] font-semibold text-ink-3">{d}</h2>
               <ol aria-label={`${count(today.length, "line")} on ${d}`}>{runs(today).map((r) => (r.length > 1 ? <Run key={`${r.at(-1)!.at} ${r.at(-1)!.seal}`} list={r} line={line} /> : line(r[0]!)))}</ol></section>; })}
-          </TracingBeam>
+          </Spine>
         </div>
       )}
     </div>

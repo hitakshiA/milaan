@@ -1,6 +1,6 @@
 # Setting up Milaan
 
-There are two ways. Look first, install later.
+Try saved samples first, or install Milaan.
 
 | | You need | You get |
 |---|---|---|
@@ -13,7 +13,7 @@ There are two ways. Look first, install later.
 ./milaan.sh try
 ```
 
-It opens on <http://localhost:8080>. Click a sample. Patram's readings of the samples were saved before; the sums, the rules, the questions, the search and the Excel file are worked out live on your laptop. The first start asks whether it may fetch the papers of the school bill from the server of the city of Bengaluru. That server mostly answers only inside India. The other samples work without it.
+This opens <http://localhost:8080>, where you can select a sample bill. Patram's readings for the samples are pre-saved, while proofs, rules, review questions, search, and Excel export run live on your laptop. On first launch, it asks whether to fetch the school bill documents from Bengaluru's server, which mostly responds only inside India. The other samples work without it.
 
 ## Install it
 
@@ -27,7 +27,7 @@ It opens on <http://localhost:8080>. Click a sample. Patram's readings of the sa
 | Disk | 45 GB free | 100 GB |
 | System | Linux with [Docker](https://docs.docker.com/engine/install) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) | |
 
-You don't have to check this by hand: the first step of the setup does, and tells you what to do about each line that is wrong. It changes nothing before all of them are right.
+You do not need to check these manually, because the first setup step checks them and explains how to fix any unmet requirement. It makes no changes until every check passes.
 
 ### One command
 
@@ -35,16 +35,16 @@ You don't have to check this by hand: the first step of the setup does, and tell
 ./milaan.sh setup
 ```
 
-It asks four things and has an answer ready for each: the size of the reader, the folder for the models, the port, and whether a folder should be watched for scans. Then it
+It asks four questions with defaults: the reader size, the model folder, the port, and whether to watch a folder for scans. Then it
 
 1. downloads the models, 12 to 22 GB, and checks every file against [`deploy/weights.lock`](../deploy/weights.lock),
 2. builds the programs,
 3. starts them and waits until each one answers,
 4. opens the browser.
 
-The first page asks for the name of your office and makes your account. You are the administrator and can add the others under **Settings, People**.
+The first page asks for your office name and creates your administrator account. You can add other users under **Settings, People**.
 
-The setup can be run again at any time. What is done is skipped, and what broke off goes on where it stopped. `./milaan.sh setup --yes` asks nothing and takes the usual answers.
+You can re-run setup at any time; completed steps are skipped and interrupted steps resume. `./milaan.sh setup --yes` accepts all defaults without prompting.
 
 ### Which size of the reader?
 
@@ -54,26 +54,26 @@ The setup can be run again at any time. What is done is skipped, and what broke 
 | `fp8` | 32 GB and more, RTX 40 or newer | the same in 8 bits: reads as well, and is faster. The usual choice between 32 and 40 GB. On 24 GB it does not start beside the small models; we tried |
 | `4bit` | 24 GB | the smallest, and the usual choice on a 24 GB card. On a hard page it slips more often |
 | `published` | 40 GB and more | BharatGen's Patram 1.5 as they published it, without our tuning |
-| `both` | 90 GB and more | our reader and the published one side by side. Every page is read by both, and a figure on which they differ goes to a person. It reads city papers best and costs about twice as much a page |
+| `both` | 90 GB and more | our reader and the published one side by side. Every page is read by both, and a figure on which they differ goes to a person. It read city papers best in every comparison, takes about 22 seconds a page instead of 10, and costs about twice as much |
 | `build` | 40 GB and more | takes the published one and our change to it, and joins the two on your machine |
 
-`published`, `both` and `build` need `HF_TOKEN`, a token of a Hugging Face account that has accepted the terms on the page of [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B). So does the second search model, [Param2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B). Without it, search is weak in Gujarati, Kannada, Malayalam, Punjabi and Odia; everything else works.
+`published`, `both`, and `build` require `HF_TOKEN` from a Hugging Face account that has accepted the [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) terms. [Param2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B), the second search model, also requires it. Without it, search is weak in Gujarati, Kannada, Malayalam, Punjabi, and Odia, while everything else works.
 
 ```bash
 HF_TOKEN=hf_... ./milaan.sh setup --size published
 ```
 
-Run setup again with another size to change it. The old one is kept beside it in the folder of the models, so changing back takes a minute.
+Run setup again with a different size to switch. The previous model stays in the model folder, so switching back takes a minute.
 
-How well each size reads, and how fast, is in [RESULTS.md](RESULTS.md).
+Accuracy and speed for each size are in [RESULTS.md](RESULTS.md).
 
 ## Put it on the desktop
 
-Milaan opens in the browser. In Chrome or Edge choose **Install Milaan** in the menu of the browser, in Safari on a Mac **File, Add to Dock**. Then it has its own icon and its own window.
+Milaan opens in your browser. In Chrome or Edge, choose **Install Milaan** in the browser menu; in Safari on macOS, choose **File, Add to Dock**. This gives it its own icon and window.
 
 ## Let others in
 
-After the setup only the machine itself can open Milaan. [ADMINISTRATION.md](ADMINISTRATION.md#let-others-in) says how to open it for the office, with a certificate.
+After setup, only the host machine can access Milaan. [ADMINISTRATION.md](ADMINISTRATION.md#let-others-in) explains how to open it to your office with a certificate.
 
 ## Remove it
 
@@ -81,4 +81,4 @@ After the setup only the machine itself can open Milaan. [ADMINISTRATION.md](ADM
 ./milaan.sh remove
 ```
 
-takes the programs away and keeps bills, papers and backups. The last line it prints says how to delete those too.
+This removes the programs while keeping bills, documents, and backups. Its last line prints how to delete them.

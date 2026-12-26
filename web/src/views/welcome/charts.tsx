@@ -29,13 +29,14 @@ const useStage = (a: number, b: number): MotionValue<number> => { const c = useC
 export const Key = ({ of, className }: { of: [string, string][]; className?: string }) => <p className={cn("flex flex-wrap gap-x-6 gap-y-1.5 text-[16px]", className)}>{of.map(([c, w]) => <span key={w} className="flex items-center gap-2.5"><i className="size-3.5" style={{ background: c }} />{w}</span>)}</p>;
 
 /** What was accepted in each test, and how much of it was wrong. The wrong part is drawn at least 3 px wide, so that it can be seen. */
+const red = (t: { accepted: number; figures: number; all: number; wrong: number }) => `max(3px, ${(t.wrong / t.all) * (t.accepted / t.figures) * 100}%)`;
 export function Tests() {
   return (
     <div><Key of={[[GOOD, "Accepted and right"], [BAD, "Accepted and wrong"], [REST, "Left to a person"]]} className="mb-[2.6svh]" />
-      <ul className="flex flex-col gap-[3.4svh] max-[900px]:gap-6">{TESTS.map((t) => (
+      <ul className="flex flex-col gap-[2.5svh] max-[900px]:gap-6 [@media(min-width:1101px)_and_(max-height:760px)]:gap-[1.7svh]">{TESTS.map((t) => (
         <li key={t.name} className="grid grid-cols-12 items-start gap-x-6 gap-y-2"><div className="col-span-6 max-[900px]:col-span-12"><h4 className="text-[19px]/[1.2] font-semibold tracking-[-0.025em]">{t.name}</h4><p className="mt-1 text-[16px]/[1.35]">{t.what}</p></div>
-          <div className="col-span-6 max-[900px]:col-span-12"><div className="relative h-[clamp(26px,5.4svh,56px)] max-[900px]:h-[37px]" style={{ background: REST }}><Bar part={t.accepted / t.figures} colour={GOOD} />{t.wrong > 0 && <Full><i className="absolute inset-y-0" style={{ left: `calc(${(t.accepted / t.figures) * 100}% - max(3px, ${(t.wrong / t.figures) * 100}%))`, width: `max(3px, ${(t.wrong / t.figures) * 100}%)`, background: BAD }} /></Full>}</div>
-            <p className="mt-1.5 text-[16px]/[1.35]"><Full><b className="num font-semibold">{n0(t.accepted)} of {n0(t.figures)}</b> figures accepted, <b className="num font-semibold">{t.wrong === 0 ? "none" : t.wrong} wrong</b></Full></p></div></li>))}</ul></div>
+          <div className="col-span-6 max-[900px]:col-span-12"><div className="relative h-[clamp(22px,4.2svh,48px)] max-[900px]:h-[37px]" style={{ background: REST }}><Bar part={t.accepted / t.figures} colour={GOOD} />{t.wrong > 0 && <Full><i className="absolute inset-y-0" style={{ left: `calc(${(t.accepted / t.figures) * 100}% - ${red(t)})`, width: red(t), background: BAD }} /></Full>}</div>
+            <p className="mt-1.5 text-[16px]/[1.35]"><Full><b className="num font-semibold">{n0(t.accepted)} of {n0(t.figures)}</b> accepted. <b className="num font-semibold">{t.wrong === 0 ? "None" : t.wrong} wrong</b>{t.all > t.accepted && ` of all ${n0(t.all)} checked`}</Full></p></div></li>))}</ul></div>
   );
 }
 
@@ -54,7 +55,7 @@ export function Trade({ t }: { t: TradeOff }) {
       {on !== null && <line x1={x(on)} x2={x(on)} y1={T} y2={h - B} stroke="#8d8d8d" />}
       {t.curves.map((c) => <Curve key={c.id} colour={LINE[c.id]![0]} width={LINE[c.id]![1]} d={c.points.map(([a, b], k) => `${k ? "L" : "M"}${x(a!).toFixed(1)} ${y(b!).toFixed(1)}`).join("")} />)}
       {R > 100 && t.curves.map((c) => { const e = c.points.at(-1)!; return <text key={c.id} x={x(Math.max(e[0]!, 0.94)) + 12} y={y(e[1]!) + LINE[c.id]![3] + 5} className={c.id === "proof" ? "font-semibold" : ""}>{LINE[c.id]![2]}</text>; })}
-      <text x={L + 8} y={y(t.promise) - 9} stroke="#ececec" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke">Our promise: at most {pc(t.promise, 0)} wrong</text>
+      <text x={L + 8} y={y(t.promise) - 9} stroke="#ececec" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke">The limit we aim for: {pc(t.promise, 0)} wrong</text>
       <motion.circle cx={x(t.chosen.share)} cy={y(t.chosen.error)} r={r} fill={DEEP} stroke="#fff" strokeWidth="3" /><text x={x(t.chosen.share) - 6} y={y(t.chosen.error) - 24} textAnchor="end" className="font-semibold" stroke="#ececec" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">The rule we use</text></svg>
       {on !== null && over.length > 0 && <div className="pointer-events-none absolute top-0 z-10 w-[290px] bg-[var(--night)] px-4 py-3 text-[16px] text-white" style={x(on) + 310 > w ? { right: w - x(on) + 12 } : { left: x(on) + 12 }}><p className="mb-1 font-semibold">{pc(on, 0)} accepted, error rate:</p>{over.map(([c, p]) => <p key={c.id} className="flex justify-between gap-4"><span>{LINE[c.id]![2]}</span><span className="num font-semibold">{pc(p![1]!, 2)}</span></p>)}</div>}</div>
   );

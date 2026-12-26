@@ -1,7 +1,8 @@
 Milaan
 Copyright 2026 the Milaan authors
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE). It contains or uses work of others:
+This product is licensed under the Apache License, Version 2.0 (see LICENSE), except for the work of others named here, which stays under its
+own terms:
 
 Models (downloaded by deploy/fetch.py, not part of this repository)
 - "Milaan reader r4" is fine-tuned from BharatGen Patram 1.5 7B (bharatgenai/Patram1.5-7B, Apache License 2.0). What was changed: LoRA
@@ -20,9 +21,10 @@ Sample papers
 - demo/papers is invented. Its pen strokes come from NIST Special Database 19 (public domain) and the UCI Pen-Based Recognition of
   Handwritten Digits data set (CC BY 4.0, E. Alpaydin and F. Alimoglu).
 - The papers of the school in Koramangala belong to the Bruhat Bengaluru Mahanagara Palike (job 147-17-000088, bill 142606). They are public on its
-  server, which states no open licence. The original scans are not part of this repository; samples/fetch.py gets them from the city. The repository
-  does hold pictures made from some of these pages, for the website (web/src/assets/story) and the paper (docs/paper), with names, signatures,
-  telephone numbers and addresses covered. The readings in samples/readings hold no names of people.
+  server without a login. We found no open licence for them, so the Apache License does not cover them. The original scans are not
+  part of this repository; samples/fetch.py gets them from the city. The repository does hold pictures made from some of these pages, for the
+  website (web/src/assets/story) and the paper (docs/paper), with names, signatures, telephone numbers and addresses covered. docs/DATA.md says
+  why they are shown and how to have them taken down. The readings in samples/readings hold no names of people.
 - results/city/saved holds what Milaan read on other public bills of the same city. Every word that could name a person, a firm or a street was
   replaced (results/city/mask.py), and no page pictures are included.
 
@@ -36,4 +38,8 @@ Measured on
 - docs/DATA.md lists every source with what was taken from it and which pages were kept out of training.
 
 Interface parts
-- See web/src/kit/NOTICE.md. Two of the libraries there may be used in a product but not sold as components.
+- The components in web/src/kit were copied from affectUI, Motion Primitives and Cult UI (MIT), and React Bits and Animate UI (MIT with the Commons
+  Clause: allowed as part of an application, not to be sold or passed on as components). They stay under these licences. web/src/kit/NOTICE.md says which file came from where and what the terms mean here.
+- web/public/licences.txt holds the copyright lines and full licence texts of these components, of the packages
+  in the built JavaScript and CSS (MIT) and of the fonts (SIL Open Font License 1.1). The product serves it at /licences.txt.
+- The photographs on the website have their own authors and licences: web/src/assets/story/CREDITS.md.

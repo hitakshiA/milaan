@@ -1,0 +1,17 @@
+/home/ubuntu/work/runs/speed_0445
+11
+["vllm","serve","/model","--served-model-name","patram","--port","8000","--dtype","bfloat16","--max-model-len","16384","--max-num-seqs","96","--limit-mm-per-prompt","{\"image\": 5, \"video\": 0}","--chat-template","/patram_patch/chat_template_trained.jinja","--trust-remote-code"]
+== bf16
+(EngineCore pid=104) INFO 12-25 04:46:40 [model_runner.py:428] Model loading took 14.5 GiB memory and 13.505677 seconds
+(EngineCore pid=104) INFO 12-25 04:47:06 [gpu_worker.py:655] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8000 is equivalent to --gpu-memory-utilization=0.7976 wi
+(EngineCore pid=104) INFO 12-25 04:47:06 [kv_cache_utils.py:2395] GPU KV cache size: 119,312 tokens, Maximum concurrency for 16,384 tokens per request: 7.28x
+1 jobs, 11 files, 43 pages upright and flat after 40 s
+READ 43 of 43 pages in 402 s, 9.3 s a page, 5636 looks (6942 new), 130085 tokens
+school 43 pages, ['agreement', 'agreement', 'measurement_book', 'other', 'test_report', 'running_bill'], claimed 1901288, 114 questions, 26 s
+book rows    {'figures': 393, 'read right': 381, 'accepted': 315, 'ACCEPTED WRONG': 0, 'wrong, but asked': 5, 'not seen': 7}
+book totals  {'figures': 41, 'read right': 28, 'accepted': 21, 'ACCEPTED WRONG': 0, 'wrong, but asked': 6, 'not seen': 7}
+book rates   {'figures': 27, 'read right': 19, 'accepted': 19, 'ACCEPTED WRONG': 0, 'wrong, but asked': 6, 'not seen': 2}
+book amounts {'figures': 26, 'read right': 19, 'accepted': 17, 'ACCEPTED WRONG': 0, 'wrong, but asked': 6, 'not seen': 1}
+bill         {'figures': 81, 'read right': 81, 'accepted': 81, 'ACCEPTED WRONG': 0, 'wrong, but asked': 0}
+everything   {'figures': 568, 'read right': 528, 'accepted': 453, 'wrong, but asked': 23, 'not seen': 17}
+gpu % 91.3376 watt 470.117

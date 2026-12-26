@@ -19,7 +19,7 @@ export const RESULT_HELP: Record<Result, string> = {
   cannot_check: "A page that is needed is not in the pile.", note: "Every paper says the same. There is a small remark.",
 };
 export const PROOF: Record<ProofKind, string> = {
-  row_product: "The multiplication works out", page_sum: "The sum adds up", carry: "Carried over correctly", amount: "Quantity times price fits", second_paper: "A second paper says the same", pdf_text: "Typed text inside the PDF", in_words: "Written out in words too", alike: "Typed, and read the same every time", person: "A person read it",
+  row_product: "The multiplication works out", page_sum: "The sum adds up", carry: "Carried over correctly", amount: "Quantity times price fits", second_paper: "A second paper says the same", pdf_text: "Typed text inside the PDF", in_words: "Written out in words too", alike: "Typed, and read the same every time, which is not enough for money", person: "A person read it",
 };
 export const SLIP: Record<ClerkSlip, string> = {
   none: "", product_wrong: "Multiplied wrongly", factor_mismatch: "Another size was used", sum_wrong: "Added wrongly", carry_wrong: "Carried wrongly", copied_wrong: "Copied wrongly",

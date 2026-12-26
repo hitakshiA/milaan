@@ -123,7 +123,7 @@ def headings(papers: list[Paper], reads: dict[str, list[dict]]) -> None:
     for p in papers:
         for i, r in enumerate(p.rows):
             f = r.figures.get("item_no")
-            if p.kind != PaperKind.MEASUREMENT_BOOK or f is None or f.box is None or f.read_by == "person" or r.page_id not in reads or not f.text: continue
+            if p.kind != PaperKind.MEASUREMENT_BOOK or f is None or f.box is None or f.read_by == "person" or r.page_id not in reads or not f.text or f.box.x1 - f.box.x0 < .04: continue      # so tight a place was found, not worked out
             b, n, own = f.box, _item(f.text), set(_long(r.description)); C = []
             for x in reads[r.page_id]:
                 q = x.get("box")

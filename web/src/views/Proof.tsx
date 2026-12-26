@@ -28,6 +28,8 @@ const under = (f: Figure, rows: Row[]): number => {
   return y + (Number.isFinite(next) ? Math.min((next - y) / 4, 2.5 * (b.y1 - b.y0)) : (b.y1 - b.y0) / 2);
 };
 
+let stepped = 0;      // which way somebody just stepped from line to line: 1 on, -1 back
+
 export function Proof({ project, lineId, checkId, person, onPerson }: { project: Project; lineId: string; checkId?: string; person: Session; onPerson: () => void }) {
   const whole = lineId === "whole", room = useRef<HTMLDivElement>(null), draft = useRef<Draft>({ asking: null, reason: "" }), narrow = useNarrow(), [front, setFront] = useState<string>();
   const bill = useLoad(`bill:${project.id}`, () => api.bill(project.id));
@@ -47,7 +49,8 @@ export function Proof({ project, lineId, checkId, person, onPerson }: { project:
   const pick = (id: string | null) => { setFigure(id); if (id) setFront(undefined); };
 
   const lines = bill.data?.lines ?? [], at = lines.findIndex((l) => l.id === lineId);
-  const jump = (by: number) => { const l = lines[at + by]; if (l) go("p", project.id, "bill", l.id); };
+  const jump = (by: number) => { const l = lines[at + by]; if (l) go("p", project.id, "bill", l.id); }, steps = useRef<HTMLSpanElement>(null);
+  useEffect(() => { if (!stepped || !steps.current) return; const [back1, on] = steps.current.querySelectorAll("button"), [want, other] = stepped > 0 ? [on, back1] : [back1, on]; stepped = 0; (want?.disabled ? other : want)?.focus({ preventScroll: true }); }, [at, !!data]);      // a new line is a new screen: whoever steps with the keyboard stays on the same button
   const back = () => { if (figure) return setFigure(null); go("p", project.id, "bill"); };
   useEffect(() => { if (!whole) sessionStorage.setItem("milaan.line", lineId); }, [lineId, whole]);
   const near = (by: number) => (e: KeyboardEvent) => { const i = checks.findIndex((c) => c.id === check?.id), to = checks[i + by]; if (to) { e.preventDefault(); if (quiet(to)) setAgreed(true); choose(to.id); } };
@@ -105,7 +108,7 @@ export function Proof({ project, lineId, checkId, person, onPerson }: { project:
     <div className="flex h-full min-w-0 flex-col">
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="flex h-11 items-center justify-between pr-2 pl-3 narrow:pr-1 narrow:pl-2"><a href={href("p", project.id, "bill")} className="flex h-8 items-center gap-2 rounded-lg px-2 text-[13.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink touch:h-11"><ArrowLeft size={16} />Result</a>
-          {!whole && at >= 0 && <span className="flex items-center text-[13.5px] text-ink-3"><span className="num mr-1">{at + 1} of {lines.length}</span><IconButton label="Line before" shortcut="[" disabled={at === 0} onClick={() => jump(-1)}><CaretUp size={16} /></IconButton><IconButton label="Next line" shortcut="]" disabled={at === lines.length - 1} onClick={() => jump(1)}><CaretDown size={16} /></IconButton></span>}</div>
+          {!whole && at >= 0 && <span ref={steps} className="flex items-center text-[13.5px] text-ink-3"><span className="num mr-1">{at + 1} of {lines.length}</span><IconButton label="Line before" shortcut="[" disabled={at === 0} onClick={() => { stepped = -1; jump(-1); }}><CaretUp size={16} /></IconButton><IconButton label="Next line" shortcut="]" disabled={at === lines.length - 1} onClick={() => { stepped = 1; jump(1); }}><CaretDown size={16} /></IconButton></span>}</div>
         {line ? summary(narrow ? "head" : undefined) : <h1 className="title px-5 pt-2 pb-5 narrow:px-4">The bill as a whole</h1>}
         <h2 className="px-5 pb-2 text-[13px] font-medium text-ink-3 narrow:px-4">What Milaan compared</h2>
         <div data-tour="checks" className="divide-y divide-line border-y border-line bg-sunk">{loud.map(item)}

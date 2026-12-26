@@ -1,0 +1,14 @@
+book__book1.pdf
+13:06:27
+1 jobs, 11 files, 43 pages upright and flat after 169 s
+READ 43 of 43 pages in 2806 s, 65.3 s a page, 5749 looks (7081 new), 132449 tokens
+school 43 pages, ['agreement', 'agreement', 'measurement_book', 'other', 'test_report', 'running_bill'], claimed 1754528, 165 questions, 47 s
+13:56:51
+book rows    {'figures': 390, 'read right': 368, 'accepted': 309, 'ACCEPTED WRONG': 0, 'wrong, but asked': 11, 'not seen': 11}
+book totals  {'figures': 41, 'read right': 29, 'accepted': 25, 'ACCEPTED WRONG': 0, 'wrong, but asked': 4, 'not seen': 8}
+book rates   {'figures': 27, 'not seen': 2, 'read right': 17, 'accepted': 17, 'ACCEPTED WRONG': 0, 'wrong, but asked': 8}
+book amounts {'figures': 26, 'read right': 17, 'accepted': 16, 'ACCEPTED WRONG': 1, 'wrong, but asked': 6, 'not seen': 2}
+bill         {'figures': 81, 'read right': 72, 'accepted': 74, 'ACCEPTED WRONG': 5, 'wrong, but asked': 1, 'not seen': 3}
+everything   {'figures': 565, 'read right': 503, 'accepted': 441, 'wrong, but asked': 30, 'not seen': 26, 'ACCEPTED WRONG': 6}
+gpu % 97.7751 watt 71.1043 most memory MiB  21750
+L4DONE

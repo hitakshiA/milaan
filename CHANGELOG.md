@@ -1,23 +1,23 @@
 # What changed
 
-Versions follow [semantic versioning](https://semver.org). Until 1.0 the way things are stored may change; `./milaan.sh update` moves your data along.
+Versions follow [semantic versioning](https://semver.org). Until 1.0, storage formats may change, and `./milaan.sh update` migrates your data.
 
 ## 0.9.0, December 2026
 
-The first version for others.
+Initial public release.
 
-**Reading.** Patram 1.5 in three sizes, tuned on openly licensed handwriting and invented pages, or as BharatGen published it. A finder for rows and cells. Up to three looks at a figure, from a crop, from its row and from the whole page.
+**Reading.** Milaan runs Patram 1.5 in three sizes (fine-tuned on open handwriting and invented pages, as published, or both together). It straightens slanted photos, detects rows and cells, and takes up to three readings per figure from its crop, row, and full page.
 
-**Proof.** Sums, second papers and people decide which reading counts. A page closes only when it adds up or a person has seen every row. A product counts only when all its figures were seen at their own places, and one piece of ink never serves two columns of different meaning.
+**Proof.** Sums, supporting documents, and reviewers decide which reading is accepted. A page closes once it adds up or a reviewer checks every row. A product counts only when each figure appears in its own cell, and one crop never fills two unrelated columns.
 
-**Rules.** Quantity against the measurement book, price against the agreement, earlier bills, sums, units, dates, supplier invoices, test reports. Freight bills as an experiment.
+**Rules.** Checks measurement book quantities, agreement prices, earlier bills, sums, units, dates, invoices, and test reports, plus experimental freight rules.
 
-**Office.** First account in the browser, names and passwords, people and rights, keys for other programs. Bills with search, filter, finished and bin. Pages can be turned, sorted, left out or covered. Notes. Decisions name the version of the line that was on the screen.
+**Office.** Includes browser account setup, user roles, and API keys. Bills support search, filters, completion, trash, and notes. Reviewers can rotate, sort, exclude, or redact pages, and each decision records the exact line version shown.
 
-**What goes out.** An Excel file with working formulas, a letter to the contractor, a list for the site, everything as a zip.
+**What goes out.** Exports an Excel file with live formulas, a contractor letter, and a site checklist in a zip.
 
-**The machine.** `./milaan.sh` for setup, start, status, check, backup, restore, verify and update. A folder that is watched for scans. Every model file has a fixed version and is checked.
+**The machine.** `./milaan.sh` handles setup, start, status, check, backup, restore, verify, and update. A watched folder imports scans, and every model file is pinned and verified.
 
-**Search.** Questions in fourteen languages; the answer is a place on a page.
+**Search.** Answers questions in fourteen languages with a page passage.
 
-**Measured.** 52 running bills of the city of Bengaluru that were drawn at random and scored once each (40 in the first round, 12 after the repairs), the public sets CORD, OHR-Bench, UoS Data Rescue and Sarvam Indic OCR Bench, damaged pages and hidden instructions. [docs/RESULTS.md](docs/RESULTS.md) has every number, `results/reproduce.sh` prints them again, and [the two-page paper](docs/milaan-paper.pdf) describes the method.
+**Measured.** Evaluated on 72 random Bengaluru running bills across three blind tests (40, 12, and 20 bills), plus CORD, OHR-Bench, UoS Data Rescue, Sarvam Indic OCR Bench, damaged pages, and hidden instructions. All numbers are in [docs/RESULTS.md](docs/RESULTS.md), `results/reproduce.sh` recounts them from saved readings, and [the two-page paper](docs/milaan-paper.pdf) describes the method.

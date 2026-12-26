@@ -27,7 +27,9 @@ export function PageView({ project, pageId, how: told_ = false }: { project: Pro
   if (load.error && !load.data) return <Failed load={load} what="This page" />;
   if (!load.data) return <Loading what="page" />;
   const state = live.data?.find((g) => g.id === pageId) ?? { id: pageId, state: "read" as const, said_kind: null };
-  const { page } = load.data, top = (r: Row) => rowBox(r)?.y0 ?? 1, rows = [...load.data.rows].sort((a, b) => beside(a, b) || (Math.abs(top(a) - top(b)) > 0.008 ? top(a) - top(b) : a.order - b.order)), seen = new Set<string>();
+  const { page } = load.data, tops = new Map<string, number>(); let under = 1;
+  for (const r of [...load.data.rows].sort((a, b) => b.order - a.order)) tops.set(r.id, (under = rowBox(r)?.y0 ?? under));      // a heading whose place is not known stands over the row that follows it
+  const top = (r: Row) => tops.get(r.id)!, rows = [...load.data.rows].sort((a, b) => beside(a, b) || (Math.abs(top(a) - top(b)) > 0.008 ? top(a) - top(b) : a.order - b.order)), seen = new Set<string>();
   const figures = [...Object.values(paper?.fields ?? {}), ...rows.flatMap((r) => Object.values(r.figures))].filter((f) => f.box?.page_id === pageId && !seen.has(f.id) && !!seen.add(f.id)), aside = page.quality === "private", how = look === "how" && !aside, told = how ? story.data : undefined, picked = figures.find((f) => f.id === on), its = !how && on ? rows.find((r) => Object.values(r.figures).some((f) => f.id === on)) : undefined, band = its ? rowBox(its) : null;
   const details = figures.filter((f) => Object.values(paper?.fields ?? {}).includes(f)).sort((a, b) => a.box!.y0 - b.box!.y0).concat(Object.values(paper?.fields ?? {}).filter((f) => !f.box && f.id.startsWith(`${pageId}.d.`)));
   const marks: Mark[] = how && !["boxes", "strips", "closer", "details", "proof"].includes(step) ? [] : figures.map((f) => ({ id: f.id, box: f.box!, tone: f.state !== "accept" ? "open" : how && step === "proof" ? "good" : "plain", label: `${fieldName(f.field)}: ${reading(f) ?? "not clear yet"}` }));

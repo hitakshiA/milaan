@@ -161,12 +161,12 @@ nightly() {
 }
 
 # ---------- the evaluation, with this installation's own Patram
-measure() {                                                                                   # reads the public test sets anew and counts everything. The two doors to the models are open only while it runs, and only on this machine
+measure() {                                                                                   # reads the public test sets anew and counts everything; `measure city` the city bills too. The two doors to the models are open only while it runs, and only on this machine
   running; have uv || die "uv is missing. It brings the right Python: https://docs.astral.sh/uv/getting-started/installation"
-  local p h; p=$(val MEASURE_PATRAM_PORT); h=$(val MEASURE_HELPERS_PORT); p=${p:-8000} h=${h:-8100}
+  local p h two=; p=$(val MEASURE_PATRAM_PORT); h=$(val MEASURE_HELPERS_PORT); p=${p:-8000} h=${h:-8100}; [ "$(val MILAAN_READER)" != both ] || two=http://127.0.0.1:$p/second      # the second copy of Patram: pages that the product reads with both are read with both here
   trap 'dc --profile measure rm -sf measure >/dev/null 2>&1 || true' EXIT; dc --progress quiet --profile measure up -d --no-deps measure
-  for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:$p/v1/models" && break; sleep 1; done
-  PATRAM=http://127.0.0.1:$p HELPERS=http://127.0.0.1:$h READER=$(val MILAAN_READER) MILAAN_WEIGHTS="$(val WEIGHTS)/weights.json" results/reproduce.sh gpu "$@"
+  for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:$p/v1/models" && { [ -z "$two" ] || curl -sf -o /dev/null "$two/v1/models"; } && break; sleep 1; done
+  PATRAM=http://127.0.0.1:$p PATRAM_2=$two HELPERS=http://127.0.0.1:$h READER=$(val MILAAN_READER) MILAAN_WEIGHTS="$(val WEIGHTS)/weights.json" results/reproduce.sh gpu "$@"
 }
 
 # ---------- without a graphics card
@@ -205,7 +205,7 @@ ${B}Milaan $(cat VERSION 2>/dev/null)${N}
   ./milaan.sh verify           is every paper still there, is the history untouched, are the models the right ones?
   ./milaan.sh update           a backup, then the new version
 
-  ./milaan.sh measure          the evaluation of docs/RESULTS.md again, with the Patram of this machine. About 10 GB of public test sets, two to three hours
+  ./milaan.sh measure          the evaluation of docs/RESULTS.md again, with the Patram of this machine. About 10 GB of public test sets, several hours
 
   ./milaan.sh password NAME    a new first password for somebody who can't sign in any more
   ./milaan.sh office "Ward 14" "Asha Rao" asha      a further office on this machine and its administrator

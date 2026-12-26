@@ -158,13 +158,14 @@ class Flow:
         return files, pages, solve
 
     @staticmethod
-    def _progress(c, pid: str) -> Progress:
+    def _progress(c, pid: str, p: dict | None = None) -> Progress:
+        """p: the project as it was read together with the result that is shown. Asked for once more here, a result published in between would say "done" about the old result, which can still be empty."""
         f = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from file where project_id = %s", (pid,)).fetchone()
         g = c.execute("select count(*) total, count(*) filter (where status <> 'waiting') done from page where project_id = %s and status <> 'out'", (pid,)).fetchone()
-        p = c.execute("select input_seq > solved_seq open from project where id = %s", (pid,)).fetchone()
+        p = p or c.execute("select input_seq, solved_seq from project where id = %s", (pid,)).fetchone()
         if g["done"] < g["total"]: return Progress(stage="read", **g)
         if f["done"] < f["total"]: return Progress(stage="prepare", **f)
-        return Progress(stage="solve", done=0, total=1) if p["open"] else Progress(stage="done", done=g["total"], total=g["total"])
+        return Progress(stage="solve", done=0, total=1) if p["input_seq"] > p["solved_seq"] else Progress(stage="done", done=g["total"], total=g["total"])
 
     # ---- prepare and read
 
@@ -378,7 +379,7 @@ class Flow:
                                      steps=[*(f"{g['name']}, page {g['number']}" for g in shut[:20]), "They look like bank or identity papers. Nothing on them was read. Open the page to read it after all."]))
         told = c.execute("select page_id, text, who from remark where project_id = %s and page_id is not null order by at", (p["id"],)).fetchall()
         if told: checks.append(Check(id=f"{p['id']}.person_says", rule="person_says", stage="running_bill", result=Result.NOTE, title="A person left a note on a page" if len(told) == 1 else f"People left {len(told)} notes on pages", steps=[*(f"{r['who']}: {r['text'][:300]}" for r in told[:20]), "Milaan approves nothing on this bill by itself."]))
-        prog = self._progress(c, p["id"]); left = c.execute("select (select count(*) from page where project_id = %(p)s and status = 'waiting') + (select count(*) from file where project_id = %(p)s and status = 'waiting') n", {"p": p["id"]}).fetchone()["n"]
+        prog = self._progress(c, p["id"], p); left = c.execute("select (select count(*) from page where project_id = %(p)s and status = 'waiting') + (select count(*) from file where project_id = %(p)s and status = 'waiting') n", {"p": p["id"]}).fetchone()["n"]
         done = {r["figure_id"] for r in c.execute("select figure_id from answer where project_id = %s and seq > %s and kind = 'answer'", (p["id"], st["input_seq"] if st else 0))}
         said = {r["question_id"]: r for r in c.execute("select distinct on (question_id) question_id, kind, who from answer where project_id = %s order by question_id, seq desc", (p["id"],))}
         apart = {r["figure_id"] for r in c.execute("select figure_id from answer where project_id = %s and kind = 'differs'", (p["id"],))}

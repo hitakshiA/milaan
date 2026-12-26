@@ -127,7 +127,7 @@ function First({ project, drop }: { project: Project; drop: ReturnType<typeof us
   );
 }
 
-/** The kinds of paper a file wants, as blank sheets. They spread when files are held over the screen (the move is from Aceternity's file upload). */
+/** The kinds of paper a file wants, as blank sheets. They spread when files are held over the screen (an idea seen in Aceternity, written anew here). */
 function Pile({ project, over }: { project: Project; over: boolean }) {
   const kinds = PILE[project.pack] ?? PILE.construction!, mid = (kinds.length - 1) / 2;
   return (

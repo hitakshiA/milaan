@@ -26,7 +26,7 @@ export type ProofKind =
   | "second_paper" // another paper says the same
   | "in_words" // the same paper writes the figure out in words
   | "pdf_text" // the file holds the figure as computer text, nothing was read from a picture
-  | "alike" // typed, not handwritten, and every separate look read the same. No proof but a measured rule; never used for handwriting
+  | "alike" // typed, not handwritten, and every separate look read the same. A measured rule and no proof: never used for handwriting, never enough for money
   | "person" // a person looked at the ink
 ;
 

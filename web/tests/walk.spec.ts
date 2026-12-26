@@ -184,3 +184,9 @@ test("an installed copy has no pages that advertise it, and a fault in one scree
   await expect(page.locator("[data-state=fault]").first()).toContainText("This screen has a fault");
   await page.getByRole("button", { name: "Back to all bills" }).click(); await expect(page.getByRole("link", { name: /Ward 12 storm water drain/ })).toBeVisible();
 });
+
+test("whoever steps from line to line with the keyboard stays on the button", async ({ page }) => {
+  await open(page, "p/w12/bill/w12-2"); const next = page.getByRole("button", { name: "Next line" }), before = page.getByRole("button", { name: "Line before" });
+  await next.focus(); await page.keyboard.press("Enter"); await expect(page).not.toHaveURL(/bill\/w12-2$/); await expect(next).toBeFocused();
+  await before.focus(); await page.keyboard.press("Enter"); await expect(page).toHaveURL(/bill\/w12-2$/); await expect(before).toBeFocused();
+});

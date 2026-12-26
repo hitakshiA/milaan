@@ -8,7 +8,7 @@ Everything the screens do goes through these routes, so anything a person can do
 
 **Waiting has a reason.** `waits_for` of a line is `paper` when something is not in the file and no answer can replace it, or `person` when every paper is there and a figure has to be read. `waiting_paper` of a project is the part of `waiting` that hangs on missing papers.
 
-**An accepted figure says why.** `proofs` names what proves it: `row_product`, `page_sum`, `carry`, `amount`, `second_paper`, `in_words`, `person`, `pdf_text`, or `alike` (typed, several looks agree, no sum: the second tier). `unit_seen` says whether a look at that line alone shows the same unit.
+**An accepted figure says why.** `proofs` names what proves it: `row_product`, `page_sum`, `carry`, `amount`, `second_paper`, `in_words`, `person`, `pdf_text`, or `alike` (typed, several looks agree, no sum). `alike` is the second tier and no proof: money that depends on such a figure waits for a person. `unit_seen` says whether a look at that line alone shows the same unit.
 
 **An open figure has no text.** Until a figure is proved or a person has read it, `text`, `value` and `candidates` are empty. Whoever reads the ink must not see a guess first.
 
@@ -76,7 +76,7 @@ If the papers change after a decision, the decision falls away and the line is u
 
 | Route | Does | Returns |
 |---|---|---|
-| `GET /projects/{pid}/export.xlsx` | the bill in Excel, with live sums and links to the pages | file |
+| `GET /projects/{pid}/export.xlsx` | the bill in Excel, with live sums, and links to the pages when `MILAAN_PUBLIC_URL` is an address other machines can open | file |
 | `GET /projects/{pid}/note` | one page to the contractor: each held line and why | `{html, text}` |
 | `POST /projects/{pid}/note/sent` | says that it was copied or printed; the record keeps the hash of the text | `{html, text}` |
 | `GET /projects/{pid}/site-plan` | which measurements to check again at the site: the riskiest, and some by chance | `SitePlan` |
