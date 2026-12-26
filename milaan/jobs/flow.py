@@ -93,6 +93,7 @@ class View:
             bill = p.kind in (PaperKind.RUNNING_BILL, PaperKind.FREIGHT_BILL)
             for g in p.page_ids:
                 if g in p.short_pages: out.append(Gap(kind="row_missing" if bill else "page_note", draft=bill, n=1, page_id=g, text=f"A row is missing in what was read on page {p.page_ids.index(g) + 1} of {p.title}." + (self._short_by(p) if bill else " Nothing is held for what that page lacks.")))
+                elif g in p.cut_pages and any("a part of another page" in s for c in self.checks for s in c.steps): out.append(Gap(kind="page_note", n=1, page_id=g, text=f"The picture of page {p.page_ids.index(g) + 1} of {p.title} also shows a part of another page, and the rows on that part can't all be read. Nothing is held for what is missing there. If that page exists as a picture of its own, add it."))
         dark = [x for x in asked if x.claimed_amount is None]
         if dark: out.append(Gap(kind="amount_unread", draft=True, n=len(dark), line_id=dark[0].id, text=f"The amount of {len(dark)} line{s(len(dark))} is not confirmed yet, so {'it is' if len(dark) == 1 else 'they are'} not in the sums."))
         q, gone = len(self.questions()), len(self.given_up())

@@ -408,6 +408,8 @@ def test_a_book_that_prices_its_items():
     assert of(priced(), "book_abstract", "b.5").result == R.PASS
     less = of(priced(limit="58.00"), "book_abstract", "b.5"); assert less.result == R.PASS and "Qty Ltd to" in " ".join(less.steps)                    # paid for less than was measured: fine
     more = of(priced(limit="64.00"), "book_abstract", "b.5"); assert more.result == R.HOLD and more.rupees == D("1300.00")                                 # 4 sqm more than the rows give
+    for k in ("short_pages", "cut_pages"):                                                                                                               # the 4 sqm may stand in rows that nobody has read
+        q = [x.model_copy(update={k: x.page_ids}) if x.kind == PaperKind.MEASUREMENT_BOOK else x for x in priced(limit="64.00")]; x = of(q, "book_abstract", "b.5"); assert x.result != R.HOLD and not x.rupees
     off = of(priced(limit="58.00", net="61.00"), "book_abstract", "b.5"); assert off.result == R.NOTE and not off.rupees                                   # a wrong net above the limit costs nothing
     p = priced(); unsure(p, "n2.quantity", ("6.00", .6), ("8.00", .39)); assert of(p, "book_abstract", "b.5").result == R.ASK                            # a deduction we can't read is asked, never assumed
 

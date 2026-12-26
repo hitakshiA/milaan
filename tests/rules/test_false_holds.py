@@ -53,6 +53,11 @@ def test_when_a_person_missed_a_row_in_the_book_nothing_is_held_for_it():
     assert not held(q) and [c for c in out.checks if c.rule == "every_row_read"] and any("row is missing" in " ".join(c.steps) for c in out.checks if c.rule == "measured_vs_billed")
 
 
+def test_rows_at_the_edge_of_a_picture_that_nobody_can_read_are_not_held_against_the_book():
+    s = spec(); s["claimed"] = {"1": "900.00"}; p = make(s); held = lambda q: [c for c in check("construction", q).checks if c.result == R.HOLD and c.rule == "measured_vs_billed"]; assert held(p)
+    q = [x.model_copy(update={"cut_pages": x.page_ids[:1]}) if x.kind == PaperKind.MEASUREMENT_BOOK else x for x in p]; assert not held(q) and any("also shows a part of another page" in " ".join(c.steps) for c in check("construction", q).checks if c.rule == "measured_vs_billed")
+
+
 def test_when_a_person_missed_a_row_of_the_bill_its_total_is_not_held_against_it():
     p = make(spec()); b = paper(p, "bill"); b.rows.remove(next(r for r in b.rows if r.kind == "bill_line")); sums = lambda q: [c for c in check("construction", q).checks if c.rule == "bill_adds_up" and c.result == R.HOLD]; assert sums(p)
     q = [x.model_copy(update={"short_pages": x.page_ids[:1]}) if x.kind == PaperKind.RUNNING_BILL else x for x in p]; assert not sums(q)

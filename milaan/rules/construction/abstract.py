@@ -45,6 +45,8 @@ def book_abstract(ctx: Papers, line: Line):
     if not rows:
         yield plain("", Result.CANNOT_CHECK, "No measurements are given for this", [f"The book gives {line.name} a quantity on {ctx.where(last)}, but no rows for it are in the file."], [paper]); return
     j = Judge(ops, total, ctx.s, ctx.worth(line), optional=(*RATES, *there))
+    if j.run().effect.qty > 0 and (short := ctx.short(K.MEASUREMENT_BOOK, line=line)):      # rows that nobody has read may be the whole difference
+        j = Judge(ops | {"rest": Op(None, "a row that was not read", missing=short, here=True)}, total, ctx.s, ctx.worth(line), optional=(*RATES, *there))
 
     def steps(v):
         done = not v.open and not v.idle; out = [f"{len(rows) - len(less)} row{'s' * (len(rows) - len(less) != 1)} added" + (f", {len(less)} taken off" if less else "") + (f": {show(num(add(v.values)))} {line.unit or ''}." if done else ".")]

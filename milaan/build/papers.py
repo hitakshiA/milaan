@@ -20,7 +20,7 @@ from .rows import Draft, book, clauses, lists, spoken_to_machine
 from . import form, priced
 from .piles import piles
 from .sort import NUMBER, Group, group, leaves
-from .view import Spot, View, view_of, norm
+from .view import Spot, View, cut_off, view_of, norm
 from ..solve.figures import clean, value
 
 HEADER = {                                                    # which labelled values each kind of paper keeps
@@ -209,7 +209,7 @@ def _papers(project_id: str, pages: list[Page], R: dict[str, list[dict]], answer
             n[d.page_id] = n.get(d.page_id, 0) + 1; done.append(row(sv, d, pid, n[d.page_id]))
         fields = {k: sv.figure(fid, k, s, units.get(k)) for k, (fid, s) in F.items()}; no = fields.get(NUMBER.get(g.kind, ""))
         number = f"MB {no.text}" if no and g.kind == K.MEASUREMENT_BOOK else no.text if no else g.number
-        out.append(Paper(id=pid, project_id=project_id, kind=g.kind, title=g.title, number=number, date=fields["date"].text if "date" in fields else None, party=g.party, page_ids=[v.page.id for v in g.views], page_numbers=g.pages, fields=fields, rows=done))
+        out.append(Paper(id=pid, project_id=project_id, kind=g.kind, title=g.title, number=number, date=fields["date"].text if "date" in fields else None, party=g.party, page_ids=[v.page.id for v in g.views], page_numbers=g.pages, fields=fields, rows=done, cut_pages=[v.page.id for v in g.views if cut_off(v)] if g.kind == K.MEASUREMENT_BOOK else []))
     once(out); _from_file(out, {v.page.id: v for v in views}); _nothing_billed(out); two_papers(out); _units(out); units_seen(out, R); trace(out, R); headings(out, R); alike(out, R); facts(out, R); pens(out, R); closing(out); rings(out); return out + shut
 
 

@@ -219,8 +219,9 @@ def fit(views: list[View], known: dict[str, list[str]], rates: dict[str, Decimal
 
 def _in_order(views: list[View], known: dict[str, list[str]], rates: dict[str, Decimal]) -> list[View]:
     order = _order(known, views); a, b = (_place(_heads(R := _rows(V), rates), known, order, _cuts(R))[0] for V in (views, views[::-1])); V = views[::-1] if b > a + .5 else list(views); best = _closed(V, known)
+    from .sort import in_place
     for _ in range(4):                                        # front and back of one leaf are sometimes scanned the wrong way round: then the totals fit the other order
-        W = [V[:k] + [V[k + 1], V[k]] + V[k + 2:] for k in range(1, len(V) - 2) if _touches(V[k], V[k + 1])]; n = [_closed(w, known) for w in W]
+        stay = in_place(V); W = [V[:k] + [V[k + 1], V[k]] + V[k + 2:] for k in range(1, len(V) - 2) if not {k, k + 1} & stay and _touches(V[k], V[k + 1])]; n = [_closed(w, known) for w in W]
         if not n or max(n) <= best:
             break
         best = max(n); V = W[n.index(best)]
@@ -401,6 +402,8 @@ def blocks(views: list[View], known: dict[str, list[str]], rates: dict[str, Deci
             d = Draft(i, v.page.id, "measurement", ("Deduct: " if minus and not LESS.search(w) else "") + (w or "Same place"), cur.item, F, {"quantity": unit} if unit else {}, -1 if minus or LESS.search(w) else 1, box); (cur.less if d.sign < 0 else cur.rows).append(d)
         elif q is None and len(sizes) > 2 and {"number", "length"} <= set(sizes) and not kind and rate is None and all(re.fullmatch(r"\d{1,3}(?:\s*[xX×*]\s*\d{1,3})*" if n == "number" else r"\d{1,3}[.]\d{2,5}", clean(F[n].text) or "") and any(l["view"] in ("page", "half") for l in F[n].looks) for n in sizes):      # the sizes stand there, but nobody could read what they come to: a person is asked
             less = minus or bool(LESS.search(w)); d = Draft(i, v.page.id, "measurement", ("Deduct: " if minus and not LESS.search(w) else "") + (w or "Same place"), cur.item, F | {"quantity": Spot([], box)}, {}, -1 if less else 1, box); (cur.less if less else cur.rows).append(d)
+        elif q is None and not kind and rate is None and money is None and "number" in F and any(TIMES.match(l["text"]) for l in r.cells["number"].looks) and any(TIMES.match(l["text"]) for d in cur.rows[-3:] for l in (d.figs["number"].looks if "number" in d.figs else [])):      # one more line of a list of counted things, and its quantity was not found: a person is asked, because a line that drops out would make the book look short
+            d = Draft(i, v.page.id, "measurement", w or "Same place", cur.item, F | {"quantity": Spot([], box)}, {}, 1, box); cur.rows.append(d)
         elif q is not None and (kind or cur.rows or cur.less or cur.vide):
             c = kind or ("other_book" if cur.vide and not cur.rows else "gross?" if cur.rows and not cur.less and not minus and not cur.sums else "")
             if c == "limited" and re.search(r"total", w + " " + r.text("label"), re.I) and not any(k not in ("", "gross?") for k, _ in cur.sums) and cur.rows:

@@ -74,6 +74,16 @@ LABELS = [                                                    # sums and shares 
 ]
 
 
+def cut_off(v: "View") -> bool:
+    """The photo of an open book: left of this page's own first column stands the end of the page before it, with a heading "Contents" of its own. Rows are on that part too, but their words and numbers lie outside the picture."""
+    for s in v.sheets:
+        if s.led is not None and "description" in s.roles:
+            x = s.x[s.roles.index("description")]
+            if any(r["kind"] == "line" and r.get("box") and r["box"]["x1"] < x and re.fullmatch(r"\W*(?:contents?|quantity)\W*7?\W*", r["text"], re.I) for r in v.reads):
+                return True
+    return False
+
+
 _SEEN: OrderedDict[str, bytes] = OrderedDict()                # pages already laid out: their readings don't change when a person answers
 _LOCK = threading.Lock()
 

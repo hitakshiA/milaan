@@ -185,9 +185,11 @@ class Papers:
             out.append(Line(r, self.bill, item, figs(r), ar, a, lr, l, segs, total, None if segs else k, self.where(r)))
         return out
 
-    def short(self, *kinds: PaperKind) -> str | None:
-        """A person said that a row of such a paper is not among those we have. Then what is there can't be too little."""
-        L = [self.page(p, i) for p in self.all if p.kind in kinds for i in p.short_pages]; return f"somebody said that a row is missing in what was read on {' and '.join(L[:3])}" if L else None
+    def short(self, *kinds: PaperKind, line: Line | None = None) -> str | None:
+        """A person said that a row of such a paper is not among those we have, or a picture shows rows of another page only in part. Then what is there can't be too little. A picture that is cut off counts for the lines that have rows on it."""
+        near = {r.page_id for s in line.segs for r in s.rows} if line is not None else set()
+        L = [self.page(p, i) for p in self.all if p.kind in kinds for i in p.short_pages]; C = [self.page(p, i) for p in self.all if p.kind in kinds for i in p.cut_pages if i in near]
+        return f"somebody said that a row is missing in what was read on {' and '.join(L[:3])}" if L else f"the picture of {' and '.join(C[:3])} also shows a part of another page, and the rows on that part can't all be read" if C else None
 
     def strange_price(self, line: Line) -> tuple[Row, str] | None:
         """A rate in the book under this item that is exactly the agreed price of another one: the total beside it may belong there."""

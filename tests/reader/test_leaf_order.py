@@ -22,7 +22,7 @@ def test_a_total_that_fits_after_one_row_takes_the_product_of_its_sizes_counts_h
 
 
 def test_the_leaf_that_explains_more_totals_is_turned_round(monkeypatch):
-    pages = [N(name=n) for n in "abcdef"]; good = "abcedf"
+    pages = [N(name=n, whole="", lines=[]) for n in "abcdef"]; good = "abcedf"
     score = {"abcdef": 8., "abdcef": 9., "abcedf": 9.5}
     monkeypatch.setattr(form, "_heads", lambda *a: []); monkeypatch.setattr(form, "_rows", lambda V: []); monkeypatch.setattr(form, "_cuts", lambda R: ()); monkeypatch.setattr(form, "_place", lambda *a: (0., {})); monkeypatch.setattr(form, "_order", lambda *a: []); monkeypatch.setattr(form, "_touches", lambda a, b: True)
     monkeypatch.setattr(form, "_closed", lambda V, known: score.get("".join(v.name for v in V), 0.))

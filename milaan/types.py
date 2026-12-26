@@ -149,6 +149,7 @@ class Paper(BaseModel):
     fields: dict[str, Figure] = {}   # header and footer figures
     rows: list[Row] = []
     short_pages: list[str] = []      # pages on which a person missed a row: no difference is held against such a page
+    cut_pages: list[str] = []        # pages whose picture also shows a part of another page, with rows on it that can't all be read: the same goes for them
 
 
 class Result(StrEnum):

@@ -617,7 +617,7 @@ def measured_vs_billed(ctx: Papers, line: Line):
     if j.run().effect.qty > 0 and (rest := _goes_on(ctx, line)):
         j = Judge(ops | links | {"rest": Op(None, "rest of the book", missing=rest)}, total, ctx.s, ctx.worth(line), links=tuple(links), optional=("upto", "before", *RATES))
 
-    if j.run().effect.qty > 0 and (short := ctx.short(K.MEASUREMENT_BOOK)):
+    if j.run().effect.qty > 0 and (short := ctx.short(K.MEASUREMENT_BOOK, line=line)):
         j = Judge(ops | links | {"rest": Op(None, "a row that was not read", missing=short, here=True)}, total, ctx.s, ctx.worth(line), links=tuple(links), optional=("upto", "before", *RATES))
     if j.run().effect.qty > 0 and (s := ctx.strange_price(line)):
         why = f"the rate in {ctx.where(s[0])} is exactly the agreed price of item {s[1]}, so this total may belong to that item"

@@ -72,6 +72,18 @@ def _counting(r: list[str]) -> bool:
     n = [int(c) for c in r if re.fullmatch(r"\d{1,2}", c)]; return len(n) >= 4 and len(n) >= len([c for c in r if c]) - 1 and all(0 < b - a < 3 for a, b in zip(n, n[1:]))
 
 
+PRINTED = ("date", "description", *FIGS)                       # columns 1 to 8 of the printed measurement form
+
+
+def _by_number(r: list[str], roles: list[str | None]) -> list[str | None] | None:
+    """The form prints 1 to 8 under its headings. Where at least four headings already agree with those numbers, the numbers say what the other columns are, also when "Dimensions" was written over one column too few."""
+    N = [(i, int(c)) for i, c in enumerate(r) if re.fullmatch(r"[1-8]", c)]
+    if len(N) < 4 or len({i - n for i, n in N}) > 1:
+        return None
+    d = N[0][0] - N[0][1] + 1; R = [PRINTED[i - d] if 0 <= i - d < 8 else None for i in range(len(r))]; own = [role_of(c) if c else None for c in r]
+    return R if sum(a is not None and a in (b, o) for a, b, o in zip(R, [*roles, *[None] * len(r)], own)) >= 4 else None
+
+
 def _own_page(roles: list[str | None]) -> list[str | None]:
     """A photo of an open book shows the page and a strip, or all, of the one beside it: Number ... Reference | Date, Description, Number ... Reference. Only the page that is there from its first column on is read; the other one has a picture of its own."""
     O = ("date", "description", *FIGS); at = [O.index(r) if r in O else None for r in roles]; parts: list[list[int]] = [[]]; last = -1
@@ -90,15 +102,21 @@ def body(text: str, ours: list[str | None]) -> tuple[list[dict[str, str]], list[
     T = [spread(t) for t in re.findall(r"<table[^>]*>(.*?)(?:</table>|$)", text, re.S)]; T = [t for t in T if t]
     if not T:
         return [], []
-    t = max(T, key=lambda t: sum(len(r) for _, r in t)); roles: list[str | None] = []; first = 0
+    t = max(T, key=lambda t: sum(len(r) for _, r in t)); roles: list[str | None] = []; first = 0; form = "quantity" in ours and sum(k in ours for k in SIZES) > 2
+    if form and (top := next((i for i, (_, r) in enumerate(t) if len({k for c in r if c and (k := role_of(c))}) > 4), 0)) > 4:
+        t = t[top:]                                           # what is printed above the form, "Name of work" and "Date of commencement", was written into the table
     for i, (head, r) in enumerate(t[:5]):
+        if form and first and (N := _by_number(r, roles)):
+            first = i + 1; roles = N; continue
         R = [role_of(re.sub(r"^dimensions\s*", "", c, flags=re.I)) for c in r]
         if _counting(r):
             first = i + 1; continue
         if head or sum(x in NUMBERS for x in R) >= 3 and not any(re.search(r"\d\.\d", c) for c in r) or first == i and sum(map(bool, R)) > 1 and not any(re.search(r"\d", c) for c in r):      # the last: the upper one of two rows of headings, "Full description | Dimensions | Contents"
             first = i + 1; roles = [R[c] if c < len(R) and R[c] else roles[c] if c < len(roles) else None for c in range(max(len(R), len(roles)))]
+    if form and roles[-4:] == ["breadth", "quantity", "reference", "depth"]:      # "Dimensions" was written over three columns, with four headings under it: the fourth one fell behind the last column
+        roles[-4:] = FIGS[2:]
     roles = _own_page(roles); own = [r for i, r in enumerate(ours) if r and r not in ours[:i]]
-    if "quantity" in ours and sum(k in ours for k in SIZES) > 2:
+    if form:
         from .sheet import form_roles
         roles = form_roles(roles)
     if sum(r in FIGS for r in roles) < 4 or len({r for r in roles if r}) < len([r for r in roles if r]):
@@ -318,7 +336,10 @@ def lead(reads: list[dict], t: int, roles: list[str | None], page_id: str = "") 
             found = {(i + (i >= n), k): v for (i, k), v in found.items()} | {(n, k): (b, 0.) for k, b, _ in G}
     # 5. rows of figures that no ink stands behind were made up
     keep = []; bare = [tuple(sorted((k, c.looks[0]["text"]) for k, c in r.cells.items() if c.looks)) if not any((i, k) in found for k in FIGS) else None for i, r in enumerate(rows)]      # the same row over and over, with nothing on the paper: the model went round in a circle
+    twice = _read_twice(rows, found, mid, bits, slope)
     for i, r in enumerate(rows):
+        if i in twice:
+            continue
         F = [k for k in FIGS if k in r.cells and any(clean(l["text"]) for l in r.cells[k].looks)]; ink = [k for k in F if (i, k) in found]
         if r.only in ("page", "half") and F and not ink and not r.text("description") and "rate" not in r.cells:
             continue
@@ -373,6 +394,20 @@ def lead(reads: list[dict], t: int, roles: list[str | None], page_id: str = "") 
 
 
 COUNTED = re.compile(r"\d{1,3}\s*[xX×]\s*\d{1,3}")
+
+
+def _read_twice(rows: list[LedRow], found: dict, mid: list[float | None], bits: dict[str, list[Bit]], slope: float) -> set[int]:
+    """The two halves of a page overlap a little. In a list where every line says "1x1 = 1", a line of the overlap that both halves have can't be told from the next one, and it stands there twice.
+    The second one has no ink of its own for its number, while the lines around it do, and there is no number left on the paper between its neighbours that it could be."""
+    one = lambda r: "number" in r.cells and any(COUNTED.fullmatch(l["text"].strip()) for l in r.cells["number"].looks); L = [i for i, r in enumerate(rows) if one(r)]; own = [i for i in L if (i, "number") in found]
+    if len(own) < 5 or len(own) < .5 * len(L):
+        return set()
+    out = set(); left = [b.cy - slope * (b.cx - .5) for b in bits.get("number", []) if not b.taken and value(clean(b.text)) is not None]
+    for i in L:
+        a, b = max((j for j in own if j < i), default=None), min((j for j in own if j > i), default=None)
+        if rows[i].only == "half" and (i, "number") not in found and (i, "quantity") not in found and a is not None and b is not None and mid[a] is not None and mid[b] is not None and not any(mid[a] < y < mid[b] for y in left):
+            out.add(i)
+    return out
 
 
 def _one_column_on(rows: list[LedRow]) -> None:

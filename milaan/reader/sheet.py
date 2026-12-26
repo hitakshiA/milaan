@@ -147,7 +147,7 @@ def sheets(reads: list[dict], roles: list[list[str | None]] | None = None) -> li
                         B[r["rows"][k]][c].looks.append({"view": "strip", "text": s, "candidates": [], "sure": 0.})
         out.append(TableSheet(g["x"], [tuple(x) for x in g["rows"]], g["head"], H, roles[t] if roles else R, B, grid=t))
         if g.get("form"):
-            out[-1].roles = form_roles(out[-1].roles)
+            out[-1].roles = two_in_one(form_roles(out[-1].roles), H, reads, t)
         if g.get("form") and "quantity" in out[-1].roles and len({"number", "length", "breadth", "depth"} & set(out[-1].roles)) > 2:
             from .led import lead
             out[-1].led = lead(reads, t, out[-1].roles, lay["marks"][0]["box"]["page_id"] if lay["marks"] else next((r["box"]["page_id"] for r in reads if r.get("box")), ""))
@@ -200,6 +200,17 @@ def form_roles(roles: list[str | None]) -> list[str | None]:
     if first >= 2 and not {"date", "item_no"} & set(out[:first]):
         out[0] = "date"
     return out
+
+
+def two_in_one(roles: list[str | None], H: list[str], reads: list[dict], t: int) -> list[str | None]:
+    """The printed line between depth and contents was not found: one column carries both headings, and the one after it that of the last column. As long as the page itself tells of no depth, what stands in the shared column is the contents."""
+    from .led import body
+    H = [" ".join(r["text"] for r in reads if r["kind"] == "head" and r["table"] == t and r["col"] == c) for c in range(len(H))]      # as they were read here; one that was hard to read may have been filled in from the page, and then one column off
+    c = roles.index("depth") if "depth" in roles else None; own = re.compile(r"\bcontents?\b|\bquantity\b", re.I)
+    if c is None or "reference" in roles or roles[c + 1:c + 2] != ["quantity"] or not own.search(H[c]) or own.search(H[c + 1]) or not re.search(r"\bdepth\b", H[c], re.I):
+        return roles
+    now = roles[:c] + ["quantity", "reference"] + roles[c + 2:]; page = next((r for r in reads if r["kind"] == "page"), None); P = body(page["text"], roles)[0] if page else []
+    return now if sum("quantity" in p for p in P) > 2 and not any(value(clean(p.get("depth", ""))) is not None for p in P) else roles
 
 
 def doubtful(reads: list[dict], roles: list[list[str | None]], most: int = 90) -> list[tuple[int, int, int]]:

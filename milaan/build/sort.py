@@ -99,8 +99,8 @@ FINAL = re.compile(r"\b(\d{1,2}\s?(?:st|nd|rd|th)|first)\s*(?:&|and)\s*final\s+b
 ORDER = re.compile(r"\b[A-Z]{2,4}\s?\([A-Z. ]{2,12}\)\s?/[\w./\- ]{0,30}?W\.?\s?O\.?/\s?\d{1,4}/\s?\d{4}-\d{2}", re.I)
 
 
-def leaves(views: list[View]) -> list[str | None]:
-    """Page names of a book with one number printed on every leaf: "121617" on the front, nothing on the back. The numbers that were read must run on; those that were not read follow from them."""
+def _run(views: list[View]) -> tuple[list[list[int]], tuple[int, int, int, int] | None]:
+    """The numbers printed on the pages, and the run most of them follow: how many do, the first number, the side it stands on, and the step."""
     N = [[int(x) for x in re.findall(r"(?<!\d)(\d{4,7})(?!\d)", re.sub(r"<[^>]*>", " ", re.split(r"<table", v.whole)[0]) + " " + " ".join(l.text for l in v.lines if l.y0 < .3))] for v in views]; best: tuple[int, int, int, int] = (0, 0, 0, 1)
     for step in (2, 1):                                       # a number on every second side, or on every side
         votes: dict[tuple[int, int], int] = {}
@@ -109,10 +109,23 @@ def leaves(views: list[View]) -> list[str | None]:
                 key = (k % step, n - k // step); votes[key] = votes.get(key, 0) + 1
         if votes:
             (p, b), c = max(votes.items(), key=lambda x: x[1]); best = max(best, (c, b, p, step), key=lambda x: x[0])
-    c, b, p, step = best
-    if c < 3 or c < .3 * len([L for L in N if L]):
+    return N, best if best[0] >= 3 and best[0] >= .3 * len([L for L in N if L]) else None
+
+
+def in_place(views: list[View]) -> set[int]:
+    """Pages whose own printed number stands exactly where the run of numbers wants it. No sum may move these."""
+    N, best = _run(views)
+    if best is None:
+        return set()
+    _, b, p, step = best; return {k for k, L in enumerate(N) if k % step == p and b + k // step in L}
+
+
+def leaves(views: list[View]) -> list[str | None]:
+    """Page names of a book with one number printed on every leaf: "121617" on the front, nothing on the back. The numbers that were read must run on; those that were not read follow from them."""
+    _, best = _run(views)
+    if best is None:
         return [None] * len(views)
-    return [str(b + k // step) if k % step == p else f"{b + (k - 1) // step if k > p else b - 1} back" for k in range(len(views))]
+    _, b, p, step = best; return [str(b + k // step) if k % step == p else f"{b + (k - 1) // step if k > p else b - 1} back" for k in range(len(views))]
 
 
 def _file(page_id: str) -> str:
