@@ -1,0 +1,250 @@
+[
+ {
+  "name": "hindi1",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 661
+ },
+ {
+  "name": "hindi1",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 582
+ },
+ {
+  "name": "hindi2",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 654
+ },
+ {
+  "name": "hindi2",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 575
+ },
+ {
+  "name": "hindi3",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 661
+ },
+ {
+  "name": "hindi3",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 582
+ },
+ {
+  "name": "pen1",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 721,
+  "accepted": 653,
+  "not seen": 12
+ },
+ {
+  "name": "pen1",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 721,
+  "accepted": 584,
+  "not seen": 12
+ },
+ {
+  "name": "pen2",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 719,
+  "accepted": 648,
+  "not seen": 14
+ },
+ {
+  "name": "pen2",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 719,
+  "accepted": 582,
+  "not seen": 14
+ },
+ {
+  "name": "pen3",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 661
+ },
+ {
+  "name": "pen3",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 582
+ },
+ {
+  "name": "print1",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 721,
+  "accepted": 653,
+  "not seen": 12
+ },
+ {
+  "name": "print1",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 721,
+  "accepted": 584,
+  "not seen": 12
+ },
+ {
+  "name": "print2",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 660
+ },
+ {
+  "name": "print2",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 580
+ },
+ {
+  "name": "print3",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 661
+ },
+ {
+  "name": "print3",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 582
+ },
+ {
+  "name": "tiny1",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 721,
+  "accepted": 652,
+  "not seen": 12
+ },
+ {
+  "name": "tiny1",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 721,
+  "accepted": 584,
+  "not seen": 12
+ },
+ {
+  "name": "tiny2",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 661
+ },
+ {
+  "name": "tiny2",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 582
+ },
+ {
+  "name": "tiny3",
+  "alone": false,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 661
+ },
+ {
+  "name": "tiny3",
+  "alone": true,
+  "wrong": [],
+  "pages": 12,
+  "retake": 0,
+  "figures": 733,
+  "best guess right": 733,
+  "accepted": 582
+ }
+]

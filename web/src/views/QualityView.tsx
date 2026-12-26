@@ -8,6 +8,7 @@ import { useLoad } from "../lib/store";
 import { Failed, finger, Loading, useNarrow } from "../ui/bits";
 import { CaretDown } from "../ui/icons";
 import { Head } from "../ui/Shell";
+import { TESTS } from "./welcome/facts";
 
 const pc = (x: number, n = 1) => `${(x * 100).toFixed(n)}%`, many = (n: number) => n.toLocaleString("en-IN");
 const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => <header className="mb-6"><h2 className="text-[17px]/[24px] font-semibold tracking-[-0.014em]">{children}</h2>{sub && <p className="mt-1 max-w-[620px] text-[14px]/[21px] text-ink-2">{sub}</p>}</header>;
@@ -19,7 +20,7 @@ export function QualityView() {
   if (!q) return <Loading what="test results" />;
   return (
     <>
-      <Head title="How accurate it is" note="Milaan accepts a number only when a sum, a second paper or a person confirms it. Everything else it asks about. So the question that matters is: of the numbers it accepted by itself, how many were wrong?" />
+      <Head title="How accurate it is" note="Milaan accepts a number when a sum, a second paper or a person confirms it. A typed number is also accepted when several readings of it agree, but no money rests on that. Milaan asks a person about the rest. What matters is how many of the accepted numbers were wrong." />
       <div className="flex max-w-[1240px] flex-col gap-16 px-7 pb-20 narrow:gap-12 narrow:px-4 narrow:pb-12">
         <Fresh sets={q.blind} />
         <Real q={q} />
@@ -47,7 +48,7 @@ export function Trade({ t }: { t: TradeOff }) {
   const over = at === null ? [] : t.curves.map((c) => [c, value(c.points, at)] as const).filter(([, p]) => p), left = at !== null && x(at) + 252 > w - R;
   return (
     <section aria-label="What is accepted, and how much of it is wrong">
-      <Title sub={`The same question on ${t.papers} public shop receipts it had never seen, ${many(t.figures)} numbers. Further right means less work for people. Lower means fewer mistakes. We promised at most ${pc(t.promise, 0)} wrong, set the threshold on ${many(t.practice)} other receipts, and then measured once.`}>More numbers accepted, or fewer mistakes?</Title>
+      <Title sub={`The same question on ${t.papers} public shop receipts it had never seen, ${many(t.figures)} numbers. Further right means less work for people. Lower means fewer mistakes. We set the threshold on ${many(t.practice)} other receipts so that at most ${pc(t.promise, 0)} would be wrong, and then measured once.`}>More numbers accepted, or fewer mistakes?</Title>
       <div className="grid grid-cols-[minmax(0,1fr)_236px] items-start gap-12 max-[1120px]:grid-cols-1">
         <div ref={box} className="relative select-none">
           <svg width={w} height={H} role="img" aria-label={`Share accepted against share wrong. Proof with agreeing readings accepts ${pc(t.chosen.share)} with ${pc(t.chosen.error, 2)} wrong.`} className="block touch-pan-y overflow-visible text-[12.5px]" onPointerDown={see} onPointerMove={see} onPointerLeave={(e) => { if (e.pointerType === "mouse") setAt(null); }}>
@@ -55,7 +56,7 @@ export function Trade({ t }: { t: TradeOff }) {
             {[0, 0.01, 0.02, 0.03].map((v) => <g key={v}><line x1={L} x2={w - R} y1={y(v)} y2={y(v)} stroke="var(--line)" /><text x={L - 10} y={y(v) + 4} textAnchor="end" className="num fill-ink-3">{pc(v, 0)}</text></g>)}
             {[0, 0.25, 0.5, 0.75, 1].map((v) => <text key={v} x={x(v)} y={H - B + 20} textAnchor="middle" className="num fill-ink-3">{pc(v, 0)}</text>)}
             <text x={x(0.5)} y={H - 1} textAnchor="middle" className="fill-ink-2">Accepted without a person</text>
-            <line x1={L} x2={w - R} y1={y(t.promise)} y2={y(t.promise)} stroke="var(--hold-line)" strokeWidth="1.25" strokeDasharray="4 5" /><text x={L + 8} y={y(t.promise) - 8} className="fill-ink-2">The promise, {pc(t.promise, 0)} wrong</text>
+            <line x1={L} x2={w - R} y1={y(t.promise)} y2={y(t.promise)} stroke="var(--hold-line)" strokeWidth="1.25" strokeDasharray="4 5" /><text x={L + 8} y={y(t.promise) - 8} className="fill-ink-2">The limit we set, {pc(t.promise, 0)} wrong</text>
             {at !== null && <line x1={x(at)} x2={x(at)} y1={T} y2={H - B} stroke="var(--line-2)" />}
             {t.curves.map((c) => <path key={c.id} d={path(c.points)} fill="none" stroke={LINE[c.id]![0]} strokeWidth={LINE[c.id]![1]} strokeLinejoin="round" strokeLinecap="round" />)}
             {!slim && t.curves.map((c) => { const e = c.points.at(-1)!, dy = { look: -2, agree: -8, proof: 14 }[c.id] ?? 0; return <text key={c.id} x={x(Math.max(e[0]!, 0.94)) + 12} y={y(e[1]!) + dy + 4} className={c.id === "proof" ? "fill-ink font-semibold" : "fill-ink-2"}>{c.name}</text>; })}
@@ -93,9 +94,9 @@ function Fresh({ sets }: { sets: Unseen[] }) {
   return (
     <section data-tour="trade" aria-label="Bills nobody had seen">
       <Title sub={`${sets.reduce((n, s) => n + s.bills, 0)} running bills of the city of Bengaluru, from scans to pencil notes. We froze the code, an AI model transcribed one page of each paper as the answer key, and Milaan was scored once. Expect results like these on a new office's papers.`}>Bills nobody had seen</Title>
-      <dl className="mb-6 flex gap-12 max-md:flex-col max-md:gap-4"><Big value={pc(last.right / last.figures)} text="read right in the latest test" /><Big value={pc(last.accepted / last.figures)} text="accepted without asking anybody" /><Big value={<span className={last.wrong ? "text-hold" : "text-tie"}>{last.wrong}</span>} text={`of all ${many(last.all_accepted)} accepted on these pages, wrong`} /></dl>
+      <dl className="mb-6 flex gap-12 max-md:flex-col max-md:gap-4"><Big value={pc(last.right / last.figures)} text="read right in the latest test" /><Big value={pc(last.accepted / last.figures)} text="accepted without asking anybody" /><Big value={<span className={last.wrong ? "text-hold" : "text-tie"}>{last.wrong}</span>} text={`wrong in ${many(last.all_accepted)} accepted on these pages`} /></dl>
       <ul className="flex flex-col">{sets.map((s) => (
-        <li key={s.name} className="grid grid-cols-[236px_minmax(0,1fr)_212px] items-center gap-4 border-t narrow:grid-cols-1 narrow:gap-1.5 border-line py-3 text-[14px]"><span>{s.name}<span className="block text-[13.5px] text-ink-3">{s.bills} bills, {many(s.figures)} numbers typed</span></span><Bar {...s} /><span className="num text-right text-[13.5px] text-ink-2 narrow:text-left">{s.wrong} of {many(s.all_accepted)} accepted wrong</span></li>))}</ul>
+        <li key={s.name} className="grid grid-cols-[236px_minmax(0,1fr)_212px] items-center gap-4 border-t narrow:grid-cols-1 narrow:gap-1.5 border-line py-3 text-[14px]"><span>{s.name}<span className="block text-[13.5px] text-ink-3">{s.bills} bills, {many(s.figures)} numbers typed</span></span><Bar {...s} /><span className="num text-right text-[13.5px] text-ink-2 narrow:text-left">{s.wrong} wrong in {many(s.all_accepted)} accepted</span></li>))}</ul>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-ink-2"><Legend tone="bg-tie-line">Accepted</Legend><Legend tone="bg-wait-line">Read right, still asked</Legend><Legend tone="bg-line-2">Asked or not seen</Legend></ul>
     </section>
   );
@@ -109,6 +110,7 @@ function Real({ q }: { q: Quality }) {
     <section aria-label="The sample bill">
       <Title sub={`${q.real_file.name}, ${q.real_file.pages} pages, most of them handwritten. All ${many(all.figures)} numbers were transcribed again from the images and compared with what Milaan read.`}>The sample bill</Title>
       <dl className="mb-6 flex gap-12 max-md:flex-col max-md:gap-4"><Big value={pc(all.right / all.figures)} text="read right" /><Big value={pc(all.accepted / all.figures)} text="accepted without asking anybody" /><Big value={<span className={all.wrong ? "text-hold" : "text-tie"}>{all.wrong}</span>} text="accepted, but wrong" /></dl>
+      <p className="mb-6 max-w-[620px] text-[14px]/[21px] text-ink-2">Milaan also accepted {many(TESTS[0].all - TESTS[0].accepted)} numbers on these pages that the answer key does not hold, such as item numbers. Of all {many(TESTS[0].all)} accepted numbers, {TESTS[0].wrong} are wrong or stand under a wrong heading.</p>
       <ul className="flex flex-col">{q.real.map((p) => (
         <li key={p.name} className="grid grid-cols-[132px_minmax(0,1fr)_140px] items-center gap-4 border-t narrow:grid-cols-[minmax(0,1fr)_auto] narrow:gap-x-4 narrow:gap-y-1.5 narrow:[&>:nth-child(2)]:order-last narrow:[&>:nth-child(2)]:col-span-2 border-line py-3"><span className="text-[14px]">{p.name}</span>
           <Bar {...p} />
