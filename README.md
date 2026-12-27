@@ -18,14 +18,6 @@ Milaan checks a bill against the papers behind it, handwriting included, before 
 
 ---
 
-## One easy example
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/lorry.dark.webp"><img src="docs/media/lorry.light.webp" alt="A transporter's bill says 16.250 tonnes. The handwritten lorry receipt says 14.250. Two tonnes at Rs 640 are too many, so Rs 1,280 is on hold" width="100%"></picture></p>
-
-The transporter charges for 16.250 tonnes. The lorry receipt says 14.250. Milaan puts the two papers side by side and keeps Rs 1,280 back until somebody explains the difference. It does this for every line of the bill, also when the papers are handwritten and there are a hundred of them.
-
-These are practice papers with three planted mistakes. [Try them yourself](demo/papers/freight).
-
 ## Our models on Hugging Face
 
 <p align="center">
@@ -33,6 +25,14 @@ These are practice papers with three planted mistakes. [Try them yourself](demo/
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8"><img src="docs/media/hf-8bit.png" alt="The reader in 8 bits: 8.4 GiB of card memory, the fastest pages. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16"><img src="docs/media/hf-4bit.png" alt="The reader in 4 bits: 5.6 GiB, so everything fits on a 24 GB card. Open it on Hugging Face" width="49%"></a>
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA"><img src="docs/media/hf-lora.png" alt="The LoRA: only what we taught it, to train on from here. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Finder"><img src="docs/media/hf-finder.png" alt="Milaan Finder puts a box round every figure, tick and stamp. Open it on Hugging Face" width="49%"></a>
 </p>
+
+## One easy example
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/lorry.dark.webp"><img src="docs/media/lorry.light.webp" alt="A transporter's bill says 16.250 tonnes. The handwritten lorry receipt says 14.250. Two tonnes at Rs 640 are too many, so Rs 1,280 is on hold" width="100%"></picture></p>
+
+The transporter charges for 16.250 tonnes. The lorry receipt says 14.250. Milaan puts the two papers side by side and keeps Rs 1,280 back until somebody explains the difference. It does this for every line of the bill, also when the papers are handwritten and there are a hundred of them.
+
+These are practice papers with three planted mistakes. [Try them yourself](demo/papers/freight).
 
 ## Everything we hand in
 
