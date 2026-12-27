@@ -6,12 +6,12 @@
 
 Milaan checks a bill against the papers behind it before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
 
-[![Video demo on YouTube](https://img.shields.io/badge/video_demo-YouTube-0f6146?logo=youtube)](https://www.youtube.com/watch?v=yYhO_fg9-dU)
-[![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
-[![Model: fine-tuned from Patram 1.5](https://img.shields.io/badge/model-fine--tuned_from_Patram_1.5-0f6146?logo=huggingface)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
-[![Handwritten numbers right: 93.4 %](https://img.shields.io/badge/handwritten_numbers-93.4_%25_right-0f6146)](docs/RESULTS.md)
-[![Runs on one 24 GB card](https://img.shields.io/badge/runs_on-one_24_GB_card-0b3a2a?logo=nvidia)](docs/SETUP.md)
-[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-0b3a2a)](LICENSE)
+[![Video demo on YouTube](docs/media/badges/video.svg)](https://www.youtube.com/watch?v=yYhO_fg9-dU)
+[![Read a page live](docs/media/badges/live.svg)](https://huggingface.co/spaces/AkashMnd/Milaan)
+[![Model: fine-tuned from Patram 1.5](docs/media/badges/model.svg)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
+[![Handwritten numbers right: 93.4 %](docs/media/badges/numbers.svg)](docs/RESULTS.md)
+[![Runs on one 24 GB card](docs/media/badges/card.svg)](docs/SETUP.md)
+[![Licence: Apache 2.0](docs/media/badges/licence.svg)](LICENSE)
 
 **[For the judges](#for-the-judges)** · [Everything we hand in](#everything-we-hand-in) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [When it stays quiet](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Kinds of bill](#any-bill-that-has-papers-behind-it) · [Run it](#run-it)
 
