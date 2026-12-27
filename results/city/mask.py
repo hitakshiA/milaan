@@ -57,8 +57,13 @@ def word(w: str) -> str:
 
 def text(t: str) -> str:
     out, at = [], 0
-    for m in (ESCAPED if t.lstrip().startswith(("{", "[", "```")) else MARK).finditer(t): out += [plain(t[at:m.start()]), m[0]]; at = m.end()
+    for m in (ESCAPED if t.lstrip().startswith(("{", "[", "```")) else MARK).finditer(t): out += [plain(t[at:m.start()]), tag(m[0])]; at = m.end()
     return "".join(out + [plain(t[at:])])
+
+
+def tag(t: str) -> str:
+    """A tag may carry a text: where a page has a stamp, a signature or a picture, Patram describes it in alt="...". The words of such a text are treated like all others."""
+    return re.sub(r"(?s)(?<=\b(?:alt|src)=).*|(?<=\btitle=).*", lambda a: re.sub(r"\\(?:u[0-9a-fA-F]{4}|.)|" + WORD.pattern, lambda m: m[0] if m[0][0] == "\\" else word(m[0]), LONG.sub(lambda m: other(m[0]), a[0])), t)
 
 
 plain = lambda t: WORD.sub(lambda m: word(m[0]), LONG.sub(lambda m: other(m[0]), t))

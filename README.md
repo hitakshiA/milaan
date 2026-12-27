@@ -320,7 +320,7 @@ Press *New bill* and drop in all files of one set together. With papers of your 
 | Files | What they are |
 |---|---|
 | [`demo/papers/freight`](demo/papers/freight) | A transporter's practice bill of seven trips, with its lorry receipts and rate contract. Choose *Transport bill* when you make the new bill. Three mistakes are planted: a weight, a rate and a receipt billed twice |
-| [`samples/school-bill`](samples/school-bill) | A real bill of the city of Bengaluru for a school, 43 pages in 11 files, most of them handwritten sheets of the measurement book photographed with a phone. Names, signatures, telephone numbers and addresses are covered |
+| [`samples/school-bill`](samples/school-bill) | A real bill of the city of Bengaluru for a school, 43 pages in 11 files, most of them handwritten sheets of the measurement book photographed with a phone. Names, signatures, telephone numbers and addresses of people are covered |
 | [`demo/papers/construction`](demo/papers/construction) and [`demo/papers/measurement_book`](demo/papers/measurement_book) | The practice bill for a storm water drain and a water main, with the planted mistakes from above. [demo/STORY.md](demo/STORY.md) lists them, so you can see which ones Milaan finds |
 
 For a bill of your own, add the papers behind it, for a lorry bill the lorry receipts and the rate contract, for building work the measurement book and the agreement or rate list. Milaan compares the bill with them. Please cover personal details first, and leave out bank papers and identity cards.
