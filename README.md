@@ -95,6 +95,21 @@ Everything runs on your own machine, so no page leaves the building. The numbers
 
 ---
 
+## What people in this work say
+
+This is how others describe the job today. Every quote links to its source.
+
+| The job today | What Milaan does |
+|---|---|
+| *"... I have to decipher chicken scratch and put it into excel in hopes its right..."*<br>Somebody who types in signed truck tickets, on [Reddit, 2024](https://www.reddit.com/r/Construction/comments/1e030ya/truck_tickets_are_stupid_rant/) | Our Patram learned handwriting. It reads the ticket, the sums prove the numbers, and the Excel file is ready |
+| *"I used to just trust the invoices until one time we randomly checked and found we were being billed for shipments that never even went out."*<br>Somebody who pays parcel carriers, on [Reddit, 2025](https://www.reddit.com/r/logistics/comments/1mtzjcl/carrier_invoicesdo_you_trust_them_blindly_or/) | Every trip on a bill needs its receipt. If the receipt is missing, the line does not pass |
+| *"Staff processing / preparing bill does not have time, capacity to read and interpret bulky tender and other documents."*<br>A pre-audit note of the [Gujarat Water Supply and Sewerage Board](https://watersupply.gujarat.gov.in/web/public/content/website.dynamic.content/1091/file/RA%20&%20Final%20Bill%20Process.pdf), undated, page 5 | It reads every page. Each number opens at its place on the paper |
+| *"If you have 100 invoices, you can visually look at it and tick that, but if you have one lakh invoices, you can't do that."*<br>Navin Kumar, then chairman of India's GST Network, in [Business Today, 2017](https://www.businesstoday.in/opinion/interviews/story/we-were-working-against-a-moving-target-all-the-time-says-gst-network-chairman-navin-kumar-75549-2017-06-22) | It checks every line of every bill and points to the ones that need a person |
+| "... दस लाख की इंट्री में अगर एक शून्य बढ़कर गलती से एक करोड़ हो गया तो फिर उसे सुधारने का कोई मौका नहीं होता।"<br>If one extra zero turns ten lakh into one crore by mistake, there is no chance to correct it. Tax lawyers in Azamgarh about GST returns, in [Hindustan, 2025](https://www.livehindustan.com/uttar-pradesh/azamgarh/story-gst-complexity-traders-struggle-with-regulations-and-penalties-201741124001091.html) | A number ten times too big does not fit its own sum. Milaan stops it before the money goes |
+| *"Some firms will reject the whole bill for one small error."*<br>Jack Semple, Road Haulage Association, UK, in [Commercial Motor, 2010](https://archive.commercialmotor.com/article/15th-april-2010/28/paying-the-price) | Each line gets its own answer, and the letter says what is wrong with it |
+
+---
+
 ## The hardest papers we know
 
 We began with public works, because their proof is a book written by hand. An engineer stands on a building site with a tape and that book. They measure a row of windows, write the sizes down by hand, work out the area and turn the page. Months later a typed bill arrives, and somebody in an office has to answer three dull and expensive questions about every line of it. Was this measured? Is this the price we agreed? Is the sum right?
@@ -339,7 +354,7 @@ Milaan is an entry in Track 4. The answers to Tracks 3 and 2 are parts of the sa
 | Evaluation | Six public sets (UoS Data Rescue, CORD, OHR-Bench, Belebele, Sarvam Indic OCR Bench, Hindi business papers) and 72 city bills drawn by lot, tested blind in three rounds with the pass mark set in advance. [All results](docs/RESULTS.md) |
 | Results | `results/reproduce.sh` recounts them from the saved readings, and the [live page](https://huggingface.co/spaces/AkashMnd/Milaan) reads any paper you bring |
 | Use of Patram 1.5 | [Our own fine-tuning](https://huggingface.co/hitakshiA/Milaan-Reader-7B) with weights, LoRA, 8-bit and 4-bit copies and [the training code](training), seven fixed prompts that read a figure alone, in its row and on its page, and a way round each of the three limits its authors name (below) |
-| Problem | Bills are paid before anybody has time to compare them with their papers. In public works the national auditor finds the mistakes years later |
+| Problem | Bills are paid before anybody has time to compare them with their papers. In public works the national auditor finds the mistakes years later. [The people who do this work say it too](#what-people-in-this-work-say) |
 | Demo and documents | [The video demo](https://www.youtube.com/watch?v=Pb4YsmCOKrM), [everything we hand in](#everything-we-hand-in), and the [guides](#read-more) |
 
 **The three limits that the authors of Patram 1.5 name, and our way round each:**
