@@ -33,7 +33,7 @@ export function App() {
   const project = useLoad(id ? `project:${id}` : null, () => api.project(id!)), questions = useLoad(id ? `questions:${id}` : null, () => api.questions(id!));
   useEffect(() => (id ? follow(id, () => refresh(`project:${id}`, `bill:${id}`, `questions:${id}`, `record:${id}`, `note:${id}`, `pages:${id}`, "line:", "rows:", `site:${id}`, `costs:${id}`, "projects"), say) : undefined), [id]);
   const p = project.data, waiting = questions.data?.length, refused = useRefused();
-  const where = route.name === "home" ? "All bills" : route.name === "quality" ? "How accurate it is" : route.name === "spot" ? "Double-check it" : route.name === "settings" ? "Settings" : route.name === "live" ? "Live demo" : route.name === "welcome" ? "One lost dot. Ten times the bill." : route.name === "research" ? "How we know it works" : `${TABS.find(([t]) => t === route.tab)![1]}, ${p?.name ?? ""}`;
+  const where = route.name === "home" ? "All bills" : route.name === "quality" ? "How accurate it is" : route.name === "spot" ? "Double-check it" : route.name === "settings" ? "Settings" : route.name === "live" ? "Live demo" : route.name === "welcome" ? "Pay only what the papers prove" : route.name === "research" ? "How we know it works" : `${TABS.find(([t]) => t === route.tab)![1]}, ${p?.name ?? ""}`;
   useEffect(() => { document.title = `${where} | Milaan`; }, [where]);
   const read = route.name === "welcome" || route.name === "research"; useEffect(() => { document.documentElement.classList.toggle("locked", !read); }, [read]);
   const live = route.name === "live", [met, setMet] = useState(live); useEffect(() => { if (live) setMet(true); }, [live]);

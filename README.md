@@ -2,9 +2,9 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/hero.dark.webp"><img src="docs/media/hero.light.webp" alt="Milaan. The same figures stand on four different papers, one stroke joins them, and they become the tally mark in the logo" width="100%"></picture>
 
-## One lost dot. Ten times the bill.
+## Pay only what the papers prove
 
-BharatGen's Patram 1.5 reads print well. We taught it handwriting: **70.4 % of old handwritten numbers right before, 93.4 % after**.<br>Then we built the product that needs it. Milaan checks a bill against the papers behind it, before the money moves.<br>It runs on one 24 GB card in your own office, and all five models are open.
+Milaan checks a bill against the papers behind it, handwriting included, before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
 
 [![Video demo on YouTube](https://img.shields.io/badge/video_demo-YouTube-0f6146?logo=youtube)](https://www.youtube.com/watch?v=Pb4YsmCOKrM)
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
@@ -28,8 +28,6 @@ BharatGen's Patram 1.5 reads print well. We taught it handwriting: **70.4 % of o
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8"><img src="docs/media/hf-8bit.png" alt="The reader in 8 bits: 8.4 GiB of card memory, the fastest pages. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16"><img src="docs/media/hf-4bit.png" alt="The reader in 4 bits: 5.6 GiB, so everything fits on a 24 GB card. Open it on Hugging Face" width="49%"></a>
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA"><img src="docs/media/hf-lora.png" alt="The LoRA: only what we taught it, to train on from here. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Finder"><img src="docs/media/hf-finder.png" alt="Milaan Finder puts a box round every figure, tick and stamp. Open it on Hugging Face" width="49%"></a>
 </p>
-
-<p align="center"><a href="docs/RESULTS.md#2-which-copy-of-patram-reads-best"><img src="docs/media/exam.jpg" alt="The 575 test numbers, cut from old weather books, shown twice. Wrong readings are red: 170 with Patram 1.5 as published, 38 after our training. Decimal point wrong 74 and 13 times, gave up 52 times and once, wrong digit 44 and 24 times. On two collections that training never saw, 65.9 and 94.7 percent right" width="100%"></a></p>
 
 ## One easy example
 
@@ -193,12 +191,9 @@ We built Milaan around that row. **A line is cleared or held only on figures tha
 
 <p align="center"><img src="docs/media/tuning.gif" alt="Two rows of an old handwritten weather book. Patram as published drops decimal points and once counts on without end. Our fine-tuned copy reads both rows. Right numbers rise from 70.4 to 93.4 percent" width="100%"></p>
 
-- **It stopped losing the dot.** On those 575 numbers the decimal point was wrong 74 times before and 13 times after. On a bill, that dot is a factor of ten.
 - **It holds on handwriting it never met.** 132 of the test numbers come from two collections that were kept out of training altogether. That is where the gain is largest.
 - **It learned to stop.** The second row in the moving picture shows a fault that anybody who has run a model on tables will know: the published copy starts counting and can't find the brakes.
 - **Print paid very little for it.** Pages of ordinary reading went into the training as well. On a public Indian test, English words read right went from 95.3 to 95.9 %, Hindi words from 75.6 to 74.2 %. [Everything that moved, up and down](docs/RESULTS.md#2-which-copy-of-patram-reads-best).
-
-<p align="center"><a href="training"><img src="docs/media/training.jpg" alt="One hour of handwriting school. 10,237 pictures of numbers, tables and whole pages, 3,000 steps of LoRA training with rank 32, 60 minutes on one RTX PRO 6000, 1.1 percent of the model trained. Three training pages and the loss curve. Quantities read right on a real site book after each of four runs: 66.3, 73.3, 79.1, 80.1 and 80.8 percent" width="100%"></a></p>
 
 All of it is public, with a model card for each, and [`training`](training) holds the scripts and what we learned from each of the four runs:
 
