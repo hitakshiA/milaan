@@ -6,7 +6,7 @@
 
 Milaan checks a bill against the papers behind it before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
 
-[![Video demo on YouTube](docs/media/badges/video.svg)](https://www.youtube.com/watch?v=yYhO_fg9-dU)
+[![Video demo on YouTube](docs/media/badges/video.svg)](https://www.youtube.com/watch?v=yc-NWRaap3c)
 [![Read a page live](docs/media/badges/live.svg)](https://huggingface.co/spaces/AkashMnd/Milaan)
 [![Model: fine-tuned from Patram 1.5](docs/media/badges/model.svg)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
 [![Handwritten numbers right: 93.4 %](docs/media/badges/numbers.svg)](docs/RESULTS.md)
@@ -15,7 +15,7 @@ Milaan checks a bill against the papers behind it before the money moves.<br>A l
 
 **[For the judges](#for-the-judges)** · [Everything we hand in](#everything-we-hand-in) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [When it stays quiet](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Kinds of bill](#any-bill-that-has-papers-behind-it) · [Run it](#run-it)
 
-<a href="https://www.youtube.com/watch?v=yYhO_fg9-dU"><img src="docs/media/film.webp" alt="Milaan, video demo. Click to play on YouTube" width="560"></a>
+<a href="https://www.youtube.com/watch?v=yc-NWRaap3c"><img src="docs/media/film.webp" alt="Milaan, video demo. Click to play on YouTube" width="560"></a>
 
 </div>
 
@@ -41,7 +41,7 @@ These are practice papers with three planted mistakes. [Try them yourself](demo/
 
 <table>
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Fine&#8209;tuned&nbsp;models</b></td><td>Weights, two smaller copies, the LoRA and the finder, each with a model card, and the scripts that made them<br><a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B">Reader&nbsp;7B</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8">8&nbsp;bits</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16">4&nbsp;bits</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA">LoRA</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Finder">Finder</a> · <a href="training">training&nbsp;code</a></td></tr>
-<tr><td nowrap><b>Video demo</b></td><td>One day with Milaan, from a pile of papers to the answer, and how we trained Patram for it<br><a href="https://www.youtube.com/watch?v=yYhO_fg9-dU">Watch&nbsp;it&nbsp;on&nbsp;YouTube</a></td></tr>
+<tr><td nowrap><b>Video demo</b></td><td>One day with Milaan, from a pile of papers to the answer, and how we trained Patram for it<br><a href="https://www.youtube.com/watch?v=yc-NWRaap3c">Watch&nbsp;it&nbsp;on&nbsp;YouTube</a></td></tr>
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Live&nbsp;demo</b></td><td>Your own page, read by our Patram on a graphics card while you watch<br><a href="https://huggingface.co/spaces/AkashMnd/Milaan">Hugging&nbsp;Face&nbsp;Space</a></td></tr>
 <tr><td nowrap><b>Guided&nbsp;walk</b></td><td>The whole product with a real bill of 43 pages, in the browser, nothing to install<br><a href="https://milanpatram.vercel.app">milanpatram.vercel.app</a></td></tr>
 <tr><td nowrap><b>The&nbsp;product</b></td><td>This repository: installed with one command, with accounts, a review desk and an API<br><a href="#run-it">Run it</a> · <a href="docs/SETUP.md">Setup</a> · <a href="docs/USAGE.md">Using it</a> · <a href="docs/API.md">API</a></td></tr>
@@ -350,7 +350,7 @@ Milaan is an entry in Track 4. The answers to Tracks 3 and 2 are parts of the sa
 | Results | `results/reproduce.sh` recounts them from the saved readings, and the [live page](https://huggingface.co/spaces/AkashMnd/Milaan) reads any paper you bring |
 | Use of Patram 1.5 | [Our own fine-tuning](https://huggingface.co/hitakshiA/Milaan-Reader-7B) with weights, LoRA, 8-bit and 4-bit copies and [the training code](training), seven fixed prompts that read a figure alone, in its row and on its page, and a way round each of the three limits its authors name (below) |
 | Problem | Bills are paid before anybody has time to compare them with their papers. In public works the national auditor finds the mistakes years later. [The people who do this work say it too](#what-people-in-this-work-say) |
-| Demo and documents | [The video demo](https://www.youtube.com/watch?v=yYhO_fg9-dU), [everything we hand in](#everything-we-hand-in), and the [guides](#read-more) |
+| Demo and documents | [The video demo](https://www.youtube.com/watch?v=yc-NWRaap3c), [everything we hand in](#everything-we-hand-in), and the [guides](#read-more) |
 
 **The three limits that the authors of Patram 1.5 name, and our way round each:**
 
