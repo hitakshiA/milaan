@@ -2,9 +2,9 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/hero.dark.webp"><img src="docs/media/hero.light.webp" alt="Milaan. The same figures stand on four different papers, one stroke joins them, and they become the tally mark in the logo" width="100%"></picture>
 
-## Pay only what the papers prove
+## Pay only what the papers prove, even the handwritten ones
 
-Milaan checks a bill against the papers behind it, handwriting included, before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
+Milaan checks a bill against the papers behind it before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
 
 [![Video demo on YouTube](https://img.shields.io/badge/video_demo-YouTube-0f6146?logo=youtube)](https://www.youtube.com/watch?v=yYhO_fg9-dU)
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
