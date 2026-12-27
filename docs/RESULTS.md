@@ -166,10 +166,13 @@ Milaan can run BharatGen's published Patram 1.5, our fine-tuned copy, or both si
 |---|---|---|
 | 575 single numbers read right | 70.4 % | **93.4 %** |
 | of these, 132 from two collections that are absent from training | 65.9 % | **94.7 %** |
+| Decimal point missing or in the wrong place | 74 | **13** |
+| Gave up, or answered a digit with a question mark | 52 | **1** |
+| Another digit | 44 | **24** |
 | Figures found in 260 pieces of tables (3,054) | 90.5 % | **94.0 %** |
 | Extra or wrong figures in the same pieces | 452 | **199** |
 
-The gain on single numbers is 23.0 points (18.4 to 27.8 when whole pages are resampled). About two thirds of it is the decimal point, which the published model often leaves out.
+The gain on single numbers is 23.0 points (18.4 to 27.8 when whole pages are resampled). In about two thirds of the numbers gained the digits were right before too, and the decimal point was left out or became a question mark.
 
 **City documents, mostly typed.** The first forty bills run through all of Milaan after repairs, so this test is not blind:
 

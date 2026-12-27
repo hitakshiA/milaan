@@ -1,9 +1,12 @@
 # The pictures of the README
 
-All films are silent loops, drawn by code from Milaan's own readings and from real pages. Numbers in them are the published ones ([docs/RESULTS.md](../RESULTS.md)).
+All moving pictures are silent loops, drawn by code from Milaan's own readings and from real pages. Numbers in them are the published ones ([docs/RESULTS.md](../RESULTS.md)).
 
 | File | What it shows | Where it comes from |
 |---|---|---|
+| `film` | A frame of [our film](https://www.youtube.com/watch?v=Pb4YsmCOKrM): the 16.250 tonnes of the transporter's bill, the 14.250 of the lorry receipt, and one of us. The numbers come from the practice papers, the engraved lorry from an image generator | Our film |
+| `exam` | The 575 single numbers of the test, each with a little of the paper around it, twice. Red marks the recorded readings that are not right. `python results/bench/weather.py saved published` and `saved tuned` count them again | UoS Data Rescue |
+| `training` | A page drawn by [our scripts](../../training) and two old pages from the training, the loss of the last run, and how many quantities of a real site book were read right after each run | UoS Data Rescue, our training log |
 | `lorry` | A transporter's bill with 16.250 tonnes and the lorry receipt with 14.250, laid side by side | Practice papers that we made ([demo/papers/freight](../../demo/papers/freight)) |
 | `hero`, `line`, `proof`, `read`, `how` | Item 22 of a school's bill, steel windows, on the bill, in the measurement book and in the agreement. In `read` the three readings and their certainties are the recorded ones | School bill |
 | `sort` | The 43 pages of that bill, in the groups into which Milaan put them | School bill |

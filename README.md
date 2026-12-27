@@ -2,10 +2,11 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/hero.dark.webp"><img src="docs/media/hero.light.webp" alt="Milaan. The same figures stand on four different papers, one stroke joins them, and they become the tally mark in the logo" width="100%"></picture>
 
-## Pay only what the papers prove
+## One lost dot. Ten times the bill.
 
-Milaan checks a bill against the papers behind it, handwriting included, before the money moves.<br>A lorry bill against its lorry receipts. A building bill against the book from the site.<br>Patram 1.5, fine-tuned by us, does the reading, on your own computer.
+BharatGen's Patram 1.5 reads print well. We taught it handwriting: **70.4 % of old handwritten numbers right before, 93.4 % after**.<br>Then we built the product that needs it. Milaan checks a bill against the papers behind it, before the money moves.<br>It runs on one 24 GB card in your own office, and all five models are open.
 
+[![Watch the film](https://img.shields.io/badge/watch-the_film-0f6146?logo=youtube)](https://www.youtube.com/watch?v=Pb4YsmCOKrM)
 [![Read a page live](https://img.shields.io/badge/read_a_page-live-0f6146?logo=huggingface)](https://huggingface.co/spaces/AkashMnd/Milaan)
 [![Model: fine-tuned from Patram 1.5](https://img.shields.io/badge/model-fine--tuned_from_Patram_1.5-0f6146?logo=huggingface)](https://huggingface.co/hitakshiA/Milaan-Reader-7B)
 [![Handwritten numbers right: 93.4 %](https://img.shields.io/badge/handwritten_numbers-93.4_%25_right-0f6146)](docs/RESULTS.md)
@@ -13,6 +14,8 @@ Milaan checks a bill against the papers behind it, handwriting included, before 
 [![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-0b3a2a)](LICENSE)
 
 **[For the judges](#for-the-judges)** · [Everything we hand in](#everything-we-hand-in) · [How it works](#from-a-pile-of-photos-to-an-answer) · [The fine-tuning](#we-taught-patram-to-read-handwriting) · [When it stays quiet](#it-knows-when-to-stay-quiet) · [72 blind bills](#blind-tests-on-72-real-city-bills) · [Kinds of bill](#any-bill-that-has-papers-behind-it) · [Run it](#run-it)
+
+<a href="https://www.youtube.com/watch?v=Pb4YsmCOKrM"><img src="docs/media/film.jpg" alt="Watch the film on YouTube. A lorry is billed for 16.250 tonnes and brought 14.250: two tonnes never arrived" width="100%"></a>
 
 </div>
 
@@ -26,6 +29,8 @@ Milaan checks a bill against the papers behind it, handwriting included, before 
 <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA"><img src="docs/media/hf-lora.png" alt="The LoRA: only what we taught it, to train on from here. Open it on Hugging Face" width="49%"></a> <a href="https://huggingface.co/hitakshiA/Milaan-Finder"><img src="docs/media/hf-finder.png" alt="Milaan Finder puts a box round every figure, tick and stamp. Open it on Hugging Face" width="49%"></a>
 </p>
 
+<p align="center"><a href="docs/RESULTS.md#2-which-copy-of-patram-reads-best"><img src="docs/media/exam.jpg" alt="The 575 test numbers, cut from old weather books, shown twice. Wrong readings are red: 170 with Patram 1.5 as published, 38 after our training. Decimal point wrong 74 and 13 times, gave up 52 times and once, wrong digit 44 and 24 times. On two collections that training never saw, 65.9 and 94.7 percent right" width="100%"></a></p>
+
 ## One easy example
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/lorry.dark.webp"><img src="docs/media/lorry.light.webp" alt="A transporter's bill says 16.250 tonnes. The handwritten lorry receipt says 14.250. Two tonnes at Rs 640 are too many, so Rs 1,280 is on hold" width="100%"></picture></p>
@@ -38,6 +43,7 @@ These are practice papers with three planted mistakes. [Try them yourself](demo/
 
 <table>
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Fine&#8209;tuned&nbsp;models</b></td><td>Weights, two smaller copies, the LoRA and the finder, each with a model card, and the scripts that made them<br><a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B">Reader&nbsp;7B</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8">8&nbsp;bits</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16">4&nbsp;bits</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA">LoRA</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Finder">Finder</a> · <a href="training">training&nbsp;code</a></td></tr>
+<tr><td nowrap><b>Film</b></td><td>One day with Milaan, from a pile of papers to the answer, and how we trained Patram for it<br><a href="https://www.youtube.com/watch?v=Pb4YsmCOKrM">Watch&nbsp;it&nbsp;on&nbsp;YouTube</a></td></tr>
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Live&nbsp;demo</b></td><td>Your own page, read by our Patram on a graphics card while you watch<br><a href="https://huggingface.co/spaces/AkashMnd/Milaan">Hugging&nbsp;Face&nbsp;Space</a></td></tr>
 <tr><td nowrap><b>Guided&nbsp;walk</b></td><td>The whole product with a real bill of 43 pages, in the browser, nothing to install<br><a href="https://milanpatram.vercel.app">milanpatram.vercel.app</a></td></tr>
 <tr><td nowrap><b>The&nbsp;product</b></td><td>This repository: installed with one command, with accounts, a review desk and an API<br><a href="#run-it">Run it</a> · <a href="docs/SETUP.md">Setup</a> · <a href="docs/USAGE.md">Using it</a> · <a href="docs/API.md">API</a></td></tr>
@@ -79,7 +85,7 @@ The whole product with one school's papers in it, recorded, so it opens without 
 
 | Measured on | The usual way | With Milaan |
 |---|---|---|
-| 575 handwritten numbers from an open archive, on pages kept out of training | 70.4 % right with Patram 1.5 as released | **93.4 %** with our fine-tuning |
+| 575 numbers from an open archive of old handwritten weather books, on pages kept out of training | 70.4 % right with Patram 1.5 as released | **93.4 %** with our fine-tuning |
 | 132 of them, from two collections that training never saw | 65.9 % | **94.7 %** |
 | 1,433 numbers accepted without a person on 200 public shop receipts (CORD) | 14 wrong when Patram's own certainty picks them | **4** wrong when Milaan picks them |
 | A question to 210 pages of a public benchmark (OHR-Bench), right page first | 70.1 % when Tesseract reads the pages | **87.3 %** when our Patram reads them |
@@ -172,9 +178,12 @@ We built Milaan around that row. **A line is cleared or held only on figures tha
 
 <p align="center"><img src="docs/media/tuning.gif" alt="Two rows of an old handwritten weather book. Patram as published drops decimal points and once counts on without end. Our fine-tuned copy reads both rows. Right numbers rise from 70.4 to 93.4 percent" width="100%"></p>
 
+- **It stopped losing the dot.** On those 575 numbers the decimal point was wrong 74 times before and 13 times after. On a bill, that dot is a factor of ten.
 - **It holds on handwriting it never met.** 132 of the test numbers come from two collections that were kept out of training altogether. That is where the gain is largest.
-- **It learned to stop.** The second row in the film shows a fault that anybody who has run a model on tables will know: the published copy starts counting and can't find the brakes.
+- **It learned to stop.** The second row in the moving picture shows a fault that anybody who has run a model on tables will know: the published copy starts counting and can't find the brakes.
 - **Print paid very little for it.** Pages of ordinary reading went into the training as well. On a public Indian test, English words read right went from 95.3 to 95.9 %, Hindi words from 75.6 to 74.2 %. [Everything that moved, up and down](docs/RESULTS.md#2-which-copy-of-patram-reads-best).
+
+<p align="center"><a href="training"><img src="docs/media/training.jpg" alt="One hour of handwriting school. 10,237 pictures of numbers, tables and whole pages, 3,000 steps of LoRA training with rank 32, 60 minutes on one RTX PRO 6000, 1.1 percent of the model trained. Three training pages and the loss curve. Quantities read right on a real site book after each of four runs: 66.3, 73.3, 79.1, 80.1 and 80.8 percent" width="100%"></a></p>
 
 All of it is public, with a model card for each, and [`training`](training) holds the scripts and what we learned from each of the four runs:
 
@@ -331,7 +340,7 @@ Milaan is an entry in Track 4. The answers to Tracks 3 and 2 are parts of the sa
 | Results | `results/reproduce.sh` recounts them from the saved readings, and the [live page](https://huggingface.co/spaces/AkashMnd/Milaan) reads any paper you bring |
 | Use of Patram 1.5 | [Our own fine-tuning](https://huggingface.co/hitakshiA/Milaan-Reader-7B) with weights, LoRA, 8-bit and 4-bit copies and [the training code](training), seven fixed prompts that read a figure alone, in its row and on its page, and a way round each of the three limits its authors name (below) |
 | Problem | Bills are paid before anybody has time to compare them with their papers. In public works the national auditor finds the mistakes years later |
-| Demo and documents | [Everything we hand in](#everything-we-hand-in), and the [guides](#read-more) |
+| Demo and documents | [The film](https://www.youtube.com/watch?v=Pb4YsmCOKrM), [everything we hand in](#everything-we-hand-in), and the [guides](#read-more) |
 
 **The three limits that the authors of Patram 1.5 name, and our way round each:**
 
@@ -409,7 +418,7 @@ To report a bug or a misread page, [open an issue](.github/ISSUE_TEMPLATE) after
 
 Apache 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). UI parts in `web/src/kit` carry their own licences. "Milaan reader" is fine-tuned from BharatGen Patram 1.5 7B, and BharatGen does not endorse this product. The BharatGen logo is shown courtesy of BharatGen; this and the other logos belong to their owners and only name whose work is used.
 
-The film at the top shows practice papers that we made. The others come from Milaan's own readings and from real pages. The school's papers belong to the Bruhat Bengaluru Mahanagara Palike and are shown with personal details covered, the weather book comes from [UoS Data Rescue](https://zenodo.org/records/15730546) (Singh and Middleton, CC BY 4.0), and the lorry and small objects such as the stamp and the tape were made with an image generator. [What each picture shows](docs/media/NOTE.md).
+The moving picture at the top shows practice papers that we made. The others come from Milaan's own readings and from real pages. The school's papers belong to the Bruhat Bengaluru Mahanagara Palike and are shown with personal details covered, the weather book comes from [UoS Data Rescue](https://zenodo.org/records/15730546) (Singh and Middleton, CC BY 4.0), and the lorry and small objects such as the stamp and the tape were made with an image generator. [What each picture shows](docs/media/NOTE.md).
 
 <div align="center">
 

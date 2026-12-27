@@ -33,6 +33,11 @@ def number(s: str) -> str: return re.sub(r"<[^>]*>|\s", "", s).rstrip(".").lstri
 def right(said: str, label: str) -> bool: r = number(said); return number(label) in (r, r.replace(",", "."), r.replace(",", ""))
 
 
+def slip(said: str, label: str) -> str:
+    """What went wrong, every reading in one group: a digit it could not read (it says ? or UNREADABLE), the right digits with the decimal point missing or in another place, or another digit."""
+    digits = lambda s: re.sub(r"\D", "", s); return "" if right(said, label) else "gave_up" if "?" in said or not digits(said) else "point_wrong" if digits(said) == digits(label) else "digit_wrong"
+
+
 def figures(t: str) -> collections.Counter:
     C = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", t, re.S) or re.split(r"\n|\t|\||\s{2,}", t); out: collections.Counter = collections.Counter()
     for s in C: out.update(re.findall(r"\d+(?:\.\d+)?|\.\d+", re.sub(r"(?<=\d)\s*\.\s*(?=\d)", ".", s.replace(",", ""))))
@@ -41,7 +46,7 @@ def figures(t: str) -> collections.Counter:
 
 def score(A: list[str]) -> dict:
     P = load(HERE / "pieces.json.gz")["pieces"]; N = [(p, a) for p, a in zip(P, A, strict=True) if p["kind"] == "number"]; T = [(figures(p["label"]), figures(a), a) for p, a in zip(P, A) if p["kind"] == "table"]; whole = [(p, a) for p, a in N if p["set"] in ("BUL_Ambanja", "Zanzibar_East_Africa")]
-    return {"numbers": len(N), "right": sum(right(a, p["label"]) for p, a in N), "numbers_of_new_collections": len(whole), "right_of_new_collections": sum(right(a, p["label"]) for p, a in whole), "digits_right": sum(re.sub(r"\D", "", a) == re.sub(r"\D", "", p["label"]) for p, a in N),
+    return {"numbers": len(N), "right": sum(right(a, p["label"]) for p, a in N), "numbers_of_new_collections": len(whole), "right_of_new_collections": sum(right(a, p["label"]) for p, a in whole), "digits_right": sum(re.sub(r"\D", "", a) == re.sub(r"\D", "", p["label"]) for p, a in N), **{k: sum(slip(a, p["label"]) == k for p, a in N) for k in ("point_wrong", "gave_up", "digit_wrong")},
             "tables": len(T), "in_tables": sum(sum(t.values()) for t, *_ in T), "found": sum(sum((t & a).values()) for t, a, _ in T), "extra": sum(sum(a.values()) - sum((t & a).values()) for t, a, _ in T), "came_as_table": sum("<tr" in a for *_, a in T)}
 
 

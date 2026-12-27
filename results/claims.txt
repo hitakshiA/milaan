@@ -25,6 +25,9 @@ docs/RESULTS.md
   | {receipts.held.receipts:n} shop receipts (CORD) | no | {receipts.held.values:n} | {receipts.held.right_first_reading:p1} % | {receipts.held.accepted.share:p1} % | {receipts.held.accepted.wrong:n} of {receipts.held.accepted.accepted:n} ({receipts.held.accepted.error:p1} %) |
   | {handwriting.tuned.numbers:n} single numbers read right | {handwriting.published.right / handwriting.published.numbers:p1} % | **{handwriting.tuned.right / handwriting.tuned.numbers:p1} %** |
   | of these, {handwriting.tuned.numbers_of_new_collections:n} from two collections that are absent from training | {handwriting.published.right_of_new_collections / handwriting.published.numbers_of_new_collections:p1} % | **{handwriting.tuned.right_of_new_collections / handwriting.tuned.numbers_of_new_collections:p1} %** |
+  | Decimal point missing or in the wrong place | {handwriting.published.point_wrong:n} | **{handwriting.tuned.point_wrong:n}** |
+  | Gave up, or answered a digit with a question mark | {handwriting.published.gave_up:n} | **{handwriting.tuned.gave_up:n}** |
+  | Another digit | {handwriting.published.digit_wrong:n} | **{handwriting.tuned.digit_wrong:n}** |
   | Figures found in {handwriting.tuned.tables:n} pieces of tables ({handwriting.tuned.in_tables:n}) | {handwriting.published.found / handwriting.published.in_tables:p1} % | **{handwriting.tuned.found / handwriting.tuned.in_tables:p1} %** |
   | Extra or wrong figures in the same pieces | {handwriting.published.extra:n} | **{handwriting.tuned.extra:n}** |
   | **All figures of the key** | **{school.figures:n}** | **{school.right:n}** | **{school.accepted:n}** | **{school.wrong:n}** |
@@ -136,6 +139,8 @@ docs/DATA.md
 
 README.md
   The typed answers are checked by the papers' own sums: {city.keys.right:n} of their {city.keys.products:n} multiplications come out.
+  We taught it handwriting: **{handwriting.published.right / handwriting.published.numbers:p1} % of old handwritten numbers right before, {handwriting.tuned.right / handwriting.tuned.numbers:p1} % after**
+  the decimal point was wrong {handwriting.published.point_wrong:n} times before and {handwriting.tuned.point_wrong:n} times after
   English words read right went from {languages.published.English.words:f1} to {languages.tuned.English.words:f1} %, Hindi words from {languages.published.Hindi.words:f1} to {languages.tuned.Hindi.words:f1} %
   {receipts.held.receipts:n} public receipts: {receipts.held.accepted.accepted:n} numbers accepted, {receipts.held.accepted.wrong:n} wrong
   a practice bill of seven trips: {freight.right:n} of {freight.figures:n} numbers read right
