@@ -37,14 +37,30 @@ The transporter charges for 16.250 tonnes. The lorry receipt says 14.250. Milaan
 
 These are practice papers with three planted mistakes. [Try them yourself](demo/papers/freight).
 
+## Any bill that has papers behind it
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/packs.dark.png"><img src="docs/media/packs.light.png" alt="Four kinds of bill stand on one engine. Transport: each load against its lorry receipt and rate. Public works: each item against the site book and the rate. Shop receipts: every total against its own lines. Your bills: add the rules, keep the engine. The engine underneath reads, proves, asks, finds and records" width="100%"></picture></p>
+
+Only the top layer knows a trade. Reading, sums, questions, search and the record are the same for every bill.
+
+| Kind of bill | What it is checked against | What we have run |
+|---|---|---|
+| [Transport](milaan/rules/freight) | lorry receipts and the rate contract | a practice bill of seven trips: 110 of 113 numbers read right, none accepted wrongly, all three planted mistakes found once a person had read three unclear spots |
+| [Public works](milaan/rules/construction) | the measurement book, the agreement, invoices, lab reports and the bill before | 72 real city bills and a school's bill, 28 rules |
+| Shop receipts | their own sums | 200 public receipts: 1,433 numbers accepted, 4 wrong |
+| Next: health claims, motor claims, crop buying, village wages, suppliers | the hospital file and price list, the job card, the weighing slip, the attendance register, the order and delivery note | the same engine, with rules of their own |
+| Yours | the papers that prove it: an order, a delivery note, a job card, a timesheet | [how to add a kind of bill](docs/DEVELOPMENT.md#a-new-kind-of-bill) |
+
+---
+
 ## Everything we hand in
 
 <table>
+<tr><td nowrap><b>The&nbsp;product</b></td><td>This repository: installed with one command, with accounts, a review desk and an API<br><a href="#run-it">Run it</a> · <a href="docs/SETUP.md">Setup</a> · <a href="docs/USAGE.md">Using it</a> · <a href="docs/API.md">API</a></td></tr>
+<tr><td nowrap><b>Guided&nbsp;walk</b></td><td>The whole product with a real bill of 43 pages, in the browser, nothing to install<br><a href="https://milanpatram.vercel.app">milanpatram.vercel.app</a></td></tr>
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Fine&#8209;tuned&nbsp;models</b></td><td>Weights, two smaller copies, the LoRA and the finder, each with a model card, and the scripts that made them<br><a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B">Reader&nbsp;7B</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-FP8">8&nbsp;bits</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-W4A16">4&nbsp;bits</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Reader-7B-LoRA">LoRA</a> · <a href="https://huggingface.co/hitakshiA/Milaan-Finder">Finder</a> · <a href="training">training&nbsp;code</a></td></tr>
 <tr><td nowrap><b>Video demo</b></td><td>One day with Milaan, from a pile of papers to the answer, and how we trained Patram for it<br><a href="https://www.youtube.com/watch?v=yc-NWRaap3c">Watch&nbsp;it&nbsp;on&nbsp;YouTube</a></td></tr>
 <tr><td nowrap><img src="docs/media/logo-huggingface.svg" alt="Hugging Face" width="20">&nbsp;<b>Live&nbsp;demo</b></td><td>Your own page, read by our Patram on a graphics card while you watch<br><a href="https://huggingface.co/spaces/AkashMnd/Milaan">Hugging&nbsp;Face&nbsp;Space</a></td></tr>
-<tr><td nowrap><b>Guided&nbsp;walk</b></td><td>The whole product with a real bill of 43 pages, in the browser, nothing to install<br><a href="https://milanpatram.vercel.app">milanpatram.vercel.app</a></td></tr>
-<tr><td nowrap><b>The&nbsp;product</b></td><td>This repository: installed with one command, with accounts, a review desk and an API<br><a href="#run-it">Run it</a> · <a href="docs/SETUP.md">Setup</a> · <a href="docs/USAGE.md">Using it</a> · <a href="docs/API.md">API</a></td></tr>
 <tr><td nowrap><b>Write&#8209;up</b></td><td>Two pages: the problem, the method, the results and what comes next<br><a href="docs/milaan-paper.pdf">PDF,&nbsp;2&nbsp;pages</a></td></tr>
 <tr><td nowrap><b>Evaluation</b></td><td>Six public sets, 72 city bills drawn by lot and a school's bill. One command counts every number again<br><a href="docs/RESULTS.md">Results</a> · <a href="#count-our-numbers-again">count them again</a></td></tr>
 <tr><td nowrap><b>Speed&nbsp;and&nbsp;cost</b></td><td>Pages a minute, answer times, rupees per 1,000 pages, and what 8 and 4 bits change<br><a href="docs/RESULTS.md#6-speed-and-cost">Results 6</a></td></tr>
@@ -270,21 +286,6 @@ The pass mark was strict: at most 1 % wrong figures and not one unsupported hold
 | Second blind test, 12 city bills, after repairs | 78.2 % read right, 45.8 % accepted, 3 of 381 wrong |
 | Third blind test, 20 city bills, two copies of Patram | 59.7 % read right, 46.6 % accepted, 40 of 612 wrong or under a wrong heading |
 | Random sample of 360 accepted figures from the other pages of these bills | 18 wrong or under a wrong heading, which is 8.4, 1.7 and 5.1 % in the three tests |
-
----
-
-## Any bill that has papers behind it
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/packs.dark.png"><img src="docs/media/packs.light.png" alt="Four kinds of bill stand on one engine. Transport: each load against its lorry receipt and rate. Public works: each item against the site book and the rate. Shop receipts: every total against its own lines. Your bills: add the rules, keep the engine. The engine underneath reads, proves, asks, finds and records" width="100%"></picture></p>
-
-Only the top layer knows a trade. Reading, sums, questions, search and the record are the same for every bill.
-
-| Kind of bill | What it is checked against | What we have run |
-|---|---|---|
-| [Transport](milaan/rules/freight) | lorry receipts and the rate contract | a practice bill of seven trips: 110 of 113 numbers read right, none accepted wrongly, all three planted mistakes found once a person had read three unclear spots |
-| [Public works](milaan/rules/construction) | the measurement book, the agreement, invoices, lab reports and the bill before | 72 real city bills and a school's bill, 28 rules |
-| Shop receipts | their own sums | 200 public receipts: 1,433 numbers accepted, 4 wrong |
-| Yours | the papers that prove it: an order, a delivery note, a job card, a timesheet | [how to add a kind of bill](docs/DEVELOPMENT.md#a-new-kind-of-bill) |
 
 ---
 
